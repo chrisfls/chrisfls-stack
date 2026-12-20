@@ -21,6 +21,7 @@ Deliver each, in this order:
 2. Plan the branches by the size of the code change the ticket or request implies:
    - Under 500 changed lines: one branch, with the documents and the code in one pull request.
    - 500 lines or more: a documents branch first, then code branches, each a slice that reviewers should see apart. Base each code branch on the documents branch, or on the code branch whose code it needs.
+   - Make each code branch one that a revert undoes. Put what a revert cannot undo, such as a data migration or a removed public interface, alone in the last branch, so that careful review goes there.
    - Name each branch as the project's branch rule says.
    - When the plan in the documents moves the estimate across 500 lines, plan again before any code.
 3. With several branches, show the user the plan, with each branch's slice and base, and wait for approval before any branch starts.
