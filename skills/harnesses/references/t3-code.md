@@ -29,6 +29,7 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 ## Hand work to another thread
 
 - Find the thread with `t3_thread_search`, and send it a self-contained brief with `t3_thread_send`.
+- A child of this thread: `t3_thread_send` to its `childThreadId`, or `SendMessage` to the ID of an Agent tool subagent, as in Claude Code.
 - `list_thread_pull_requests` and `list_thread_issues` list the pull requests and issues linked to a thread.
 - Send with `mode: "queue"` to wait for a running turn, because `mode: "auto"` steers it.
 
@@ -41,7 +42,7 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 
 - Start a child with `delegate_task`, and follow the `next` it returns. Its completion wakes this thread with its result, so end the turn instead of polling.
 - ⚠️ Unverified: that a child's question also wakes this thread, and that a child can message this thread mid-task with `t3_thread_send` when the brief gives this thread's ID.
-- Send a running child follow-up work with `t3_thread_send` to its `childThreadId`, and read it with `t3_thread_read`. Start a new review or check as a new `delegate_task`.
+- Read a running child with `t3_thread_read`. Start a new review or check as a new `delegate_task`, not as a message.
 - Stop a child with `task_cancel`.
 - A child on this thread's provider and model, with no other settings, can be the Agent tool in the foreground instead. Run every background child through `delegate_task`.
 

@@ -29,6 +29,7 @@ Each Amp thread runs in an orb or on a runner. Where the two differ, the entry s
 ## Hand work to another thread
 
 - Find the thread as "Find earlier sessions on a ticket or branch" says, and send it a self-contained brief with `send_thread_message`. A paused orb wakes up to run it.
+- A `Task` subagent of this thread: continue it with `Task` and its `id`.
 
 ## Archive this thread
 
@@ -42,8 +43,7 @@ Inside a Space, keep to the Space's own way of starting and tracking threads.
 - Start a child with `create_thread`. Give it this thread's ID in the brief, and ask it to reply with `send_thread_message` when it is done, blocked or has a question. Amp adds an authenticated reply route to each message.
 - A reply arrives as a message. Use `wait_for_threads` only when this thread cannot go on without a result, and never on a child you asked to reply.
 - A settled thread may be waiting for input instead of done: check it with `read_thread` or `get_thread_status`. `get_thread_status` with `relay_dialogs: true` relays its open question to the user.
-- Message a child with `send_thread_message`.
-- For a short task on this thread's model, `Task` with `mode: "async"`. Its result arrives on its own, but it cannot message this thread before it ends. Continue it with `Task` and its `id`, and stop it with `subagent_stop`.
+- For a short task on this thread's model, `Task` with `mode: "async"`. Its result arrives on its own, but it cannot message this thread before it ends. Stop it with `subagent_stop`.
 - ⚠️ Unverified: a tool that stops a child thread. Send it a message to stop instead.
 
 ## Find earlier sessions on a ticket or branch

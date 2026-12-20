@@ -1,16 +1,17 @@
 ---
 name: dispatch
-description: Use when the user asks to send a command to the thread that works on an issue, a pull request or a subject.
+description: Use when the user asks to send a command to another thread, such as the one that works on an issue, a pull request or a subject.
 disable-model-invocation: true
 ---
 
 # Dispatch
 
-Run a command in the thread that already works on an issue, a pull request or a subject, where its context is. Then archive this thread, which only passed the command on.
+Run a command in another thread: one the request names, or the one that already works on an issue, a pull request or a subject, where its context is. Then archive this thread, which only passed the command on.
 
-The request names the target, such as `#95`, a pull request's link or a few words of a subject, and the command. With `--keep`, this thread stays as it is after the send. [[skill:orchestrate]] passes `--keep`, because its thread has more work.
+The request names the target, such as `#95`, a pull request's link, a few words of a subject, or a thread's link or ID, and the command. With `--keep`, this thread stays as it is after the send. [[skill:orchestrate]] passes `--keep` for every message it sends, because its thread has more work.
 
 1. Find the threads that could match, as "Find earlier sessions on a ticket or branch" in [[skill:harnesses]] says.
+   - When the target is a thread's link or ID, such as a child or subagent of this thread, skip the search and send to that thread, as step 5 says.
    - For an issue or a pull request, match its number and repository against each thread's linked issues and pull requests, branch, title and messages. A thread linked to it, or on its branch, matches better than one that only mentions it.
    - For a subject, match thread titles first, then recent messages.
    - Leave out this thread, archived threads and subagents.

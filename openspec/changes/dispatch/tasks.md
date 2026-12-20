@@ -6,3 +6,7 @@
 - [x] 1.6 Ask the user whether to send to the closest thread or a new one when several threads match and none is clearly the one, and start a new thread when picked
 - [x] 1.7 Give the Claude Code entry a fallback for a session that is not running
 - [x] 1.8 Change tests: `evals/dispatch/20261220T202301Z.md` for the question in Codex, `evals/dispatch/20261220T202302Z.md` for the Claude Code fallback, and `evals/dispatch/20261220T202303Z.md` for a clear match in Paseo
+- [x] 1.9 Let `dispatch` take a thread's link or ID as its target, and send to that thread without a search
+- [x] 1.10 Make `orchestrate` send every message to another thread with `dispatch` and `--keep`
+- [x] 1.11 Move the steps that message a child from "Lead child threads" to "Hand work to another thread" in every harness file
+- [x] 1.12 Change tests: `evals/orchestrate/20261220T2236Z.md` for an answer to a child, and `evals/dispatch/20261220T2236Z.md` for a thread target

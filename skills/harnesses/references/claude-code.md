@@ -17,6 +17,7 @@ Claude Code's terminal or desktop app, on its own.
 ## Hand work to another thread
 
 - Find the session with `ListAgents`, and send it a self-contained brief with `SendMessage`.
+- A subagent this session started: `SendMessage` to its ID, which continues it with its context.
 - `ListAgents` lists only running sessions. For one that is not running, give the user `claude --resume <session ID>` and the brief to send there.
 
 ## Archive this thread
@@ -26,7 +27,7 @@ Claude Code's terminal or desktop app, on its own.
 ## Lead child threads
 
 - Start a child with the Agent tool and `run_in_background: true`. Its final report arrives on its own when it ends, so end the turn instead of polling.
-- A child cannot message this session before it ends, so brief it to end its run with its question or blocker. Answer by continuing it with `SendMessage` to its ID, which keeps its context.
+- A child cannot message this session before it ends, so brief it to end its run with its question or blocker.
 - Stop a child with `TaskStop`.
 
 ## Find earlier sessions on a ticket or branch

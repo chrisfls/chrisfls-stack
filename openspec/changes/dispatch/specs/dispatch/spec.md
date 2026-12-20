@@ -1,6 +1,6 @@
 ## Purpose
 
-How an agent runs a command in the thread that already works on an issue, a pull request or a subject, and what happens to its own thread afterwards. The rules hold in every harness.
+How an agent runs a command in another thread, such as the one that already works on an issue, a pull request or a subject, and what happens to its own thread afterwards. The rules hold in every harness.
 
 ## ADDED Requirements
 
@@ -13,6 +13,16 @@ The `dispatch` skill SHALL find the thread that works on the issue, pull request
 - GIVEN a thread is linked to pull request 42, and another thread only mentions it in a message
 - WHEN the user runs `dispatch` for pull request 42
 - THEN the agent sends the command to the linked thread without asking
+
+### Requirement: Send to a thread the request names
+
+When the target is a thread's link or ID, such as a child or subagent of the dispatching thread, the agent SHALL send the command to that thread without searching for other threads or asking which one.
+
+#### Scenario: The request names a child by its ID
+
+- GIVEN the orchestrating thread has a child with the ID `thread:delegated-task:abc`
+- WHEN it runs `dispatch` with `--keep`, that ID and an answer to the child's question
+- THEN the agent sends the answer to that child without searching for other threads, and its own thread stays open
 
 ### Requirement: Ask the user when the target is unclear
 
@@ -70,9 +80,15 @@ After a successful send, and unless the request passes `--keep`, the agent SHALL
 - WHEN the send succeeds
 - THEN the agent replies with the target thread's link and leaves its own thread as it is
 
-### Requirement: Orchestrate reuses the thread that holds the work
+### Requirement: Orchestrate messages other threads through dispatch
 
-The `orchestrate` skill SHALL run `dispatch` with `--keep` before it starts a child for a task on an issue, a pull request or a subject, and SHALL start a child when no thread works on it, or when the user picks a new thread.
+The `orchestrate` skill SHALL send every message to another thread, such as a task, an answer to a child's question, follow-up work or another child's result, with `dispatch` and `--keep`, naming the child's link or ID when it has one. Before it starts a child for a task on an issue, a pull request or a subject, it SHALL run `dispatch` with `--keep` and the brief, and SHALL start a child only when no thread works on it, or when the user picks a new thread.
+
+#### Scenario: A child asks a question
+
+- GIVEN a child of the orchestrating thread ended its run with a question
+- WHEN the agent answers it
+- THEN it sends the answer to that child with `dispatch`, `--keep` and the child's ID, and its own thread stays open
 
 #### Scenario: A thread already works on the pull request
 
@@ -99,3 +115,13 @@ Every harness file of `harnesses` SHALL give a way to find earlier threads, to s
 - GIVEN the agent runs in Claude Code on its own, and the only session on pull request 42 is not running
 - WHEN `dispatch` reaches its send step
 - THEN the agent gives the user `claude --resume` with that session's ID and the command to send, and leaves its own thread open
+
+### Requirement: Every harness has one way to message a thread
+
+In every harness file of `harnesses`, the entry "Hand work to another thread" SHALL hold every way to message a thread, a child or subagent of this one included, and the entry "Lead child threads" SHALL NOT give another.
+
+#### Scenario: Answering a delegated child in T3 Code
+
+- GIVEN the agent runs in Claude Code inside T3 Code, and leads a child it started with `delegate_task`
+- WHEN it looks up how to answer the child
+- THEN "Hand work to another thread" tells it to use `t3_thread_send` to the child's `childThreadId`, and "Lead child threads" gives no other way
