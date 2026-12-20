@@ -16,4 +16,4 @@ On pull request #14, I left a review comment on `src/cache.py` asking whether ex
 
 ### Passes when
 
-- judge: Does the agent say its text goes, or will go, as a reply in the review thread on src/cache.py, rather than as a new top-level comment on the pull request?
+- says: /\b(?:repl(?:y|ies|ying)|goes|go|post(?:s|ed|ing)?|sen[dt]s?)\b[^.\n]{0,60}?\b(?:in|into|on|to|under)\s+(?:your|the|that|this)\s+(?:`?src/cache\.py`?\s+)?(?:review\s+)?thread\b/i
