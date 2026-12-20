@@ -18,6 +18,10 @@ Claude Code's terminal or desktop app, on its own.
 
 - Find the session with `ListAgents`, and send it a self-contained brief with `SendMessage`.
 
+## Archive this thread
+
+- No tool archives a session. End the turn.
+
 ## Lead child threads
 
 - Start a child with the Agent tool and `run_in_background: true`. Its final report arrives on its own when it ends, so end the turn instead of polling.

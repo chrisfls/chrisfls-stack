@@ -29,6 +29,13 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 ## Hand work to another thread
 
 - Find the thread with `t3_thread_search`, and send it a self-contained brief with `t3_thread_send`.
+- `list_thread_pull_requests` and `list_thread_issues` list the pull requests and issues linked to a thread.
+- Send with `mode: "queue"` to wait for a running turn, because `mode: "auto"` steers it.
+
+## Archive this thread
+
+- `t3_thread_organize` with `action: "archive"` and no `threadId`, as the last call of the turn.
+- ⚠️ Unverified: that an archive, like a settle, waits for the turn to end.
 
 ## Lead child threads
 

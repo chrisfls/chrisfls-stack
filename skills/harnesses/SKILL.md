@@ -30,6 +30,7 @@ In any of the Claude Code harnesses, also read `references/claude-code-features.
 - Start an agent on a branch in a new worktree
 - Move this thread to a new worktree
 - Hand work to another thread
+- Archive this thread, for [[skill:dispatch]]
 - Lead child threads, for [[skill:orchestrate]]
 - Find earlier sessions on a ticket or branch
 - Start a thread for a ticket

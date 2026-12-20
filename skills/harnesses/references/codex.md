@@ -21,6 +21,11 @@ OpenAI's Codex CLI, with the plugin installed from `.codex-plugin/plugin.json`. 
 - `codex queue --thread <session ID or name> --message <brief> --resume`, with a self-contained brief.
 - For an agent this session started, `followup_task` with its ID.
 
+## Archive this thread
+
+- `codex archive "$CODEX_THREAD_ID"`.
+- ⚠️ Unverified: that a session can archive itself while it runs.
+
 ## Lead child threads
 
 - Start each child with `spawn_agent`, then `wait_agent`, which returns when any child has news. Read what it says, answer with `send_message` or `followup_task`, and stop a child with `interrupt_agent`.

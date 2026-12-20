@@ -1,0 +1,5 @@
+- [ ] 1.1 Add `skills/dispatch/SKILL.md`, a command skill, and its row in the `README.md` catalog
+- [ ] 1.2 Add "Archive this thread" to the operations of `skills/harnesses/SKILL.md`, and an entry for it in every file under `skills/harnesses/references/`
+- [ ] 1.3 Say how to match a thread to a pull request or an issue in the T3 Code and Amp entries, and to queue a message in T3 Code
+- [ ] 1.4 Make `orchestrate` run `dispatch` with `--keep` before it starts a child for an issue, a pull request or a subject
+- [ ] 1.5 Change tests: `evals/dispatch/<timestamp>.md` for the send and the archive, `evals/dispatch/<timestamp>.md` for `--keep`, and `evals/orchestrate/<timestamp>.md` for the call from `orchestrate`

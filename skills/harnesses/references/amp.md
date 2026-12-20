@@ -30,6 +30,11 @@ Each Amp thread runs in an orb or on a runner. Where the two differ, the entry s
 
 - Find the thread as "Find earlier sessions on a ticket or branch" says, and send it a self-contained brief with `send_thread_message`. A paused orb wakes up to run it.
 
+## Archive this thread
+
+- `amp threads archive <this thread's ID>`.
+- ⚠️ Unverified: that a thread can archive itself while its turn runs, and that the `amp` command is signed in inside an orb.
+
 ## Lead child threads
 
 Inside a Space, keep to the Space's own way of starting and tracking threads.
@@ -44,6 +49,7 @@ Inside a Space, keep to the Space's own way of starting and tracking threads.
 ## Find earlier sessions on a ticket or branch
 
 - `amp threads search <ticket or branch>`, then `amp threads markdown <thread>`.
+- `pr:<number> repo:github.com/<owner>/<repo>` in the query finds the threads on a pull request.
 - Read a thread whose link you have with Amp's Read Thread tool.
 
 ## Start a thread for a ticket
