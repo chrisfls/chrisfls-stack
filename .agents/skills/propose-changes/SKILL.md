@@ -31,7 +31,7 @@ With the CLI, run `npx -y @fission-ai/openspec@2.3.0 archive <name> --yes`. By h
 
 ## Across repositories
 
-An add-on that vendors this plugin keeps its own `openspec/`. Its spec of a capability builds on the spec of the same name here, and states only what it adds. A change that needs both gets one folder in each repository, with the same name, proposed here first. The add-on's proposal links this repository's change and pull request.
+A layer plugin that vendors this plugin keeps its own `openspec/`. Its spec of a capability builds on the spec of the same name here, and states only what it adds. A change that needs both gets one folder in each repository, with the same name, proposed here first. The layer plugin's proposal links this repository's change and pull request.
 
 ## The wiki
 

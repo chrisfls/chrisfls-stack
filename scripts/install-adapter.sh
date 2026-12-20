@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Copy this plugin's harness adapter into an add-on plugin, so the add-on loads its own skills,
+# Copy this plugin's harness adapter into a layer plugin, so the layer plugin loads its own skills,
 # hidden ones included, the same way. Rerun it after the adapter changes here.
 #
-# Usage: install-adapter.sh [--check] <add-on root>
+# Usage: install-adapter.sh [--check] <layer plugin root>
 #   --check  change nothing; exit 1 when a copy is missing or differs from this plugin's file
 #
-# The adapter files are generic: they read the plugin name from the add-on's own
+# The adapter files are generic: they read the plugin name from the layer plugin's own
 # .claude-plugin/plugin.json and plugin folder. Reads no environment variables.
 set -euo pipefail
 
@@ -14,7 +14,7 @@ files=(index.ts amp/index.ts hooks/hooks.json scripts/skills.sh scripts/session-
 check=0
 [[ "${1:-}" == --check ]] && { check=1; shift; }
 if [[ $# -ne 1 ]]; then
-  echo "usage: install-adapter.sh [--check] <add-on root>" >&2
+  echo "usage: install-adapter.sh [--check] <layer plugin root>" >&2
   exit 2
 fi
 source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
