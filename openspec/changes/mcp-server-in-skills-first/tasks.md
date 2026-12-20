@@ -1,0 +1,11 @@
+## 1. Skill
+
+- [x] 1.1 In `.agents/skills/stack-principles/SKILL.md`, add "an MCP server" to the list under "Skills first".
+
+## 2. Tests
+
+- [x] 2.1 Run the change test `evals/stack-principles/20261220T1853Z.md`.
+
+## 3. Land
+
+- [ ] 3.1 Archive the change once its pull request merges.
