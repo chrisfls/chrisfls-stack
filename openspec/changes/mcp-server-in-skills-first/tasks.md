@@ -1,6 +1,6 @@
 ## 1. Skill
 
-- [x] 1.1 In `.agents/skills/stack-principles/SKILL.md`, add "an MCP server" to the list under "Skills first".
+- [x] 1.1 In `.agents/skills/stack-principles/SKILL.md`, add "an MCP server" to the list under "Skills first", and the exception for an addition that is more convenient than a skill.
 
 ## 2. Tests
 
