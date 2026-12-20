@@ -64,7 +64,11 @@ cd "$folder"
 if [[ -n "$(find . -mindepth 1 -maxdepth 1 ! -name .git -print -quit)" ]]; then
   fail "$folder holds files; give a new folder or an empty repository"
 fi
-[[ -d .git ]] || git init -q
+if [[ ! -d .git ]]; then
+  started=1
+  git init -q || fail "git init failed"
+fi
+[[ "$(git rev-parse --show-toplevel 2>/dev/null)" == "$(pwd -P)" ]] || fail "$folder/.git is not a Git repository"
 git rev-parse -q --verify HEAD >/dev/null && fail "$folder already has commits"
 
 started=1
