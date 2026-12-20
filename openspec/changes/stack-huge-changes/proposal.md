@@ -1,6 +1,6 @@
 ## Why
 
-When `ship-task` splits a large change into stacked branches, it only says to plan a documents branch first, then code branches. It says nothing about where the risky part goes. Reviewers then spread the same attention over every pull request, and a change that a revert cannot undo, such as a data migration, can land in the middle of the stack, mixed with work that is safe to merge.
+When `ship-task` splits a large change into stacked branches, it only says to plan a documents branch first, then code branches. It says nothing about where the risky part goes. Reviewers then spread the same attention over every pull request, and a change that a revert cannot undo, such as a migration that drops a column, can land in the middle of the stack, mixed with work that is safe to merge.
 
 ## What changes
 
