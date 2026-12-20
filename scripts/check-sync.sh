@@ -17,7 +17,8 @@
 #   path     repository to check; defaults to the current directory
 #
 # Prints one line per problem and exits 1 when there is any, 0 when everything is in sync.
-# An unrecorded submodule commit shows up as an uncommitted change in its parent.
+# An unrecorded submodule commit shows up as an uncommitted change in its parent. A submodule on a
+# detached HEAD passes when origin holds that commit.
 # Reads no environment variables.
 set -uo pipefail
 
@@ -101,6 +102,14 @@ check() {
   fi
 
   if ! branch="$(git -C "$dir" symbolic-ref -q --short HEAD)"; then
+    # A submodule detached on a commit that origin holds, such as a base's own submodule that its
+    # parent pins behind the default branch, holds nothing to lose. A commit made there is not held.
+    if [[ "$path" != . ]]; then
+      if ((fetch)) && ! timeout 20 git -C "$dir" fetch -q origin 2>/dev/null; then
+        echo "$path: warning: could not fetch origin; checked against the last fetch"
+      fi
+      [[ -n "$(git -C "$dir" for-each-ref --count=1 --contains HEAD refs/remotes/origin)" ]] && return
+    fi
     report "$path" "detached HEAD; switch to the default branch before committing"
     return
   fi
