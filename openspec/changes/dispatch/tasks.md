@@ -5,4 +5,4 @@
 - [x] 1.5 Change tests: `evals/dispatch/<timestamp>.md` for the send and the archive, `evals/dispatch/<timestamp>.md` for `--keep`, and `evals/orchestrate/<timestamp>.md` for the call from `orchestrate`
 - [x] 1.6 Ask the user whether to send to the closest thread or a new one when several threads match and none is clearly the one, and start a new thread when picked
 - [x] 1.7 Give the Claude Code entry a fallback for a session that is not running
-- [ ] 1.8 Change tests: `evals/dispatch/20261220T202301Z.md` for the question in Codex, `evals/dispatch/20261220T202302Z.md` for the Claude Code fallback, and `evals/dispatch/20261220T202303Z.md` for a clear match in Paseo
+- [x] 1.8 Change tests: `evals/dispatch/20261220T202301Z.md` for the question in Codex, `evals/dispatch/20261220T202302Z.md` for the Claude Code fallback, and `evals/dispatch/20261220T202303Z.md` for a clear match in Paseo
