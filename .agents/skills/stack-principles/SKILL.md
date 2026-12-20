@@ -15,7 +15,7 @@ This stack follows the Pareto principle: about 20% of the effort often reaches 8
 ## Skills first
 
 - A skill is the default unit for knowledge, workflows, principles and conventions.
-- Add a rule, an always-loaded instruction, a custom agent, a hook or plugin code only when a skill cannot provide the behavior. Say why in the commit message.
+- Add a rule, an always-loaded instruction, a custom agent, a hook, an MCP server or plugin code only when a skill cannot provide the behavior, or when the addition is more convenient than a skill, such as an MCP server that is easier to configure than a CLI. Say why in the commit message.
 - Make a behavior every user wants a listed skill when it changes what the agent does, not how it writes. Put one tied to a rarer situation in an index.
 - Make a mode, a `-mode` toggle, only for a behavior users toggle alone, such as `hurry-mode`, or to bundle behaviors not every user wants. Never one that wraps one skill.
 - Keep the session context to a few lines for behavior that must hold from the first turn, such as a mode that starts on or which skill to load first.
