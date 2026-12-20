@@ -11,6 +11,9 @@ Work out with the user what to build, and agree on a design, before building any
 1. Read what the request points at, so that you never ask what they already answer.
    - Such as code, files or notes.
 2. Until you know what the user wants and why, ask open questions, one per message. Ask only what would change the result, and say what the answer would change.
-3. Propose two or three approaches, each with what it trades off, and recommend one. When only one makes sense, say why the others do not fit.
+3. Propose the approaches, so that the user can choose with enough context to decide.
+   - Offer at least three when the problem allows, two only when only two make sense, and more when they help. When only one makes sense, say why the others do not fit.
+   - For each, state its fit to the existing codebase and its simplicity, beside what it trades off.
+   - List first the approach you recommend, weighing its fit and its simplicity. When the two disagree, say which way you weighed them.
 4. Describe the chosen design in parts of a few lines each, and after each part ask what is wrong or missing. Mark what you filled in yourself as your proposal, not as the user's decision.
 5. Ask the user to approve the whole design. Until they do, only read and explore.
