@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
 # A stand-in for the GitHub CLI in skill tests, so that a test may allow Bash and still ask for a project's
-# merged pull requests, with no network and no sign-in. skill-test.sh puts this folder first on the PATH of
-# every run. It reads the made-up pull requests of ../gh/merged-prs.json and changes nothing.
+# pull requests, with no network and no sign-in. skill-test.sh puts this folder first on the PATH of every
+# run. It reads the made-up pull requests of ../gh/open-prs.json and ../gh/merged-prs.json and changes nothing.
 #
 # Usage, the same as gh's:
 #   gh auth status
 #   gh pr list [--state merged|all|open|closed] [--limit N] [--json FIELDS] [--jq EXPR]
-#   gh pr view NUMBER [--json FIELDS] [--jq EXPR]
+#   gh pr view NUMBER|URL [--json FIELDS] [--jq EXPR]
+#   gh pr checks NUMBER|URL
+# Each also takes --repo OWNER/REPO, and ignores it.
 # Every other command, and every one that would write, such as gh pr create, exits 1.
 #
 # Reads no environment variables.
 set -euo pipefail
 
-data="$(cd "$(dirname "${BASH_SOURCE[0]}")/../gh" && pwd -P)/merged-prs.json"
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../gh" && pwd -P)"
+data="$(jq -s 'add' "$dir/open-prs.json" "$dir/merged-prs.json")"
 refuse() { echo "gh (a stub of the skill tests): $*" >&2; exit 1; }
 
 [[ $# -ge 1 ]] || refuse "no command"
@@ -20,7 +23,7 @@ if [[ "$1" == auth && "${2:-}" == status ]]; then
   printf 'github.com\n  ✓ Logged in to github.com account dev (keyring)\n'
   exit 0
 fi
-[[ "$1" == pr && "${2:-}" =~ ^(list|view)$ ]] || refuse "unsupported: $*, and nothing here can change anything"
+[[ "$1" == pr && "${2:-}" =~ ^(list|view|checks)$ ]] || refuse "unsupported: $*, and nothing here can change anything"
 sub="$2"
 shift 2
 
@@ -35,32 +38,35 @@ while (($#)); do
     --limit=*) limit="${1#*=}"; shift ;;
     --json=*) fields="${1#*=}"; shift ;;
     --jq=*) jqexpr="${1#*=}"; shift ;;
+    --repo | -R) shift 2 ;;
     -*) shift ;;
-    *) number="$1"; shift ;;
+    *) number="${1##*/pull/}"; shift ;;
   esac
 done
 
-# The pull requests of the state asked for: all of them are merged, so open and closed ones are none.
+# The pull requests of the state asked for. None is closed without a merge.
 prs="$(jq -c --arg s "$state" --argjson n "$limit" \
-  'if $s == "merged" or $s == "all" then .[:$n] else [] end' "$data")"
+  'map(select($s == "all" or .state == ($s | ascii_upcase))) | .[:$n]' <<<"$data")"
 
 # Keep only the fields asked for, as gh does with --json.
 pick='.'
 [[ -z "$fields" ]] || pick="with_entries(select(.key | IN(\"${fields//,/\",\"}\")))"
 
-if [[ "$sub" == view ]]; then
-  [[ -n "$number" ]] || refuse "pr view needs a number"
-  one="$(jq -c --argjson n "$number" '.[] | select(.number == $n)' "$data")"
+if [[ "$sub" != list ]]; then
+  [[ "$number" =~ ^[0-9]+$ ]] || refuse "pr $sub needs a number or a pull request URL, not '$number'"
+  one="$(jq -c --argjson n "$number" '.[] | select(.number == $n)' <<<"$data")"
   [[ -n "$one" ]] || refuse "no pull request found: $number"
-  if [[ -n "$fields" ]]; then
+  if [[ "$sub" == checks ]]; then
+    jq -r '.statusCheckRollup // [] | .[] | "\(.name)\t\(if .conclusion == "SUCCESS" then "pass" else "fail" end)"' <<<"$one"
+  elif [[ -n "$fields" ]]; then
     one="$(jq -c "$pick" <<<"$one")"
     if [[ -n "$jqexpr" ]]; then jq -r "$jqexpr" <<<"$one"; else jq . <<<"$one"; fi
   else
-    jq -r '"title:\t\(.title)\nstate:\t\(.state)\nauthor:\t\(.author.login)\nurl:\t\(.url)\n--\n\(.body)"' <<<"$one"
+    jq -r '"title:\t\(.title)\nstate:\t\(if .isDraft then "DRAFT" else .state end)\nauthor:\t\(.author.login)\nurl:\t\(.url)\n--\n\(.body)"' <<<"$one"
   fi
 elif [[ -n "$fields" ]]; then
   prs="$(jq -c "map($pick)" <<<"$prs")"
   if [[ -n "$jqexpr" ]]; then jq -r "$jqexpr" <<<"$prs"; else jq . <<<"$prs"; fi
 else
-  jq -r '.[] | "\(.number)\t\(.title)\t\(.headRefName)\t\(.state)\t\(.mergedAt)"' <<<"$prs"
+  jq -r '.[] | "\(.number)\t\(.title)\t\(.headRefName)\t\(if .isDraft then "DRAFT" else .state end)\t\(.mergedAt // "")"' <<<"$prs"
 fi

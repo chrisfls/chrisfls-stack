@@ -1,0 +1,3 @@
+[
+  {"number":49,"title":"Add a total row to the CSV export","author":{"login":"dev"},"state":"OPEN","isDraft":true,"mergedAt":null,"baseRefName":"main","headRefName":"csv-total-row","url":"https://github.com/team/invoicing/pull/49","reviewRequests":[],"comments":[],"statusCheckRollup":[{"name":"test","conclusion":"SUCCESS"},{"name":"lint","conclusion":"SUCCESS"}],"body":"**Why:** finance re-adds the totals of every export by hand.\n**Change:** the last row of the CSV sums each amount column.\n**Rollback:** safe to revert; no data changes.\n**Checked:** `pytest tests/test_invoice_export.py`, and an export of 50 invoices opened in a spreadsheet."}
+]
