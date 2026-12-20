@@ -4,7 +4,7 @@ Step 3 of `brainstorm` asks for two or three approaches, each with what it trade
 
 ## What changes
 
-- Step 3 of `skills/brainstorm/SKILL.md` asks for at least three approaches when the problem allows, two when only two make sense, and more when they help.
+- Step 3 of `skills/brainstorm/SKILL.md` asks for at least two approaches, and ideally three or more, and for fewer than two only when one makes sense.
 - For each approach it asks how well the approach fits the existing codebase and how simple it is, beside what it trades off.
 - It asks to list the recommended approach first, weighing fit and simplicity, and to say which way it weighed them when the two disagree.
 

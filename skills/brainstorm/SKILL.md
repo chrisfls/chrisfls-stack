@@ -12,7 +12,7 @@ Work out with the user what to build, and agree on a design, before building any
    - Such as code, files or notes.
 2. Until you know what the user wants and why, ask open questions, one per message. Ask only what would change the result, and say what the answer would change.
 3. Propose the approaches, so that the user can choose with enough context to decide.
-   - Offer at least three when the problem allows, two only when only two make sense, and more when they help. When only one makes sense, say why the others do not fit.
+   - Offer at least two, and ideally three or more. Offer fewer than two only when only one makes sense, and say why the others do not fit.
    - For each, state its fit to the existing codebase and its simplicity, beside what it trades off.
    - List first the approach you recommend, weighing its fit and its simplicity. When the two disagree, say which way you weighed them.
 4. Describe the chosen design in parts of a few lines each, and after each part ask what is wrong or missing. Mark what you filled in yourself as your proposal, not as the user's decision.
