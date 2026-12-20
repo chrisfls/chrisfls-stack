@@ -18,7 +18,7 @@ The request names the target, such as `#95`, a pull request's link or a few word
 3. When several threads match and none is clearly the one, send nothing yet. Ask the user whether to send the command to the closest of them or to a new thread.
    - Give the closest one's link, title, last activity and why it is closest. List the others the same way, so that the user can pick one of them instead.
 4. When no thread matches, send nothing, and say so. Without `--keep`, offer to start a thread for it.
-5. Send the command to the thread found or picked, as "Hand work to another thread" says, with what [[skill:trust-but-verify]] says a sent task carries.
+5. Send the command to the thread found or picked, as the entry "Hand work to another thread" in your harness's file of [[skill:harnesses]] says, with what [[skill:trust-but-verify]] says a sent task carries.
    - When the user picks a new thread, start it with the command as its brief, as "Start a thread for a ticket" says. With `--keep`, leave that to the caller.
    - Send the command as written. Add only what it needs to stand on its own in that thread, such as which pull request "rebase it" means.
    - Where the harness lets you choose, queue it after the thread's running turn. Steer or interrupt that turn only when the user asks.
