@@ -8,7 +8,7 @@
 #   skill-test.sh run    evals/<skill>/<timestamp>.md [--root DIR] [--jobs 4] [--keep-temp]
 #   skill-test.sh check  [RANGE] [--root DIR]
 #   skill-test.sh matrix [--root DIR]... [--at DATE|TIME] [--skill NAME]
-#   skill-test.sh comment PR [--root DIR] [--print]
+#   skill-test.sh comment PR [--root DIR] [--print] [--from-base]
 #
 # Test files:
 #   evals/<skill>.md, the persistent test of a skill. "## trigger" or "## trigger: <slug>" is a request the
@@ -75,11 +75,11 @@
 #   gives them, fetching either from origin when it is missing. It reads the evals.jsonl lines the head adds
 #   since its merge base with the base, and shows only the cases with a line new since your last skill-test
 #   comment on the pull request, whose "<!-- head: SHA -->" line names the head it showed, or every case when
-#   you have no such comment or the head no longer has that commit. Each case counts only its latest run,
+#   you have no such comment, the head no longer has that commit, or --from-base asks for every case. Each case counts only its latest run,
 #   and a fix its latest base run, of all the lines the branch adds. Its headline is "✅ pass", or
 #   "❌ fail" when any row is ❌. Its table has a row for each change test the head has, by its # title, from
 #   runs at the effort its frontmatter sets now, each persistent
-#   case new to the branch, and each persistent case that is not ✅, with its result, what it needs, 2/3 of
+#   case new to the branch, of the cases the head's evals/<skill>.md still has, and each persistent case that is not ✅, with its result, what it needs, 2/3 of
 #   its runs rounded up, and the run before: for a change test with a base run, a fix, that base run, and for
 #   a persistent case the latest run of the same case, model and effort at the merge base. ✅ passes, ⚠️
 #   passes but fails more than one run beyond what the rate of the run before predicts, ❌ falls under what
@@ -103,7 +103,7 @@ die() { echo "skill-test: $*" >&2; exit 2; }
 cmd="${1:-}"
 [[ "$cmd" =~ ^(run|check|matrix|comment)$ ]] || die "usage: skill-test.sh run|check|matrix|comment ... (see the top of this script)"
 shift
-model="" effort="" runs="" kind="" jobs=4 max_cost="" keep=false at="" only_skill="" print_only=false
+model="" effort="" runs="" kind="" jobs=4 max_cost="" keep=false at="" only_skill="" print_only=false from_base=false
 roots=() args=()
 while (($#)); do
   case "$1" in
@@ -123,12 +123,14 @@ while (($#)); do
       shift 2 ;;
     --keep-temp) keep=true; shift ;;
     --print) print_only=true; shift ;;
+    --from-base) from_base=true; shift ;;
     -*) die "unknown option $1" ;;
     *) args+=("$1"); shift ;;
   esac
 done
 nargs=${#args[@]} nroots=${#roots[@]}
 [[ "$print_only" == false || "$cmd" == comment ]] || die "--print goes with comment only"
+[[ "$from_base" == false || "$cmd" == comment ]] || die "--from-base goes with comment only"
 
 slug_re='^[a-z0-9]+(-[a-z0-9]+)*$'
 results=evals.jsonl # the results history of a layer, at its root
@@ -460,8 +462,8 @@ fi
 # ---- comment
 
 if [[ "$cmd" == comment ]]; then
-  ((nargs == 1)) && [[ "${args[0]}" =~ ^[1-9][0-9]*$ ]] || die "usage: skill-test.sh comment PR [--root DIR] [--print], with PR a pull request number"
-  [[ -z "$model$effort$runs$kind$max_cost$at$only_skill" && "$keep" == false ]] || die "comment takes only PR, --root and --print"
+  ((nargs == 1)) && [[ "${args[0]}" =~ ^[1-9][0-9]*$ ]] || die "usage: skill-test.sh comment PR [--root DIR] [--print] [--from-base], with PR a pull request number"
+  [[ -z "$model$effort$runs$kind$max_cost$at$only_skill" && "$keep" == false ]] || die "comment takes only PR, --root, --print and --from-base"
   command -v gh >/dev/null || die "comment needs gh"
   pr="${args[0]}"
   root="$(layer_root "${roots[0]:-.}")"
@@ -493,7 +495,7 @@ if [[ "$cmd" == comment ]]; then
   : >"$tmp/shown"
   since="the merge base"
   me="$(gh api user --jq .login 2>/dev/null)" || me=""
-  if [[ -n "$me" ]] && gh api --paginate "repos/$repo/issues/$pr/comments" >"$tmp/comments" 2>/dev/null; then
+  if [[ "$from_base" == false && -n "$me" ]] && gh api --paginate "repos/$repo/issues/$pr/comments" >"$tmp/comments" 2>/dev/null; then
     last="$(jq -rs --arg me "$me" '[add // [] | .[] | select(.user.login == $me and (.body | type) == "string"
       and (.body | startswith("<!-- skill-test -->")))] | last | .body // ""
       | capture("<!-- head: (?<h>[0-9a-f]{40}) -->").h' "$tmp/comments" 2>/dev/null)" || last=""
@@ -521,8 +523,15 @@ if [[ "$cmd" == comment ]]; then
       jq --arg s "$s" --arg c "$c" --arg t "$t" --arg ef "$ef" '.[$s][$c] = {title: $t, effort: $ef}' "$tmp/titles.json" >"$tmp/titles.new"
       mv "$tmp/titles.new" "$tmp/titles.json"
     done
-  # The persistent tests the head still has, so that a test renamed with its skill shows no stale row.
-  g ls-tree --name-only "$head_oid" evals/ | sed -n 's|^evals/\(.*\)\.md$|\1|p' | jq -Rn '[inputs]' >"$tmp/kept.json"
+  # The persistent cases the head still has, by skill, so that a case removed or renamed, alone or with its
+  # skill, shows no stale row.
+  : >"$tmp/kept.tsv"
+  while read -r s; do
+    [[ "$s" =~ $slug_re ]] || continue
+    g show "$head_oid:evals/$s.md" >"$tmp/case.md" 2>/dev/null || continue
+    split_test "$tmp/case.md" "$tmp/kept-split/$s" persistent | awk -F'\t' -v s="$s" '$1 != "error" { print s "\t" $1 }' >>"$tmp/kept.tsv"
+  done < <(g ls-tree --name-only "$head_oid" evals/ | sed -n 's|^evals/\(.*\)\.md$|\1|p')
+  jq -Rn 'reduce (inputs | split("\t")) as [$s, $c] ({}; .[$s] += [$c])' "$tmp/kept.tsv" >"$tmp/kept.json"
   # A case gets a row when it has a new line. Its result and base run are its latest of all the branch adds.
   jq -nRr --slurpfile old "$tmp/before.json" --slurpfile titles "$tmp/titles.json" --slurpfile kept "$tmp/kept.json" \
     --slurpfile new "$tmp/new.json" --arg head "$head_oid" '
@@ -531,7 +540,7 @@ if [[ "$cmd" == comment ]]; then
     def need: (2 * .runs + 2) / 3 | floor;
     def pr: "\(.passes)/\(.runs)";
     $old[0] as $old | $titles[0] as $titles | $kept[0] as $kept | ($new[0] | map(key) | unique) as $fresh
-    | '"$lines"' | map(select(if .kind == "change" then $titles[.skill][.case].effort == .effort else (.skill as $s | $kept | index($s)) end))
+    | '"$lines"' | map(select(if .kind == "change" then $titles[.skill][.case].effort == .effort else (.case as $c | $kept[.skill] // [] | index($c)) end))
     | map(select(key as $k | $fresh | index($k))) | group_by(key) | map(
         sort_by(.date) as $runs
         | ($runs | map(select(.ref != "base")) | last) as $h
