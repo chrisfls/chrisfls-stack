@@ -14,7 +14,7 @@ Issue #83. Building an add-on by hand takes a dozen steps from `docs/Building-on
 
 ## Impact
 
-- Capability `add-ons`: two new requirements. See the delta.
+- Capability `layer-plugins`: two new requirements. See the delta.
 - One new command skill. It is hidden, so the context cost does not change.
 - Add-ons built by hand keep working. Nothing changes for them unless they run the script.
 - No new dependency: the script needs Bash and Git.

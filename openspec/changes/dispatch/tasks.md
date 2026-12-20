@@ -1,0 +1,12 @@
+- [x] 1.1 Add `skills/dispatch/SKILL.md`, a command skill, and its row in the `README.md` catalog
+- [x] 1.2 Add "Archive this thread" to the operations of `skills/harnesses/SKILL.md`, and an entry for it in every file under `skills/harnesses/references/`
+- [x] 1.3 Say how to match a thread to a pull request or an issue in the T3 Code and Amp entries, and to queue a message in T3 Code
+- [x] 1.4 Make `orchestrate` run `dispatch` with `--keep` before it starts a child for an issue, a pull request or a subject
+- [x] 1.5 Change tests: `evals/dispatch/<timestamp>.md` for the send and the archive, `evals/dispatch/<timestamp>.md` for `--keep`, and `evals/orchestrate/<timestamp>.md` for the call from `orchestrate`
+- [x] 1.6 Ask the user whether to send to the closest thread or a new one when several threads match and none is clearly the one, and start a new thread when picked
+- [x] 1.7 Give the Claude Code entry a fallback for a session that is not running
+- [x] 1.8 Change tests: `evals/dispatch/20261220T202301Z.md` for the question in Codex, `evals/dispatch/20261220T202302Z.md` for the Claude Code fallback, and `evals/dispatch/20261220T202303Z.md` for a clear match in Paseo
+- [x] 1.9 Let `dispatch` take a thread's link or ID as its target, and send to that thread without a search
+- [x] 1.10 Make `orchestrate` send every message to another thread with `dispatch` and `--keep`
+- [x] 1.11 Move the steps that message a child from "Lead child threads" to "Hand work to another thread" in every harness file
+- [x] 1.12 Change tests: `evals/orchestrate/20261220T2236Z.md` for an answer to a child, and `evals/dispatch/20261220T2236Z.md` for a thread target

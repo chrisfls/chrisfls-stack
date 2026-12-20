@@ -29,7 +29,8 @@ In any of the Claude Code harnesses, also read `references/claude-code-features.
 - Start a subagent with a model and thinking
 - Start an agent on a branch in a new worktree
 - Move this thread to a new worktree
-- Hand work to another thread
+- Hand work to another thread, a child included
+- Archive this thread, for [[skill:dispatch]]
 - Lead child threads, for [[skill:orchestrate]]
 - Find earlier sessions on a ticket or branch
 - Start a thread for a ticket

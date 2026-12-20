@@ -22,11 +22,17 @@ Paseo is a daemon on the user's machine that runs coding agents, which the user 
 ## Hand work to another thread
 
 - Find the agent with `list_agents`, and send it a self-contained brief with `send_agent_prompt`.
+- A subagent this agent started with the Agent tool: `SendMessage` to its ID, as in Claude Code.
+
+## Archive this thread
+
+- `archive_agent` with this agent's ID, `PASEO_AGENT_ID`.
+- ⚠️ Unverified: that an agent can archive itself while it runs.
 
 ## Lead child threads
 
 - Start a child with the Agent tool in the background, as in Claude Code, or with `create_agent` for another provider. Paseo tells this agent when a `create_agent` child finishes, so end the turn instead of polling.
-- Message a `create_agent` child with `send_agent_prompt`, and read its progress with `get_agent_activity`.
+- Read a `create_agent` child's progress with `get_agent_activity`.
 - Stop an Agent tool child with `TaskStop`. ⚠️ Unverified: how to stop a `create_agent` child.
 
 ## Find earlier sessions on a ticket or branch
