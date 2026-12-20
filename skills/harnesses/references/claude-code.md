@@ -17,6 +17,7 @@ Claude Code's terminal or desktop app, on its own.
 ## Hand work to another thread
 
 - Find the session with `ListAgents`, and send it a self-contained brief with `SendMessage`.
+- `ListAgents` lists only running sessions. For one that is not running, give the user `claude --resume <session ID>` and the brief to send there.
 
 ## Archive this thread
 

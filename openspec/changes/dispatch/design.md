@@ -4,11 +4,15 @@ T3 Code can settle a thread, which keeps it in the list marked as done, or archi
 
 ## When it stays open
 
-`dispatch` archives its thread only after a send succeeded. When no thread or several threads match, or the send fails, the thread stays open, so that the user sees why and can answer there.
+`dispatch` archives its thread only once the command has reached a thread. While it waits for the user, such as to pick between threads or to start a session the harness cannot start, and when the send fails, the thread stays open, so that the user sees why and can answer there.
+
+## Ask only when it is unclear
+
+A thread linked to the issue or pull request, or on its branch, is clearly the one, and `dispatch` sends to it without asking. Only when several threads match about as well does it ask, and then it offers the two choices the user most likely wants: the closest thread, or a new one. The other matches stay listed, so that the user can still pick one of them.
 
 ## `--keep`
 
-A caller with more work in its thread, such as `orchestrate`, passes `--keep`. The user can pass it too. Under `--keep`, `dispatch` does not offer to start a thread when none matches, because the caller decides what happens next: `orchestrate` starts a child.
+A caller with more work in its thread, such as `orchestrate`, passes `--keep`. The user can pass it too. Under `--keep`, `dispatch` does not start a thread itself, when none matches or the user picks a new one, because the caller decides what happens next: `orchestrate` starts a child.
 
 ## Queue, not steer
 
