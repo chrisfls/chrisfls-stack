@@ -13,7 +13,7 @@
 #   metadata:
 #     index: <index skill name>
 #     index-trigger: when <a shorter trigger, for the index's description>   (optional)
-# An index that no skill joins yet, such as a new add-on's, is left unwritten. Once written, an index
+# An index that no skill joins yet, such as a new layer plugin's, is left unwritten. Once written, an index
 # that no skill joins fails.
 # An index skill's description may be at most 1024 characters, the Agent Skills limit. Past it,
 # this script fails: give the longest triggers a shorter index-trigger.

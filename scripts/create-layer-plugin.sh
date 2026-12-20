@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Create an add-on: a plugin, in a Git repository of its own, that builds on chrisfls-stack or on
-# another add-on of it, its base.
+# Create a layer plugin: a plugin, in a Git repository of its own, that builds on chrisfls-stack or on
+# another layer plugin, its base.
 #
 # In <folder>, a new folder or a Git repository with no commit and no file, it:
 #   - adds the base as a Git submodule at vendor/<base>, where <base> is the last part of the base's
@@ -13,19 +13,19 @@
 #   - writes .codex-plugin/plugin.json, .antigravity-plugin/plugin.json and the root hooks.json;
 #   - copies the harness adapter with install-adapter.sh, and links the repository skills of every
 #     layer below with link-repository-skills.sh, both from the chrisfls-stack under vendor/<base>;
-#   - writes templates/<index>/SKILL.md, the add-on's index skill, which skill-index.sh writes into
+#   - writes templates/<index>/SKILL.md, the layer plugin's index skill, which skill-index.sh writes into
 #     skills/ once a skill joins it;
 #   - writes AGENTS.md, which imports the base's, CLAUDE.md, which imports AGENTS.md, and the
 #     repository skill .agents/skills/commit-<name>, which commits and pushes a change from the
 #     innermost repository outward;
-#   - sets push.recurseSubmodules to on-demand in the add-on's Git configuration, and stages every
+#   - sets push.recurseSubmodules to on-demand in the layer plugin's Git configuration, and stages every
 #     file. It commits nothing.
-# The add-on's name is <folder>'s name, because Amp names a plugin after its folder. It is lowercase
+# The layer plugin's name is <folder>'s name, because Amp names a plugin after its folder. It is lowercase
 # letters, digits and dashes.
 #
-# Usage: create-add-on.sh [--index <name>] [--description <text>] <folder> <base Git URL>
-#   --index        the name of the add-on's index skill; by default the add-on's name
-#   --description  the add-on's description in its manifests
+# Usage: create-layer-plugin.sh [--index <name>] [--description <text>] <folder> <base Git URL>
+#   --index        the name of the layer plugin's index skill; by default the layer plugin's name
+#   --description  the layer plugin's description in its manifests
 # Exits 1 when it refuses, such as when <folder> holds a file, or the base is not a plugin.
 # Needs Bash and Git. Reads no environment variables.
 set -euo pipefail
@@ -33,8 +33,8 @@ set -euo pipefail
 usage() { sed -n 's/^# Usage: /Usage: /p' "${BASH_SOURCE[0]}" >&2; exit 1; }
 started=""
 fail() {
-  echo "create-add-on: $*" >&2
-  [[ -z "$started" ]] || echo "create-add-on: $folder now holds part of an add-on; delete it, or use a new folder, before trying again" >&2
+  echo "create-layer-plugin: $*" >&2
+  [[ -z "$started" ]] || echo "create-layer-plugin: $folder now holds part of a layer plugin; delete it, or use a new folder, before trying again" >&2
   exit 1
 }
 
@@ -210,7 +210,7 @@ cat >AGENTS.md <<EOF
 
 # Developing $name
 
-$name is an add-on of $plugin, which it vendors as a Git submodule at \`$lower\`. The guidelines imported above apply here too. Paths in them are relative to the repository they come from.
+$name is a layer plugin that builds on $plugin, which it vendors as a Git submodule at \`$lower\`. The guidelines imported above apply here too. Paths in them are relative to the repository they come from.
 
 Each layer is a Git repository of its own. A file under \`$lower/\` belongs to $plugin, or to a layer that $plugin vendors in turn. Every other file belongs to $name.
 
@@ -256,4 +256,4 @@ EOF
 git config push.recurseSubmodules on-demand
 git add -A
 
-echo "create-add-on: created $name on $plugin in $(pwd). Review the staged files, then commit and push them."
+echo "create-layer-plugin: created $name on $plugin in $(pwd). Review the staged files, then commit and push them."

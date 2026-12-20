@@ -1,4 +1,4 @@
-<!-- covers: scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-add-on.sh skills/create-add-on/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
+<!-- covers: scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
 # Building on chrisfls-stack
 
 A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-stack's skills, add its own, and override skills of chrisfls-stack.
@@ -36,7 +36,7 @@ team-stack/
 
 ## Create a layer plugin
 
-The `create-add-on` command makes a layer plugin in any harness. It runs `scripts/create-add-on.sh <folder> <base Git URL>`, which you can also run from a clone of chrisfls-stack. The base is chrisfls-stack, `https://github.com/chrisfls/chrisfls-stack.git`, or another layer plugin.
+The `create-layer-plugin` command makes a layer plugin in any harness. It runs `scripts/create-layer-plugin.sh <folder> <base Git URL>`, which you can also run from a clone of chrisfls-stack. The base is chrisfls-stack, `https://github.com/chrisfls/chrisfls-stack.git`, or another layer plugin.
 
 The script writes what the sections below describe, and stages it without committing:
 

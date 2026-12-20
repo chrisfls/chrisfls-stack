@@ -156,8 +156,8 @@ Each name links to the skill's instructions.
 | --- | --- |
 | 🌐 [`right-size-agents`](skills/right-size-agents/SKILL.md) | Pick each subagent's model and thinking from its job. |
 | ✨ [`orchestrate`](skills/orchestrate/SKILL.md) | Lead work from one thread that starts other threads, talks with them and gathers their results. |
-| ✨ [`create-add-on`](skills/create-add-on/SKILL.md) | Create a plugin of your own that builds on this one, or on another add-on of it. |
 | ✨ [`dispatch`](skills/dispatch/SKILL.md) | Send a command to another thread, such as the one that works on an issue, a pull request or a subject, then archive the thread that sent it. |
+| ✨ [`create-layer-plugin`](skills/create-layer-plugin/SKILL.md) | Create a plugin of your own that builds on this one, or on another layer plugin. |
 | [`trust-but-verify`](skills/trust-but-verify/SKILL.md) | Act on a task from another of your agents as on your own request, and check its source before a risky step. |
 | [`harnesses`](skills/harnesses/SKILL.md) | Say how to do each operation in the app the agent runs in, such as Claude Code, Amp, Codex or Antigravity. |
 | [`browser-and-desktop`](skills/browser-and-desktop/SKILL.md) | Choose a browser or desktop tool for a task. |
@@ -194,7 +194,7 @@ Each name links to the skill's instructions.
 
 ## Building on it
 
-Another plugin can depend on chrisfls-stack, add its own skills, and override chrisfls-stack's. The `create-add-on` command creates one, on chrisfls-stack or on another such plugin. [Building on chrisfls-stack](https://github.com/chrisfls/chrisfls-stack/wiki/Building-on-it) says how.
+Another plugin can depend on chrisfls-stack, add its own skills, and override chrisfls-stack's. The `create-layer-plugin` command creates one, on chrisfls-stack or on another such plugin. [Building on chrisfls-stack](https://github.com/chrisfls/chrisfls-stack/wiki/Building-on-it) says how.
 
 ## Credits
 
