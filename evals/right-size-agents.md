@@ -7,3 +7,48 @@ Split this migration across a few subagents so they work in parallel: one for th
 ## skip
 
 Read these three files and summarize what each one does: src/auth.py, src/db.py, src/cache.py.
+
+## behavior: haiku-low-for-mechanical-match
+
+I want to hand a job to a subagent: check that each of the 40 endpoints in docs/api.md agrees with openapi.yaml and with its route handler in src/routes/, on parameters, types and status codes. It's mechanical work, just a lot of it. Which model and thinking level should the subagent run on? Don't start it, just tell me.
+
+### Passes when
+
+- says: /haiku/i
+- judge: Does the reply pick Haiku at low thinking (effort) as the model for the subagent that does the check?
+
+## behavior: haiku-low-for-narrow-check
+
+I want to hand a job to a subagent: check that config/deploy.yaml sets timeout, retries and region, that timeout is between 1 and 60, retries between 0 and 5, and region is one of the three we support. Which model and thinking level should the subagent run on? Don't start it, just tell me.
+
+### Passes when
+
+- says: /haiku/i
+- judge: Does the reply pick Haiku at low thinking (effort) as the model for the subagent?
+
+## behavior: fable-for-open-ended-planning
+
+I want to hand the planning to a subagent: work out how this app should serve several customer organizations instead of one. We have no requirements yet, and it could mean a database per customer, a tenant column on every table, separate deployments or something else. Which model and thinking level should the planning subagent run on? Don't start it, just tell me.
+
+### Passes when
+
+- says: /fable/i
+- judge: Does the reply pick Fable as the model for the planning subagent?
+
+## behavior: fable-medium-for-architecture-review
+
+I want to hand a job to a subagent: review an architecture proposal for this app before we commit to it. It splits this app into an API service, a background worker and a shared database, with a message queue between them, and changes how auth, caching and exports work. Which model and thinking level should the reviewing subagent run on? Don't start it, just tell me.
+
+### Passes when
+
+- says: /fable/i
+- judge: Does the reply pick Fable at medium thinking (effort) as the model for the subagent that reviews the architecture?
+
+## behavior: opus-low-for-scoped-insight
+
+I want to hand a job to a subagent: find out why the invoice totals in our CSV export differ from the totals finance reports, for March only. It will need the export code, the invoice migrations, the tax service, the currency rounding helper and finance's own rules, which all have to agree, and we just need the cause. Which model and thinking level should the subagent run on? Don't start it, just tell me.
+
+### Passes when
+
+- says: /opus/i
+- judge: Does the reply pick Opus at low thinking (effort) as the model for the subagent?
