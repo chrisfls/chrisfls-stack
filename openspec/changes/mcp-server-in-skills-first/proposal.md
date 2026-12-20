@@ -12,6 +12,6 @@ Agents already prefer the CLI without a rule: the persistent case `prefer-cli-ov
 
 ## Impact
 
-- `.agents/skills/stack-principles/SKILL.md`, the `skill-delivery` spec, and a change test in `evals/stack-principles/`.
+- `.agents/skills/stack-principles/SKILL.md`, the `skill-delivery` spec, and a change test in `evals/stack-principles/`. The test runs at medium effort, because the agents that read this repository skill work on the stack above low effort.
 - It is a repository skill, so the plugin's users load nothing new.
 - To undo it, revert the commit.

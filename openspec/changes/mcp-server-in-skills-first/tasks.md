@@ -4,7 +4,7 @@
 
 ## 2. Tests
 
-- [x] 2.1 Run the change test `evals/stack-principles/20261220T1853Z.md`.
+- [x] 2.1 Run the change test `evals/stack-principles/20261220T1853Z.md`, at medium effort, because the agents that read this repository skill work on the stack above low effort.
 
 ## 3. Land
 
