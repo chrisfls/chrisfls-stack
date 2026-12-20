@@ -1,6 +1,6 @@
 ## Archive, not settle
 
-T3 Code can settle a thread, which keeps it in the list marked as done, or archive it, which hides it. Amp, Codex and Paseo can only archive. A thread started to pass one command on has nothing left to show once the command is sent: its one-line reply names the target thread, which is where the work goes on. So `dispatch` archives in every harness, and T3 Code behaves like the others.
+T3 Code can settle a thread, which moves it to a Settled shelf until it has new activity, or archive it, which hides it. Amp, Codex and Paseo can only archive. A dispatch is fire and forget: once the command is sent, its thread has nothing left to show, and its one-line reply names the target thread, which is where the work goes on. So the maintainer chose archive, in every harness, and T3 Code behaves like the others.
 
 ## When it stays open
 
