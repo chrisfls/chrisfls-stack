@@ -23,7 +23,7 @@ Read the file in this skill's `references/` folder that the change needs:
   - Each harness has its own file there, with an entry for every operation under the same headings. Add a new operation to every file, with a fallback where a harness lacks the feature, such as a local URL where there is no portal.
   - Mark an entry that no source or test confirmed with ⚠️.
   - Give Amp separate entries for an orb and a runner when the step differs, because an orb's checkout belongs to its thread alone, and a runner's checkouts are shared.
-  - An add-on may name a harness in a sub-bullet for its own facts that differ by harness, such as which MCP server reaches a service.
+  - A layer plugin may name a harness in a sub-bullet for its own facts that differ by harness, such as which MCP server reaches a service.
 - Only `name` and `description` are required in a `SKILL.md`. Claude Code-only frontmatter, such as `model`, `context: fork` or `paths`, is allowed only when the skill still behaves correctly in the other harnesses, which ignore it.
 - Do not depend on Claude Code's syntax that runs a command as a skill loads, an exclamation mark before a command in backquotes. Tell the agent to run the script instead. Never write that syntax in a skill, not even as an example: Claude Code tries to run it, and the skill fails to load when the command is not allowed.
 - A skill that hands work to a subagent gives it everything it needs in the prompt, including the path of any worker instructions. Never put main-agent-only behavior in a file that subagents also load, because they would follow it too.

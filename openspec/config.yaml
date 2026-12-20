@@ -3,5 +3,5 @@ schema: spec-driven
 context: |
   A plugin of skills for coding agents in Claude Code, Amp, Codex and Antigravity. Skills are Markdown with YAML
   frontmatter, and scripts are Bash that run without npm install. Specs describe what the plugin
-  provides to its users and to add-ons that vendor it. The repository skill propose-changes, in
+  provides to its users and to layer plugins that vendor it. The repository skill propose-changes, in
   .agents/skills/, says how changes are proposed here.

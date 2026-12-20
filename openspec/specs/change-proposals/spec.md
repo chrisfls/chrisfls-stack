@@ -34,13 +34,13 @@ Specs and changes SHALL be writable and readable without OpenSpec's CLI, from Cl
 
 ### Requirement: One change per repository
 
-A change that also needs an add-on that vendors this plugin SHALL have one change folder in each repository, with the same name. The add-on's proposal links this repository's change and pull request, and this repository never names the add-on.
+A change that also needs a layer plugin that vendors this plugin SHALL have one change folder in each repository, with the same name. The layer plugin's proposal links this repository's change and pull request, and this repository never names the layer plugin.
 
-#### Scenario: A change spans this plugin and an add-on
+#### Scenario: A change spans this plugin and a layer plugin
 
 - WHEN the change is proposed
 - THEN this repository's change is proposed first
-- AND the add-on's proposal links it
+- AND the layer plugin's proposal links it
 
 ### Requirement: Archive after merge
 

@@ -33,8 +33,8 @@ Each fact lives in one place, and everything else points at it, because a copy d
 
 ## Which plugin
 
-- Put a change generic to any project or person in this plugin. Put one specific to an employer, client, product or person in an add-on that builds on it, as `AGENTS.md` says.
-- An add-on names the skill or file of this plugin that holds a fact, instead of copying it. It changes a skill of this plugin only through an override, as the `override-skills` repository skill says.
+- Put a change generic to any project or person in this plugin. Put one specific to an employer, client, product or person in a layer plugin that builds on it, as `AGENTS.md` says.
+- A layer plugin names the skill or file of this plugin that holds a fact, instead of copying it. It changes a skill of this plugin only through an override, as the `override-skills` repository skill says.
 
 ## What stays in AGENTS.md
 
