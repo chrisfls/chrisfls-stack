@@ -4,9 +4,9 @@ When `ship-task` splits a large change into stacked branches, it only says to pl
 
 ## What changes
 
-- `ship-task`, step 2: when planning several code branches, keep each one undoable by a revert, and put whatever a revert cannot undo alone in the last branch, so that careful review goes there. The plan the user approves names that branch.
+- `ship-task`, step 2: when planning several code branches, give whatever a revert cannot undo a branch of its own, so that careful review goes there, and aim to put it among the last branches. Put it earlier when that is the better design, such as before the branches that rely on it: the goal never overrides the code's order. The plan the user approves names that branch.
 
 ## Impact
 
 - One bullet in `skills/ship-task/SKILL.md`, which loads only when shipping a ticket or a change. No index or description changes.
-- The idea comes from one large feature that landed as a stack ending in its one-way change. Its benefit is asserted, not measured.
+- The idea comes from one large feature that landed as a stack ending in its one-way change.

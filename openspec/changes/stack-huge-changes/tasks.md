@@ -1,3 +1,4 @@
 - [x] 1.1 Add the ordering bullet to step 2 of `skills/ship-task/SKILL.md`.
 - [x] 1.2 Write the change test `evals/ship-task/20261220T0342Z.md`, `kind: feature`.
 - [x] 1.3 Run it 6 times on the default model, invoking `ship-task` by its command, and post the results as a pull request comment.
+- [x] 1.4 Write and run the change test `evals/ship-task/20261220T1843Z.md`, `kind: feature`: a deletion that later branches rely on comes before them.
