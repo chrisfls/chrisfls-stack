@@ -13,6 +13,8 @@
 #   metadata:
 #     index: <index skill name>
 #     index-trigger: when <a shorter trigger, for the index's description>   (optional)
+# An index that no skill joins yet, such as a new add-on's, is left unwritten. Once written, an index
+# that no skill joins fails.
 # An index skill's description may be at most 1024 characters, the Agent Skills limit. Past it,
 # this script fails: give the longest triggers a shorter index-trigger.
 # Every skill lives in skills/<name>, which check-placement.sh checks.
@@ -103,6 +105,7 @@ for template in "$root"/templates/*/SKILL.md; do
     triggers+=("${trigger%.}")
   done < <(members "$name")
   if [[ -z "$index" ]]; then
+    [[ -e "$target" ]] || continue
     echo "skill-index: no skill joins $name" >&2
     exit 2
   fi
