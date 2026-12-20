@@ -18,6 +18,10 @@ Google Antigravity, with the plugin installed from `.antigravity-plugin/plugin.j
 
 - `send_message` to the other agent, with a self-contained brief. ⚠️
 
+## Archive this thread
+
+- ⚠️ Unverified: a way to archive a conversation. End the turn instead.
+
 ## Lead child threads
 
 - Start each child with `invoke_subagent`, or ask the user to start a swarm with `/swarm`, and brief each child to end its run with its question or blocker. ⚠️

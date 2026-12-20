@@ -1,0 +1,27 @@
+---
+name: dispatch
+description: Use when the user asks to send a command to another thread, such as the one that works on an issue, a pull request or a subject.
+disable-model-invocation: true
+---
+
+# Dispatch
+
+Run a command in another thread: one the request names, or the one that already works on an issue, a pull request or a subject, where its context is. Then archive this thread, which only passed the command on.
+
+The request names the target, such as `#95`, a pull request's link, a few words of a subject, or a thread's link or ID, and the command. With `--keep`, this thread stays as it is after the send. [[skill:orchestrate]] passes `--keep` for every message it sends, because its thread has more work.
+
+1. Find the threads that could match, as "Find earlier sessions on a ticket or branch" in [[skill:harnesses]] says.
+   - When the target is a thread's link or ID, such as a child or subagent of this thread, skip the search and send to that thread, as step 5 says.
+   - For an issue or a pull request, match its number and repository against each thread's linked issues and pull requests, branch, title and messages. A thread linked to it, or on its branch, matches better than one that only mentions it.
+   - For a subject, match thread titles first, then recent messages.
+   - Leave out this thread, archived threads and subagents.
+2. When one thread matches better than the others, send to it without asking.
+3. When several threads match and none is clearly the one, send nothing yet. Ask the user whether to send the command to the closest of them or to a new thread.
+   - Give the closest one's link, title, last activity and why it is closest. List the others the same way, so that the user can pick one of them instead.
+4. When no thread matches, send nothing, and say so. Without `--keep`, offer to start a thread for it.
+5. Send the command to the thread found or picked, as the entry "Hand work to another thread" in your harness's file of [[skill:harnesses]] says, with what [[skill:trust-but-verify]] says a sent task carries.
+   - When the user picks a new thread, start it with the command as its brief, as "Start a thread for a ticket" says. With `--keep`, leave that to the caller.
+   - Send the command as written. Add only what it needs to stand on its own in that thread, such as which pull request "rebase it" means.
+   - Where the harness lets you choose, queue it after the thread's running turn. Steer or interrupt that turn only when the user asks.
+6. Reply in one line, with the target thread's link.
+7. Unless the request passes `--keep`, archive this thread as "Archive this thread" in [[skill:harnesses]] says, as the last step of the turn. Leave it open until the command has reached a thread, such as while the user answers or starts a thread the harness cannot start, and when the send failed.
