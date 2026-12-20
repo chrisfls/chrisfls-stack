@@ -33,3 +33,19 @@
 - GIVEN a written `skills/<index>/SKILL.md`, and no skill that joins its template
 - WHEN `skill-index.sh` runs
 - THEN it exits 2
+
+### Requirement: A pinned submodule passes the sync check
+
+`scripts/check-sync.sh` SHALL pass a submodule on a detached HEAD when origin holds that commit. It SHALL report a detached HEAD that origin does not hold, and a detached root.
+
+#### Scenario: A base pins its own submodule behind the branch
+
+- GIVEN an add-on whose base records its chrisfls-stack submodule at a commit behind that submodule's default branch
+- WHEN `check-sync.sh` runs in the add-on after the script, a commit and a push
+- THEN it passes
+
+#### Scenario: A commit is made on a detached submodule
+
+- GIVEN a submodule on a detached HEAD that origin does not hold
+- WHEN `check-sync.sh` runs
+- THEN it reports the detached HEAD, and each parent reports the unrecorded commit

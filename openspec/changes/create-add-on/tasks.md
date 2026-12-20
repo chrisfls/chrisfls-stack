@@ -8,6 +8,7 @@ The test of this change: `evals/create-add-on/20261220T0311Z.md`, which checks t
 - [x] 1.2 Let `scripts/skill-index.sh` leave a new, empty index unwritten
 - [x] 1.3 In a sandbox, create an add-on on chrisfls-stack, and a second one on the first, with local bare repositories as remotes
 - [x] 1.4 Check both with `claude plugin validate .` and `check-sync.sh`
+- [x] 1.5 Create an add-on on two bases that pin chrisfls-stack behind its default branch, and let `check-sync.sh` pass a submodule detached on a commit that origin holds
 
 ## 2. Harnesses
 

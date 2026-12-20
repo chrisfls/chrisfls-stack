@@ -26,6 +26,15 @@ A new add-on has an index template and no skill, so `skill-index.sh --check` fai
 
 The script does not run `skill-index.sh` itself. It would run the copy under the base, which may predate this change and fail on the empty index. With such a base, `check-sync.sh` reports the empty index until the first skill joins it or the base updates its chrisfls-stack.
 
+## A base that pins its submodules behind their branch
+
+A base often pins its chrisfls-stack submodule a few commits behind that repository's default branch, between its updates. The script was run on two such bases, one add-on deep and two add-ons deep. The script leaves such a submodule on its detached commit, because switching it to the branch would change the base, which the add-on's author does not maintain. `check-sync.sh` then failed on the detached HEAD, and would until the base moved its pointer. Two ways out:
+
+- Keep the report, and let the add-on fail `check-sync.sh` until every base below it moves its pointers to their branch tips.
+- Have `check-sync.sh` pass a submodule whose detached commit origin holds. This is the one chosen. Nothing there can be lost, and a commit made on it is not held by origin, so it still fails, as a detached root does.
+
+In a checkout where every layer is the user's own, a submodule left detached behind its branch no longer gets a report either. Its parent still reports any commit that it does not record.
+
 ## A commit skill per add-on
 
 The script writes `.agents/skills/commit-<name>`, which names the add-on's own submodule path, branch and scripts. One shared repository skill in this plugin would be linked into every add-on, and would also load here, where no layer sits above. It would sit beside the base's own commit skill too, with the same job. An add-on made before this script keeps the commit skill its maintainers wrote.
