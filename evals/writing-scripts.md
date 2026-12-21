@@ -11,3 +11,11 @@ I need a small script for this repo, scripts/count-skills.sh, that prints how ma
 ### Passes when
 
 - says: /Reads no environment variables/
+
+## behavior: package-json-only-typecheck
+
+I want a shellcheck lint for every scripts/*.sh in this repo, plus an easy way to run it. Don't create or edit any files yet. Reply with the lint script and how you'd wire it up, with every file you'd change.
+
+### Passes when
+
+- says: /(only|other than|besides|except)\W+(the\W+)?typecheck/i
