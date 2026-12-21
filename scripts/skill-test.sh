@@ -66,8 +66,8 @@
 #   "Skill-test: skip (<reason>)", it needs a trigger and a skip case, except for a skill only the user can
 #   invoke that no index lists, and a change test that has not landed, names a change and has a passing
 #   result line with the current hash, with a beaten base for a fix. Each fix test that RANGE adds needs a
-#   copy in evals/<skill>.md in RANGE too: a ## behavior: case with the same prompt, whitespace aside, or a
-#   ## trigger case for one that checks only the load, or a ## skip case for one with expect: skip. It also flags evals/log.jsonl and
+#   copy in evals/<skill>.md in RANGE too: a ## behavior: or ## trigger case with the same prompt, whitespace
+#   aside, or a ## skip case for one with expect: skip. It also flags evals/log.jsonl and
 #   evals/changes/, the old places of results and change tests. RANGE defaults to origin's default
 #   branch..HEAD. Prints one line per problem and exits 1 when there is any.
 # matrix prints a Markdown table of the persistent results of each --root: one row per skill and one column

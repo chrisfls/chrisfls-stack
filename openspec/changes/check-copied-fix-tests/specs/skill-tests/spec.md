@@ -2,7 +2,7 @@
 
 ### Requirement: The check needs a fix test's copy
 
-`scripts/skill-test.sh check` SHALL report each change test of kind fix that its range adds when the same range leaves `evals/<skill>.md` without a copy of it. A copy SHALL be a case with the same prompt, whitespace aside: a `## behavior:` case, a `## trigger` case for a test that checks only that the skill loads, or a `## skip` case for a test with `expect: skip`. The check SHALL NOT report a fix test that landed before its range.
+`scripts/skill-test.sh check` SHALL report each change test of kind fix that its range adds when the same range leaves `evals/<skill>.md` without a copy of it. A copy SHALL be a case with the same prompt, whitespace aside: a `## behavior:` or `## trigger` case, or a `## skip` case for a test with `expect: skip`. The check SHALL NOT report a fix test that landed before its range.
 
 #### Scenario: A fix with its copy
 

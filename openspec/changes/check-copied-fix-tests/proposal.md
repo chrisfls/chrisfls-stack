@@ -6,7 +6,7 @@ Since #66, the pull request or commit that lands a fix copies its change test in
 
 ## What changes
 
-- `scripts/skill-test.sh check` reports each fix test that its range adds without a copy in `evals/<skill>.md` in the same range. A copy is a case with the same prompt, whitespace aside: a `## behavior:` case, a `## trigger` case for a test that checks only that the skill loads, or a `## skip` case for a test with `expect: skip`. `check-sync.sh` runs `check`, so a branch that skips the copy fails it.
+- `scripts/skill-test.sh check` reports each fix test that its range adds without a copy in `evals/<skill>.md` in the same range. A copy is a case with the same prompt, whitespace aside: a `## behavior:` or `## trigger` case, or a `## skip` case for a test with `expect: skip`. `check-sync.sh` runs `check` on the commits not yet pushed, so it fails while a fix test sits in them without its copy.
 - A new `evals/brainstorm.md` holds #92's fix test as `## behavior: three-or-more-approaches`.
 
 ## Impact
