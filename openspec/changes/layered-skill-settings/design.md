@@ -79,9 +79,11 @@ Each configurable skill carries the same few lines that say how to read its sett
 The maintainer decided these after reading the first draft, which read as if a layer and the user's file were both needed.
 
 - Every source is optional, and the sources combine: a skill gets its settings from its defaults alone, from any layers, from the user's file, or from any mix of them, and a file that doesn't exist sets nothing. A user with no layer plugin and no file of their own still gets a working skill, which asks only for a setting with no default.
-- A value that belongs to one person goes in that person's file, never in a layer plugin. Everyone who installs a layer plugin can read it, so it ships only what its users share.
+- A value that belongs to one person goes in that person's own configuration: their file, or a layer plugin that only they install. Everyone who installs a layer plugin can read it, so one that others install ships only what all its users share.
 - Chosen: a value too private to ship in any plugin, such as one kept in a password manager or a shared drive, is copied into the user's file once and read from there. That source is no layer, so the copy hides no layer's later change.
 - Lost: fetching such a value from its source on each use. Every run would need the source reachable and signed in, which an unattended run can't count on, and each fetch costs time.
+
+The second draft put one person's values only in their file. After reading it, the maintainer decided that a layer plugin that only one person installs is that person's configuration, as their file is, and whether they share it is up to them.
 
 ## Draft text
 
@@ -121,7 +123,7 @@ Copy these into the configurable skill, before its first step, with its plugin a
 
 It holds only what the user chose. Never copy a default or a layer's value into it, because the user's file wins over every layer, and a copy hides the layer's later changes.
 
-A value that belongs to one person goes in that person's file, not in a layer plugin, so that a layer plugin ships only what its users share.
+A value that belongs to one person goes in that person's own configuration: their file, or a layer plugin that only they install. Whether they share it is their choice. A layer plugin that others install ships only what all its users share.
 
 A value too private to ship in any plugin, such as one kept in a password manager or a shared drive, is copied into the user's file once and read from there, not fetched from its source on each use. That source is no layer, so the copy hides nothing.
 ```
