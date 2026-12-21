@@ -29,6 +29,16 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 - Codex runs the Claude Code hook from `hooks/hooks.json`, and sets `CLAUDE_PLUGIN_ROOT` for it, so it gets the Claude Code text. It runs a plugin hook only after the user trusts it in `/hooks`.
 - Antigravity reads hooks only from the root `hooks.json`, which runs the script from the plugin root with the `antigravity` argument. That mode wraps the same text in the JSON that Antigravity reads from a SessionStart hook's output.
 
+## Reminders after a write
+
+`scripts/remind-provisional-names.sh` reminds the agent to end a design document it wrote with a list of provisional names. It prints nothing for any other file, so it costs no context until it fires.
+
+- Claude Code: a PostToolUse hook in `hooks/hooks.json`, after Write, Edit and MultiEdit, adds the reminder as `additionalContext`.
+- Codex runs the same hook. The script also reads the paths of an `apply_patch`, but no run has confirmed that the hook's matcher catches that tool. ⚠️
+- Amp: the adapter checks the files that a turn changed when the turn ends, and sends the reminder once as a follow-up message, because Amp documents no way to add context to a tool's result.
+- Antigravity: none, because no source confirmed its tool names, or that it runs a PostToolUse hook. The rule in the skill covers it alone.
+- Layer plugins: `scripts/install-adapter.sh` copies the hook and the adapter but not the script, so each runs the script only when its plugin has it. Copying the script too would remind the agent once for each installed plugin.
+
 ## Repository files
 
 - Keep repository rules in `AGENTS.md`, which Amp reads. Claude Code reads `CLAUDE.md` instead, so keep `CLAUDE.md` as the single line `@AGENTS.md`.

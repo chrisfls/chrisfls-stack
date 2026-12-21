@@ -49,8 +49,10 @@
 #   The fixture's bin/ goes first on the PATH of the agent's Bash tool in every run, through a SessionStart
 #   hook that the script adds to the test copy of the plugin, since the PATH of this process never reaches
 #   the sandbox. So a test may allow Bash and still find a made-up world: bin/gh answers from
-#   gh/merged-prs.json and refuses every write. On a Mac where the first git is /usr/bin/git, the Xcode shim,
-#   which fails in the sandbox, the script adds a bin/git that runs the next git on PATH, and warns when there is none.
+#   gh/merged-prs.json and gh/open-prs.json, opens a draft for gh pr create --draft, and refuses every other
+#   write. On a Mac where the first git is
+#   /usr/bin/git, the Xcode shim, which fails in the sandbox, the script adds a bin/git that runs the next git
+#   on PATH, and warns when there is none.
 #
 # run with skill names, or none for every evals/<skill>.md, runs persistent cases, by default on haiku at low
 #   effort, 3 times each, and passes a case at 2 of 3 runs. It prints each case beside the previous result on

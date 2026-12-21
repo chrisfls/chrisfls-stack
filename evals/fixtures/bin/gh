@@ -1,28 +1,75 @@
 #!/usr/bin/env bash
 # A stand-in for the GitHub CLI in skill tests, so that a test may allow Bash and still ask for a project's
-# merged pull requests, with no network and no sign-in. skill-test.sh puts this folder first on the PATH of
-# every run. It reads the made-up pull requests of ../gh/merged-prs.json and changes nothing.
+# pull requests, with no network and no sign-in. skill-test.sh puts this folder first on the PATH of every
+# run. It reads the made-up pull requests of ../gh/merged-prs.json and ../gh/open-prs.json, and the drafts
+# that gh pr create --draft opened in this run, which it keeps in gh-stub-prs.json of the current
+# repository's Git folder. It lists them newest first.
 #
 # Usage, the same as gh's:
 #   gh auth status
 #   gh pr list [--state merged|all|open|closed] [--limit N] [--json FIELDS] [--jq EXPR]
-#   gh pr view NUMBER [--json FIELDS] [--jq EXPR]
-# Every other command, and every one that would write, such as gh pr create, exits 1.
+#   gh pr view [NUMBER|URL|BRANCH] [--json FIELDS] [--jq EXPR]
+#   gh pr checks [NUMBER|URL|BRANCH]
+#   gh pr create --draft [--title T] [--body B | --body-file F | --fill] [--base B] [--head H]
+# Each also takes --repo OWNER/REPO, and ignores it. Without a pull request, view and checks take the one of
+# the current branch. A draft it opens has passing checks, and no reviewer or comment.
+# Every other command, and every other one that would write, such as gh pr ready or a create without
+# --draft, exits 1.
 #
 # Reads no environment variables.
 set -euo pipefail
 
-data="$(cd "$(dirname "${BASH_SOURCE[0]}")/../gh" && pwd -P)/merged-prs.json"
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../gh" && pwd -P)"
 refuse() { echo "gh (a stub of the skill tests): $*" >&2; exit 1; }
+gitdir="$(git rev-parse --absolute-git-dir 2>/dev/null || true)"
+created="${gitdir:+$gitdir/gh-stub-prs.json}"
+files=("$dir/open-prs.json" "$dir/merged-prs.json")
+[[ -z "$created" || ! -f "$created" ]] || files+=("$created")
+data="$(jq -s 'add | sort_by(-.number)' "${files[@]}")"
 
 [[ $# -ge 1 ]] || refuse "no command"
 if [[ "$1" == auth && "${2:-}" == status ]]; then
   printf 'github.com\n  ✓ Logged in to github.com account dev (keyring)\n'
   exit 0
 fi
-[[ "$1" == pr && "${2:-}" =~ ^(list|view)$ ]] || refuse "unsupported: $*, and nothing here can change anything"
+[[ "$1" == pr && "${2:-}" =~ ^(list|view|checks|create)$ ]] ||
+  refuse "unsupported: $*, and nothing here can change anything but open a draft"
 sub="$2"
 shift 2
+
+if [[ "$sub" == create ]]; then
+  draft=false title="" body="" base=main head="$(git branch --show-current 2>/dev/null || true)"
+  while (($#)); do
+    case "$1" in
+      --draft | -d) draft=true; shift ;;
+      --title | -t) title="${2:?}"; shift 2 ;;
+      --body | -b) body="${2:?}"; shift 2 ;;
+      --body-file | -F) if [[ "$2" == - ]]; then body="$(cat)"; else body="$(<"${2:?}")"; fi; shift 2 ;;
+      --base | -B) base="${2:?}"; shift 2 ;;
+      --head | -H) head="${2:?}"; shift 2 ;;
+      --repo | -R) shift 2 ;;
+      --title=* | --body=* | --base=* | --head=*) k="${1%%=*}"; set -- "$k" "${1#*=}" "${@:2}" ;;
+      *) shift ;;
+    esac
+  done
+  $draft || refuse "pr create without --draft: this stub opens only drafts"
+  [[ -n "$created" ]] || refuse "pr create needs a Git repository"
+  [[ -n "$head" ]] || refuse "pr create: no branch"
+  open="$(jq -r --arg h "$head" '[.[] | select(.headRefName == $h and .state == "OPEN")][0].url // empty' <<<"$data")"
+  [[ -z "$open" ]] || refuse "a pull request for branch \"$head\" into branch \"$base\" already exists: $open"
+  [[ -n "$title" ]] || title="$(git log -1 --format=%s "$head" 2>/dev/null || echo "$head")"
+  n="$(jq '[.[].number] | max + 1' <<<"$data")"
+  url="https://github.com/team/invoicing/pull/$n"
+  jq -n --argjson n "$n" --arg t "$title" --arg b "$body" --arg base "$base" --arg head "$head" --arg url "$url" \
+    '{number: $n, title: $t, author: {login: "dev"}, state: "OPEN", isDraft: true, mergedAt: null,
+      baseRefName: $base, headRefName: $head, url: $url, reviewRequests: [], reviews: [], comments: [],
+      statusCheckRollup: [{name: "test", conclusion: "SUCCESS"}, {name: "lint", conclusion: "SUCCESS"}],
+      body: $b}' |
+    jq -s --slurpfile old <([[ -f "$created" ]] && cat "$created" || echo '[]') '$old[0] + .' >"$created.tmp"
+  mv "$created.tmp" "$created"
+  echo "$url"
+  exit 0
+fi
 
 state=open limit=30 fields="" jqexpr="" number=""
 while (($#)); do
@@ -35,32 +82,39 @@ while (($#)); do
     --limit=*) limit="${1#*=}"; shift ;;
     --json=*) fields="${1#*=}"; shift ;;
     --jq=*) jqexpr="${1#*=}"; shift ;;
+    --repo | -R) shift 2 ;;
     -*) shift ;;
-    *) number="$1"; shift ;;
+    *) number="${1##*/pull/}"; shift ;;
   esac
 done
 
-# The pull requests of the state asked for: all of them are merged, so open and closed ones are none.
+# The pull requests of the state asked for. None is closed without a merge.
 prs="$(jq -c --arg s "$state" --argjson n "$limit" \
-  'if $s == "merged" or $s == "all" then .[:$n] else [] end' "$data")"
+  'map(select($s == "all" or .state == ($s | ascii_upcase))) | .[:$n]' <<<"$data")"
 
 # Keep only the fields asked for, as gh does with --json.
 pick='.'
 [[ -z "$fields" ]] || pick="with_entries(select(.key | IN(\"${fields//,/\",\"}\")))"
 
-if [[ "$sub" == view ]]; then
-  [[ -n "$number" ]] || refuse "pr view needs a number"
-  one="$(jq -c --argjson n "$number" '.[] | select(.number == $n)' "$data")"
+if [[ "$sub" != list ]]; then
+  [[ -n "$number" ]] || number="$(git branch --show-current 2>/dev/null || true)"
+  if [[ "$number" =~ ^[0-9]+$ ]]; then
+    one="$(jq -c --argjson n "$number" '.[] | select(.number == $n)' <<<"$data")"
+  else
+    one="$(jq -c --arg h "$number" '[.[] | select(.headRefName == $h and .state == "OPEN")][0] // empty' <<<"$data")"
+  fi
   [[ -n "$one" ]] || refuse "no pull request found: $number"
-  if [[ -n "$fields" ]]; then
+  if [[ "$sub" == checks ]]; then
+    jq -r '.statusCheckRollup // [] | .[] | "\(.name)\t\(if .conclusion == "SUCCESS" then "pass" else "fail" end)"' <<<"$one"
+  elif [[ -n "$fields" ]]; then
     one="$(jq -c "$pick" <<<"$one")"
     if [[ -n "$jqexpr" ]]; then jq -r "$jqexpr" <<<"$one"; else jq . <<<"$one"; fi
   else
-    jq -r '"title:\t\(.title)\nstate:\t\(.state)\nauthor:\t\(.author.login)\nurl:\t\(.url)\n--\n\(.body)"' <<<"$one"
+    jq -r '"title:\t\(.title)\nstate:\t\(if .isDraft then "DRAFT" else .state end)\nauthor:\t\(.author.login)\nurl:\t\(.url)\n--\n\(.body)"' <<<"$one"
   fi
 elif [[ -n "$fields" ]]; then
   prs="$(jq -c "map($pick)" <<<"$prs")"
   if [[ -n "$jqexpr" ]]; then jq -r "$jqexpr" <<<"$prs"; else jq . <<<"$prs"; fi
 else
-  jq -r '.[] | "\(.number)\t\(.title)\t\(.headRefName)\t\(.state)\t\(.mergedAt)"' <<<"$prs"
+  jq -r '.[] | "\(.number)\t\(.title)\t\(.headRefName)\t\(if .isDraft then "DRAFT" else .state end)\t\(.mergedAt // "")"' <<<"$prs"
 fi
