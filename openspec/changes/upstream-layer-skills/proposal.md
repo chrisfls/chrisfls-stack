@@ -1,4 +1,4 @@
-# Generalize skills
+# Upstream layer skills
 
 ## Why
 
@@ -10,7 +10,7 @@ A skill that is mostly data, such as a people directory, gains little from a spl
 
 ## What changes
 
-- A new repository skill, `generalize-skills`, gives the work as deliverables in order:
+- A new repository skill, `upstream-layer-skills`, gives the work as deliverables in order:
   - a list of candidate skills, each with a verdict, where the layer plugin's maintainer picks;
   - a list of the source skill's data terms, kept outside this repository and the layer plugin;
   - the general skill, written in new words, with its test;
@@ -22,5 +22,5 @@ A skill that is mostly data, such as a people directory, gains little from a spl
 ## Impact
 
 - Capability `layer-plugins`: three added requirements.
-- `.agents/skills/generalize-skills/SKILL.md`, its link in `.claude/skills/`, and one line of `AGENTS.md`.
+- `.agents/skills/upstream-layer-skills/SKILL.md`, its link in `.claude/skills/`, and one line of `AGENTS.md`.
 - Layer plugins get the skill through `link-repository-skills.sh`, after they update their submodule.

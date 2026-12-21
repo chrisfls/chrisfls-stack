@@ -4,7 +4,7 @@
 
 A layer plugin could write the procedure as its own repository skill. Each layer plugin would then write it again, and the copies would drift. Here, `link-repository-skills.sh` gives it to every layer plugin that vendors this plugin, a layer plugin on another one included, which is where the work starts.
 
-It is not a step of `stack-principles`, which is reference content that loads for every decision about what to add or where it goes. Generalizing is a procedure that few of those decisions need, with its own deliverables and checks, and a repository skill loads only when the work comes up.
+It is not a step of `stack-principles`, which is reference content that loads for every decision about what to add or where it goes. Upstreaming a skill is a procedure that few of those decisions need, with its own deliverables and checks, and a repository skill loads only when the work comes up.
 
 ## A term list and a grep for the leak check
 

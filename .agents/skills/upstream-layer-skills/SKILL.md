@@ -1,9 +1,9 @@
 ---
-name: generalize-skills
+name: upstream-layer-skills
 description: Use when publishing in this plugin a general version of a layer plugin's skill, or picking which of its skills to publish.
 ---
 
-# Generalize skills
+# Upstream layer skills
 
 A layer plugin's skill can hold a general method under data that only its readers may see, such as its repositories, hosts or people. This work writes the method into this plugin and leaves the data in the layer plugin. Work from the layer plugin's checkout, and commit as its commit skill says, this plugin's part first.
 

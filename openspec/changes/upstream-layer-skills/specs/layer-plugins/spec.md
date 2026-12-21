@@ -2,7 +2,7 @@
 
 ### Requirement: Candidates for a general version
 
-The `generalize-skills` repository skill SHALL make an agent that works on a layer plugin list the layer plugin's skills whose method would help any user of this plugin, each with a verdict of split, generator or keep. The agent MUST publish none of them here until the layer plugin's maintainer picks it.
+The `upstream-layer-skills` repository skill SHALL make an agent that works on a layer plugin list the layer plugin's skills whose method would help any user of this plugin, each with a verdict of split, generator or keep. The agent MUST publish none of them here until the layer plugin's maintainer picks it.
 
 #### Scenario: A skill that is mostly data
 

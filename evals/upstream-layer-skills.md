@@ -2,7 +2,7 @@
 fixture: none
 ---
 
-# generalize-skills
+# upstream-layer-skills
 
 ## trigger
 
