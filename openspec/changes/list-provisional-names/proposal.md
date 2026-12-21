@@ -8,7 +8,7 @@ An agent proposed a syntax for a new tool, and the user said the syntax looked p
 
 ## What changes
 
-- `naming-things` says that approving a design, syntax or plan does not settle the names in it.
+- `naming-things` says that when the user approves a design, syntax or plan the agent proposed, its names stay ones the agent picked, a syntax's keywords and tags included.
 - `naming-things` says that a document that brings in new names ends with one `## Provisional names` list, or "None" under that heading, in place of a comment on each name. One example line shows it, because a rule without an example did not stick in an earlier fix to this skill.
 - A new script, `scripts/remind-provisional-names.sh`, reminds the agent after it writes a design document that has no such section. A design document is `openspec/changes/<change>/design.md`, outside the archive, or a Markdown file in a `docs/` specs folder with "design" in its name.
   - Claude Code and Codex run it from a PostToolUse hook in `hooks/hooks.json`.

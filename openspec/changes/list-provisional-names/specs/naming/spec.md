@@ -2,13 +2,13 @@
 
 ### Requirement: Approval does not settle names
 
-The `naming-things` skill SHALL tell the agent that the user's approval of a design, syntax or plan does not settle the names in it, and that a name the agent picked stays provisional until the user chooses that name itself.
+The `naming-things` skill SHALL tell the agent that when the user approves a design, syntax or plan the agent proposed, the names in it stay ones the agent picked, a syntax's keywords and tags included, and that each stays provisional until the user chooses that name itself.
 
 #### Scenario: The user approves a syntax
 
 - GIVEN the user said a docstring tag the agent proposed looks perfect
 - WHEN the agent writes the design that uses the tag
-- THEN the design marks the tag's name as provisional
+- THEN the design lists the tag's name as provisional, with the names of the module and command the agent picked
 
 ### Requirement: A document lists its provisional names at its end
 

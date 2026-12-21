@@ -8,9 +8,9 @@
 
 ## 2. Skill
 
-- [ ] 2.1 In `skills/naming-things/SKILL.md`, say that approval does not settle names, and that a document ends with one list of its provisional names, with an example line.
+- [x] 2.1 In `skills/naming-things/SKILL.md`, say that approval does not settle names, and that a document ends with one list of its provisional names, with an example line.
 
 ## 3. Tests
 
-- [ ] 3.1 Write the fix test `evals/naming-things/20261221T1724Z.md`, and run it on Haiku at low effort against the merge base.
-- [ ] 3.2 Copy it into `evals/naming-things.md` as `## behavior: approved-syntax-names`, and run `scripts/skill-test.sh run naming-things`.
+- [x] 3.1 Write the fix test `evals/naming-things/20261221T1724Z.md`, and run it on Haiku at low effort against the merge base.
+- [x] 3.2 Copy it into `evals/naming-things.md` as `## behavior: approved-syntax-names`, and run `scripts/skill-test.sh run naming-things`.
