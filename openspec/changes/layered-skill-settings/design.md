@@ -74,6 +74,15 @@ Each configurable skill carries the same few lines that say how to read its sett
 - Chosen, by the maintainer: the copied lines. They fit in about 500 characters, and only the example uses them for now.
 - When a second skill adopts the convention, the reading steps move to a hidden shared skill that every configurable skill names, so they live in one place. Two copies are where the single-source rule starts to cost more than one more skill does.
 
+## Every source is optional
+
+The maintainer decided these after reading the first draft, which read as if a layer and the user's file were both needed.
+
+- Every source is optional, and the sources combine: a skill gets its settings from its defaults alone, from any layers, from the user's file, or from any mix of them, and a file that doesn't exist sets nothing. A user with no layer plugin and no file of their own still gets a working skill, which asks only for a setting with no default.
+- A value that belongs to one person goes in that person's file, never in a layer plugin. Everyone who installs a layer plugin can read it, so it ships only what its users share.
+- Chosen: a value too private to ship in any plugin, such as one kept in a password manager or a shared drive, is copied into the user's file once and read from there. That source is no layer, so the copy hides no layer's later change.
+- Lost: fetching such a value from its source on each use. Every run would need the source reachable and signed in, which an unattended run can't count on, and each fetch costs time.
+
 ## Draft text
 
 ### `override-skills`, a new section
@@ -84,14 +93,17 @@ Each configurable skill carries the same few lines that say how to read its sett
 When the settings of a skill differ by layer or by person, such as its sections or its voice, make them settings instead of overriding the whole skill. Before you set this up or explain it, read `references/layered-settings.md`, which has the format and the reading lines.
 
 - The skill lists each setting and its default in a `## Settings` section at the end of its body, and carries the reading lines of `references/layered-settings.md` before its first step.
-- A layer sets some of them with an override whose only difference names a settings file in the override's folder.
-- The user sets the rest in `${XDG_CONFIG_HOME:-~/.config}/<plugin>/<skill>.md`, which wins over every layer.
+- A layer may set some of them, with an override whose only difference names a settings file in the override's folder.
+- The user may set any of them in `${XDG_CONFIG_HOME:-~/.config}/<plugin>/<skill>.md`, which wins over every layer.
+- Every source is optional: with none, the defaults apply, and the skill asks only for a setting with no default.
 ```
 
 ### `override-skills/references/layered-settings.md`
 
 ```markdown
 # Layered settings
+
+Every source is optional, and the sources combine. A skill may get its settings from its defaults alone, from any layers, from the user's file, or from any mix of them. A file that doesn't exist sets nothing.
 
 Every settings file is a Markdown list, `- <Setting>: <value>`, with nested items for a list. A setting that a file leaves out keeps the value from below it.
 
@@ -108,6 +120,10 @@ Copy these into the configurable skill, before its first step, with its plugin a
 ## The user's file
 
 It holds only what the user chose. Never copy a default or a layer's value into it, because the user's file wins over every layer, and a copy hides the layer's later changes.
+
+A value that belongs to one person goes in that person's file, not in a layer plugin, so that a layer plugin ships only what its users share.
+
+A value too private to ship in any plugin, such as one kept in a password manager or a shared drive, is copied into the user's file once and read from there, not fetched from its source on each use. That source is no layer, so the copy hides nothing.
 ```
 
 ### `docs/Building-on-it.md`, a new section

@@ -13,7 +13,7 @@ A skill whose settings differ by layer or by person SHALL name each setting, wit
 
 ### Requirement: Layers set part of the settings
 
-A layer plugin SHALL set some of a skill's settings with an override whose difference names a settings file in the override's own folder. The skill SHALL read the defaults, then each named file from the lowest layer up, then the user's file. For each setting the last file that sets it SHALL win, and a list value SHALL replace the list below it.
+A layer plugin MAY set some of a skill's settings with an override whose difference names a settings file in the override's own folder. The skill SHALL read the defaults, then each named file from the lowest layer up, then the user's file. For each setting the last file that sets it SHALL win, and a list value SHALL replace the list below it.
 
 #### Scenario: Two layers and the defaults
 
@@ -22,9 +22,16 @@ A layer plugin SHALL set some of a skill's settings with an override whose diffe
 - WHEN the agent adds a changelog entry through the override
 - THEN it writes to `CHANGELOG.md` under `Features` or `Fixes`, and under no default section
 
+#### Scenario: No layer and no user's file
+
+- GIVEN `changelog-entry` with its defaults, no override that names a settings file, and no user's file
+- WHEN the agent adds a changelog entry
+- THEN it writes to `CHANGELOG.md` under `Added`, `Changed` or `Fixed`
+- AND it asks only for `Voice`, the one setting with no default
+
 ### Requirement: The user's settings file
 
-The user's settings SHALL live in `${XDG_CONFIG_HOME:-~/.config}/<plugin that owns the skill>/<skill>.md`, outside every plugin, and SHALL win over every layer. The file SHALL hold only the settings the user chose.
+The user's settings, when there are any, SHALL live in `${XDG_CONFIG_HOME:-~/.config}/<plugin that owns the skill>/<skill>.md`, outside every plugin, and SHALL win over every layer. The file SHALL hold only the settings the user chose.
 
 #### Scenario: The user sets a value that a layer also sets
 

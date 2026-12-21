@@ -1,5 +1,7 @@
 # Layered settings
 
+Every source is optional, and the sources combine. A skill may get its settings from its defaults alone, from any layers, from the user's file, or from any mix of them. A file that doesn't exist sets nothing.
+
 Every settings file is a Markdown list, `- <Setting>: <value>`, with nested items for a list. A setting that a file leaves out keeps the value from below it.
 
 ## The Settings section
@@ -15,3 +17,7 @@ Copy these into the configurable skill, before its first step, with its plugin a
 ## The user's file
 
 It holds only what the user chose. Never copy a default or a layer's value into it, because the user's file wins over every layer, and a copy hides the layer's later changes.
+
+A value that belongs to one person goes in that person's file, not in a layer plugin, so that a layer plugin ships only what its users share.
+
+A value too private to ship in any plugin, such as one kept in a password manager or a shared drive, is copied into the user's file once and read from there, not fetched from its source on each use. That source is no layer, so the copy hides nothing.

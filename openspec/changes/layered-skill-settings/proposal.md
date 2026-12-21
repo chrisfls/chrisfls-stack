@@ -10,8 +10,9 @@ Some skills hold a general method whose settings differ by company and by person
 A convention for settings that stack across layers. It is written down in the `override-skills` repository skill and in `docs/Building-on-it.md`, with a small made-up example skill. No installed skill or script changes; only the test script learns to load test-only skills.
 
 - A configurable skill names each of its settings, with its default, in a `## Settings` section of its body. A setting with no default says so, and the skill asks for it.
-- A layer plugin sets some of the settings with a short override. Its only difference names a settings file in the override's own folder.
-- The user sets the rest in a file of their own, `${XDG_CONFIG_HOME:-~/.config}/<plugin that owns the skill>/<skill>.md`, outside every plugin. It holds only what the user chose.
+- A layer plugin may set some of the settings with a short override. Its only difference names a settings file in the override's own folder.
+- The user may set any of them in a file of their own, `${XDG_CONFIG_HOME:-~/.config}/<plugin that owns the skill>/<skill>.md`, outside every plugin. It holds only what the user chose.
+- Every source is optional, and the sources combine. With no layer and no user's file, the defaults apply. A value that belongs to one person, or that is too private to ship, goes in the user's file, never in a layer plugin.
 - Every settings file is a Markdown list, `- <Setting>: <value>`, that the agent reads.
 - Before its first step, the skill reads the defaults, then each layer's file from the lowest layer up, then the user's file. For each setting the last file that sets it wins, and a list replaces the list before it.
 - When a setting with no default has no value, the skill asks the user and offers to save the answer in the user's file. In an unattended run it writes nothing, and stops with the list of missing settings. A user changes a setting by editing their file or by asking the skill to change it. There is no separate configuration skill.

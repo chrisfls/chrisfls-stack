@@ -172,7 +172,7 @@ Follow [[skill:know-your-audience]], with these differences.
 
 ## Set a skill's settings
 
-When the parts of a skill that differ by layer or by person are its settings, such as which sections it writes or its voice, a layer sets only those, and each user sets the rest. Nobody has to override the whole skill.
+When the parts of a skill that differ by layer or by person are its settings, such as which sections it writes or its voice, a layer may set some of them, and the user may set any of them. Every source is optional, and they combine: with no layer and no user's file the skill's defaults apply, and a file that doesn't exist sets nothing. Nobody has to override the whole skill.
 
 Take a `changelog-entry` skill of a made-up base plugin, `base-stack`, which adds an entry to a project's changelog. It lists each setting and its default in a `## Settings` section at the end of its body:
 
