@@ -55,8 +55,8 @@ The user's file holds only what the user chose, never a copy of the defaults or 
 
 Each configurable skill carries the same few lines that say how to read its settings. `override-skills` gives those lines word for word, so a skill author copies them.
 
-- Chosen: the copied lines. They fit in about 500 characters, and only the example uses them for now.
-- Alternative: a hidden skill that every configurable skill names, so the reading steps live in one place. It would fit the single-source rule better once several skills use the convention, but it is one more skill, and the maintainer chose to have no separate configuration skill. This is listed as a pending decision in the pull request.
+- Chosen, by the maintainer: the copied lines. They fit in about 500 characters, and only the example uses them for now.
+- When a second skill adopts the convention, the reading steps move to a hidden shared skill that every configurable skill names, so they live in one place. Two copies are where the single-source rule starts to cost more than one more skill does.
 
 ## Draft text
 

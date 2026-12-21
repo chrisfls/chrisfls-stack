@@ -1,4 +1,4 @@
-<!-- covers: scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
+<!-- covers: scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/override-skills/references/layered-settings.md .agents/skills/harness-parity/references/vendoring.md -->
 # Building on chrisfls-stack
 
 A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-stack's skills, add its own, and override skills of chrisfls-stack.
@@ -11,6 +11,7 @@ A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-s
 | Have hidden skills, load in Amp, or add session context | [The adapter](#install-the-adapter) |
 | Load in Codex or Antigravity | [Manifests of your own](#codex-and-antigravity) |
 | Change what a skill of chrisfls-stack says | [An override](#override-a-skill) |
+| Set some of a skill's settings | [Settings](#set-a-skills-settings) |
 
 A layer plugin named `team-stack`, with the adapter and one skill, looks like this:
 
@@ -168,6 +169,59 @@ Follow [[skill:know-your-audience]], with these differences.
 - Indent `overrides:` by two spaces under `metadata:`, and start a line of the body with "Follow [[skill:<skill>]], with" for a hidden skill, or "Follow `<plugin>:<skill>`, with" for a listed one. `check-overrides.sh` matches that text.
 - To change only one part of a skill, ask for that part to become a skill of its own in chrisfls-stack, owned by the skill it came from, then override the new skill.
 - Name an override for what it changes, such as `team-voice`. When no short name says what changes, use the overridden skill's name with a prefix of your own.
+
+## Set a skill's settings
+
+When the parts of a skill that differ by layer or by person are its settings, such as which sections it writes or its voice, a layer sets only those, and each user sets the rest. Nobody has to override the whole skill.
+
+Take a `changelog-entry` skill of a made-up base plugin, `base-stack`, which adds an entry to a project's changelog. It names each setting and its default in `references/settings.md`:
+
+```markdown
+- File: the changelog to add to. Default: `CHANGELOG.md`.
+- Sections: the headings an entry goes under. Default:
+  - Added
+  - Changed
+  - Fixed
+- Voice: how each line reads. No default: ask.
+```
+
+Before its first step, the skill carries the reading lines that chrisfls-stack gives in `.agents/skills/override-skills/references/layered-settings.md`, word for word. They tell the agent to read the defaults, then the settings file that each override it followed names, from the lowest layer up, then the user's own file. For each setting the last file that sets it wins, and a list replaces the one before it.
+
+A layer sets its sections with an override whose only difference names a settings file:
+
+```markdown
+---
+name: team-changelog
+description: Use when adding an entry to a project's changelog.
+metadata:
+  overrides: base-stack:changelog-entry
+---
+
+# Team changelog
+
+Follow [[skill:changelog-entry]], with these differences.
+
+- Settings: `references/settings.md` in this skill's folder.
+```
+
+Its `references/settings.md` holds only what the layer changes:
+
+```markdown
+- Sections:
+  - Features
+  - Fixes
+```
+
+A user sets the voice in `${XDG_CONFIG_HOME:-~/.config}/base-stack/changelog-entry.md`, which wins over every layer:
+
+```markdown
+- Voice: past tense, one line per change.
+```
+
+The agent then adds to `CHANGELOG.md`, under Features and Fixes, in the past tense.
+
+- When no file sets `Voice`, the agent asks for it, and offers to save the answer in the user's file. In an unattended run it writes nothing, and stops with the list of missing settings.
+- The user's file holds only what the user chose. A default or a layer's value copied into it would hide the layer's later changes.
 
 ## Add session context
 

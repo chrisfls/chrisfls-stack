@@ -15,3 +15,11 @@ An override is a skill that changes what a skill of a plugin it depends on says.
 - Name an override for what it changes, as `chrisfls-stack:naming-things` says, such as `team-voice` for a team's own rules on top of `know-your-audience`.
   - When no short name says what changes, use the overridden skill's name with the prefix that the overriding plugin's repository skill sets.
 - `scripts/check-overrides.sh`, which `check-sync.sh` runs on every layer, fails when a skill opens with "Follow" about another plugin's skill without declaring it, or declares a skill that does not exist. Run it after adding, renaming or splitting a skill, and fix what it reports in every layer you maintain.
+
+## Settings that stack
+
+When the settings of a skill differ by layer or by person, such as its sections or its voice, make them settings instead of overriding the whole skill.
+
+- The skill names each setting and its default in `references/settings.md`, and carries the reading lines of `references/layered-settings.md` before its first step.
+- A layer sets some of them with an override whose only difference names a settings file in the override's folder.
+- The user sets the rest in `${XDG_CONFIG_HOME:-~/.config}/<plugin>/<skill>.md`, which wins over every layer.
