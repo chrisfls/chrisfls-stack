@@ -32,3 +32,4 @@ The rules for developing this repository live in repository skills, in `.agents/
 - `skill-tests`: testing a skill change, or whether a skill triggers.
 - `cache-docs`: caching or refreshing an outside document that a skill needs, or removing links from skills.
 - `propose-changes`: an OpenSpec change or spec in `openspec/`, or a pull request, whose body follows `.github/pull_request_template.md`.
+- `generalize-skills`: a general version, in this plugin, of a skill that a layer plugin holds.
