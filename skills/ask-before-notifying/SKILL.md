@@ -37,8 +37,7 @@ Write each draft as [[skill:know-your-audience]] says.
 - When no tool can add a reaction, tell the user in one line to add it in the app, with the link to the message.
 - React on GitHub with 👍, because it has no ✅ reaction.
   - `gh api -X POST repos/<owner>/<repo>/issues/comments/<id>/reactions -f content='+1'`, or `pulls/comments/<id>/reactions` for a review comment.
-- Open a pull request as a draft.
-- Once only the user's review or decisions remain, mark it ready without asking, if the repository is the user's own and no one else is its code owner, requested reviewer or commenter.
+- Open a pull request as a draft. Once only the user's review or decisions remain, mark it ready without asking, if the user owns the repository and the pull request has no other code owner, reviewer or commenter.
 - Take any other action that notifies people only when the user asks.
   - Marking a pull request ready otherwise, requesting reviews, changing a ticket's state or assignee.
 - Before requesting reviews, leave out the reviewers that [[skill:no-review-nagging]] names.
