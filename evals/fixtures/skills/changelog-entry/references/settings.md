@@ -1,0 +1,6 @@
+- File: the changelog to add to. Default: `CHANGELOG.md`.
+- Sections: the headings an entry goes under. Default:
+  - Added
+  - Changed
+  - Fixed
+- Voice: how each line reads. No default: ask.

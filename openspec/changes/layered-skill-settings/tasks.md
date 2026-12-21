@@ -12,10 +12,11 @@
 
 ## 3. Tests
 
-- [ ] 3.1 Add a fixture with `changelog-entry`, a layer's override of it that sets `Sections`, and a user's file that sets `Voice`. ⚠️ Not checked yet: whether `scripts/skill-test.sh` can load a skill from a fixture and point `XDG_CONFIG_HOME` at a fixture folder. Extend it if it cannot.
-- [ ] 3.2 Write a feature change test, in which the agent adds a changelog entry and uses the layer's sections, the user's voice and the default file. ⚠️ Its folder under `evals/` depends on what 3.1 finds, because `changelog-entry` is not a skill of the plugin, and the script adds a `loaded` grader for the skill it names.
-- [ ] 3.3 Write a second case with no `Voice` anywhere: the agent asks for it and offers to save it in the user's file, and writes nothing to that file before the user answers.
-- [ ] 3.4 Run both on Haiku at low effort, as `skill-tests` says, and list the results in a pull request comment.
+- [x] 3.1 Add the example as test-only skills, `changelog-entry` and a layer's override of it, `team-changelog`, that sets `Sections`, in `evals/fixtures/skills/`, and a setup script, `evals/fixtures/changelog-voice.sh`, that writes a user's file that sets `Voice`. Extend `scripts/skill-test.sh` to load test-only skills only for their own tests, and to run a setup script that a test's `fixture:` names.
+- [x] 3.2 Write a feature change test, `evals/changelog-entry/20261221T1740Z.md`, in which the agent adds a changelog entry and uses the layer's sections, the user's voice and the default file.
+- [x] 3.3 Write a second case with no `Voice` anywhere, `evals/changelog-entry/20261221T1741Z.md`: the agent asks for it, and writes nothing to the user's file before the user answers.
+- [x] 3.4 Write a feature change test of `override-skills`, `evals/override-skills/20261221T1740Z.md`, in which a skill author asks how a layer sets only some settings and each user the rest.
+- [ ] 3.5 Run the three on Haiku at low effort, as `skill-tests` says, and list the results in a pull request comment.
 
 ## 4. After the merge
 

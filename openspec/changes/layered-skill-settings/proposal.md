@@ -19,7 +19,7 @@ A convention for settings that stack across layers. It is written down in the `o
 
 ## Impact
 
-- Files: `.agents/skills/override-skills/SKILL.md`, a new reference beside it, `docs/Building-on-it.md`, a test fixture and a change test. The `layer-plugins` spec gains the requirements in this change's delta.
+- Files: `.agents/skills/override-skills/SKILL.md`, a new reference beside it, `docs/Building-on-it.md`, test-only skills and a setup script in `evals/fixtures/`, `scripts/skill-test.sh`, which loads them, and three change tests. The `layer-plugins` spec gains the requirements in this change's delta, and the `skill-tests` spec gains the setup script and test-only skills.
 - Users of the plugin see nothing new until a skill adopts the convention. Layer plugins that build on this one can adopt it for their own skills too.
 - The existing limit of overrides still holds: an agent that loads the configurable skill by its own name, without its override, misses the layers' settings. It still reads the user's file and the defaults.
 - To undo it, revert the commits. No installed skill depends on it yet.

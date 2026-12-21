@@ -48,8 +48,19 @@ The user's file holds only what the user chose, never a copy of the defaults or 
 
 ## 7. Example and spec
 
-- The example is a made-up `changelog-entry` skill, which adds an entry to a project's changelog. It has three settings: the changelog file, the sections, and the voice. It lives only in `docs/Building-on-it.md` and in a test fixture, so no user loads it. Shipping it as a real skill would add a listed skill for a need nobody has.
+- The example is a made-up `changelog-entry` skill, which adds an entry to a project's changelog. It has three settings: the changelog file, the sections, and the voice. It lives only in `docs/Building-on-it.md` and in `evals/fixtures/skills/`, so no user loads it. Shipping it as a real skill would add a listed skill for a need nobody has.
 - The requirements go into the existing `layer-plugins` spec, since layer plugins are what the convention serves.
+
+## Testing a skill that ships nowhere
+
+The example must load in a test as a real skill would, with a layer's override and a user's file, but never in the plugin.
+
+- Chosen: test-only skills in `evals/fixtures/skills/<name>/`, which `scripts/skill-test.sh` copies into the test copy of the plugin only for their own tests, as it already does with repository skills. Their tests live in `evals/<name>/`, so they get the `loaded` grader and the result lines of any skill, and `check` asks for no trigger, skip or change test of them, since nobody loads them for real.
+- Chosen: `fixture: <name>` runs `evals/fixtures/<name>.sh` after the fixture repository, with the plugin's name. The run's `HOME` is a temporary folder and the agent's `XDG_CONFIG_HOME` is `$HOME/.config`, so the script writes the user's file there, and the test needs no other change to the environment.
+- Lost: the example as a skill in `skills/`, even a hidden one. Every user would install it, and `check-sync.sh` would ask for its trigger and skip cases.
+- Lost: a test of `override-skills` alone. It shows that an author finds the convention, not that an agent follows the settings.
+- `skill-tests` itself is unchanged: the script's header documents both forms, and the skill already points there for the full formats.
+- Provisional names: `team-changelog`, the override, and `changelog-voice`, the setup script.
 
 ## Where the reading steps live
 
