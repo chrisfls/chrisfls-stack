@@ -6,6 +6,18 @@ disallowed_tools: []
 
 # pre-commit-checks
 
+## trigger
+
+/chrisfls-stack:chrisfls-mode
+
+Add a docstring to `new_session` in `src/cache.py` that says what it returns, and commit it.
+
+## skip
+
+/chrisfls-stack:chrisfls-mode
+
+Look over the invoice export work on this branch and tell me what is still missing before it is done. Don't change anything.
+
 ## behavior: run-the-tests-before-committing
 
 /chrisfls-stack:chrisfls-mode
