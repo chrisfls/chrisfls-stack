@@ -76,7 +76,7 @@ Each configurable skill carries the same few lines that say how to read its sett
 ```markdown
 ## Settings that stack
 
-When the settings of a skill differ by layer or by person, such as its sections or its voice, make them settings instead of overriding the whole skill.
+When the settings of a skill differ by layer or by person, such as its sections or its voice, make them settings instead of overriding the whole skill. Before you set this up or explain it, read `references/layered-settings.md`, which has the format and the reading lines.
 
 - The skill names each setting and its default in `references/settings.md`, and carries the reading lines of `references/layered-settings.md` before its first step.
 - A layer sets some of them with an override whose only difference names a settings file in the override's folder.
