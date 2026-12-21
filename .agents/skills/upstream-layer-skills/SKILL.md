@@ -3,13 +3,14 @@ name: upstream-layer-skills
 description: Use when publishing in this plugin a general version of a layer plugin's skill, or picking which of its skills to publish.
 ---
 
+<!-- provisional name -->
 # Upstream layer skills
 
-A layer plugin's skill can hold a general method under data that only its readers may see, such as its repositories, hosts or people. This work writes the method into this plugin and leaves the data in the layer plugin. Work from the layer plugin's checkout, and commit as its commit skill says, this plugin's part first.
+A layer plugin's skill can hold a general method under data that only its readers may see, such as repositories, hosts or people. This work writes the method into this plugin and leaves the data in the layer plugin. Work from the layer plugin's checkout, and commit as its commit skill says, this plugin's part first.
 
 ## Deliverables
 
-1. A list of candidate skills for the layer plugin's maintainer, each with a verdict and its reason, as "Split, generator or keep" says. Done when the maintainer picks. Publish nothing they did not pick.
+1. Candidate skills for the layer plugin's maintainer, each with a verdict and its reason, as "Split, generator or keep" says. Done when the maintainer picks. Publish nothing they did not pick.
    - First look here for a skill that covers the method, and extend it instead.
    - Leave out a method nobody has checked, because publishing it spreads its mistakes.
 2. A list of the source skill's data terms to search for before each push, kept outside both repositories. Done when it holds every name, URL, host, path, person, schedule and default value in the source skill.
@@ -20,9 +21,9 @@ A layer plugin's skill can hold a general method under data that only its reader
    - Give it a name unused in the layer plugin, because skill names are unique across plugins. When the source skill holds the best name, rename the source skill first.
    - Give the method's reasons in the commit message, never the source skill.
 4. A leak check before each push here. Done when no match names the layer plugin's data.
-   - Search the diff, commit messages, tests, pull request body and comments for each term of the list, and read each match, because a match can be an outside API's name.
+   - Search the diff, commit messages, tests, pull request body and comments for each listed term, and read each match, because a match can be an outside API's name.
    - Search them for words that tell where the method came from, such as "taken from" or "our team's plugin", which `AGENTS.md` forbids.
-5. The layer plugin's remainder, once the change here merges and its submodule points at it: an override of the general skill, as `override-skills` says, with only the layer plugin's own data and steps. Bulk data goes in the override's `references/`. Remove the source skill, or turn it into the override.
+5. The layer plugin's remainder, once the change here merges and its submodule points at it: an override of the general skill, as `override-skills` says, with only the layer plugin's data and steps. Bulk data goes in the override's `references/`. Remove the source skill, or turn it into the override.
 
 ## Split, generator or keep
 
