@@ -4,8 +4,6 @@ description: Use when the user calls it to research which ideas of an edition of
 disable-model-invocation: true
 ---
 
-<!-- provisional name -->
-
 # Research AI trends
 
 Research which ideas of an edition of the AI trends newsletter are worth bringing into the stack the user maintains, and draft an issue that opens a discussion of each one. Adopt nothing yet. Most ideas repeat what the skills already do, so name the skill that covers each one instead of drafting an issue for it.

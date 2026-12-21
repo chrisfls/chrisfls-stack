@@ -8,4 +8,4 @@
 
 ## 2. Before merging
 
-- [ ] 2.1 Settle the skill's name
+- [x] 2.1 Settle the skill's name

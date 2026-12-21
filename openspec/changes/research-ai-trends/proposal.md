@@ -8,7 +8,7 @@ Most ideas in an edition repeat what a user's skills already do. Checking them b
 
 ## What changes
 
-- A new command, `research-ai-trends` (provisional name). It reads the newest edition, or the editions the user names, from the tracker's releases, without credentials. It compares each idea in "Patterns to try" and "Skill and prompt changes" with the skills the session lists, the hidden skills of each plugin, and the project's instruction files.
+- A new command, `research-ai-trends`. It reads the newest edition, or the editions the user names, from the tracker's releases, without credentials. It compares each idea in "Patterns to try" and "Skill and prompt changes" with the skills the session lists, the hidden skills of each plugin, and the project's instruction files.
 - It replies with four groups: lacking, partly covered, covered and skipped. For each covered idea it names the skill and line that cover it.
 - For each idea that is lacking or partly covered, it drafts an issue that opens a discussion: the idea, links to the edition and its sources, what the stack has now, and the open question. The draft proposes no change.
 - It changes no skill, and files only the issues the user picks, after the user approves each draft, in the issue tracker of the stack the user maintains.
