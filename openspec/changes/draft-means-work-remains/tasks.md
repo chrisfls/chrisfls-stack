@@ -1,5 +1,5 @@
-- [x] 1.1 `skills/ask-before-notifying/SKILL.md`: mark a pull request ready without asking once only the user's review or decisions remain, if the user owns the repository and the pull request has no other code owner, reviewer or commenter
+- [x] 1.1 `skills/ask-before-notifying/SKILL.md`: mark a pull request ready without asking once only the user's review or decisions remain, even right after opening it, if the user owns the repository and the pull request has no other code owner, reviewer or commenter
 - [x] 1.2 `.agents/skills/propose-changes/references/pull-requests.md`: pending decisions no longer keep a pull request a draft
-- [x] 1.3 `evals/fixtures/bin/gh`: answer `pr checks`, take a URL and ignore `--repo`, and read the open draft pull request of `evals/fixtures/gh/open-prs.json` besides the merged ones
+- [x] 1.3 `evals/fixtures/bin/gh`: answer `pr checks`, take a URL or a branch and ignore `--repo`, open a draft for `gh pr create --draft`, and answer from `evals/fixtures/gh/open-prs.json` too, which holds the open pull request #14 that the `answer-in-thread` case names; `evals/fixtures/repo.sh`: add the finished branch `csv-total-row`
 - [x] 1.4 Change tests `evals/ask-before-notifying/20261220T1904Z.md` and `evals/propose-changes/20261220T1904Z.md`, run against the head and the base
 - [x] 1.5 Copy each passing test into `## behavior:` of its skill's persistent tests

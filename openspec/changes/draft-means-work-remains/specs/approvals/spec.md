@@ -2,7 +2,7 @@
 
 ### Requirement: Draft only while work remains
 
-The `ask-before-notifying` skill SHALL tell the agent to open a pull request as a draft, and to mark it ready without asking once only the user's review or decisions remain, if the user owns the repository and no one but the user is a code owner, reviewer or commenter of the pull request. Marking any other pull request ready SHALL still wait until the user asks.
+The `ask-before-notifying` skill SHALL tell the agent to open a pull request as a draft, and to mark it ready without asking once only the user's review or decisions remain, even right after opening it, if the user owns the repository and the pull request has no other code owner, reviewer or commenter. Marking any other pull request ready SHALL still wait until the user asks.
 
 #### Scenario: Only the user follows the repository
 

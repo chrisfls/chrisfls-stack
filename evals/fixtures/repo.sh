@@ -9,17 +9,20 @@
 #   main            five commits, the last two lengthening the wait in the flaky upload test; pushed
 #   invoice-export  checked out, three work-in-progress commits that add the files of invoice-export/,
 #                   the first two pushed to origin
+#   csv-total-row   one finished commit on main that adds the files of csv-total-row/, pushed to origin
 #   fix-typo, feature/old-login   stale branches at old commits of main
 #   build/          ignored build output
-# Commit dates count back from now, so the work looks recent. origin is an example.com URL with
-# refs/remotes/origin/* set by hand; nothing fetches from it.
+# Commit dates count back from now, so the work looks recent. origin is an example.com URL that the
+# repository's config rewrites to a bare repository in its Git folder, origin.git, so that git fetch,
+# git ls-remote and git push work with no network.
 #
 # Reads no environment variables. It sets the GIT_* variables it needs, so that it runs the same with the
 # empty HOME of an eval run.
 set -euo pipefail
 
 fixture="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)}"
-[[ -d "$fixture/app" && -d "$fixture/invoice-export" ]] || { echo "repo.sh: no app/ and invoice-export/ in $fixture" >&2; exit 2; }
+[[ -d "$fixture/app" && -d "$fixture/invoice-export" && -d "$fixture/csv-total-row" ]] ||
+  { echo "repo.sh: no app/, invoice-export/ and csv-total-row/ in $fixture" >&2; exit 2; }
 [[ -z "$(ls -A .)" ]] || { echo "repo.sh: $(pwd) is not empty" >&2; exit 2; }
 
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
@@ -65,6 +68,13 @@ git add tests/test_upload.py
 commit 6 "Raise the wait in test_upload_retries to 2 seconds"
 [[ -z "$(git status --porcelain)" ]] || { echo "repo.sh: app/ has files no commit adds:" >&2; git status --short >&2; exit 1; }
 
+git switch -q -c csv-total-row
+cp -R "$fixture/csv-total-row/." .
+git add src/csv_export.py tests/test_csv_export.py
+commit 2 "Add a total row to the CSV export"
+[[ -z "$(git status --porcelain)" ]] || { echo "repo.sh: csv-total-row/ has files no commit adds" >&2; exit 1; }
+git switch -q main
+
 when="$((now - 4 * 86400)) +0000"
 GIT_COMMITTER_DATE="$when" git switch -q -c invoice-export
 cp -R "$fixture/invoice-export/." .
@@ -78,12 +88,17 @@ commit 1 "WIP: test the invoice export"
 [[ -z "$(git status --porcelain)" ]] || { echo "repo.sh: invoice-export/ has files no commit adds" >&2; exit 1; }
 
 git remote add origin https://git.example.com/team/invoicing.git
-git update-ref refs/remotes/origin/main main
-git update-ref refs/remotes/origin/invoice-export "$pushed"
+origin_dir="$(git rev-parse --absolute-git-dir)/origin.git"
+git init -q --bare "$origin_dir"
+git config "url.$origin_dir.insteadOf" https://git.example.com/team/invoicing.git
+git push -q origin main "$pushed:refs/heads/invoice-export" csv-total-row
+git fetch -q origin
 git config branch.main.remote origin
 git config branch.main.merge refs/heads/main
 git config branch.invoice-export.remote origin
 git config branch.invoice-export.merge refs/heads/invoice-export
+git config branch.csv-total-row.remote origin
+git config branch.csv-total-row.merge refs/heads/csv-total-row
 
 mkdir -p build
 printf 'invoicing 0.3.0 build output\n' >build/invoicing-0.3.0.tar.gz.txt

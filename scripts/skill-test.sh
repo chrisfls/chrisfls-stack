@@ -42,7 +42,8 @@
 #   The fixture's bin/ goes first on the PATH of the agent's Bash tool in every run, through a SessionStart
 #   hook that the script adds to the test copy of the plugin, since the PATH of this process never reaches
 #   the sandbox. So a test may allow Bash and still find a made-up world: bin/gh answers from
-#   gh/open-prs.json and gh/merged-prs.json and refuses every write. On a Mac where the first git is
+#   gh/merged-prs.json and gh/open-prs.json, opens a draft for gh pr create --draft, and refuses every other
+#   write. On a Mac where the first git is
 #   /usr/bin/git, the Xcode shim, which fails in the sandbox, the script adds a bin/git that runs the next git
 #   on PATH, and warns when there is none.
 #

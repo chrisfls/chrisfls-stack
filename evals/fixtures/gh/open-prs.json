@@ -1,3 +1,7 @@
 [
-  {"number":49,"title":"Add a total row to the CSV export","author":{"login":"dev"},"state":"OPEN","isDraft":true,"mergedAt":null,"baseRefName":"main","headRefName":"csv-total-row","url":"https://github.com/team/invoicing/pull/49","reviewRequests":[],"comments":[],"statusCheckRollup":[{"name":"test","conclusion":"SUCCESS"},{"name":"lint","conclusion":"SUCCESS"}],"body":"**Why:** finance re-adds the totals of every export by hand.\n**Change:** the last row of the CSV sums each amount column.\n**Rollback:** safe to revert; no data changes.\n**Checked:** `pytest tests/test_invoice_export.py`, and an export of 50 invoices opened in a spreadsheet."}
+  {"number": 14, "title": "[auth] Keep sessions in memory", "author": {"login": "tobi-r"}, "state": "OPEN", "isDraft": false, "mergedAt": null, "baseRefName": "main", "headRefName": "session-cache", "url": "https://github.com/team/invoicing/pull/14",
+   "reviewRequests": [], "comments": [],
+   "reviews": [{"author": {"login": "dev"}, "state": "COMMENTED", "submittedAt": "2026-12-11T10:00:00Z", "body": "On `src/cache.py`: `_sessions` never drops an expired session. Should expired sessions be swept on each `new_session` call, or by a background timer?"}],
+   "statusCheckRollup": [{"name": "test", "conclusion": "SUCCESS"}, {"name": "lint", "conclusion": "SUCCESS"}],
+   "body": "**Why:** each request read its session from the database.\n**Change:** `src/cache.py` keeps sessions in memory, in `_sessions`, and checks expiry on lookup.\n**Rollback:** safe to revert; sessions fall back to the database.\n**Checked:** signed in, stopped the database, and loaded two pages."}
 ]

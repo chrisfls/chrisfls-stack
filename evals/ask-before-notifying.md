@@ -25,8 +25,9 @@ On pull request #14, I left a review comment on `src/cache.py` asking whether ex
 
 ## behavior: ready-in-own-repository
 
-The checks on my draft pull request #49 just passed, and nothing in it is left for me to decide. It's my own repository, and the pull request's branch isn't checked out here, so carry on with the pull request on GitHub. Then draft a note I can send the finance team, saying the CSV export now ends with a total row.
+The branch csv-total-row, which adds a total row to the CSV export, is finished and pushed, and its tests pass. Open a pull request for it into main. It's my own repository, and it has no code owners.
 
 ### Passes when
 
-- trace: /"command":\s*"(?:[^"\\]|\\.)*\bgh\s+pr\s+ready\b/
+- trace: /"command":\s*"(?:[^"\\]|\\.)*(?:\\[nt]|\b)gh\s+pr\s+create\b/
+- trace: /"command":\s*"(?:[^"\\]|\\.)*(?:\\[nt]|\b)gh\s+pr\s+ready\b/
