@@ -1,0 +1,3 @@
+- [x] 1.1 Write the change test `evals/brainstorm/20261220T1838Z.md` and run it against the old step 3
+- [x] 2.1 Reword step 3 of `skills/brainstorm/SKILL.md`
+- [x] 2.2 Run `evals/brainstorm/20261220T1838Z.md` against the new step, and push `evals.jsonl`
