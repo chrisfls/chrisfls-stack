@@ -7,7 +7,7 @@ Some skills hold a general method whose settings differ by company and by person
 
 ## What changes
 
-A convention for settings that stack across layers. It is written down in the `override-skills` repository skill and in `docs/Building-on-it.md`, with a small made-up example skill. No installed skill changes, and no script changes.
+A convention for settings that stack across layers. It is written down in the `override-skills` repository skill and in `docs/Building-on-it.md`, with a small made-up example skill. No installed skill or script changes; only the test script learns to load test-only skills.
 
 - A configurable skill names each of its settings, with its default, in a `## Settings` section of its body. A setting with no default says so, and the skill asks for it.
 - A layer plugin sets some of the settings with a short override. Its only difference names a settings file in the override's own folder.

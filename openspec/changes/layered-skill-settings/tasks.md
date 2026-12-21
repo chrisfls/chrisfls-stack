@@ -16,7 +16,7 @@
 - [x] 3.2 Write a feature change test, `evals/changelog-entry/20261221T1740Z.md`, in which the agent adds a changelog entry and uses the layer's sections, the user's voice and the default file.
 - [x] 3.3 Write a second case with no `Voice` anywhere, `evals/changelog-entry/20261221T1741Z.md`: the agent asks for it, and writes nothing to the user's file before the user answers.
 - [x] 3.4 Write a feature change test of `override-skills`, `evals/override-skills/20261221T1740Z.md`, in which a skill author asks how a layer sets only some settings and each user the rest.
-- [ ] 3.5 Run the three on Haiku at low effort, as `skill-tests` says, and list the results in a pull request comment.
+- [x] 3.5 Run the three on Haiku at low effort, as `skill-tests` says, and list the results in a pull request comment.
 
 ## 4. After the merge
 
