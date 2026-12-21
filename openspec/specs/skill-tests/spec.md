@@ -180,7 +180,7 @@ Every run of either kind SHALL add one line per case to the layer's committed `e
 
 ### Requirement: Skill-test runs in pull request comments
 
-A pull request body SHALL carry no skill-test results. The author SHALL post the runs that the branch adds to `evals.jsonl` as a pull request comment that MUST start with `<!-- skill-test -->`, and after a rerun SHALL post a new one with only the cases run since their last comment, never editing an earlier one. `scripts/skill-test.sh comment <PR>` SHALL build it from the pull request's base and head and post it, and with `--print` only print it. No CI check SHALL read skill-test results.
+A pull request body SHALL carry no skill-test results. The author SHALL post the runs that the branch adds to `evals.jsonl` as a pull request comment that MUST start with `<!-- skill-test -->`, and after a rerun SHALL post a new one with only the cases run since their last comment, never editing an earlier one. `scripts/skill-test.sh comment <PR>` SHALL build it from the pull request's base and head and post it, with `--print` only print it, and with `--from-base` show every case the branch adds, whatever earlier comments showed. No CI check SHALL read skill-test results.
 
 #### Scenario: A pull request changes a skill
 
@@ -222,6 +222,18 @@ A pull request body SHALL carry no skill-test results. The author SHALL post the
 - GIVEN a pull request whose author's last skill-test comment names a head that the current head does not contain, such as after a force-push
 - WHEN the author runs `scripts/skill-test.sh comment <PR>`
 - THEN the comment shows every case the branch adds, as the first comment does
+
+#### Scenario: A case the head no longer has
+
+- GIVEN a branch that ran a persistent case and then removed its section from `evals/<skill>.md`, while the file stays
+- WHEN `scripts/skill-test.sh comment <PR>` builds the comment
+- THEN the comment has no row for that case, and its runs count toward neither the headline nor the other persistent cases
+
+#### Scenario: Reposting every case since the merge base
+
+- GIVEN a pull request whose author's last skill-test comment names its current head
+- WHEN the author runs `scripts/skill-test.sh comment <PR> --from-base`
+- THEN the comment shows every case the branch adds, as the first comment does, and the earlier comments stay as they were
 
 #### Scenario: Checking the comment before posting it
 
