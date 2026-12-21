@@ -14,8 +14,8 @@
 #   evals/<skill>.md, the persistent test of a skill. "## trigger" or "## trigger: <slug>" is a request the
 #     skill should load for, "## skip" or "## skip: <slug>" a nearby request it should not load for, and
 #     "## behavior: <slug>" a request followed by "### Passes when" and its graders. An optional frontmatter
-#     at the top sets max_turns, tools and disallowed_tools for the behavior cases, and fixture: none for
-#     every case. A trigger or skip prompt without frontmatter of its own runs with at most 6 turns and only
+#     at the top sets max_turns, tools and disallowed_tools for the behavior cases, and fixture for every
+#     case. A trigger or skip prompt without frontmatter of its own runs with at most 6 turns and only
 #     Read, Glob, Grep and Skill.
 #   evals/<skill>/<YYYYMMDDTHHMMZ>.md, the test of one change, named by the UTC time it was written, with
 #     seconds, YYYYMMDDTHHMMSSZ, when two tests of a skill fall in one minute. Its frontmatter has kind
@@ -38,7 +38,9 @@
 #   passes; a run its max_turns stopped counts as finished, and any other error fails it.
 #   Every case starts in the fixture repository: evals/fixtures/repo.sh of this plugin, next to this script,
 #   builds a made-up app with a Git history in the run's folder, as its header says. A test whose frontmatter
-#   says fixture: none, such as one about this plugin itself, starts in an empty folder instead.
+#   says fixture: none, such as one about this plugin itself, starts in an empty folder instead. One that says
+#   fixture: <name> starts in a folder that holds a copy of evals/fixtures/folders/<name>/, such as a file
+#   that the prompt says an earlier turn wrote.
 #   The fixture's bin/ goes first on the PATH of the agent's Bash tool in every run, through a SessionStart
 #   hook that the script adds to the test copy of the plugin, since the PATH of this process never reaches
 #   the sandbox. So a test may allow Bash and still find a made-up world: bin/gh answers from
@@ -282,7 +284,7 @@ split_test() {
       else if (k == "tools" || k == "disallowed_tools") {
         if (v !~ /^\[.*\]$/) err(k ": takes a list, such as [Read, Grep]"); else if (k == "tools") tools = v; else notools = v
       }
-      else if (k == "fixture") { if (v != "none") err("fixture: takes only none, for a test that starts in an empty folder") }
+      else if (k == "fixture") { if (v !~ /^[a-z0-9][a-z0-9-]*$/) err("fixture: takes none, for a test that starts in an empty folder, or the name of a folder of evals/fixtures/folders/") }
       else if (mode == "change" && k ~ /^(kind|change|expect)$/) { }
       else if (mode == "change" && k == "effort") { if (v !~ /^(low|medium|high|xhigh|max)$/) err("effort: takes low, medium, high, xhigh or max") }
       else if (mode == "change" && k == "skill") err("drop skill: from the frontmatter; the folder evals/<skill>/ names the skill")
@@ -851,9 +853,14 @@ if [[ "$(uname -s)" == Darwin && "$(command -v git || true)" == /usr/bin/git ]];
   fi
 fi
 
-write_scaffold() { # case-dir name: a case.yaml whose scaffold builds the fixture repository in the run's folder
+write_scaffold() { # case-dir name [folder]: a case.yaml whose scaffold builds the fixture repository in the
+  # run's folder, or copies evals/fixtures/folders/<folder>/ there
   printf 'schema_version: "1.1"\nname: %s\ncontext:\n  scaffold_script: scaffold.sh\n' "$2" >"$1/case.yaml"
-  printf '#!/usr/bin/env bash\nexec bash %q %q\n' "$work/fixture/repo.sh" "$work/fixture" >"$1/scaffold.sh"
+  if [[ -n "${3:-}" ]]; then
+    printf '#!/usr/bin/env bash\nexec cp -R %q .\n' "$work/fixture/folders/$3/." >"$1/scaffold.sh"
+  else
+    printf '#!/usr/bin/env bash\nexec bash %q %q\n' "$work/fixture/repo.sh" "$work/fixture" >"$1/scaffold.sh"
+  fi
   chmod +x "$1/scaffold.sh"
 }
 
@@ -867,6 +874,8 @@ stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" 
   lint="$(lint_cases "$dest" "$s" <<<"$list")"
   [[ -z "$lint" ]] || { sed "s#^#${f#"$root"/}: #" <<<"$lint" >&2; die "fix the test file first"; }
   fx="$(frontmatter "$f" fixture)"
+  [[ -z "$fx" || "$fx" == none || -d "$work/fixture/folders/$fx" ]] ||
+    die "${f#"$root"/}: fixture: $fx names no folder of evals/fixtures/folders/"
   while IFS=$'\t' read -r c k; do
     [[ -n "$c" ]] || continue
     if [[ -n "$kind" && "$k" != "$kind" ]]; then rm -rf "${dest:?}/$c"; continue; fi
@@ -881,7 +890,8 @@ stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" 
       { printf -- '---\nmax_turns: 6\nallowed_tools: [Read, Glob, Grep, Skill]\ndisallowed_tools: [Bash]\n---\n'; cat "$dest/$c/prompt.md"; } >"$dest/$c/prompt.new"
       mv "$dest/$c/prompt.new" "$dest/$c/prompt.md"
     fi
-    [[ "$fx" == none ]] || write_scaffold "$dest/$c" "$s/$c"
+    if [[ -z "$fx" ]]; then write_scaffold "$dest/$c" "$s/$c"
+    elif [[ "$fx" != none ]]; then write_scaffold "$dest/$c" "$s/$c" "$fx"; fi
     printf '%s\t%s\t%s\n' "$s" "$c" "$k"
   done <<<"$list"
 }
