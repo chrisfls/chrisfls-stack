@@ -8,4 +8,4 @@
 
 ## 3. Land
 
-- [ ] 3.1 Archive the change once its pull request merges.
+- [x] 3.1 Archive the change once its pull request merges.
