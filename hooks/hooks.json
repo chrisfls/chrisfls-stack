@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/remind-provisional-names.sh\""
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/scripts/remind-provisional-names.sh\"; [ ! -x \"$f\" ] || exec \"$f\""
           }
         ]
       }

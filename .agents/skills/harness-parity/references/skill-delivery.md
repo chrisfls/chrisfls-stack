@@ -37,6 +37,7 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 - Codex runs the same hook. The script also reads the paths of an `apply_patch`, but no run has confirmed that the hook's matcher catches that tool. ⚠️
 - Amp: the adapter checks the files that a turn changed when the turn ends, and sends the reminder once as a follow-up message, because Amp documents no way to add context to a tool's result.
 - Antigravity: none, because no source confirmed its tool names, or that it runs a PostToolUse hook. The rule in the skill covers it alone.
+- Layer plugins: `scripts/install-adapter.sh` copies the hook and the adapter but not the script, so each runs the script only when its plugin has it. Copying the script too would remind the agent once for each installed plugin.
 
 ## Repository files
 

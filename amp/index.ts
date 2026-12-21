@@ -6,9 +6,11 @@
 // A runner thread's first turn can start before its plugins are ready, so that no plugin hook runs for
 // it, while Amp reads that file for every thread: a user can put the context there to reach that turn.
 // When a turn ends, scripts/remind-provisional-names.sh checks the files it changed, as Claude Code's
-// PostToolUse hook does after each write.
+// PostToolUse hook does after each write. A layer plugin's copy of this adapter has no such script,
+// so it skips the check, and the reminder comes once.
 import type { PluginAPI } from '@ampcode/plugin'
-import { readFile } from 'node:fs/promises'
+import { constants } from 'node:fs'
+import { access, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -38,7 +40,12 @@ export default async function (amp: PluginAPI) {
 	// Claude Code's PostToolUse hook reminds the agent after each write to a design document that
 	// lacks a list of provisional names. Amp's adapter checks the files of a turn when it ends,
 	// and sends the reminder once as a follow-up message.
-	amp.on('agent.end', async (event) => {
+	const remind = `${root}scripts/remind-provisional-names.sh`
+	const canRemind = await access(remind, constants.X_OK).then(
+		() => true,
+		() => false,
+	)
+	if (canRemind) amp.on('agent.end', async (event) => {
 		if (event.status !== 'done') return
 		const paths = new Set<string>()
 		for (const { call, result } of amp.helpers.toolCallsInMessages(event.messages)) {
@@ -49,7 +56,7 @@ export default async function (amp: PluginAPI) {
 		}
 		const reminders: string[] = []
 		for (const path of paths) {
-			const text = (await amp.$`${root}scripts/remind-provisional-names.sh ${path}`).stdout.trim()
+			const text = (await amp.$`${remind} ${path}`).stdout.trim()
 			if (text) reminders.push(text)
 		}
 		if (!reminders.length) return
