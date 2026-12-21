@@ -10,11 +10,13 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 - Amp: the adapter registers hidden skills with `listed: false`, so the skill tool still loads them by name. The note says so, because otherwise the model takes a skill missing from its list for one that is not installed.
 - Codex ignores the frontmatter field. It leaves a skill out of the model's list when `<folder>/agents/openai.yaml` sets `policy: allow_implicit_invocation: false`. `scripts/codex-skill-policy.sh` writes that file for each hidden skill and removes it from a listed one, and `check-sync.sh` runs it with `--check`. Run it after changing a skill's visibility. The agent reads a hidden skill by path, from the same note as in Claude Code.
 - Antigravity honors the frontmatter field, and gets the same note as Claude Code, so the agent reads a hidden skill by path.
+- OpenCode 2 reads the field as `autoinvoke: false`, which keeps the skill out of the model's list, and its skill tool still loads the skill by ID. OpenCode 1 ignores the field, so it is not supported. The note is `opencode/hidden-skills.md`, which says to load a hidden skill with the skill tool.
 
 ## Registration and commands
 
 - Every skill lives in `skills/<name>/`, which Claude Code and Antigravity register by themselves. Their manifests list no skill folders, and `scripts/check-placement.sh` fails when one does. The Amp adapter registers each skill from the folder that `scripts/skills.sh` gives.
 - Codex registers every `SKILL.md` under `skills/`, from `"skills": "./skills/"` in `.codex-plugin/plugin.json`.
+- OpenCode 2 has no manifest to read. The user's `opencode.jsonc` lists the plugin's `skills/` folder under `"skills"`, and OpenCode finds each `<name>/SKILL.md` under it, with the folder name as the skill's ID. A user calls a skill with `@<name>` in a prompt.
 - Antigravity offers each skill it registers as `/<name>`, unless the skill sets `disable-slash-command: true`. It ignores `user-invocable`, so every skill that sets `user-invocable: false` also sets `disable-slash-command: true`, and `scripts/check-placement.sh` fails when one field lacks the other.
 - Codex reads `.claude-plugin/marketplace.json` too, so one marketplace entry serves both harnesses.
 - Users can call each skill that does not set `user-invocable: false` as a command. Claude Code offers `/<plugin>:<name>`, and the Amp adapter adds a command palette entry. `scripts/skills.sh` reports which skills are commands.
@@ -27,6 +29,7 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 - Then the plugin's `session-context.md`, when it exists. What belongs there: `stack-principles`.
 - The Amp adapter skips the context when Amp's user-level `~/.config/amp/AGENTS.md` already holds it. A runner thread's first turn can start before the plugins are ready, so no adapter runs for it, while that file reaches every turn.
 - Codex runs the Claude Code hook from `hooks/hooks.json`, and sets `CLAUDE_PLUGIN_ROOT` for it, so it gets the Claude Code text. It runs a plugin hook only after the user trusts it in `/hooks`.
+- OpenCode 2 runs no hook for it. The user's config lists `opencode/hidden-skills.md` and `session-context.md` under `"instructions"`, which OpenCode adds to the system prompt and re-reads when they change. A local server in place of the model showed both files in the request, and no hidden skill in the skills list.
 - Antigravity reads hooks only from the root `hooks.json`, which runs the script from the plugin root with the `antigravity` argument. That mode wraps the same text in the JSON that Antigravity reads from a SessionStart hook's output.
 
 ## Reminders after a write
@@ -37,11 +40,12 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 - Codex runs the same hook. The script also reads the paths of an `apply_patch`, but no run has confirmed that the hook's matcher catches that tool. ⚠️
 - Amp: the adapter checks the files that a turn changed when the turn ends, and sends the reminder once as a follow-up message, because Amp documents no way to add context to a tool's result.
 - Antigravity: none, because no source confirmed its tool names, or that it runs a PostToolUse hook. The rule in the skill covers it alone.
+- OpenCode: none, because the plugin has no OpenCode code to run one. The rule in the skill covers it alone.
 - Layer plugins: `scripts/install-adapter.sh` copies the hook and the adapter but not the script, so each runs the script only when its plugin has it. Copying the script too would remind the agent once for each installed plugin.
 
 ## Repository files
 
 - Keep repository rules in `AGENTS.md`, which Amp reads. Claude Code reads `CLAUDE.md` instead, so keep `CLAUDE.md` as the single line `@AGENTS.md`.
 - Keep repository skills in `.agents/skills/`, which Amp reads. Claude Code reads only `.claude/skills/`, so that folder holds a link to each of them and nothing else, made by `scripts/link-repository-skills.sh`. Amp lists a skill that it finds in both folders once, from `.agents/skills/`.
-- Keep logic in `scripts/`. The harness adapters only call it: `.claude-plugin/` and `hooks/` for Claude Code, `amp/` for Amp, `.codex-plugin/` for Codex, and `.antigravity-plugin/` and `hooks.json` for Antigravity.
+- Keep logic in `scripts/`. The harness adapters only call it: `.claude-plugin/` and `hooks/` for Claude Code, `amp/` for Amp, `.codex-plugin/` for Codex, `.antigravity-plugin/` and `hooks.json` for Antigravity, and `opencode/` for OpenCode, which holds only a note that the user's config names.
 - Codex reads `AGENTS.md` in a repository, the global `${CODEX_HOME:-~/.codex}/AGENTS.md`, and repository skills in `.agents/skills/`. Antigravity reads `AGENTS.md` in a repository. `codex debug prompt-input` and an `agy -p` run confirmed each.

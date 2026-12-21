@@ -12,11 +12,12 @@ Find the harness you run in, then read only its file under `references/`. Each f
 
 ## Which harness you run in
 
-Run `env | grep -E '^(AMP_ORB|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|T3CODE_|PASEO_|ORCA_|CODEX_)'`, and take the first match:
+Run `env | grep -E '^(AMP_ORB|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|T3CODE_|PASEO_|ORCA_|CODEX_|OPENCODE)'`, and take the first match:
 
 - Amp: your system prompt names Amp, and you have tools such as `create_thread`. Read `references/amp.md`. `AMP_ORB` is set in an orb, and unset on a runner.
 - Codex: your system prompt names Codex, you have tools such as `spawn_agent`, or `CODEX_THREAD_ID` is set. Read `references/codex.md`.
 - Antigravity: your system prompt names Antigravity, and you have tools such as `invoke_subagent`. Read `references/antigravity.md`.
+- OpenCode: `OPENCODE` is `1` or `OPENCODE_SESSION_ID` is set, or you have the `subagent` and `skill` tools. Read `references/opencode.md`.
 - Claude Code in T3 Code: `CLAUDE_CODE_ENTRYPOINT` is `t3-code`, `T3CODE_THREAD_ID` is set, or you have `mcp__t3-code__*` tools. Read `references/t3-code.md`.
 - Claude Code in Paseo: `PASEO_AGENT_ID` is set, or you have `mcp__paseo__*` tools. Read `references/paseo.md`.
 - Claude Code in Orca: `ORCA_TERMINAL_HANDLE` or `ORCA_CLI_COMMAND` is set. Read `references/orca.md`.
