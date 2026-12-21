@@ -174,9 +174,11 @@ Follow [[skill:know-your-audience]], with these differences.
 
 When the parts of a skill that differ by layer or by person are its settings, such as which sections it writes or its voice, a layer sets only those, and each user sets the rest. Nobody has to override the whole skill.
 
-Take a `changelog-entry` skill of a made-up base plugin, `base-stack`, which adds an entry to a project's changelog. It names each setting and its default in `references/settings.md`:
+Take a `changelog-entry` skill of a made-up base plugin, `base-stack`, which adds an entry to a project's changelog. It lists each setting and its default in a `## Settings` section at the end of its body:
 
 ```markdown
+## Settings
+
 - File: the changelog to add to. Default: `CHANGELOG.md`.
 - Sections: the headings an entry goes under. Default:
   - Added

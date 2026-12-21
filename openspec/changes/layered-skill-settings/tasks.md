@@ -7,7 +7,7 @@
 ## 2. Convention
 
 - [x] 2.1 Add the "Settings that stack" section to `.agents/skills/override-skills/SKILL.md`, keeping its body under 3,000 characters.
-- [x] 2.2 Write `.agents/skills/override-skills/references/layered-settings.md`: the format, `references/settings.md`, the reading lines to copy, and why the user's file holds only what the user chose.
+- [x] 2.2 Write `.agents/skills/override-skills/references/layered-settings.md`: the format, the skill's Settings section, the reading lines to copy, and why the user's file holds only what the user chose.
 - [x] 2.3 Add the settings section and its table row to `docs/Building-on-it.md`, with the `changelog-entry` example, and add the new reference to the page's `covers:` line.
 
 ## 3. Tests

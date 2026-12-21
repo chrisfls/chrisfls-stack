@@ -62,6 +62,11 @@ The example must load in a test as a real skill would, with a layer's override a
 - `skill-tests` itself is unchanged: the script's header documents both forms, and the skill already points there for the full formats.
 - Provisional names: `team-changelog`, the override, and `changelog-voice`, the setup script.
 
+## Where the defaults live
+
+- Chosen: a `## Settings` section at the end of the configurable skill's body. In the change tests, Haiku at low effort reached `changelog-entry` through the layer's override and read the layer's settings and the user's file. It read a separate `references/settings.md` of defaults in 1 of 36 runs, even when the reading lines named the skill's own folder, so it asked for a file that had a default. With the defaults in the body, the same test passed 6 of 6.
+- Lost: `references/settings.md` beside `SKILL.md`. It keeps the body short, but its name matches the override's settings file, and the agent skips it.
+
 ## Where the reading steps live
 
 Each configurable skill carries the same few lines that say how to read its settings. `override-skills` gives those lines word for word, so a skill author copies them.
@@ -78,7 +83,7 @@ Each configurable skill carries the same few lines that say how to read its sett
 
 When the settings of a skill differ by layer or by person, such as its sections or its voice, make them settings instead of overriding the whole skill. Before you set this up or explain it, read `references/layered-settings.md`, which has the format and the reading lines.
 
-- The skill names each setting and its default in `references/settings.md`, and carries the reading lines of `references/layered-settings.md` before its first step.
+- The skill lists each setting and its default in a `## Settings` section at the end of its body, and carries the reading lines of `references/layered-settings.md` before its first step.
 - A layer sets some of them with an override whose only difference names a settings file in the override's folder.
 - The user sets the rest in `${XDG_CONFIG_HOME:-~/.config}/<plugin>/<skill>.md`, which wins over every layer.
 ```
@@ -90,15 +95,15 @@ When the settings of a skill differ by layer or by person, such as its sections 
 
 Every settings file is a Markdown list, `- <Setting>: <value>`, with nested items for a list. A setting that a file leaves out keeps the value from below it.
 
-## `references/settings.md`
+## The Settings section
 
-One item per setting: its name, what it does, and its default, or "No default: ask."
+A `## Settings` section at the end of the skill's body, with one item per setting: its name, what it does, and its default, or "No default: ask." It sits in the body, not in a reference file, because an agent that reaches the skill through an override tends to skip a separate file of defaults.
 
 ## The reading lines
 
 Copy these into the configurable skill, before its first step, with its plugin and name:
 
-> Before step 1, read the settings: the defaults in this skill's own `references/settings.md`, then the settings file that each override you followed names, from the lowest layer up, then `${XDG_CONFIG_HOME:-~/.config}/<plugin>/<skill>.md`. For each setting the last file that sets it wins, and a list replaces the one before it. When a setting with no default has no value, ask the user, and offer to save the answer in that last file. In an unattended run, write nothing, and stop with the list of missing settings. When the user asks to change a setting, change it in that last file.
+> Before step 1, read the settings: the defaults under "Settings" below, then the settings file that each override you followed names, from the lowest layer up, then `${XDG_CONFIG_HOME:-~/.config}/<plugin>/<skill>.md`. For each setting the last file that sets it wins, and a list replaces the one before it. When a setting with no default has no value, ask the user, and offer to save the answer in that last file. In an unattended run, write nothing, and stop with the list of missing settings. When the user asks to change a setting, change it in that last file.
 
 ## The user's file
 
@@ -109,7 +114,7 @@ It holds only what the user chose. Never copy a default or a layer's value into 
 
 A row in the opening table, "Set some of a skill's settings: [Settings](#set-a-skills-settings)", and a section that shows:
 
-1. `changelog-entry/references/settings.md` in the base, with `File` (default `CHANGELOG.md`), `Sections` (default `Added`, `Changed`, `Fixed`) and `Voice` (no default: ask).
+1. The `## Settings` section of `changelog-entry` in the base, with `File` (default `CHANGELOG.md`), `Sections` (default `Added`, `Changed`, `Fixed`) and `Voice` (no default: ask).
 2. A layer's override, `team-changelog`, whose only difference is "Settings: `references/settings.md` in this skill's folder", and that file setting `Sections` to `Features`, `Fixes`.
 3. A user's `~/.config/<plugin>/changelog-entry.md` setting `Voice` to "past tense, one line per change".
 4. The result: `CHANGELOG.md`, the layer's two sections, and the user's voice.

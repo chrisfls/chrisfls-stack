@@ -2,13 +2,13 @@
 
 ### Requirement: Settings declared by the skill
 
-A skill whose settings differ by layer or by person SHALL name each setting, with its default or with "No default: ask", in its `references/settings.md`. Every settings file SHALL be a Markdown list of `- <Setting>: <value>` items that the agent reads. The `override-skills` repository skill SHALL give the lines that such a skill carries before its first step to read its settings.
+A skill whose settings differ by layer or by person SHALL name each setting, with its default or with "No default: ask", in a `## Settings` section of its body. Every settings file SHALL be a Markdown list of `- <Setting>: <value>` items that the agent reads. The `override-skills` repository skill SHALL give the lines that such a skill carries before its first step to read its settings.
 
 #### Scenario: A skill author makes a skill configurable
 
 - GIVEN a skill whose sections and voice differ by team
 - WHEN its author follows `override-skills`
-- THEN the skill has `references/settings.md` with a default for each setting or "No default: ask"
+- THEN the skill has a `## Settings` section with a default for each setting or "No default: ask"
 - AND the skill carries the reading lines before its first step
 
 ### Requirement: Layers set part of the settings
@@ -63,5 +63,5 @@ When a setting with no default has no value in any file, the skill SHALL ask the
 #### Scenario: A layer plugin's author reads the page
 
 - WHEN they read the settings section of `docs/Building-on-it.md`
-- THEN they find the skill's `references/settings.md`, the override, the user's file and the merged result
+- THEN they find the skill's Settings section, the override, the user's file and the merged result
 - AND no skill named `changelog-entry` exists in `skills/`

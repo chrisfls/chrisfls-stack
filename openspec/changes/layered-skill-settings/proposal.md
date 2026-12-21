@@ -9,7 +9,7 @@ Some skills hold a general method whose settings differ by company and by person
 
 A convention for settings that stack across layers. It is written down in the `override-skills` repository skill and in `docs/Building-on-it.md`, with a small made-up example skill. No installed skill changes, and no script changes.
 
-- A configurable skill names each of its settings, with its default, in `references/settings.md`. A setting with no default says so, and the skill asks for it.
+- A configurable skill names each of its settings, with its default, in a `## Settings` section of its body. A setting with no default says so, and the skill asks for it.
 - A layer plugin sets some of the settings with a short override. Its only difference names a settings file in the override's own folder.
 - The user sets the rest in a file of their own, `${XDG_CONFIG_HOME:-~/.config}/<plugin that owns the skill>/<skill>.md`, outside every plugin. It holds only what the user chose.
 - Every settings file is a Markdown list, `- <Setting>: <value>`, that the agent reads.

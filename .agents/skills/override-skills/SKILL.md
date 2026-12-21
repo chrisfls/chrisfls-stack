@@ -1,6 +1,6 @@
 ---
 name: override-skills
-description: Use when writing, renaming or checking a skill that changes what a skill of another plugin says, or when splitting a skill so that a plugin that depends on this one can change part of it.
+description: Use when writing, renaming or checking a skill that changes what a skill of another plugin says, when letting such a plugin or each user set some of a skill's settings, or when splitting a skill so that a plugin that depends on this one can change part of it.
 ---
 
 # Override skills
@@ -20,6 +20,6 @@ An override is a skill that changes what a skill of a plugin it depends on says.
 
 When the settings of a skill differ by layer or by person, such as its sections or its voice, make them settings instead of overriding the whole skill. Before you set this up or explain it, read `references/layered-settings.md`, which has the format and the reading lines.
 
-- The skill names each setting and its default in `references/settings.md`, and carries the reading lines of `references/layered-settings.md` before its first step.
+- The skill lists each setting and its default in a `## Settings` section at the end of its body, and carries the reading lines of `references/layered-settings.md` before its first step.
 - A layer sets some of them with an override whose only difference names a settings file in the override's folder.
 - The user sets the rest in `${XDG_CONFIG_HOME:-~/.config}/<plugin>/<skill>.md`, which wins over every layer.
