@@ -65,7 +65,9 @@
 #   folder of openspec/changes/, active or archived. For each skill whose folder changed in RANGE, unless every commit that changed it carries
 #   "Skill-test: skip (<reason>)", it needs a trigger and a skip case, except for a skill only the user can
 #   invoke that no index lists, and a change test that has not landed, names a change and has a passing
-#   result line with the current hash, with a beaten base for a fix. It also flags evals/log.jsonl and
+#   result line with the current hash, with a beaten base for a fix. Each fix test that RANGE adds needs a
+#   copy in evals/<skill>.md in RANGE too: a ## behavior: case with the same prompt, whitespace aside, or a
+#   ## trigger case for one that checks only the load, or a ## skip case for one with expect: skip. It also flags evals/log.jsonl and
 #   evals/changes/, the old places of results and change tests. RANGE defaults to origin's default
 #   branch..HEAD. Prints one line per problem and exits 1 when there is any.
 # matrix prints a Markdown table of the persistent results of each --root: one row per skill and one column
@@ -340,6 +342,13 @@ split_test() {
       if (mode == "change" && !titled) err("a change test needs a # title and a prompt")
       for (c in kinds) if (kinds[c] == "behavior" && graders[c] == 0) err(c " has no ### Passes when bullets; a case without one is a ## trigger")
     }' "$1"
+}
+
+# prompt_text PROMPT: the text of a prompt.md that split_test wrote, without the run settings it puts on top
+# of a behavior case or a change test, and with each run of whitespace as one space, so that a copied
+# prompt compares equal to its source whatever its turns, tools or line breaks.
+prompt_text() {
+  awk 'NR == 1 && /^---$/ { fm = 1; next } fm && /^---$/ { fm = 0; next } !fm' "$1" | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//'
 }
 
 # latest LOG FILTER [JQ-OPTION...]: prints the result line of LOG that FILTER selects with the latest date, or
@@ -619,7 +628,11 @@ if [[ "$cmd" == check ]]; then
     split_test "$f" "$tmp/split/$s" persistent >"$tmp/list"
     { grep $'^error\t' "$tmp/list" | cut -f2- || true; grep -v $'^error\t' "$tmp/list" | lint_cases "$tmp/split/$s" "$s"; } |
       sed "s#^#evals/$s.md: #" >>"$tmp/problems"
+    mkdir -p "$tmp/cases"
+    grep -v $'^error\t' "$tmp/list" >"$tmp/cases/$s" || true
   done
+  # A fix test that the range adds needs a copy in the same range, as the skill-tests skill says.
+  added="$(g diff --name-only --no-renames --diff-filter=A "$base" "$end" -- evals)"
   for f in "$tmp"/tree/evals/*/*; do
     [[ -e "$f" ]] || continue
     s="$(basename "$(dirname "$f")")" n="$(basename "$f")" rel="evals/$s/$n"
@@ -634,6 +647,19 @@ if [[ "$cmd" == check ]]; then
     split_test "$f" "$tmp/split/$s-$n" change >"$tmp/list"
     { grep $'^error\t' "$tmp/list" | cut -f2- || true; grep -v $'^error\t' "$tmp/list" | lint_cases "$tmp/split/$s-$n" "$s"; } |
       sed "s#^#$rel: #" >>"$tmp/problems"
+    if [[ "$k" == fix ]] && grep -qxF "$rel" <<<"$added" && [[ -f "$tmp/split/$s-$n/${n%.md}/prompt.md" ]]; then
+      # A fix test that checks only that the skill loads may be copied as a trigger case, and one that
+      # expects no load is copied as a skip case.
+      copy_kinds='^(behavior|trigger)$' want="a ## behavior: case, or a ## trigger case when it checks only the load,"
+      [[ "$e" != skip ]] || copy_kinds='^skip$' want="a ## skip case"
+      p="$(prompt_text "$tmp/split/$s-$n/${n%.md}/prompt.md")" copied=""
+      while IFS=$'\t' read -r c ck; do
+        [[ "$ck" =~ $copy_kinds && -f "$tmp/split/$s/$c/prompt.md" ]] || continue
+        if [[ "$(prompt_text "$tmp/split/$s/$c/prompt.md")" == "$p" ]]; then copied=1; break; fi
+      done < <(cat "$tmp/cases/$s" 2>/dev/null || true)
+      [[ -n "$copied" ]] ||
+        problem "$rel: a fix test needs a copy in evals/$s.md, $want with the same prompt, in the pull request or commit that lands the fix"
+    fi
   done
 
   # Each skill whose own files changed in the range.
