@@ -4,8 +4,6 @@ description: Use when the user calls it to see the open questions of the convers
 disable-model-invocation: true
 ---
 
-<!-- provisional name -->
-
 # Questions
 
 Show the user the open questions of this conversation's questions file in the chat, or write their answers into it, so that they need not open the file. Read `../tldr-digest/references/questions-file.md`, from this skill's folder, first: it says where the file lives, how it is written, and what to do with an answer.

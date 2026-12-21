@@ -4,7 +4,7 @@ Open questions live in a questions file, in the session's scratch folder, and th
 
 ## What changes
 
-- A new command skill, `questions` (a provisional name), that only the user starts, with `disable-model-invocation: true`:
+- A new command skill, `questions`, that only the user starts, with `disable-model-invocation: true`:
   - Without arguments, it lists the open questions of the questions file in the chat: each one's number, title and options, short.
   - With arguments, such as `5=1 7=2`, or the user's own words after a number, it writes each answer on its question's `**Answer:**` line, then acts on each one as `tldr-digest`'s `references/questions-file.md` says for answers.
   - It finds the file as that reference says, and says in one line when there is no file or no open question.

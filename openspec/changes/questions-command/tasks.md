@@ -12,4 +12,4 @@
 
 ## 3. Before merging
 
-- [ ] 3.1 Settle the command's name, with `settle-names`.
+- [x] 3.1 Settle the command's name, with `settle-names`.
