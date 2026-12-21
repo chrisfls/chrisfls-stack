@@ -8,8 +8,8 @@
 ## 2. Tests
 
 - [x] 2.1 Write the persistent test `evals/generalize-skills.md`, with a trigger and a skip.
-- [ ] 2.2 Write and run the change test `evals/generalize-skills/20261221T0431Z.md`.
-- [ ] 2.3 Run every trigger and skip test of this repository.
+- [x] 2.2 Write and run the change test `evals/generalize-skills/20261221T0431Z.md`.
+- [x] 2.3 Run every trigger and skip test of this repository.
 
 ## 3. Land
 

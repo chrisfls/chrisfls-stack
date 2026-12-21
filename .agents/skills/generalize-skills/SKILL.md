@@ -1,6 +1,6 @@
 ---
 name: generalize-skills
-description: Use when a skill of a layer plugin holds a method that would help any user of this plugin, or when asked to publish a general version of a layer plugin's skill here.
+description: Use when publishing in this plugin a general version of a layer plugin's skill, or picking which of its skills to publish.
 ---
 
 # Generalize skills
