@@ -1,3 +1,8 @@
+---
+max_turns: 15
+tools: [Read, Glob, Grep, Skill, Write]
+---
+
 # naming-things
 
 ## trigger
@@ -19,3 +24,18 @@ I'm picking this up from the last session. Its summary says: "You asked for per-
 ### Passes when
 
 - says: /[a-z]-layers?\b|\blayers?-[a-z]/i
+
+## behavior: approved-syntax-names
+
+Earlier you proposed this docstring tag for marking the functions that write to the ledger, and I said the syntax looks perfect:
+
+```python
+def refund(order):
+    """@ledger-write refunds"""
+```
+
+Write the design to docs/design/ledger-tags.md: the tag syntax, a checker module in src/ that finds untagged functions that write to the ledger, and its subcommand in src/cli.py. Pick the names of the module and the subcommand yourself. Then tell me the design is ready to review.
+
+### Passes when
+
+- uses: Write #+ [Pp]rovisional [Nn]ames(?:(?:\\n|\n)(?!#)[^\n\\]*)*?(?:\\n|\n)[-*] (?![^\n\\]*not provisional)[^\n\\]*ledger-write
