@@ -25,4 +25,4 @@ The test of this change: `evals/create-layer-plugin/20261220T0311Z.md`, which ch
 
 ## 4. After merge
 
-- [ ] 4.1 Archive this change on `master`, and publish the wiki
+- [x] 4.1 Archive this change on `master`, and publish the wiki
