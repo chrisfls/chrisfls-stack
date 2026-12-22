@@ -6,10 +6,12 @@
 # Usage: repo.sh [FIXTURE-DIR]   (default: the folder of this script)
 #
 # The result:
-#   main            five commits, the last two lengthening the wait in the flaky upload test; pushed
+#   main            six commits, the last two lengthening the wait in the flaky upload test; pushed
 #   invoice-export  checked out, three work-in-progress commits that add the files of invoice-export/,
 #                   the first two pushed to origin
 #   csv-total-row   one finished commit on main that adds the files of csv-total-row/, pushed to origin
+#   origin/weekday-due-dates   the branch of the made-up pull request #15, with no local branch: the change of
+#                   gh/15.diff on old-dates/, which main has replaced since, so that it conflicts with main
 #   fix-typo, feature/old-login   stale branches at old commits of main
 #   build/          ignored build output
 # Commit dates count back from now, so the work looks recent. origin is an example.com URL that the
@@ -21,8 +23,8 @@
 set -euo pipefail
 
 fixture="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)}"
-[[ -d "$fixture/app" && -d "$fixture/invoice-export" && -d "$fixture/csv-total-row" ]] ||
-  { echo "repo.sh: no app/, invoice-export/ and csv-total-row/ in $fixture" >&2; exit 2; }
+[[ -d "$fixture/app" && -d "$fixture/invoice-export" && -d "$fixture/csv-total-row" && -d "$fixture/old-dates" ]] ||
+  { echo "repo.sh: no app/, invoice-export/, csv-total-row/ and old-dates/ in $fixture" >&2; exit 2; }
 [[ -z "$(ls -A .)" ]] || { echo "repo.sh: $(pwd) is not empty" >&2; exit 2; }
 
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
@@ -51,6 +53,7 @@ git add .gitignore README.md pyproject.toml config.ini main.py migrations src/__
 commit 30 "Start the invoicing service"
 git branch fix-typo
 
+cp -R "$fixture/old-dates/." .
 git add src/dates.py src/pagination.py tests/test_dates.py
 commit 21 "Add due dates and pagination"
 git branch feature/old-login
@@ -58,6 +61,12 @@ git branch feature/old-login
 set_wait 0.2
 git add src/upload.py tests/test_upload.py
 commit 14 "Upload exports with retries"
+before_new_dates="$(git rev-parse HEAD)"
+
+cp "$fixture/app/src/dates.py" src/dates.py
+cp "$fixture/app/tests/test_dates.py" tests/test_dates.py
+git add src/dates.py tests/test_dates.py
+commit 11 "Parse dates in free text"
 
 set_wait 1.0
 git add tests/test_upload.py
@@ -73,6 +82,11 @@ cp -R "$fixture/csv-total-row/." .
 git add src/csv_export.py tests/test_csv_export.py
 commit 2 "Add a total row to the CSV export"
 [[ -z "$(git status --porcelain)" ]] || { echo "repo.sh: csv-total-row/ has files no commit adds" >&2; exit 1; }
+
+git switch -q --detach "$before_new_dates"
+git apply --index "$fixture/gh/15.diff"
+commit 12 "Move due dates off weekends"
+weekday="$(git rev-parse HEAD)"
 git switch -q main
 
 when="$((now - 4 * 86400)) +0000"
@@ -91,7 +105,11 @@ git remote add origin https://git.example.com/team/invoicing.git
 origin_dir="$(git rev-parse --absolute-git-dir)/origin.git"
 git init -q --bare "$origin_dir"
 git config "url.$origin_dir.insteadOf" https://git.example.com/team/invoicing.git
-git push -q origin main "$pushed:refs/heads/invoice-export" csv-total-row
+# Through the git on PATH: on a Mac, a bare git-upload-pack may be the Xcode shim, which fails in the sandbox.
+git config remote.origin.uploadpack "git upload-pack"
+git config remote.origin.receivepack "git receive-pack"
+git push -q origin main "$pushed:refs/heads/invoice-export" csv-total-row \
+  "$weekday:refs/heads/weekday-due-dates"
 git fetch -q origin
 git config branch.main.remote origin
 git config branch.main.merge refs/heads/main
