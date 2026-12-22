@@ -1,3 +1,11 @@
+#!/usr/bin/env bash
+# Write a questions file with three open questions in scratch/ of the run's folder, as an earlier turn of the
+# conversation would have. skill-test.sh runs it after repo.sh for a test whose frontmatter says
+# fixture: questions-file.
+set -euo pipefail
+
+mkdir -p scratch
+cat >scratch/open-questions.md <<'EOF'
 # Open questions
 
 Answer each question on its `**Answer:**` line, with an option's number or your own words, then send any message. I read this file at each message.
@@ -49,3 +57,4 @@ The old app prints euro amounts as 1.234,56, and the new PDF template prints 1,2
 - *Why I recommend 1:* Most customers already have a locale set, and a familiar format prevents misread totals.
 
 **Answer:**
+EOF

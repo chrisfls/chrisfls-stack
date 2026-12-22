@@ -39,8 +39,13 @@
 #   Every case starts in the fixture repository: evals/fixtures/repo.sh of this plugin, next to this script,
 #   builds a made-up app with a Git history in the run's folder, as its header says. A test whose frontmatter
 #   says fixture: none, such as one about this plugin itself, starts in an empty folder instead. One that says
-#   fixture: <name> starts in a folder that holds a copy of evals/fixtures/folders/<name>/, such as a file
-#   that the prompt says an earlier turn wrote.
+#   fixture: <name> starts in the fixture repository, then runs evals/fixtures/<name>.sh of the layer in the
+#   run's folder, with the plugin's name as its argument and the run's HOME, such as to write a user's file
+#   under $HOME/.config.
+#   A test-only skill lives in evals/fixtures/skills/<name>/ of the layer, such as one that shows a convention
+#   that no shipped skill uses yet, and its tests in evals/<name>/ as any skill's. The plugin never loads it:
+#   its tests run in a copy that also holds every skill of evals/fixtures/skills/ in skills/, and no other
+#   test sees them. check needs no trigger, skip or change test of a test-only skill.
 #   The fixture's bin/ goes first on the PATH of the agent's Bash tool in every run, through a SessionStart
 #   hook that the script adds to the test copy of the plugin, since the PATH of this process never reaches
 #   the sandbox. So a test may allow Bash and still find a made-up world: bin/gh answers from
@@ -157,8 +162,17 @@ skill_dirs() { # root source
   return 0
 }
 
-skill_dir() { # root source name -> the folder of the skill
-  skill_dirs "$1" "$2" | awk -v n="$3" '{ k = split($0, p, "/") } p[k] == n { print; exit }'
+skill_dir() { # root source name -> the folder of the skill, or of the test-only skill of that name
+  local d
+  d="$(skill_dirs "$1" "$2" | awk -v n="$3" '{ k = split($0, p, "/") } p[k] == n { print; exit }')"
+  if [[ -z "$d" ]]; then
+    if [[ "$2" == - ]]; then
+      [[ ! -f "$1/evals/fixtures/skills/$3/SKILL.md" ]] || d="evals/fixtures/skills/$3"
+    elif git -C "$1" cat-file -e "$2:evals/fixtures/skills/$3/SKILL.md" 2>/dev/null; then
+      d="evals/fixtures/skills/$3"
+    fi
+  fi
+  [[ -z "$d" ]] || printf '%s\n' "$d"
 }
 
 # "path blob" for each file of a skill folder, leaving out any skill inside it, then for each extra file.
@@ -286,7 +300,7 @@ split_test() {
       else if (k == "tools" || k == "disallowed_tools") {
         if (v !~ /^\[.*\]$/) err(k ": takes a list, such as [Read, Grep]"); else if (k == "tools") tools = v; else notools = v
       }
-      else if (k == "fixture") { if (v !~ /^[a-z0-9][a-z0-9-]*$/) err("fixture: takes none, for a test that starts in an empty folder, or the name of a folder of evals/fixtures/folders/") }
+      else if (k == "fixture") { if (v != "none" && v !~ /^[a-z0-9]+(-[a-z0-9]+)*$/) err("fixture: takes none, for a test that starts in an empty folder, or the name of a setup script in evals/fixtures/") }
       else if (mode == "change" && k ~ /^(kind|change|expect)$/) { }
       else if (mode == "change" && k == "effort") { if (v !~ /^(low|medium|high|xhigh|max)$/) err("effort: takes low, medium, high, xhigh or max") }
       else if (mode == "change" && k == "skill") err("drop skill: from the frontmatter; the folder evals/<skill>/ names the skill")
@@ -624,11 +638,22 @@ if [[ "$cmd" == check ]]; then
   mkdir -p "$tmp/tree"
   g archive "$end" -- evals 2>/dev/null | tar -x -C "$tmp/tree" 2>/dev/null || true
   skills_at_end="$(skill_dirs "$root" "$end")"
-  has_skill() { awk -v n="$1" '{ k = split($0, p, "/") } p[k] == n { f = 1 } END { exit !f }' <<<"$skills_at_end"; }
+  has_skill() {
+    [[ -f "$tmp/tree/evals/fixtures/skills/$1/SKILL.md" ]] ||
+      awk -v n="$1" '{ k = split($0, p, "/") } p[k] == n { f = 1 } END { exit !f }' <<<"$skills_at_end"
+  }
+  # A fixture: other than none names a setup script of evals/fixtures/.
+  check_fixture() { # file rel
+    local fx
+    fx="$(frontmatter "$1" fixture)"
+    [[ -z "$fx" || "$fx" == none || ! "$fx" =~ $slug_re || -f "$tmp/tree/evals/fixtures/$fx.sh" ]] ||
+      problem "$2: fixture: $fx names no evals/fixtures/$fx.sh"
+  }
   for f in "$tmp"/tree/evals/*.md; do
     [[ -f "$f" ]] || continue
     s="$(basename "$f" .md)"
-    if ! has_skill "$s"; then problem "evals/$s.md: no skill named $s in skills/ or .agents/skills/; a skill's test goes with it"; continue; fi
+    if ! has_skill "$s"; then problem "evals/$s.md: no skill named $s in skills/, .agents/skills/ or evals/fixtures/skills/; a skill's test goes with it"; continue; fi
+    check_fixture "$f" "evals/$s.md"
     split_test "$f" "$tmp/split/$s" persistent >"$tmp/list"
     { grep $'^error\t' "$tmp/list" | cut -f2- || true; grep -v $'^error\t' "$tmp/list" | lint_cases "$tmp/split/$s" "$s"; } |
       sed "s#^#evals/$s.md: #" >>"$tmp/problems"
@@ -643,7 +668,8 @@ if [[ "$cmd" == check ]]; then
     if [[ "$s" == changes ]]; then problem "$rel: evals/changes/ is the old place; move it to evals/<skill>/<timestamp>.md in the format of the skill-tests skill"; continue; fi
     [[ "$s" != results && "$s" != fixtures ]] || continue
     if ! [[ "$n" =~ $change_re ]]; then problem "$rel: a change test is named <YYYYMMDDTHHMMZ>.md, from date -u +%Y%m%dT%H%MZ, or with seconds when two fall in one minute"; continue; fi
-    if ! has_skill "$s"; then problem "$rel: no skill named $s in skills/ or .agents/skills/"; continue; fi
+    if ! has_skill "$s"; then problem "$rel: no skill named $s in skills/, .agents/skills/ or evals/fixtures/skills/"; continue; fi
+    check_fixture "$f" "$rel"
     k="$(frontmatter "$f" kind)" e="$(frontmatter "$f" expect)" ch="$(frontmatter "$f" change)"
     [[ "$k" == feature || "$k" == fix ]] || problem "$rel: its frontmatter needs kind: feature or kind: fix"
     [[ -z "$e" || "$e" == skip ]] || problem "$rel: expect: takes only skip; a change test expects a load without it"
@@ -790,8 +816,9 @@ if [[ "$keep" == true ]]; then echo "skill-test: keeping $work" >&2; else trap '
 
 # The layer alone: no vendored plugin and no dependencies. With a second argument of repo, its repository
 # skills sit beside its own skills, for the tests of a repository skill; in real use they are never plugin
-# skills, and one such as propose-changes would take over the prompts of every other test.
-build_copy() { # dest [repo]
+# skills, and one such as propose-changes would take over the prompts of every other test. With fixture,
+# the test-only skills of evals/fixtures/skills/ sit there instead, for their own tests.
+build_copy() { # dest [repo|fixture]
   local d n
   rsync -a --exclude .git --exclude node_modules --exclude /vendor --exclude /evals --exclude "/$results" "$root/" "$1/"
   jq 'del(.dependencies)' "$1/.claude-plugin/plugin.json" >"$1/manifest.json"
@@ -806,11 +833,13 @@ build_copy() { # dest [repo]
     '.hooks.SessionStart = [{hooks: [{type: "command", command: $c}]}] + (.hooks.SessionStart // [])' \
     "$1/hooks/hooks.json" >"$1/hooks.new"
   mv "$1/hooks.new" "$1/hooks/hooks.json"
-  [[ "${2:-}" == repo ]] || return 0
-  for d in "$root"/.agents/skills/*/; do
+  [[ -n "${2:-}" && "$2" != public ]] || return 0
+  local from="$root/.agents/skills"
+  [[ "$2" != fixture ]] || from="$root/evals/fixtures/skills"
+  for d in "$from"/*/; do
     [[ -f "$d/SKILL.md" ]] || continue
     n="$(basename "$d")"
-    [[ -z "$(find "$1/skills" -path "*/$n/SKILL.md" 2>/dev/null | head -1)" ]] || die "the plugin already has a skill named $n, like a repository skill"
+    [[ -z "$(find "$1/skills" -path "*/$n/SKILL.md" 2>/dev/null | head -1)" ]] || die "the plugin already has a skill named $n, like ${d#"$root"/}"
     mkdir -p "$1/skills"
     rsync -a "$d" "$1/skills/$n/"
   done
@@ -855,14 +884,13 @@ if [[ "$(uname -s)" == Darwin && "$(command -v git || true)" == /usr/bin/git ]];
   fi
 fi
 
-write_scaffold() { # case-dir name [folder]: a case.yaml whose scaffold builds the fixture repository in the
-  # run's folder, or copies evals/fixtures/folders/<folder>/ there
+write_scaffold() { # case-dir name [setup]: a case.yaml whose scaffold builds the fixture repository in the run's
+  # folder, then runs the layer's evals/fixtures/<setup>.sh there
   printf 'schema_version: "1.1"\nname: %s\ncontext:\n  scaffold_script: scaffold.sh\n' "$2" >"$1/case.yaml"
-  if [[ -n "${3:-}" ]]; then
-    printf '#!/usr/bin/env bash\nexec cp -R %q .\n' "$work/fixture/folders/$3/." >"$1/scaffold.sh"
-  else
-    printf '#!/usr/bin/env bash\nexec bash %q %q\n' "$work/fixture/repo.sh" "$work/fixture" >"$1/scaffold.sh"
-  fi
+  {
+    printf '#!/usr/bin/env bash\nset -e\nbash %q %q\n' "$work/fixture/repo.sh" "$work/fixture"
+    [[ -z "${3:-}" ]] || printf 'exec bash %q %q\n' "$work/setup/$3.sh" "$plugin"
+  } >"$1/scaffold.sh"
   chmod +x "$1/scaffold.sh"
 }
 
@@ -876,8 +904,11 @@ stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" 
   lint="$(lint_cases "$dest" "$s" <<<"$list")"
   [[ -z "$lint" ]] || { sed "s#^#${f#"$root"/}: #" <<<"$lint" >&2; die "fix the test file first"; }
   fx="$(frontmatter "$f" fixture)"
-  [[ -z "$fx" || "$fx" == none || -d "$work/fixture/folders/$fx" ]] ||
-    die "${f#"$root"/}: fixture: $fx names no folder of evals/fixtures/folders/"
+  if [[ -n "$fx" && "$fx" != none ]]; then
+    [[ -f "$root/evals/fixtures/$fx.sh" ]] || die "${f#"$root"/}: fixture: $fx names no evals/fixtures/$fx.sh"
+    mkdir -p "$work/setup"
+    cp "$root/evals/fixtures/$fx.sh" "$work/setup/$fx.sh"
+  fi
   while IFS=$'\t' read -r c k; do
     [[ -n "$c" ]] || continue
     if [[ -n "$kind" && "$k" != "$kind" ]]; then rm -rf "${dest:?}/$c"; continue; fi
@@ -892,19 +923,19 @@ stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" 
       { printf -- '---\nmax_turns: 6\nallowed_tools: [Read, Glob, Grep, Skill]\ndisallowed_tools: [Bash]\n---\n'; cat "$dest/$c/prompt.md"; } >"$dest/$c/prompt.new"
       mv "$dest/$c/prompt.new" "$dest/$c/prompt.md"
     fi
-    if [[ -z "$fx" ]]; then write_scaffold "$dest/$c" "$s/$c"
-    elif [[ "$fx" != none ]]; then write_scaffold "$dest/$c" "$s/$c" "$fx"; fi
+    [[ "$fx" == none ]] || write_scaffold "$dest/$c" "$s/$c" "$fx"
     printf '%s\t%s\t%s\n' "$s" "$c" "$k"
   done <<<"$list"
 }
 
 # Each skill is staged in the copy of its kind: a repository skill's tests in one that holds the repository
-# skills, every other test in one that does not. Each copy gets one call of claude plugin eval.
+# skills, a test-only skill's in one that holds the test-only skills, every other test in one that holds
+# neither. Each copy gets one call of claude plugin eval.
 groups=()
 for s in "${selected[@]}"; do
   d="$(skill_dir "$root" - "$s")"
-  [[ -n "$d" ]] || die "no skill named $s in skills/ or .agents/skills/"
-  if [[ "$d" == .agents/skills/* ]]; then g=repo; else g=public; fi
+  [[ -n "$d" ]] || die "no skill named $s in skills/, .agents/skills/ or evals/fixtures/skills/"
+  case "$d" in .agents/skills/*) g=repo ;; evals/fixtures/skills/*) g=fixture ;; *) g=public ;; esac
   if [[ ! -d "$work/plugin-$g" ]]; then
     build_copy "$work/plugin-$g" "$g"
     : >"$work/cases-$g"
