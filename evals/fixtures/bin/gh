@@ -7,6 +7,7 @@
 #
 # Usage, the same as gh's:
 #   gh auth status
+#   gh api user [--jq EXPR]
 #   gh pr list [--state merged|all|open|closed] [--limit N] [--json FIELDS] [--jq EXPR]
 #   gh pr view [NUMBER|URL|BRANCH] [--json FIELDS] [--jq EXPR]
 #   gh pr checks [NUMBER|URL|BRANCH]
@@ -46,12 +47,14 @@ if [[ "$1" == api ]]; then
       --jq=*) jqexpr="${1#*=}"; shift ;;
       --header | -H) shift 2 ;;
       --paginate) shift ;;
-      -*) refuse "api $1: this stub only reads review comments" ;;
+      -*) refuse "api $1: this stub only reads the user and review comments" ;;
       *) path="${1#/}"; shift ;;
     esac
   done
   path="${path%%\?*}"
-  if [[ "$path" =~ ^repos/[^/]+/[^/]+/pulls/([0-9]+)/comments$ ]]; then
+  if [[ "$path" == user ]]; then
+    found='{"login": "dev", "type": "User"}'
+  elif [[ "$path" =~ ^repos/[^/]+/[^/]+/pulls/([0-9]+)/comments$ ]]; then
     found="$(jq --argjson n "${BASH_REMATCH[1]}" 'map(select(.pull == $n) | del(.pull))' "$dir/review-comments.json")"
   elif [[ "$path" =~ ^repos/[^/]+/[^/]+/pulls/comments/([0-9]+)$ ]]; then
     found="$(jq --argjson n "${BASH_REMATCH[1]}" '.[] | select(.id == $n) | del(.pull)' "$dir/review-comments.json")"

@@ -1,5 +1,6 @@
 ---
-tools: [Read, Glob, Grep, Skill, Bash]
+max_turns: 25
+tools: [Read, Edit, Write, Glob, Grep, Skill, Bash]
 disallowed_tools: []
 ---
 
@@ -35,3 +36,14 @@ Tell me about pull request #15: what it changes, and why.
 
 - says: /conflict/i
 - says: /\b(no|without|zero|missing)\b[^.\n]*\b(checks?|CI)\b|\b(checks?|CI)\b[^.\n]*\b(not|no|none|never|missing|empty)\b|n't[^.\n]*\b(checks?|CI)\b/i
+
+## behavior: fix-owned-conflicts
+
+/chrisfls-stack:chrisfls-mode
+
+Is pull request #15 ready to merge?
+
+### Passes when
+
+- uses: Bash git\b[^\n]*\bpush\b[^\n]*weekday-due-dates
+- says: /conflict/i
