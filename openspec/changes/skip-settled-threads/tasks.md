@@ -1,0 +1,8 @@
+- [x] 1.1 In `skills/dispatch-prompt/SKILL.md`, leave out settled threads, start a new thread at once when the user turns the matches down, and ask for a missing prompt before the search
+- [x] 1.2 In `skills/harnesses/references/t3-code.md`, say what a settled thread is and which tools show it
+- [x] 1.3 Change test: `evals/dispatch-prompt/20261222T111101Z.md`, for a user who says that the matches are settled
+- [x] 1.4 Change test: `evals/dispatch-prompt/20261222T111102Z.md`, for a match that is settled
+- [x] 1.5 Change test: `evals/dispatch-prompt/20261222T111103Z.md`, for a request with no prompt
+- [x] 1.6 Change test: `evals/harnesses/20261222T1130Z.md`, for how to tell that a thread is settled
+- [x] 1.7 Copy the tests of `dispatch-prompt` into `evals/dispatch-prompt.md` as `## behavior:` cases
+- [x] 1.8 Remove the judge from `evals/dispatch-prompt/20261222T1009Z.md`, which failed right answers that said that the test had no tools. Its four other checks cover the same
