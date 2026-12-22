@@ -15,4 +15,4 @@
 
 ## 3. After merge
 
-- [ ] 3.1 Archive this change on `master`
+- [x] 3.1 Archive this change on `master`
