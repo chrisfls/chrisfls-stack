@@ -11,6 +11,8 @@ Hidden skills stay out of the agent's skill list, so you pay only for the listed
 
 Codex and Antigravity get the same note as Claude Code, so expect a similar cost there. OpenCode lists the same eight skills, and its note is shorter.
 
+A layer plugin with a [`config/` folder](Building-on-it#give-a-skill-config) adds a line of about 150 characters to each session. chrisfls-stack has no such folder.
+
 > [!NOTE]
 > `claude plugin details` estimates more, because it also counts the hidden skills.
 

@@ -6,16 +6,16 @@ A test file whose frontmatter says `fixture: <name>` SHALL start in the fixture 
 
 #### Scenario: A test that needs a user's file
 
-- GIVEN a change test whose frontmatter says `fixture: changelog-voice`
+- GIVEN a change test whose frontmatter says `fixture: config-too-much`
 - WHEN it runs
 - THEN it starts in the fixture repository
-- AND `evals/fixtures/changelog-voice.sh` has written `$HOME/.config/chrisfls-stack/changelog-entry.md` before the agent starts
+- AND `evals/fixtures/config-too-much.sh` has written `$HOME/.config/chrisfls-stack/changelog-entry.md` before the agent starts
 
 #### Scenario: A test that needs an environment variable
 
-- GIVEN a setup script that writes `export CHRISFLS_STACK_CONFIG_ROOT=team-stack` to `$HOME/.session-env`
+- GIVEN a setup script that writes `export CHRISFLS_STACK_CONFIG_ROOT="$HOME/notes/skill-config"` to `$HOME/.session-env`
 - WHEN the test runs
-- THEN the agent's Bash commands see `CHRISFLS_STACK_CONFIG_ROOT` set to `team-stack`
+- THEN the agent's Bash commands see `CHRISFLS_STACK_CONFIG_ROOT` with that path
 
 #### Scenario: A fixture with no setup script
 
@@ -39,6 +39,26 @@ A skill in `evals/fixtures/skills/<name>/` SHALL be a test-only skill, which the
 - GIVEN a test of a skill in `skills/`
 - WHEN it runs
 - THEN its copy of the plugin holds no test-only skill
+
+### Requirement: A test may start with made-up layer plugins
+
+A setup script of a test-only skill's test MAY write names of folders in `evals/fixtures/layers/` to `$HOME/.session-layers`, one per line. The session SHALL then start with the session context of each of those layer plugins, in that order, run from its own folder.
+
+#### Scenario: Two layers, the top one first
+
+- GIVEN a setup script that writes `my-stack` and `team-stack` to `$HOME/.session-layers`
+- WHEN the test runs
+- THEN the agent's context names the config folder of `my-stack`, then that of `team-stack`
+
+### Requirement: Tests may read the plugin's files
+
+`scripts/skill-test.sh run` SHALL grant the Read tool by name, so that a case that allows both Read and Bash can read the plugin's own files with either.
+
+#### Scenario: A test that allows Bash
+
+- GIVEN a test whose frontmatter allows Read and Bash
+- WHEN the agent reads a file of the skill it loaded with the Read tool
+- THEN the sandbox allows it
 
 ### Requirement: The check asks for no test of a test-only skill
 

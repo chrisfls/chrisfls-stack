@@ -9,8 +9,10 @@
 # in hooks.json, runs it with "antigravity": it prints the same text as one system message of the
 # JSON that Antigravity's hooks return. The Amp adapter runs it with "amp": it
 # prints that the form means loading the skill with Amp's skill tool, though the model's skills list
-# leaves it out, then session-context.md. Reads no environment variables. Prints nothing when there
-# is nothing to say.
+# leaves it out, then session-context.md. In each harness, a plugin with a config/ folder also gets a
+# line that names the folder and the plugins whose config it wins over, which a skill with a Config
+# section reads.
+# Reads no environment variables. Prints nothing when there is nothing to say.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -33,6 +35,15 @@ TEXT
 \`[[skill:<name>]]\` in a skill, or a \`$plugin:<name>\` missing from your skills list, is a hidden skill of whichever plugin has it: read \`$root/skills/<name>/SKILL.md\` and follow it, never through the Skill tool. Read one only where a skill or an instruction names it. Give a subagent that needs one its path.
 TEXT
     fi
+  fi
+  if [[ -d "$root/config" ]]; then
+    # A plugin wins over those it depends on. Each plugin's hook runs on its own, so the lines come in any
+    # order, and a small model took a line's place for its rank until the line itself said what it wins over.
+    local below
+    below="$(tr -d '\n' <"$root/.claude-plugin/plugin.json" |
+      sed -n 's/.*"dependencies"[[:space:]]*:[[:space:]]*\[\([^]]*\)\].*/\1/p' |
+      tr ',' '\n' | sed -n 's/^[^"]*"\([^"@]*\).*/`\1`/p' | paste -sd ',' - | sed 's/,/, /g')"
+    printf 'Skill config of `%s`%s: `%s/config`.\n' "$plugin" "${below:+, which wins over that of $below}" "$root"
   fi
   if [[ -f "$root/session-context.md" ]]; then
     cat "$root/session-context.md"

@@ -1,4 +1,4 @@
-<!-- covers: opencode/ scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/override-skills/references/layered-settings.md .agents/skills/harness-parity/references/vendoring.md -->
+<!-- covers: opencode/ scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/override-skills/references/skill-config.md .agents/skills/harness-parity/references/vendoring.md -->
 # Building on chrisfls-stack
 
 A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-stack's skills, add its own, and override skills of chrisfls-stack.
@@ -12,7 +12,7 @@ A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-s
 | Load in Codex or Antigravity | [Manifests of your own](#codex-and-antigravity) |
 | Load in OpenCode | [Config entries](#opencode) |
 | Change what a skill of chrisfls-stack says | [An override](#override-a-skill) |
-| Set some of a skill's settings | [Settings](#set-a-skills-settings) |
+| Give a skill your template, sources or addenda | [Config](#give-a-skill-config) |
 
 A layer plugin named `team-stack`, with the adapter and one skill, looks like this:
 
@@ -178,92 +178,77 @@ Follow [[skill:know-your-audience]], with these differences.
 - To change only one part of a skill, ask for that part to become a skill of its own in chrisfls-stack, owned by the skill it came from, then override the new skill.
 - Name an override for what it changes, such as `team-voice`. When no short name says what changes, use the overridden skill's name with a prefix of your own.
 
-## Set a skill's settings
+## Give a skill config
 
-Some skills list settings, such as which sections they write or their voice. Three kinds of source can change or configure such a skill, on top of its defaults:
+Some skills leave openings for what differs by team or person, such as a template, a list of data sources or addenda. A layer plugin or a user fills them with a config file. The file adds to the skill, and never replaces it or drops one of its steps. To change what a skill does, [override it](#override-a-skill).
 
-1. A public layer plugin, with an override.
-2. A private layer plugin, with an override.
-3. The user's own file, which they may keep public or private.
+Take a made-up `changelog-entry` skill of chrisfls-stack, which adds an entry to a project's changelog. Its `## Config` section names four openings:
 
-Each one is optional and needs none of the others. Each may change what the skill does, set some of its settings, or both. With none of them, the skill's defaults apply.
+| Opening | What it holds | When several files fill it | Default |
+| --- | --- | --- | --- |
+| `Template` | One file, the shape of an entry | The nearest file wins | An example template in the skill |
+| `Readers` | One value, who reads the changelog | The nearest file wins | None, so the skill asks |
+| `Sources` | A list of places that say what changed | They add up | The commits of the branch, always |
+| `Addenda` | A list of what else goes in an entry | They add up | Nothing |
 
-Take a made-up `changelog-entry` skill of chrisfls-stack, which adds an entry to a project's changelog. It lists each setting and its default in a `## Settings` section at the end of its body:
-
-```markdown
-## Settings
-
-- File: the changelog to add to. Default: `CHANGELOG.md`.
-- Sections: the headings an entry goes under. Default:
-  - Added
-  - Changed
-  - Fixed
-- Voice: how each line reads. No default: ask.
-```
-
-Before its first step, the skill carries the reading lines that chrisfls-stack gives in `.agents/skills/override-skills/references/layered-settings.md`. They tell the agent to read the defaults, then the settings file that each override it followed names, from the lowest layer up, then the user's own file. For each setting the last file that sets it wins, and a list replaces the whole list from the file before it.
+The user's file is the nearest, then the top layer's, then the next layer's down.
 
 ### From a layer plugin
 
-A layer plugin, public or private, sets the sections with an override that names a settings file:
+A team's layer plugin, `team-stack`, brings its template, its readers and a file of data sources:
 
-```markdown
----
-name: team-changelog
-description: Use when adding an entry to a project's changelog.
-metadata:
-  overrides: chrisfls-stack:changelog-entry
----
-
-# Team changelog
-
-Follow [[skill:changelog-entry]], with these differences.
-
-- Settings: `references/settings.md` in this skill's folder.
+```
+team-stack/
+└── config/
+    ├── changelog-entry.md
+    └── changelog-entry/
+        ├── sources.md
+        └── template.md
 ```
 
-The override's `references/settings.md` holds only what the layer changes:
+`config/changelog-entry.md` names them, each by its path from the `config/` folder:
 
 ```markdown
-- Sections:
-  - Features
-  - Fixes
+- Template: changelog-entry/template.md
+- Readers: people who send invoices with the app, not its developers
+- Sources: changelog-entry/sources.md
 ```
 
-To change what the skill does as well, the override lists more differences.
+A person's own layer plugin, `my-stack`, depends on `team-stack`. It brings another template, which wins over the team's, and an addendum:
+
+```markdown
+- Template: changelog-entry/template.md
+- Addenda:
+  - End each entry with a line that names its branch, such as `Source branch: main`.
+```
+
+The agent then writes an entry in the shape of `my-stack`'s template, worded for the team's readers, from the commits and the team's sources, with the branch's name at the end.
+
+- A layer plugin needs only the `config/` folder for this, and no skill. `session-context.sh`, which the [adapter](#install-the-adapter) copies, tells each session where the folder is.
+- A layer wins over the plugins that its `plugin.json` depends on. When two layer plugins do not depend on each other and both give a template, name the one you want in your own file.
 
 ### From the user's own file
 
-A user sets the voice in `~/.config/chrisfls-stack/changelog-entry.md`, which wins over every layer:
+A user without a layer plugin writes the same file, `changelog-entry.md`, in `~/.config/chrisfls-stack/`:
 
 ```markdown
-- Voice: past tense, one line per change.
+- Readers: people who send invoices with the app
+- Addenda:
+  - End each change with the short hash of its commit.
 ```
 
-An item that names no setting changes what the skill does, such as "End each entry with the name of its branch".
+Every file is optional and needs none of the others. When an opening has no value and no default, the skill asks, and offers to save the answer in the user's file.
 
-With the layer's override and this file, the agent adds to `CHANGELOG.md`, under Features and Fixes, in the past tense.
+### Where the files are
 
-- When no source sets `Voice`, the agent asks for it, and offers to save the answer in the user's file. In an unattended run it writes nothing, and stops with the list of missing settings.
-- The user's file holds only what the user chose. A default or a layer's value copied into it would hide the layer's later changes.
+Every config folder has the same layout, a layer plugin's `config/` and the user's own:
 
-### Where the user's files are
-
-The files of the whole stack sit in one folder, whichever plugin owns the skill:
-
-```
-${XDG_CONFIG_HOME:-~/.config}/<root>/<layer>/<skill>.md
-```
-
-| Part | What it is |
+| The skill is from | Its file in each config folder |
 | --- | --- |
-| `<root>` | `chrisfls-stack`, or the folder that `CHRISFLS_STACK_CONFIG_ROOT` names. |
-| `<layer>` | The layer plugin that owns the skill, such as `team-stack`. A skill of chrisfls-stack has no `<layer>` folder, even when a layer overrides it. |
-| `<skill>` | The skill that lists the settings, not its override. |
+| chrisfls-stack | `<skill>.md` |
+| a layer plugin | `<layer>/<skill>.md`, such as `team-stack/team-report.md` |
 
-So a `team-report` skill that `team-stack` owns reads `~/.config/chrisfls-stack/team-stack/team-report.md`.
-
-To keep the files in a folder of its own, a layer plugin sets the environment variable `CHRISFLS_STACK_CONFIG_ROOT`, such as to `team-stack`. In Claude Code, a `SessionStart` hook sets it by adding a line to the file that `CLAUDE_ENV_FILE` names. Put the hook in a file of its own, such as `hooks/config-root.json`, because `install-adapter.sh` writes `hooks/hooks.json`. Name that file under `"hooks"` in `.claude-plugin/plugin.json`:
+The user's folder is `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`. To move it, set the environment variable `CHRISFLS_STACK_CONFIG_ROOT` to the full path of another folder. A layer plugin can set it for everyone who installs it. In Claude Code, a `SessionStart` hook does that by adding a line to the file that `CLAUDE_ENV_FILE` names. Put the hook in a file of its own, such as `hooks/config-root.json`, because `install-adapter.sh` writes `hooks/hooks.json`. Name that file under `"hooks"` in `.claude-plugin/plugin.json`:
 
 ```json
 {
@@ -273,7 +258,7 @@ To keep the files in a folder of its own, a layer plugin sets the environment va
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'export CHRISFLS_STACK_CONFIG_ROOT=team-stack' >>\"$CLAUDE_ENV_FILE\""
+            "command": "echo 'export CHRISFLS_STACK_CONFIG_ROOT=\"$HOME/.config/team-stack\"' >>\"$CLAUDE_ENV_FILE\""
           }
         ]
       }
@@ -282,7 +267,11 @@ To keep the files in a folder of its own, a layer plugin sets the environment va
 }
 ```
 
-In any other harness, set it in the environment that the harness starts in, such as the shell profile. The variable renames the folder for every skill of the stack, and does not move the files already in the old folder.
+In any other harness, set it in the environment that the harness starts in, such as the shell profile. The variable does not move the files already in the old folder.
+
+### Make a skill take config
+
+Copy the lines that `.agents/skills/override-skills/references/skill-config.md` gives into the skill, and name your openings in them. Leave no opening for the steps themselves.
 
 ## Add session context
 

@@ -1,6 +1,6 @@
 ---
 name: override-skills
-description: Use when writing, renaming or checking a skill that changes what a skill of another plugin says, when letting such a plugin or each user set some of a skill's settings, or when splitting a skill so that a plugin that depends on this one can change part of it.
+description: Use when writing, renaming or checking a skill that changes what a skill of another plugin says, when letting such a plugin or a user give a skill a template, sources or addenda of their own, or when splitting a skill so that a plugin that depends on this one can change part of it.
 ---
 
 # Override skills
@@ -16,11 +16,11 @@ An override is a skill that changes what a skill of a plugin it depends on says.
   - When no short name says what changes, use the overridden skill's name with the prefix that the overriding plugin's repository skill sets.
 - `scripts/check-overrides.sh`, which `check-sync.sh` runs on every layer, fails when a skill opens with "Follow" about another plugin's skill without declaring it, or declares a skill that does not exist. Run it after adding, renaming or splitting a skill, and fix what it reports in every layer you maintain.
 
-## Settings that stack
+## Config
 
-When the settings of a skill differ by layer or by person, such as its sections or its voice, make them settings instead of overriding the whole skill. Before you set this up or explain it, read `references/layered-settings.md`, which has the format and the reading lines.
+When a layer or a user should only add what is theirs to a skill, such as their template, the sources it reads or addenda to it, let the skill take config instead of overriding it. Before you set this up or explain it, read `references/skill-config.md`, which has the format and the lines to copy.
 
-- The skill lists each setting and its default in a `## Settings` section at the end of its body, and carries the reading lines of `references/layered-settings.md` before its first step.
-- A layer may set some of them, with an override whose only difference names a settings file in the override's folder.
-- The user may set any of them, or change a step, in a file of their own that wins over every layer. It sits in one folder for the whole stack, `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`, which an environment variable can rename.
-- Every source is optional and needs none of the others: with none, the defaults apply, and the skill asks only for a setting with no default.
+- The skill names a few openings in a `## Config` section. Config fills those, and changes nothing else.
+- A layer plugin may fill them in `config/<skill>.md`, and a user in the same file of their own folder, `~/.config/chrisfls-stack/` unless an environment variable moves it. Every file is optional and needs none of the others.
+- A template or a single value comes from the user's file, or else from the top layer that gives one. Lists, such as sources and addenda, add up.
+- To change or drop a step, override the skill. Never make steps an opening.

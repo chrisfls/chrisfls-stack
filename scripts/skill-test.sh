@@ -46,7 +46,9 @@
 #   A test-only skill lives in evals/fixtures/skills/<name>/ of the layer, such as one that shows a convention
 #   that no shipped skill uses yet, and its tests in evals/<name>/ as any skill's. The plugin never loads it:
 #   its tests run in a copy that also holds every skill of evals/fixtures/skills/ in skills/, and no other
-#   test sees them. check needs no trigger, skip or change test of a test-only skill.
+#   test sees them. check needs no trigger, skip or change test of a test-only skill. A setup script of such a
+#   test may write names of evals/fixtures/layers/ to $HOME/.session-layers, one per line. Each is a made-up
+#   layer plugin, whose session context the session then starts with, in that order.
 #   The fixture's bin/ goes first on the PATH of the agent's Bash tool in every run, through a SessionStart
 #   hook that the script adds to the test copy of the plugin, since the PATH of this process never reaches
 #   the sandbox. So a test may allow Bash and still find a made-up world: bin/gh answers from
@@ -837,7 +839,21 @@ build_copy() { # dest [repo|fixture]
   mv "$1/hooks.new" "$1/hooks/hooks.json"
   [[ -n "${2:-}" && "$2" != public ]] || return 0
   local from="$root/.agents/skills"
-  [[ "$2" != fixture ]] || from="$root/evals/fixtures/skills"
+  if [[ "$2" == fixture ]]; then
+    from="$root/evals/fixtures/skills"
+    # claude plugin eval loads one plugin, so a hook prints the session context of the made-up layer plugins
+    # that a test's setup script names, each from its own folder, as the hook of an installed one would.
+    for d in "$root"/evals/fixtures/layers/*/; do
+      [[ -d "$d" ]] || continue
+      n="$1/fixture-layers/$(basename "$d")"
+      mkdir -p "$n/scripts"
+      rsync -a "$d" "$n/"
+      cp "$1/scripts/session-context.sh" "$1/scripts/skills.sh" "$n/scripts/"
+    done
+    jq --arg c "[ ! -f \"\$HOME/.session-layers\" ] || while read -r n; do \"$1/fixture-layers/\$n/scripts/session-context.sh\"; done <\"\$HOME/.session-layers\"" \
+      '.hooks.SessionStart += [{hooks: [{type: "command", command: $c}]}]' "$1/hooks/hooks.json" >"$1/hooks.new"
+    mv "$1/hooks.new" "$1/hooks/hooks.json"
+  fi
   for d in "$from"/*/; do
     [[ -f "$d/SKILL.md" ]] || continue
     n="$(basename "$d")"
@@ -953,6 +969,8 @@ done
 cat "$work"/cases-* >"$work/cases"
 [[ -s "$work/cases" ]] || die "no case to run${kind:+ of kind $kind}"
 
+# Read is granted by name, because the sandbox otherwise denied most reads of the plugin's own files in a case
+# that allows Bash. A case still gets only the tools that its frontmatter allows.
 claude_eval() { # plugin-dir -> prints the result folder
   local res
   mkdir -p "$root/evals/results"
@@ -962,7 +980,7 @@ claude_eval() { # plugin-dir -> prints the result folder
   [[ "$keep" == false ]] || extra+=(--keep-temp)
   CLAUDE_CODE_EFFORT_LEVEL="$effort" claude plugin eval "$1" \
     --model "$model" --runs "$runs" --concurrency "$jobs" --ablation none --no-publish --trust-plugin --threshold 0 --scaffold \
-    --judge-model haiku --allow-tools Bash Edit Write --disallow-tools Agent Task WebFetch WebSearch \
+    --judge-model haiku --allow-tools Read Bash Edit Write --disallow-tools Agent Task WebFetch WebSearch \
     --output-dir "$res/raw" --report "$res/report.html" --json "$res/result.json" ${extra[@]+"${extra[@]}"} >&2 || true
   [[ -f "$res/result.json" ]] || die "claude plugin eval wrote no result; see above"
   printf '%s\n' "$res"
