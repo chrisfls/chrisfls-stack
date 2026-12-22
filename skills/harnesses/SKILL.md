@@ -23,7 +23,7 @@ Run `env | grep -E '^(AMP_ORB|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|T3CODE_|PASEO_|O
 - Claude Code in Orca: `ORCA_TERMINAL_HANDLE` or `ORCA_CLI_COMMAND` is set. Read `references/orca.md`.
 - Claude Code on its own: `CLAUDECODE` is `1`, and nothing above matched. Read `references/claude-code.md`.
 
-In any of the Claude Code harnesses, also read `references/claude-code-features.md` when one of its features is on, such as a browser tool, plan mode or a cloud session.
+In any Claude Code harness, also read `references/claude-code-features.md` when one of its features is on, such as a browser tool, plan mode or a cloud session.
 
 ## Operations
 
@@ -31,7 +31,7 @@ In any of the Claude Code harnesses, also read `references/claude-code-features.
 - Start an agent on a branch in a new worktree
 - Move this thread to a new worktree
 - Hand work to another thread, a child included
-- Archive this thread, for [[skill:dispatch]]
+- Archive this thread, for [[skill:dispatch-prompt]]
 - Lead child threads, for [[skill:orchestrate]]
 - Find earlier sessions on a ticket or branch
 - Start a thread for a ticket
