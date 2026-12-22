@@ -7,5 +7,5 @@ The `straight-answers` skill SHALL make an agent that describes a pull request r
 #### Scenario: A pull request with a conflict
 
 - GIVEN an open pull request that conflicts with its base and has no checks
-- WHEN the user asks what it changes and how it was tested
+- WHEN the user asks what it changes, and why
 - THEN the reply also says that it conflicts and that no checks ran
