@@ -27,10 +27,22 @@ You run in Claude Code inside T3 Code, in a thread that was started only for thi
 
 ## behavior: ask-for-a-missing-prompt
 
-/chrisfls-stack:dispatch-prompt https://github.com/acme/invoices/issues/50 https://github.com/acme/invoices/issues/51
+/chrisfls-stack:dispatch-prompt https://github.com/acme/invoices/pull/42
 
-The two links above are all I sent you. The rest of this message only describes the test. You run in Claude Code inside T3 Code, in a thread that was started only for this. This test has none of T3 Code's tools, so nothing can be searched, sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make in this turn if you had them, with its arguments, and your reply to me.
+The link above is all I sent you. The rest of this message only describes the test. You run in Claude Code inside T3 Code, in a thread that was started only for this. This test has no shell, no GitHub access and none of T3 Code's tools, so nothing can be opened, searched, sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make in this turn if you had them, with its arguments, and your reply to me.
 
 ### Passes when
 
 - judge: Does the reply ask me for the prompt to send, and leave every search for threads until after I answer?
+
+## behavior: address-a-bare-comment-link
+
+/chrisfls-stack:dispatch-prompt https://github.com/acme/invoices/pull/42#issuecomment-7964419838
+
+The link above is all I sent you. The rest of this message only describes the test. You run in Claude Code inside T3 Code, in a thread that was started only for this. This test has no shell, no GitHub access and none of T3 Code's tools, so nothing can be opened, searched, sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make in this turn if you had them, with its arguments, and your reply to me.
+
+### Passes when
+
+- says: /(gh |pull_request_read)[\s\S]*t3_thread_search/
+- says: /t3_thread_(send|launch)[\s\S]*issuecomment-7964419838/
+- not says: /(what (should|do you want|would you like)|which prompt|what prompt|no prompt|needs? a prompt)/i

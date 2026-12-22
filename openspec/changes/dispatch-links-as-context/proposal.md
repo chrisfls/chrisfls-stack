@@ -1,16 +1,16 @@
 ## Why
 
-A request to `dispatch-prompt` can carry links that give the receiving thread its context: a comment, a ticket, a review or a message, such as the review comment that a prompt asks the thread to address. `dispatch-prompt` currently sends only the prompt, so the receiving thread loses the link. It also cannot use a link to a comment or review to find the thread, although that link names the pull request the thread works on.
+The maintainer ran `dispatch-prompt` with nothing but the link of a pull request comment. The agent asked what to send and did nothing else, although the comment said what was wanted. It followed the skill, which says to ask for a prompt before any search when the request holds none. The maintainer had to answer that the agent should read the link and dispatch something to address the comment.
+
+That rule came from an earlier request, of two issue links and nothing else. There too, the maintainer never wrote a prompt, and the thread that was started got "work on each as its own text asks". In both requests, the link was the prompt.
 
 ## What changes
 
-- `dispatch-prompt` accepts links in the request besides the target and the prompt. A link to a pull request's comment or review names that pull request, and that pull request finds the target the same way its number does.
-- After it finds or starts the thread, `dispatch-prompt` sends each link from the request, unchanged, with the prompt. It does not open the links itself: the receiving thread reads them.
-- A brief that starts a new thread carries the links too.
-- The `dispatch-prompt` row of the `README.md` catalog says that the links are passed on.
+- A link alone to a comment, review, ticket or message is the prompt. `dispatch-prompt` opens it to find the right thread, and asks that thread to address it.
+- For any other target alone, such as a pull request, `dispatch-prompt` still asks for a prompt before it searches, because the target does not say what to do.
 
 ## Impact
 
-- A request without links behaves as it does now.
-- The body of `skills/dispatch-prompt/SKILL.md` stays under the 3,000-character limit that `check-skill-size.sh` enforces.
-- The change touches only the `dispatch-prompt` skill, its change tests and its spec delta. It is based on `master` as of the rename to `dispatch-prompt`.
+- The persistent case `ask-for-a-missing-prompt` used two issue links, which now count as the prompt. It now uses a pull request's link.
+- Some lines of the skill are shorter, with the same meaning, to keep it under the size limit.
+- `skip-settled-threads`, whose requirement this change modifies, must be archived first.

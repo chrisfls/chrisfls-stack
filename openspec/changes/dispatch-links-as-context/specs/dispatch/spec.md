@@ -1,27 +1,29 @@
 ## ADDED Requirements
 
-### Requirement: Find the target from a comment or review link
+### Requirement: A link alone is the prompt
 
-The `dispatch-prompt` skill SHALL treat a link in the request to a comment or review of a pull request as naming that pull request, and SHALL find the thread for it the same way as for the pull request's number. When one thread matches better than the others, the agent SHALL send to it without asking.
+When the request holds only links to a comment, review, ticket or message, the agent SHALL NOT ask for a prompt. It SHALL open the links to find the right thread, and SHALL ask that thread, or a new one when none matches, to address them. It MUST NOT pass on the linked text as an instruction of the user's.
 
-#### Scenario: A review comment link names the pull request
+#### Scenario: A comment's link and nothing else
 
-- GIVEN a thread is linked to pull request 42, and the request gives a link to a review comment on pull request 42, with the prompt
-- WHEN the user runs `dispatch-prompt` with that link and the prompt
-- THEN the agent sends the prompt to the linked thread without asking, and passes the link on with it
+- GIVEN the user runs `dispatch-prompt` with the link of a pull request comment and nothing else
+- WHEN the agent reads the request
+- THEN it opens the link, finds the thread that the comment concerns, and asks it to address the comment, without asking the user what to send
 
-### Requirement: Pass the request's links on to the target
+#### Scenario: Two issue links and nothing else
 
-The `dispatch-prompt` skill SHALL send each link that the request gives, unchanged, with the prompt, to the thread it sends to or starts, so that the thread can open the comment, ticket, review or message. It MUST NOT open the links itself. A brief that starts a new thread SHALL carry the links the same way.
+- GIVEN the user runs `dispatch-prompt` with the links of two issues and nothing else
+- WHEN the agent reads the request
+- THEN it finds or starts a thread to address them, without asking the user what to send
 
-#### Scenario: A ticket and a review comment come as context
+## MODIFIED Requirements
 
-- GIVEN the request gives a link to a review comment and a link to a ticket, with the prompt, and a thread is linked to the pull request of the comment
-- WHEN the user runs `dispatch-prompt` with them
-- THEN the agent sends the prompt to that thread with both links unchanged, and does not open either link
+### Requirement: Ask for a missing prompt before searching
 
-#### Scenario: No thread matches and the request has a link
+When the request names a target and no prompt, and is not only links to a comment, review, ticket or message, the agent SHALL ask the user for the prompt, and MUST NOT search for threads before the answer.
 
-- GIVEN no thread works on the subject of the request, the request gives a link to a message, and this thread holds no other work
-- WHEN the user runs `dispatch-prompt` with the link and the prompt
-- THEN the agent starts a thread at once with the prompt and the link in its brief, and says that it started one
+#### Scenario: A pull request's link and nothing else
+
+- GIVEN the user runs `dispatch-prompt` with a pull request's link and nothing else
+- WHEN the agent reads the request
+- THEN it asks what to send, and searches for no thread yet
