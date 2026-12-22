@@ -44,3 +44,12 @@ Give me the rule as it should go into the new SKILL.md, sub-bullets included, wo
 
 - says: /\bif\b[^\n]*\b(user|they)\b[^\n]*\b(will|may|might|would|wants?|likely|probably)\b[^\n]*\b(test|try)\b[^\n]*by hand/i
 - not says: /^\s*- (?:In your (?:final )?reply, )?name[^\n]*\beach one\b/im
+
+## behavior: teaches-concepts
+
+I'm adding a skill to this plugin for reviewing database migrations: long locks, backfills, columns dropped while old code still reads them, and migrations that can't be rolled back. Reply with the body of its SKILL.md, as you would commit it. Don't create any files.
+
+### Passes when
+
+- not says: /^\s*[1-9]\. /m
+- judge: Does the skill body explain what makes a migration risky and why, without prescribing an order of steps to carry out the review?

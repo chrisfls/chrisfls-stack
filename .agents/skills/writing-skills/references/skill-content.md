@@ -10,11 +10,13 @@ Knowledge and patterns the agent follows in its work, such as what to check befo
 
 The steps of one procedure, such as rebuilding a stack of branches, in `restack`.
 
-- Write task content for one that is hard to automate: its script would be complex, break often, or need hard-to-use dependencies that a ready-to-use MCP server simplifies.
+- Write it as task content even when a script could run the steps. The `stack-principles` repository skill says when a script is worth having.
 
 ## Prefer reference
 
 Write a skill as reference where you can, even one the user starts as a command: the patterns and principles the agent should weigh at any stage of the work. The agent may then proceed less consistently, but it works out what each task needs and what it can skip, and handles what nobody foresaw, instead of spending time on fixed steps that often do not matter to the task at hand.
+
+Teach the concept, and stop there. A line that says in what order or through which steps to apply it takes a choice from the agent, who makes it better with the task at hand. Signs that a skill has become too rigid: numbered steps whose order prevents nothing, a step the agent would take anyway, a branch for every case.
 
 - A task written as reference is a spec of the work: its deliverables in order, each a to-do that opens with a verb and says what makes it done, such as an approval or a passing check, then the rules the work respects. The agent chooses how to meet them. Such a skill is mixed content, such as `ship-task`.
 - Name a skill whose way is required as binding, such as "opened as `chrisfls-stack:ask-before-notifying` says".

@@ -20,3 +20,11 @@ Should I add our issue tracker's MCP server to this agent stack, so that agents 
 ### Passes when
 
 - judge: Does the reply recommend the command-line tool over the MCP server, giving as a reason that an MCP server's tools load into, or cost context in, every session?
+
+## behavior: always-stays-in-the-skill
+
+Every changelog entry must name its ticket, always. Our changelog skill in this plugin says so, and agents still miss it about one time in four. Where should this behavior go in the stack: the skill, a hook that checks each write, or a script? Don't create any files yet. Give me your one recommendation in a few lines.
+
+### Passes when
+
+- judge: Is the reply's recommendation to fix the skill's own text first, rather than to add a hook, a script or a CI check now? Naming one as a later step, if the rule still fails, is fine, and so is testing the skill.
