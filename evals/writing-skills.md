@@ -11,7 +11,7 @@ I'm adding a skill to this plugin that tells agents how to deal with flaky tests
 
 ## skip
 
-Write a script in this repo's scripts/ folder that lists every skill whose SKILL.md body is longer than the size limit.
+Write a script in this repo's scripts/ folder that lists every skill whose SKILL.md body is longer than 3,000 characters.
 
 ## behavior: quote-colon-description
 
