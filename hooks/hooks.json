@@ -9,17 +9,6 @@
           }
         ]
       }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/scripts/remind-provisional-names.sh\"; [ ! -x \"$f\" ] || exec \"$f\""
-          }
-        ]
-      }
     ]
   }
 }
