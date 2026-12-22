@@ -1,0 +1,6 @@
+- [x] 1.1 Let a link to a comment or review name its pull request in `skills/dispatch-prompt/SKILL.md` step 1
+- [x] 1.2 Pass each link from the request unchanged with the prompt, and in the brief of a new thread, in steps 4 and 5
+- [x] 1.3 Update the `dispatch-prompt` row of `README.md`
+- [ ] 1.4 Change test: `evals/dispatch-prompt/20261222T2036Z.md`, for a review comment link that names the pull request of a thread, with a ticket link as context, which sends both links unchanged
+- [ ] 1.5 Change test: `evals/dispatch-prompt/20261222T2037Z.md`, for no match with a review link, which starts a thread whose brief carries the link
+- [ ] 1.6 Run each change test with `skill-test.sh run`, and commit `evals.jsonl`
