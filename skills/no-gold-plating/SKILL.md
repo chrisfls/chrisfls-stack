@@ -16,7 +16,7 @@ Follow the Pareto principle: about 20% of the effort reaches 80% of the results.
 - Touch only the code the request needs.
 - Remove what your change leaves unused.
 - Mention other dead code you notice without removing it.
-- Write code comments and docstrings as [[skill:know-your-audience]] says.
+- Write code comments, docstrings and the text a program shows its users as [[skill:know-your-audience]] says.
 - When a simpler approach than the one asked for exists, say so before building.
 - Do not propose again an approach the user rejected, unless they bring it back.
 - Ask before changing behavior that the request does not set. Silence or "I don't know" is not approval.
