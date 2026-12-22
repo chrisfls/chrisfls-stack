@@ -1,5 +1,5 @@
 - [x] 1.1 In `skills/dispatch-prompt/SKILL.md`, treat a link alone to a comment, review, ticket or message as the prompt
 - [x] 1.2 Move the persistent case `ask-for-a-missing-prompt` to a pull request's link, and add `address-a-bare-comment-link`
-- [ ] 1.3 Change test: `evals/dispatch-prompt/20261222T205901Z.md`, for a comment's link alone
-- [ ] 1.4 Change test: `evals/dispatch-prompt/20261222T205902Z.md`, for the links of two issues alone
-- [ ] 1.5 Run the change tests and the persistent cases of `dispatch-prompt`, and commit `evals.jsonl`
+- [x] 1.3 Change test: `evals/dispatch-prompt/20261222T205901Z.md`, for a comment's link alone
+- [x] 1.4 Change test: `evals/dispatch-prompt/20261222T205902Z.md`, for the links of two issues alone
+- [x] 1.5 Run the change tests and the persistent cases of `dispatch-prompt`, and commit `evals.jsonl`
