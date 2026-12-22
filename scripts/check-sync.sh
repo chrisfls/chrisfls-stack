@@ -6,9 +6,9 @@
 # parses in Amp (see check-frontmatter.sh), that a README's skill catalog lists exactly their
 # skills (see check-readme.sh), that Codex hides their hidden skills (see codex-skill-policy.sh), that a
 # README's context cost was measured on what they load now (see check-context-cost.sh), that the pages of
-# docs/ follow the paths they cover (see check-docs.sh), that their unpushed commit subjects, and with
+# a plugin's docs/ follow the paths they cover (see check-docs.sh), that their unpushed commit subjects, and with
 # --fetch the title of the current branch's open pull request, are plain sentences (see
-# check-subjects.sh), that the GitHub wiki holds the docs/ of the default branch (see publish-wiki.sh,
+# check-subjects.sh), that a plugin's GitHub wiki holds the docs/ of its default branch (see publish-wiki.sh,
 # run with --check, and only with --fetch because it needs the network), and that each skill changed on the current branch has its test recorded (see
 # skill-test.sh check). That check covers the branch's commits since its merge base with origin's default
 # branch, pushed or not, or only the unpushed ones on the default branch itself.
@@ -101,11 +101,12 @@ check() {
     report "$path" "$cost"
   fi
 
-  if [[ -d "$dir/docs" ]] && ! docs="$("$here/check-docs.sh" "$dir" 2>&1)"; then
+  # docs/ is the source of the wiki only in a plugin. Another repository's docs/ and wiki are its own.
+  if [[ -f "$dir/.claude-plugin/plugin.json" && -d "$dir/docs" ]] && ! docs="$("$here/check-docs.sh" "$dir" 2>&1)"; then
     report "$path" "$docs"
   fi
 
-  if ((fetch)) && [[ -d "$dir/docs" ]]; then
+  if ((fetch)) && [[ -f "$dir/.claude-plugin/plugin.json" && -d "$dir/docs" ]]; then
     wiki="$("$here/publish-wiki.sh" --check "$dir" 2>&1)"
     rc=$?
     if ((rc == 1)); then
