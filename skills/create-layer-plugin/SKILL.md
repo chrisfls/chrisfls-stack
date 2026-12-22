@@ -23,6 +23,7 @@ Deliver these, in order:
    - Codex: `codex plugin marketplace add <URL>` and `codex plugin add <layer>@<layer>` for every layer.
    - Antigravity: `agy plugin install <URL>` for every layer.
    - Amp: clone every layer into its own folder of Amp's plugins folder, named after the layer.
+   - OpenCode 2: clone every layer, and add each one's `skills/` folder under `"skills"`, and its `session-context.md` under `"instructions"`, in `opencode.jsonc`.
 
 Rules:
 

@@ -1,9 +1,9 @@
 # chrisfls-stack
 
-chrisfls-stack is a set of skills for coding agents in Claude Code, Amp, Codex and Antigravity. It covers shipping a change from request to pull request, debugging, reviewing, planning, keeping work pushed and writing for other people.
+chrisfls-stack is a set of skills for coding agents in Claude Code, Amp, Codex, Antigravity and OpenCode. It covers shipping a change from request to pull request, debugging, reviewing, planning, keeping work pushed and writing for other people.
 
-A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 900 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
-<!-- context-cost: 3236 characters -->
+A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 950 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
+<!-- context-cost: 3506 characters -->
 <!-- context-budget: 1,000 tokens -->
 
 ## Install
@@ -48,13 +48,38 @@ codex plugin add chrisfls-stack@chrisfls-stack
 ```
 
 > [!IMPORTANT]
-> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills.
+> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, and its PostToolUse hook, which reminds the agent to list the provisional names in a design it writes.
 
 ### Antigravity
 
 ```sh
 agy plugin install https://github.com/chrisfls/chrisfls-stack
 ```
+
+### OpenCode
+
+> [!IMPORTANT]
+> This needs OpenCode 2, the `@opencode/cli` package. OpenCode 1 ignores `disable-model-invocation`, so it would list every hidden skill.
+
+1. Clone the repository anywhere, such as:
+
+   ```sh
+   git clone https://github.com/chrisfls/chrisfls-stack.git ~/.local/share/chrisfls-stack
+   ```
+
+2. Add the clone's `skills/` folder under `"skills"`, and its two instruction files under `"instructions"`, in `~/.config/opencode/opencode.jsonc`:
+
+   ```jsonc
+   {
+     "skills": ["~/.local/share/chrisfls-stack/skills"],
+     "instructions": [
+       "~/.local/share/chrisfls-stack/opencode/hidden-skills.md",
+       "~/.local/share/chrisfls-stack/session-context.md"
+     ]
+   }
+   ```
+
+   The two files are the plugin's session note, which says how to load a hidden skill. To install it for one project only, put the same entries in that project's `opencode.jsonc`.
 
 ### Update or remove
 
@@ -64,6 +89,7 @@ agy plugin install https://github.com/chrisfls/chrisfls-stack
 | Amp | Run `git pull` in the clone, and reload the configuration. | Delete the clone. |
 | Codex | Run `codex plugin marketplace upgrade chrisfls-stack`, then `codex plugin add chrisfls-stack@chrisfls-stack` again, and restart Codex. | Run `codex plugin remove chrisfls-stack@chrisfls-stack`, then `codex plugin marketplace remove chrisfls-stack`. |
 | Antigravity | Run the install command again. | Run `agy plugin uninstall chrisfls-stack`. |
+| OpenCode | Run `git pull` in the clone. OpenCode re-reads the instruction files, and a new session finds new skills. | Remove the three entries from `opencode.jsonc`, and delete the clone. |
 
 ### Check the install
 
@@ -71,7 +97,7 @@ A harness can skip an instruction file without an error. After each install or u
 
 ## Quick start
 
-Start a command with `/chrisfls-stack:<name>` in Claude Code, `$chrisfls-stack:<name>` in Codex, `/<name>` in Antigravity, or `Use <name>` in Amp's command palette, which writes the start of a prompt for you to finish and send. For example, this explains where a project reads its settings, without changing anything:
+Start a command with `/chrisfls-stack:<name>` in Claude Code, `$chrisfls-stack:<name>` in Codex, `/<name>` in Antigravity, `@<name>` in OpenCode, or `Use <name>` in Amp's command palette, which writes the start of a prompt for you to finish and send. For example, this explains where a project reads its settings, without changing anything:
 
 ```text
 /chrisfls-stack:how where does this project read its settings?
@@ -156,10 +182,10 @@ Each name links to the skill's instructions.
 | --- | --- |
 | 🌐 [`right-size-agents`](skills/right-size-agents/SKILL.md) | Pick each subagent's model and thinking from its job. |
 | ✨ [`orchestrate`](skills/orchestrate/SKILL.md) | Lead work from one thread that starts other threads, talks with them and gathers their results. |
-| ✨ [`dispatch`](skills/dispatch/SKILL.md) | Send a command to another thread, such as the one that works on an issue, a pull request or a subject, then archive the thread that sent it. |
+| ✨ [`dispatch`](skills/dispatch/SKILL.md) | Send a command to another thread, such as the one that works on an issue, a pull request or a subject, then archive the thread that sent it when it holds no other work. |
 | ✨ [`create-layer-plugin`](skills/create-layer-plugin/SKILL.md) | Create a plugin of your own that builds on this one, or on another layer plugin. |
 | [`trust-but-verify`](skills/trust-but-verify/SKILL.md) | Act on a task from another of your agents as on your own request, and check its source before a risky step. |
-| [`harnesses`](skills/harnesses/SKILL.md) | Say how to do each operation in the app the agent runs in, such as Claude Code, Amp, Codex or Antigravity. |
+| [`harnesses`](skills/harnesses/SKILL.md) | Say how to do each operation in the app the agent runs in, such as Claude Code, Amp, Codex, Antigravity or OpenCode. |
 | [`browser-and-desktop`](skills/browser-and-desktop/SKILL.md) | Choose a browser or desktop tool for a task. |
 
 ### Writing
@@ -171,7 +197,7 @@ Each name links to the skill's instructions.
 | ✨ [`unslop`](skills/unslop/SKILL.md) | Cut AI tells from any writing. |
 | ✨ [`hard-unslop`](skills/hard-unslop/SKILL.md) | Run `unslop`, and also correct every pattern in `ai-writing-patterns`. |
 | [`straight-answers`](skills/straight-answers/SKILL.md) | Lead each reply with the answer, the outcome or the decision needed. |
-| [`tldr-digest`](skills/tldr-digest/SKILL.md) | End a long reply with a short digest, and ask open questions in a set format. |
+| [`tldr-digest`](skills/tldr-digest/SKILL.md) | End a long reply with a short digest, and ask open questions in a set format, in a file the user edits when more than one is open. |
 | [`know-your-audience`](skills/know-your-audience/SKILL.md) | Shape text for its reader and destination, such as a commit message, pull request or doc. |
 | [`ai-writing-patterns`](skills/ai-writing-patterns/SKILL.md) | List the patterns that make text read as machine-written, and when each one is fine. |
 
@@ -191,6 +217,7 @@ Each name links to the skill's instructions.
 | Skill | What it does |
 | --- | --- |
 | 🌐 [`correct`](skills/correct/SKILL.md) | Open an issue for each class of mistake that agents repeat, with the fix that stops it. |
+| ✨ [`research-ai-trends`](skills/research-ai-trends/SKILL.md) | Research which ideas of an edition of the [AI trends newsletter](https://github.com/chrisfls/ai-trend-tracker/releases) your skills lack, and draft an issue to discuss each one. |
 
 ## Building on it
 

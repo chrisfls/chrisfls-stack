@@ -1,6 +1,6 @@
 ---
 name: ask-before-notifying
-description: Use when drafting or sending a message to people, such as a chat message, email, ticket or pull request comment, review, post or reaction, or when taking an action that notifies people.
+description: Use when drafting or sending a message to people, such as a chat message, email, ticket or pull request comment, review, post or reaction, or when taking an action that notifies people, such as opening a pull request or marking one ready.
 user-invocable: false
 disable-slash-command: true
 ---
@@ -37,7 +37,7 @@ Write each draft as [[skill:know-your-audience]] says.
 - When no tool can add a reaction, tell the user in one line to add it in the app, with the link to the message.
 - React on GitHub with 👍, because it has no ✅ reaction.
   - `gh api -X POST repos/<owner>/<repo>/issues/comments/<id>/reactions -f content='+1'`, or `pulls/comments/<id>/reactions` for a review comment.
-- Open a pull request as a draft.
-- Take an action that notifies people only when the user asks.
-  - Marking a pull request ready, requesting reviews, changing a ticket's state or assignee.
+- Open a pull request as a draft and mark it ready unasked once only the user's review or decisions remain, even at once, if the user owns the repository and the pull request has no other code owner, reviewer or commenter.
+- Take any other action that notifies people only when the user asks.
+  - Marking a pull request ready otherwise, requesting reviews, changing a ticket's state or assignee.
 - Before requesting reviews, leave out the reviewers that [[skill:no-review-nagging]] names.

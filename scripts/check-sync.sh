@@ -9,8 +9,9 @@
 # docs/ follow the paths they cover (see check-docs.sh), that their unpushed commit subjects, and with
 # --fetch the title of the current branch's open pull request, are plain sentences (see
 # check-subjects.sh), that the GitHub wiki holds the docs/ of the default branch (see publish-wiki.sh,
-# run with --check, and only with --fetch because it needs the network), and that each skill changed in their unpushed commits has its test recorded (see
-# skill-test.sh check).
+# run with --check, and only with --fetch because it needs the network), and that each skill changed on the current branch has its test recorded (see
+# skill-test.sh check). That check covers the branch's commits since its merge base with origin's default
+# branch, pushed or not, or only the unpushed ones on the default branch itself.
 #
 # Usage: check-sync.sh [--fetch] [path]
 #   --fetch  fetch each repository's upstream first, to catch upstream commits not pulled yet
@@ -40,8 +41,32 @@ report() {
   problems=$((problems + 1))
 }
 
+default_branch() { # dir -> origin/<default branch>, or nothing
+  local b
+  if b="$(git -C "$1" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null)"; then printf '%s\n' "$b"; return; fi
+  for b in origin/master origin/main; do
+    if git -C "$1" rev-parse -q --verify "$b^{commit}" >/dev/null 2>&1; then printf '%s\n' "$b"; return; fi
+  done
+}
+
+# The skill tests of a branch: all of its commits since the default branch, pushed or not, so that a
+# change pushed before this check runs is still checked. On the default branch, only the unpushed ones.
+skill_tests() { # path dir branch upstream-or-empty
+  local default range out
+  [[ -d "$2/skills" ]] || return 0
+  default="$(default_branch "$2")"
+  if [[ -n "$default" && "$3" != "${default#origin/}" ]]; then
+    range="$default..HEAD"
+  elif [[ -n "$4" ]]; then
+    range='@{u}..HEAD'
+  else
+    return 0
+  fi
+  out="$("$here/skill-test.sh" check "$range" --root "$2" 2>&1)" || report "$1" "$out"
+}
+
 check() {
-  local path="$1" dir="$root/$1" branch upstream counts ahead behind changes index placement overrides size frontmatter readme codex cost docs wiki rc skilltests subjects
+  local path="$1" dir="$root/$1" branch upstream counts ahead behind changes index placement overrides size frontmatter readme codex cost docs wiki rc subjects
   [[ "$path" == . ]] && dir="$root"
 
   if ! index="$("$here/skill-index.sh" --check "$dir" 2>&1)"; then
@@ -115,14 +140,13 @@ check() {
   fi
   if ! upstream="$(git -C "$dir" rev-parse -q --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)"; then
     report "$path" "branch $branch has no upstream; push it with --set-upstream"
+    skill_tests "$path" "$dir" "$branch" ""
     return
   fi
   if ((fetch)) && ! timeout 20 git -C "$dir" fetch -q "${upstream%%/*}" 2>/dev/null; then
     echo "$path: warning: could not fetch ${upstream%%/*}; checked against the last fetch"
   fi
-  if [[ -d "$dir/skills" ]] && ! skilltests="$("$here/skill-test.sh" check '@{u}..HEAD' --root "$dir" 2>&1)"; then
-    report "$path" "$skilltests"
-  fi
+  skill_tests "$path" "$dir" "$branch" "$upstream"
 
   counts="$(git -C "$dir" rev-list --left-right --count "HEAD...@{u}")"
   read -r ahead behind <<<"$counts"

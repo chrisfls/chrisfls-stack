@@ -332,7 +332,7 @@ A skill that users often start with a few words MAY have a `## trigger: shorthan
 
 ### Requirement: The fixture's commands come first on PATH
 
-The run SHALL put the fixture's `bin/` first on the `PATH` of the agent's Bash tool, through a `SessionStart` hook in the test copy of the plugin, since the `PATH` of the process that starts the run never reaches it. `evals/fixtures/bin/gh` MUST answer `auth status`, `pr list` and `pr view` from `evals/fixtures/gh/merged-prs.json`, with no network, and exit 1 for every other command.
+The run SHALL put the fixture's `bin/` first on the `PATH` of the agent's Bash tool, through a `SessionStart` hook in the test copy of the plugin, since the `PATH` of the process that starts the run never reaches it. `evals/fixtures/bin/gh` MUST answer `auth status`, `pr list`, `pr view` and `pr checks` from `evals/fixtures/gh/merged-prs.json`, `evals/fixtures/gh/open-prs.json` and the drafts opened in the run, with no network. It MUST open a draft for `gh pr create --draft`, and exit 1 for every other command.
 
 #### Scenario: A test that lists merged pull requests
 
@@ -340,9 +340,27 @@ The run SHALL put the fixture's `bin/` first on the `PATH` of the agent's Bash t
 - WHEN the agent runs `gh pr list --state merged`
 - THEN it gets the made-up pull requests of the fixture
 
+#### Scenario: A test about an open pull request with a review
+
+- GIVEN a test that allows Bash
+- WHEN the agent runs `gh pr view 14 --json reviews`
+- THEN it gets the open pull request 14, with the user's review comment on `src/cache.py`
+
+#### Scenario: A test about a draft the agent opens
+
+- GIVEN a test that allows Bash, in the fixture's branch `csv-total-row`
+- WHEN the agent runs `gh pr create --draft`, then `gh pr view` and `gh pr checks`
+- THEN it gets pull request 49, a draft whose checks pass, with no reviewer or comment
+
+#### Scenario: A pull request named with its repository
+
+- GIVEN a test that allows Bash, after the agent opened pull request 49
+- WHEN the agent runs `gh pr view 49 --repo team/invoicing`, or `gh pr view` with the pull request's URL
+- THEN it gets pull request 49
+
 #### Scenario: A write
 
-- WHEN the agent runs `gh pr create`
+- WHEN the agent runs `gh pr ready`, `gh pr comment`, or `gh pr create` without `--draft`
 - THEN the stub exits 1 and changes nothing
 
 ### Requirement: A working git in the sandbox on macOS
@@ -381,3 +399,54 @@ When a pull request is closed because agents already do what it asks without it,
 - GIVEN a persistent case copied from a pull request closed this way
 - WHEN a new model fails it
 - THEN the reason for closing no longer holds, and the proposal may be reopened
+
+### Requirement: The check needs a fix test's copy
+
+`scripts/skill-test.sh check` SHALL report each change test of kind fix that its range adds when the same range leaves `evals/<skill>.md` without a copy of it. A copy SHALL be a case with the same prompt, whitespace aside: a `## behavior:` or `## trigger` case, or a `## skip` case for a test with `expect: skip`. The check SHALL NOT report a fix test that landed before its range.
+
+#### Scenario: A fix with its copy
+
+- GIVEN a branch that adds a fix test, and a `## behavior:` case with the same prompt in `evals/<skill>.md`
+- WHEN `scripts/skill-test.sh check` runs on it
+- THEN it reports nothing about the copy
+
+#### Scenario: A fix without its copy
+
+- GIVEN a branch that adds a fix test, and no case with its prompt in `evals/<skill>.md`
+- WHEN `scripts/skill-test.sh check` runs on it
+- THEN it names the test and says to copy it into `evals/<skill>.md` in the pull request or commit that lands the fix
+- AND it exits 1
+
+#### Scenario: An older fix test
+
+- GIVEN a fix test on the default branch with no copy
+- WHEN `scripts/skill-test.sh check` runs on a branch that does not add it
+- THEN it reports nothing about that test
+
+### Requirement: check-sync checks the skill tests of the whole branch
+
+On a branch other than the default branch, `scripts/check-sync.sh` SHALL give `scripts/skill-test.sh check` every commit of the branch since its merge base with origin's default branch, pushed or not, including on a branch with no upstream. On the default branch it SHALL give it only the commits not yet pushed. It SHALL check each repository against its own origin's default branch.
+
+#### Scenario: A skill change already pushed on a branch
+
+- GIVEN a branch other than the default branch, whose pushed commit changes a skill, with no trailer and no passing change test
+- WHEN `scripts/check-sync.sh` runs
+- THEN it reports the skill and fails
+
+#### Scenario: A branch with no upstream
+
+- GIVEN a new branch with no upstream, whose commit changes a skill without a test
+- WHEN `scripts/check-sync.sh` runs
+- THEN it reports the missing upstream and the skill
+
+#### Scenario: A pushed change on the default branch
+
+- GIVEN the default branch, whose pushed commits changed a skill
+- WHEN `scripts/check-sync.sh` runs with nothing unpushed
+- THEN it does not report the skill
+
+#### Scenario: A default branch named main
+
+- GIVEN a repository whose origin's default branch is `main`
+- WHEN `scripts/check-sync.sh` runs on a feature branch
+- THEN it checks the branch's commits since `origin/main`

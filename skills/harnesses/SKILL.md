@@ -12,11 +12,12 @@ Find the harness you run in, then read only its file under `references/`. Each f
 
 ## Which harness you run in
 
-Run `env | grep -E '^(AMP_ORB|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|T3CODE_|PASEO_|ORCA_|CODEX_)'`, and take the first match:
+Run `env | grep -E '^(AMP_ORB|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|T3CODE_|PASEO_|ORCA_|CODEX_|OPENCODE)'`, and take the first match:
 
 - Amp: your system prompt names Amp, and you have tools such as `create_thread`. Read `references/amp.md`. `AMP_ORB` is set in an orb, and unset on a runner.
 - Codex: your system prompt names Codex, you have tools such as `spawn_agent`, or `CODEX_THREAD_ID` is set. Read `references/codex.md`.
 - Antigravity: your system prompt names Antigravity, and you have tools such as `invoke_subagent`. Read `references/antigravity.md`.
+- OpenCode: `OPENCODE` is `1` or `OPENCODE_SESSION_ID` is set, or you have the `subagent` and `skill` tools. Read `references/opencode.md`.
 - Claude Code in T3 Code: `CLAUDE_CODE_ENTRYPOINT` is `t3-code`, `T3CODE_THREAD_ID` is set, or you have `mcp__t3-code__*` tools. Read `references/t3-code.md`.
 - Claude Code in Paseo: `PASEO_AGENT_ID` is set, or you have `mcp__paseo__*` tools. Read `references/paseo.md`.
 - Claude Code in Orca: `ORCA_TERMINAL_HANDLE` or `ORCA_CLI_COMMAND` is set. Read `references/orca.md`.
@@ -39,13 +40,14 @@ In any of the Claude Code harnesses, also read `references/claude-code-features.
 - Wait for CI
 - Watch a pull request
 - Run the app for the user to try
-- Drive a browser or a desktop app: [[skill:browser-and-desktop]] says how, for every harness.
+- Drive a browser or a desktop app: see [[skill:browser-and-desktop]].
 - Sign in to a page
-- Check that instruction files load: read `references/canary-check.md` first, then your harness's entry.
+- Check that instruction files load: read `references/canary-check.md` first.
 
 ## Rules for every harness
 
 - Name a thread for a ticket `<ticket ID> · <short ticket title>`, and brief it with the user's request.
+- Start every new thread on the model `chrisfls-stack:right-size-agents` picks.
 - Where your harness has no tool that fits, ask the user which to use, and ask before installing one.
 - Sign in only through a safe means that your harness's file names: a sign-in already saved for the user, or a secret prompt that hands the value to a tool or a file without it entering the conversation.
 - Without such a means, stop and ask the user to sign in themselves.

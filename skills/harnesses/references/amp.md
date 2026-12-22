@@ -55,7 +55,7 @@ Inside a Space, keep to the Space's own way of starting and tracking threads.
 ## Start a thread for a ticket
 
 - Create a Space for the ticket with `amp spaces create "<name>" --project <project> --goal "<ticket title>"`.
-- Start its first thread with the brief by passing `--space <Space>` to `amp` in execute mode. The Space's agent starts the ticket's other threads.
+- Start its first thread with the brief by passing `--space <Space>` to `amp` in execute mode, with the picked model and thinking as `--model <provider>/<model> --effort <level>`. The Space's agent starts the ticket's other threads.
 
 ## Name this thread after the ticket
 
