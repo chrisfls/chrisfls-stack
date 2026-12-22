@@ -1,6 +1,6 @@
 Each case ran 6 times on Haiku at low effort on 2026-12-22. The decisions below cover the cases that missed or that the change leaves out. `evals.jsonl` holds the runs, except where an item says otherwise.
 
-## The trigger of `know-your-audience`: accept the miss, for now
+## The trigger of `know-your-audience`: accept the miss
 
 | Model and effort | Runs that loaded the skill |
 |---|---|
@@ -10,7 +10,7 @@ Each case ran 6 times on Haiku at low effort on 2026-12-22. The decisions below 
 
 In each miss the agent loads `ask-before-notifying`, then drafts the message, or asks whether it was already sent, without reading `know-your-audience`. `ask-before-notifying` names it in one line above its two sections. No stronger setting fixes it, so the fault is in that route, not in the model.
 
-The prompt stays. Saying that nobody had been told yet made the agent draft at once, and it then read the skill less often, so the prompt is not the cause. A fix belongs in `ask-before-notifying`, such as naming `know-your-audience` at the step that shows the draft, and needs its own change test.
+The prompt stays. Saying that nobody had been told yet made the agent draft at once, and it then read the skill less often, so the prompt is not the cause. Three wordings of that route were tried the same day, on Haiku at low effort, with a prompt that says nobody had been told. They read `know-your-audience` in 4 of 6, 3 of 12 and 8 of 12 runs, against 12 of 30 for the current text, whose six-run results went from 0 to 5. None was a clear gain, so the route stays. Those runs are not in `evals.jsonl`.
 
 ## `quote-the-request-when-sending` of `trust-but-verify`: accept the miss
 
