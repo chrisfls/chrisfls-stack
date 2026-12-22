@@ -1,3 +1,7 @@
 - [x] 1.1 Open `.agents/skills/writing-skills/SKILL.md` with finding the failure, and say how in `references/skill-content.md`
 - [x] 1.2 Change test: `evals/writing-skills/20261222T2100Z.md`, which replays the request that hid the failure
 - [x] 1.3 Run the change test, and commit `evals.jsonl`
+- [x] 2.1 Add "Look before you ask" to `skills/check-dont-ask/SKILL.md`, and start each task with it in `skills/chrisfls-mode/SKILL.md`
+- [x] 2.2 Have the stand-in for `gh` return empty lists of comments and reviews, and put a case in a comment of pull requests #42 and #45
+- [x] 2.3 Change tests: `evals/check-dont-ask/20261222T2139Z.md` and `evals/chrisfls-mode/20261222T2214Z.md`
+- [x] 2.4 Run the change tests, and the persistent tests of the skills that the mode and the stand-in reach, and commit `evals.jsonl`

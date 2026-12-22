@@ -31,6 +31,7 @@ created="${gitdir:+$gitdir/gh-stub-prs.json}"
 files=("$dir/open-prs.json" "$dir/merged-prs.json")
 [[ -z "$created" || ! -f "$created" ]] || files+=("$created")
 data="$(jq -s 'add | sort_by(-.number)
+  | map({comments: [], reviews: []} + .)
   | map(if .state == "OPEN" then {mergeable: "MERGEABLE", mergeStateStatus: "CLEAN"} + . else . end)' "${files[@]}")"
 
 [[ $# -ge 1 ]] || refuse "no command"
