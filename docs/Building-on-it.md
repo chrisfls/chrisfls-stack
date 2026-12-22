@@ -180,9 +180,9 @@ Follow [[skill:know-your-audience]], with these differences.
 
 ## Give a skill config
 
-Some skills leave openings for what differs by team or person, such as a template, a list of data sources or addenda. A layer plugin or a user fills them with a config file. The file adds to the skill, and never replaces it or drops one of its steps. To change what a skill does, [override it](#override-a-skill).
+Some skills leave openings for what differs by team or person, such as a template, a list of data sources or addenda. An opening is a place in the skill that config fills. A layer plugin or a user fills them with a config file. The file adds to the skill, and never replaces it or drops one of its steps. To change what a skill does, [override it](#override-a-skill).
 
-Take a made-up `changelog-entry` skill of chrisfls-stack, which adds an entry to a project's changelog. Its `## Config` section names four openings:
+The examples below use a made-up `changelog-entry` skill of chrisfls-stack, which adds an entry to a project's changelog. Its `## Config` section names four openings:
 
 | Opening | What it holds | When several files fill it | Default |
 | --- | --- | --- | --- |
@@ -246,9 +246,14 @@ Every config folder has the same layout, a layer plugin's `config/` and the user
 | The skill is from | Its file in each config folder |
 | --- | --- |
 | chrisfls-stack | `<skill>.md` |
-| a layer plugin | `<layer>/<skill>.md`, such as `team-stack/team-report.md` |
+| a layer plugin | `<layer>/<skill>.md`, where `<layer>` is the plugin's name, such as `team-stack/team-report.md` |
 
-The user's folder is `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`. To move it, set the environment variable `CHRISFLS_STACK_CONFIG_ROOT` to the full path of another folder. A layer plugin can set it for everyone who installs it. In Claude Code, a `SessionStart` hook does that by adding a line to the file that `CLAUDE_ENV_FILE` names. Put the hook in a file of its own, such as `hooks/config-root.json`, because `install-adapter.sh` writes `hooks/hooks.json`. Name that file under `"hooks"` in `.claude-plugin/plugin.json`:
+The user's folder is `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`. To move it, set the environment variable `CHRISFLS_STACK_CONFIG_ROOT` to the full path of another folder. A layer plugin can set it for everyone who installs it. In Claude Code, a `SessionStart` hook does that by adding a line to the file that `CLAUDE_ENV_FILE` names.
+
+1. Put the hook in a file of its own, such as `hooks/config-root.json`, because `install-adapter.sh` writes `hooks/hooks.json`.
+2. Name that file in `.claude-plugin/plugin.json`: `"hooks": "./hooks/config-root.json"`.
+
+`hooks/config-root.json` looks like this:
 
 ```json
 {
@@ -271,7 +276,7 @@ In any other harness, set it in the environment that the harness starts in, such
 
 ### Make a skill take config
 
-Copy the lines that `.agents/skills/override-skills/references/skill-config.md` gives into the skill, and name your openings in them. Leave no opening for the steps themselves.
+Copy the lines that `.agents/skills/override-skills/references/skill-config.md` gives into the skill, and name your openings in them. Never make a step of the skill an opening.
 
 ## Add session context
 
