@@ -29,3 +29,4 @@ Rules:
 
 - Make the layer plugin with the script, never by hand, because its manifests, adapter and links must match the base and its chrisfls-stack.
 - If `check-sync.sh` reports that no skill joins the new index, the base's chrisfls-stack is older than the script. The first skill that joins the index ends the report.
+- To fill the layer plugin with a map of the user's teams or people, offer `chrisfls-stack:map-teams`.
