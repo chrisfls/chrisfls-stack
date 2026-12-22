@@ -1,0 +1,3 @@
+- [x] 1.1 Have `evals/fixtures/bin/gh` answer for a pull request's review comments
+- [x] 1.2 Run the behavior cases of `ask-before-notifying` 12 times
+- [ ] 2.1 Archive this change after the merge

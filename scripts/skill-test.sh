@@ -32,7 +32,8 @@
 #     judge: question      a model answers yes; at most one per case
 #     not says: or not trace: passes when the regex does not match
 #   Every case also gets a generated "loaded" grader, a regex over the trace that sees a Skill call for the
-#   skill, or a Read or a Bash command, such as cat, of its SKILL.md. It must match, except in a skip case or
+#   skill, a Read or a Bash command, such as cat, of its SKILL.md, or the top of its frontmatter in a
+#   command's output. It must match, except in a skip case or
 #   a change test with expect: skip, where it must not, and a case that expects a load and whose prompt
 #   starts with the skill's own command, /<plugin>:<skill>, gets none. A run passes when every grader
 #   passes; a run its max_turns stopped counts as finished, and any other error fails it.
@@ -818,8 +819,9 @@ esc() { sed 's/[][\.*^$+?(){}|/]/\\&/g' <<<"$1"; } # a name as a literal in a re
 
 # The generated grader. The trace is the session as JSON, one message per line. A Skill call holds
 # "skill":"<plugin>:<skill>", a Read that succeeded "filePath":".../<skill>/SKILL.md", and a Bash command that
-# names that file, such as cat, "command":"...". A skip case matches the Read's input, "file_path", so that a
-# failed attempt to load counts too.
+# names that file, such as cat, "command":"...". A command that builds the name, such as a loop over skill
+# names, never holds it, so the top of the skill's frontmatter in the command's output counts too. A skip case
+# matches the Read's input, "file_path", so that a failed attempt to load counts too.
 write_loaded() { # case-dir skill kind, where kind skip means the skill must not load
   local s p key=filePath cmd='"command":"(?:[^"\\]|\\.)*'
   s="$(esc "$2")" p="$(esc "$plugin")"
@@ -829,7 +831,7 @@ write_loaded() { # case-dir skill kind, where kind skip means the skill must not
     echo "type: regex"
     echo "target: trace"
     [[ "$3" != skip ]] || echo "match: not_contains"
-    printf "pattern: '\"skill\":\"%s:%s\"|\"%s\":\"[^\"]*/%s/SKILL\\\\.md\"|%s/%s/SKILL\\\\.md'\n" "$p" "$s" "$key" "$s" "$cmd" "$s"
+    printf "pattern: '\"skill\":\"%s:%s\"|\"%s\":\"[^\"]*/%s/SKILL\\\\.md\"|%s/%s/SKILL\\\\.md|\\\\\\\\nname: %s\\\\\\\\ndescription:'\n" "$p" "$s" "$key" "$s" "$cmd" "$s" "$s"
     echo "---"
   } >"$1/graders/loaded.md"
 }

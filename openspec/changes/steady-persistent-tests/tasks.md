@@ -1,0 +1,6 @@
+- [x] 1.1 Run both cases 12 times on `master` and read the transcripts of the failures
+- [x] 1.2 Write the change test `evals/keep-work-pushed/20261222T1020Z.md`
+- [x] 2.1 Move the pointer to `pre-commit-checks` in `skills/keep-work-pushed/SKILL.md`
+- [x] 2.2 State the limit in the `skip` prompt of `evals/writing-skills.md`
+- [x] 2.3 Match a looped read in the `loaded` grader of `scripts/skill-test.sh`, checked against the kept transcripts
+- [x] 3.1 Run the change test and the persistent cases, copy the change test into `evals/keep-work-pushed.md`, and push `evals.jsonl`
