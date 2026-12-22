@@ -1,0 +1,6 @@
+- [x] 1.1 List the skills that lack a trigger case or a skip case
+- [x] 1.2 Find the route by which an agent reaches each one
+- [x] 2.1 Add the trigger and skip cases
+- [x] 2.2 Copy the change tests that pass and should stay true into behavior cases
+- [x] 3.1 Run each case at least 6 times and push `evals.jsonl`
+- [x] 3.2 Record a decision for each miss in `design.md`
