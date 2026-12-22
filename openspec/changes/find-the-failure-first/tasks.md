@@ -1,0 +1,3 @@
+- [x] 1.1 Open `.agents/skills/writing-skills/SKILL.md` with finding the failure, and say how in `references/skill-content.md`
+- [x] 1.2 Change test: `evals/writing-skills/20261222T2100Z.md`, which replays the request that hid the failure
+- [x] 1.3 Run the change test, and commit `evals.jsonl`
