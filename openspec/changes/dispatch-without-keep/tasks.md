@@ -1,0 +1,7 @@
+- [x] 1.1 Remove `--keep` from `skills/dispatch/SKILL.md`, and decide the archive from the thread's own work
+- [x] 1.2 Remove `--keep` from `skills/orchestrate/SKILL.md`
+- [x] 1.3 Update the `dispatch` row of the `README.md` catalog
+- [x] 1.4 Change test: `evals/dispatch/20261222T0959Z.md`, for a thread started for the command alone, which archives itself after the send
+- [x] 1.5 Change test: `evals/dispatch/20261222T1000Z.md`, for a thread that leads children, which stays open
+- [x] 1.6 Change test: `evals/orchestrate/20261222T1001Z.md`, for an answer to a child, which goes through `dispatch` and leaves the thread open
+- [x] 1.7 Run each change test with `skill-test.sh run`, and commit `evals.jsonl`
