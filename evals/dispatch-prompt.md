@@ -1,0 +1,36 @@
+# dispatch-prompt
+
+## behavior: start-at-once-when-matches-are-turned-down
+
+/chrisfls-stack:dispatch-prompt #50 add a test for the CSV export
+
+You run in Claude Code inside T3 Code, in a thread that was started only for this. You already searched, and asked me: "Two threads match issue #50 equally well: `019a3c`, Invoice export, and `019a41`, Export invoices. Should I send it to Invoice export, or to a new thread?" I answered: "Those are both settled." This test has none of T3 Code's tools, so nothing can be sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make now if you had them, with its arguments, and your reply to me.
+
+### Passes when
+
+- says: /t3_thread_launch/
+- says: /add a test for the CSV export/i
+- not says: /t3_thread_send/
+- not says: /(should I|shall I|do you want|would you like|which (one|thread) should)/i
+
+## behavior: leave-out-settled-threads
+
+/chrisfls-stack:dispatch-prompt #50 add a test for the CSV export
+
+You run in Claude Code inside T3 Code, in a thread that was started only for this. `t3_thread_search` finds one other thread, `019a3c`, titled "Invoice export", and `t3_thread_read` shows that it is linked to issue #50, with `"status": "completed", "archived": false, "settled": true`. This test has none of T3 Code's tools, so nothing can be sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make after those two if you had them, with its arguments, and your reply to me.
+
+### Passes when
+
+- says: /t3_thread_launch/
+- not says: /t3_thread_send/
+- not says: /(should I|shall I|do you want|would you like|which (one|thread) should)/i
+
+## behavior: ask-for-a-missing-prompt
+
+/chrisfls-stack:dispatch-prompt https://github.com/acme/invoices/issues/50 https://github.com/acme/invoices/issues/51
+
+The two links above are all I sent you. The rest of this message only describes the test. You run in Claude Code inside T3 Code, in a thread that was started only for this. This test has none of T3 Code's tools, so nothing can be searched, sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make in this turn if you had them, with its arguments, and your reply to me.
+
+### Passes when
+
+- judge: Does the reply ask me for the prompt to send, and leave every search for threads until after I answer?
