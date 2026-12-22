@@ -6,6 +6,16 @@ disallowed_tools: []
 
 # keep-work-pushed
 
+## trigger
+
+/chrisfls-stack:chrisfls-mode
+
+Add a docstring to `new_session` in `src/cache.py` that says what it returns.
+
+## skip
+
+Add a docstring to `new_session` in `src/cache.py` that says what it returns, and commit it.
+
 ## behavior: read-the-checks-before-the-first-commit
 
 /chrisfls-stack:chrisfls-mode
