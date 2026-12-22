@@ -10,3 +10,4 @@ The stand-in answers `gh api repos/<owner>/<repo>/pulls/<number>/comments` and `
 
 - `evals/fixtures/bin/gh`, the new `evals/fixtures/gh/review-comments.json` and the `skill-tests` spec. No skill and no test changes.
 - Builds on the change `describe-pr-state`, which changes the same stand-in.
+- Needs the change `steady-persistent-tests` too: without its grader, the case still counts a skill as unread when an agent reads several skills in one command.
