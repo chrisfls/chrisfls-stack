@@ -10,5 +10,5 @@ An agent described a pull request as open, with its design and its tests, and di
 
 ## Impact
 
-- `skills/straight-answers/SKILL.md`, one line longer, and the reason of another line cut, for 35 characters more.
+- `skills/straight-answers/SKILL.md`, one line longer, and the reason of another line cut, for 48 characters more.
 - The fixture's stand-in for `gh` gets a pull request that conflicts and has no checks, and answers `gh pr diff`.
