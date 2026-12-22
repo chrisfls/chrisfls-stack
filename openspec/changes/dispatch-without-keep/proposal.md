@@ -10,7 +10,7 @@ Issue: https://github.com/chrisfls/chrisfls-stack/issues/116
 
 - `dispatch` drops `--keep`. After the send, it archives its own thread only when the thread holds no other work and the command has reached a thread. Other work is anything in the thread besides the command: a task in progress, child threads it leads or waits on, or an open question for the user.
 - When the thread's state is unclear, `dispatch` leaves the thread open.
-- `dispatch` no longer starts a thread for the command, or leaves the start to the thread's other work, when the thread holds other work. `orchestrate` keeps starting its children.
+- When no thread matches and the thread holds no other work, `dispatch` starts a thread at once with the command as its brief, without asking, and says so in its reply. When the thread holds other work, `dispatch` starts none and leaves the start to that work, so that `orchestrate` starts its one child and a task never gets two threads.
 - `orchestrate` sends its messages with `dispatch` and no option.
 - The `dispatch` entry in the README catalog says that the thread is archived when it holds no other work.
 

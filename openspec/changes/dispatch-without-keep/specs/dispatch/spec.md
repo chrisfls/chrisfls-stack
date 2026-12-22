@@ -52,13 +52,19 @@ When the user picks a new thread, the agent SHALL start it with the command as i
 
 ### Requirement: Say so when no thread matches
 
-When no thread matches, the agent SHALL send nothing and say so. When its own thread holds no other work, it SHALL offer to start a thread for the command.
+When no thread matches, the agent SHALL send nothing and say so. When its own thread holds no other work, it SHALL start a thread at once with the command as its brief, without asking, and say in its reply that it started one. When its own thread holds other work, it SHALL leave the start to that work, and MUST NOT start a thread itself, so that the task gets one thread.
 
 #### Scenario: No thread works on the subject
 
 - GIVEN no thread works on the subject "currency rounding"
 - WHEN the user runs `dispatch` for that subject in a thread that holds no other work
-- THEN the agent sends nothing, says that no thread matched, and offers to start one
+- THEN the agent sends nothing, says that no thread matched, starts a thread with the command as its brief without asking, and says in its reply that it started one
+
+#### Scenario: No thread matches in a thread that holds other work
+
+- GIVEN no thread works on the subject "currency rounding", and the thread that runs `dispatch` leads child threads that are still running
+- WHEN the agent runs `dispatch` for that subject
+- THEN the agent sends nothing, says that no thread matched, starts no thread, and leaves the start to its own work, which starts one child
 
 ### Requirement: Orchestrate messages other threads through dispatch
 
