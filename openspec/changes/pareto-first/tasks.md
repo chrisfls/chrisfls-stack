@@ -9,10 +9,10 @@
 
 ## 2. Tests
 
-- [ ] 2.1 Fix test `evals/stack-principles/20261222T1027Z.md`: advice against a reminder hook
-- [ ] 2.2 Fix test `evals/correct/20261222T1027Z.md`: a rule that did not hold is sharpened, not enforced
-- [ ] 2.3 Feature test `evals/writing-skills/20261222T1027Z.md`: a new skill's body teaches concepts, with no numbered steps
-- [ ] 2.4 Copy the fix tests into the skills' persistent tests, and run those
+- [x] 2.1 Fix test `evals/stack-principles/20261222T1027Z.md`: advice against a reminder hook
+- [x] 2.2 Fix test `evals/correct/20261222T1027Z.md`: a rule that did not hold is sharpened, not enforced
+- [x] 2.3 Feature test `evals/writing-skills/20261222T1027Z.md`: a new skill's body teaches concepts, with no numbered steps
+- [x] 2.4 Copy the fix tests into the skills' persistent tests, and run those
 
 ## 3. After merge
 
