@@ -17,10 +17,10 @@ Get the agent stack changed so that the next agent cannot repeat a mistake, inst
    - A correction the user just made is a class. In a sweep, a class counts once it has happened twice.
 3. Pick the fix for each class at the highest level that works, the most frequent class first.
    1. Remove the cause: a skill that steers agents wrong, a copy that drifted from its source, a stale example, two skills that share a concern.
-   2. Sharpen what already covers the mistake, or get it to the agent at the right moment: a clearer line, a better trigger, a shorter skill around it.
+   2. Sharpen what covers the mistake, or get it to the agent at the right moment: a clearer line, a better trigger, a shorter skill around it.
    3. Write a new rule, only when none covers the mistake, in the skill that owns the concern.
-   4. Block it with a permission or a script whose error names the fix, only when the mistake does harm that no later step undoes.
-   - When a delivered rule covered the mistake, assume it was unclear, buried or read too late, and pick level 2, not another rule or a reminder.
+   4. Block it with a permission, script or hook whose error names the fix, only for a strong reason, such as harm that nothing undoes, or a sharpened rule that still failed.
+   - When a delivered rule covered the mistake, assume it was unclear, buried or read too late, and try level 2 first.
    - When the mistake is in one project's code, propose a lint or test in that project instead, because that change goes through the project's own review.
      - When the pattern already exists in the code, ratchet it: ban it with a lint rule that runs in CI, such as an ast-grep rule, and keep a checked-in ignore list of the existing hits that may only shrink. Pair the ban with a throwaway migration skill that states the before, the after and how to move from one to the other, and delete that skill once the list is empty. A rule alone gets worked around, and a skill alone gets abandoned part-way.
 4. Pick the plugin each fix belongs to: the one whose skill it changes, or, for a new rule, the most widely shared plugin whose readers may see it.

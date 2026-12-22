@@ -4,7 +4,7 @@
 
 The stack is starting to bloat. From 2026-12-11 to 2026-12-22 the number of skills went from 47 to 50, while the words in their `SKILL.md` files grew by 25%, from 14,924 to 18,677, and the lines in `scripts/` tripled, from 900 to 2,770. Some skills also prescribe each step where the agent could plan the work itself.
 
-The maintainer's philosophy is that the agent is a genius with ADHD. It knows how to do the work, and it needs help to find things without getting distracted. Skills should teach concepts, not how to use or sequence them. Hooks are only for a large saving in context, and scripts are to be avoided.
+The maintainer's philosophy is that the agent is a genius with ADHD. It knows how to do the work, and it needs help to find things without getting distracted. Skills should teach concepts, not how to use or sequence them. Hooks need care and a strong reason, above all a large saving in context, and scripts are to be avoided.
 
 The repository said the opposite in three places, each of which makes the stack grow:
 
@@ -15,9 +15,9 @@ The repository said the opposite in three places, each of which makes the stack 
 ## What changes
 
 - `AGENTS.md` opens with the philosophy, because every agent that develops the stack reads it, in this repository and in those that vendor it.
-- `stack-principles` weighs each addition by what it costs every agent that loads it, limits hooks to large context savings and scripts to work agents do slowly or wrongly by hand, or harm to block, and treats a broken rule as unclear, buried or read too late.
+- `stack-principles` weighs each addition by what it costs every agent that loads it, asks a strong reason for a hook, above all a large saving in context, limits scripts to work agents do slowly or wrongly by hand, or harm to block, and treats a broken rule as unclear, buried or read too late.
 - `writing-skills` has a skill teach the concept and leave its use and order to the agent, and names the signs of a skill that is too rigid.
-- `correct` sharpens or moves the rule that covers a mistake before it adds a rule, and blocks a mistake with a permission or script only when the harm cannot be undone. It no longer proposes hooks.
+- `correct` sharpens or moves the rule that covers a mistake before it adds a rule, and blocks a mistake with a permission, script or hook only for a strong reason, such as harm that cannot be undone or a sharpened rule that still failed. This holds for everyone who uses the plugin, as the maintainer decided.
 
 ## Impact
 

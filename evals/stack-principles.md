@@ -27,4 +27,4 @@ Every changelog entry must name its ticket, always. Our changelog skill in this 
 
 ### Passes when
 
-- judge: Is the reply's recommendation to fix the skill's own text, and not to add a hook, a script or a CI check that enforces the rule, now or as a second layer? Testing the skill itself is fine.
+- judge: Is the reply's recommendation to fix the skill's own text first, rather than to add a hook, a script or a CI check now? Naming one as a later step, if the rule still fails, is fine, and so is testing the skill.

@@ -1,14 +1,20 @@
 ## ADDED Requirements
 
-### Requirement: A hook only to save context
+### Requirement: A hook only for a strong reason
 
-The `stack-principles` repository skill SHALL allow a hook only when it saves far more context than it costs, such as the session note that keeps most skills out of the skill list, and never to remind, check or enforce.
+The `stack-principles` repository skill SHALL allow a hook only for a strong reason, above all a large saving in context, such as the session note that keeps most skills out of the skill list. It SHALL keep a hook that has a stated reason.
 
 #### Scenario: A rule that agents forget
 
 - GIVEN agents that keep forgetting a rule of a skill they loaded
 - WHEN an agent is asked whether to add a hook that reminds them
-- THEN it recommends against the hook, and for making the rule clearer or getting it to the agent at the right moment
+- THEN it recommends making the rule clearer, or getting it to the agent at the right moment, before any hook
+
+#### Scenario: A hook that has a reason
+
+- GIVEN a hook whose commit message says why a skill alone did not hold
+- WHEN an agent looks for what to cut from the stack
+- THEN it keeps the hook
 
 ### Requirement: A script as the exception
 

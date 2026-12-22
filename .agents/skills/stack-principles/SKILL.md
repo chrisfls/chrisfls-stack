@@ -16,7 +16,7 @@ description: Use when deciding what to add to, change in or remove from the agen
 
 - A skill is the default unit for knowledge, workflows, principles and conventions.
 - When agents break a rule, assume it is unclear, buried or read too late, and fix that.
-- Avoid hooks. Add one only when it saves far more context than it costs, such as the session note that keeps most skills out of the skill list. Never add one to remind, check or enforce.
+- Be careful with hooks. Add one only for a strong reason, above all a large saving in context, such as the session note that keeps most skills out of the skill list. A hook with a stated reason stays.
 - Avoid scripts. Write one only for work an agent would do slowly or wrongly by hand, such as measuring every skill, or to block harm that no later step undoes.
 - Add an always-loaded instruction, a custom agent, an MCP server or plugin code only when a skill cannot provide the behavior, or when it is more convenient than a skill, such as an MCP server that is easier to configure than a CLI. Say why in the commit message.
   - An MCP server loads its tools into every session, used or not, while a skill costs context only in the sessions that load it.
