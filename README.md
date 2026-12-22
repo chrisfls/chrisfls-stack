@@ -182,7 +182,7 @@ Each name links to the skill's instructions.
 | --- | --- |
 | 🌐 [`right-size-agents`](skills/right-size-agents/SKILL.md) | Pick each subagent's model and thinking from its job. |
 | ✨ [`orchestrate`](skills/orchestrate/SKILL.md) | Lead work from one thread that starts other threads, talks with them and gathers their results. |
-| ✨ [`dispatch`](skills/dispatch/SKILL.md) | Send a command to another thread, such as the one that works on an issue, a pull request or a subject, then archive the thread that sent it when it holds no other work. |
+| ✨ [`dispatch-prompt`](skills/dispatch-prompt/SKILL.md) | Send a command to another thread, such as the one that works on an issue, a pull request or a subject, then archive the thread that sent it when it holds no other work. |
 | ✨ [`create-layer-plugin`](skills/create-layer-plugin/SKILL.md) | Create a plugin of your own that builds on this one, or on another layer plugin. |
 | [`trust-but-verify`](skills/trust-but-verify/SKILL.md) | Act on a task from another of your agents as on your own request, and check its source before a risky step. |
 | [`harnesses`](skills/harnesses/SKILL.md) | Say how to do each operation in the app the agent runs in, such as Claude Code, Amp, Codex, Antigravity or OpenCode. |

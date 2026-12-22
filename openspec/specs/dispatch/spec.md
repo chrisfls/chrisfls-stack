@@ -8,12 +8,12 @@ How an agent runs a command in another thread, such as the one that already work
 
 ### Requirement: Find the thread that works on the target
 
-The `dispatch` skill SHALL find the thread that works on the issue, pull request or subject that the request names, with the tools that `harnesses` gives for finding earlier sessions, which every harness has. It MUST prefer a thread linked to the issue or pull request, or on its branch, over one that only mentions it, and MUST leave out its own thread, archived threads and subagents. When one thread matches better than the others, the agent SHALL send to it without asking.
+The `dispatch-prompt` skill SHALL find the thread that works on the issue, pull request or subject that the request names, with the tools that `harnesses` gives for finding earlier sessions, which every harness has. It MUST prefer a thread linked to the issue or pull request, or on its branch, over one that only mentions it, and MUST leave out its own thread, archived threads and subagents. When one thread matches better than the others, the agent SHALL send to it without asking.
 
 #### Scenario: One thread is linked to the pull request
 
 - GIVEN a thread is linked to pull request 42, and another thread only mentions it in a message
-- WHEN the user runs `dispatch` for pull request 42
+- WHEN the user runs `dispatch-prompt` for pull request 42
 - THEN the agent sends the command to the linked thread without asking
 
 ### Requirement: Send to a thread the request names
@@ -23,7 +23,7 @@ When the target is a thread's link or ID, such as a child or subagent of the dis
 #### Scenario: The request names a child by its ID
 
 - GIVEN the orchestrating thread has a child with the ID `thread:delegated-task:abc`
-- WHEN it runs `dispatch` with that ID and an answer to the child's question
+- WHEN it runs `dispatch-prompt` with that ID and an answer to the child's question
 - THEN the agent sends the answer to that child without searching for other threads, and leaves its own thread open, because it leads the child
 
 ### Requirement: Ask the user when the target is unclear
@@ -33,7 +33,7 @@ When several threads match and none is clearly the one, the agent MUST NOT send 
 #### Scenario: Two threads work on the same issue
 
 - GIVEN two threads are both on the branch of issue 50
-- WHEN the user runs `dispatch` for issue 50
+- WHEN the user runs `dispatch-prompt` for issue 50
 - THEN the agent sends nothing yet, and asks whether to send the command to the closest thread, which it names with its link, or to a new thread
 
 ### Requirement: Start a new thread when the user picks one
@@ -53,13 +53,13 @@ When no thread matches, the agent SHALL send nothing and say so. When its own th
 #### Scenario: No thread works on the subject
 
 - GIVEN no thread works on the subject "currency rounding"
-- WHEN the user runs `dispatch` for that subject in a thread that holds no other work
+- WHEN the user runs `dispatch-prompt` for that subject in a thread that holds no other work
 - THEN the agent sends nothing, says that no thread matched, starts a thread with the command as its brief without asking, and says in its reply that it started one
 
 #### Scenario: No thread matches in a thread that holds other work
 
-- GIVEN no thread works on the subject "currency rounding", and the thread that runs `dispatch` leads child threads that are still running
-- WHEN the agent runs `dispatch` for that subject
+- GIVEN no thread works on the subject "currency rounding", and the thread that runs `dispatch-prompt` leads child threads that are still running
+- WHEN the agent runs `dispatch-prompt` for that subject
 - THEN the agent sends nothing, says that no thread matched, starts no thread, and leaves the start to its own work, which starts one child
 
 ### Requirement: Send the command as a new turn
@@ -69,24 +69,24 @@ The agent SHALL send the user's command as written, adding only what it needs to
 #### Scenario: The target thread is busy
 
 - GIVEN the thread linked to pull request 42 is in the middle of a turn
-- WHEN the user runs `dispatch` for pull request 42 with "rebase it onto main"
+- WHEN the user runs `dispatch-prompt` for pull request 42 with "rebase it onto main"
 - THEN the agent queues the command, quoting the user's request and naming its own thread, without steering the running turn
 
-### Requirement: Orchestrate messages other threads through dispatch
+### Requirement: Orchestrate messages other threads through dispatch-prompt
 
-The `orchestrate` skill SHALL send every message to another thread, such as a task, an answer to a child's question, follow-up work or another child's result, with `dispatch`, naming the child's link or ID when it has one. Before it starts a child for a task on an issue, a pull request or a subject, it SHALL run `dispatch` with the brief, and SHALL start a child only when no thread works on it, or when the user picks a new thread.
+The `orchestrate` skill SHALL send every message to another thread, such as a task, an answer to a child's question, follow-up work or another child's result, with `dispatch-prompt`, naming the child's link or ID when it has one. Before it starts a child for a task on an issue, a pull request or a subject, it SHALL run `dispatch-prompt` with the brief, and SHALL start a child only when no thread works on it, or when the user picks a new thread.
 
 #### Scenario: A child asks a question
 
 - GIVEN a child of the orchestrating thread ended its run with a question
 - WHEN the agent answers it
-- THEN it sends the answer to that child with `dispatch` and the child's ID, and its own thread stays open
+- THEN it sends the answer to that child with `dispatch-prompt` and the child's ID, and its own thread stays open
 
 #### Scenario: A thread already works on the pull request
 
 - GIVEN the user asks the orchestrating thread to get pull request 42 rebased, and another thread is linked to pull request 42
 - WHEN the agent hands out the task
-- THEN it sends the brief to that thread with `dispatch`, instead of starting a child, and its own thread stays open
+- THEN it sends the brief to that thread with `dispatch-prompt`, instead of starting a child, and its own thread stays open
 
 ### Requirement: Every harness says how to archive a thread
 
@@ -95,17 +95,17 @@ The `harnesses` skill SHALL list "Archive this thread" among its operations, and
 #### Scenario: Claude Code on its own
 
 - GIVEN the agent runs in Claude Code on its own
-- WHEN `dispatch` reaches its archive step
+- WHEN `dispatch-prompt` reaches its archive step
 - THEN the entry for Claude Code tells it to end the turn
 
-### Requirement: Dispatch works in every harness
+### Requirement: `dispatch-prompt` works in every harness
 
 Every harness file of `harnesses` SHALL give a way to find earlier threads, to send a thread a brief, to start a thread, and to archive this one, or a fallback that asks the user. Where a thread cannot receive a message, such as a Claude Code session that is not running, the entry SHALL tell the agent to give the user the command that opens that thread and the brief to send there.
 
 #### Scenario: The Claude Code session is not running
 
 - GIVEN the agent runs in Claude Code on its own, and the only session on pull request 42 is not running
-- WHEN `dispatch` reaches its send step
+- WHEN `dispatch-prompt` reaches its send step
 - THEN the agent gives the user `claude --resume` with that session's ID and the command to send, and leaves its own thread open
 
 ### Requirement: Every harness has one way to message a thread

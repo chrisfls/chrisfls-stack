@@ -1,10 +1,10 @@
 ---
-name: dispatch
+name: dispatch-prompt
 description: Use when the user asks to send a command to another thread, such as the one that works on an issue, a pull request or a subject.
 disable-model-invocation: true
 ---
 
-# Dispatch
+# Dispatch prompt
 
 Run a command in another thread: the one the request names, or the one already working on an issue, a pull request or a subject. Then archive this thread when it holds no other work (step 7).
 
