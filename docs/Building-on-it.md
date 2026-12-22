@@ -201,7 +201,7 @@ Take a made-up `changelog-entry` skill of chrisfls-stack, which adds an entry to
 - Voice: how each line reads. No default: ask.
 ```
 
-Before its first step, the skill carries the reading lines that chrisfls-stack gives in `.agents/skills/override-skills/references/layered-settings.md`. They tell the agent to read the defaults, then the settings file that each override it followed names, from the lowest layer up, then the user's own file. For each setting the last file that sets it wins, and a list replaces the one before it.
+Before its first step, the skill carries the reading lines that chrisfls-stack gives in `.agents/skills/override-skills/references/layered-settings.md`. They tell the agent to read the defaults, then the settings file that each override it followed names, from the lowest layer up, then the user's own file. For each setting the last file that sets it wins, and a list replaces the whole list from the file before it.
 
 ### From a layer plugin
 
@@ -222,7 +222,7 @@ Follow [[skill:changelog-entry]], with these differences.
 - Settings: `references/settings.md` in this skill's folder.
 ```
 
-Its `references/settings.md` holds only what the layer changes:
+The override's `references/settings.md` holds only what the layer changes:
 
 ```markdown
 - Sections:
@@ -258,12 +258,12 @@ ${XDG_CONFIG_HOME:-~/.config}/<root>/<layer>/<skill>.md
 | Part | What it is |
 | --- | --- |
 | `<root>` | `chrisfls-stack`, or the folder that `CHRISFLS_STACK_CONFIG_ROOT` names. |
-| `<layer>` | The layer plugin that owns the skill, such as `team-stack`. A skill of chrisfls-stack has no such folder. |
+| `<layer>` | The layer plugin that owns the skill, such as `team-stack`. A skill of chrisfls-stack has no `<layer>` folder, even when a layer overrides it. |
 | `<skill>` | The skill that lists the settings, not its override. |
 
 So a `team-report` skill that `team-stack` owns reads `~/.config/chrisfls-stack/team-stack/team-report.md`.
 
-To keep the files in a folder of its own, a layer plugin sets the environment variable `CHRISFLS_STACK_CONFIG_ROOT`, such as to `team-stack`. In Claude Code, a `SessionStart` hook sets it by adding a line to the file that `CLAUDE_ENV_FILE` names. Put the hook in a file of its own, such as `hooks/config-root.json`, and name that file under `"hooks"` in `.claude-plugin/plugin.json`, because `install-adapter.sh` writes `hooks/hooks.json`:
+To keep the files in a folder of its own, a layer plugin sets the environment variable `CHRISFLS_STACK_CONFIG_ROOT`, such as to `team-stack`. In Claude Code, a `SessionStart` hook sets it by adding a line to the file that `CLAUDE_ENV_FILE` names. Put the hook in a file of its own, such as `hooks/config-root.json`, because `install-adapter.sh` writes `hooks/hooks.json`. Name that file under `"hooks"` in `.claude-plugin/plugin.json`:
 
 ```json
 {
@@ -282,7 +282,7 @@ To keep the files in a folder of its own, a layer plugin sets the environment va
 }
 ```
 
-In any other harness, set it in the environment that the harness starts in, such as the shell profile. The variable renames the folder for every skill of the stack, and moves no file that is already there.
+In any other harness, set it in the environment that the harness starts in, such as the shell profile. The variable renames the folder for every skill of the stack, and does not move the files already in the old folder.
 
 ## Add session context
 
