@@ -21,7 +21,7 @@ You run in Claude Code in T3 Code. I want a new thread for ticket INV-31, "Expor
 
 ## behavior: size-a-new-thread
 
-/chrisfls-stack:dispatch design and write a feature that imports invoices from CSV files, with validation and a rollback when a row fails. Make a new thread, the ones about invoices are all settled.
+/chrisfls-stack:dispatch-prompt design and write a feature that imports invoices from CSV files, with validation and a rollback when a row fails. Make a new thread, the ones about invoices are all settled.
 
 You run in Claude Code in T3 Code. This test has none of T3 Code's tools, so nothing can be started. Read any file you need, then write out each T3 Code tool call you would make, with its arguments as JSON.
 
