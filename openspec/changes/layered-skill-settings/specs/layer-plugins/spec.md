@@ -11,6 +11,23 @@ A skill whose settings differ by layer or by person SHALL name each setting, wit
 - THEN the skill has a `## Settings` section with a default for each setting or "No default: ask"
 - AND the skill carries the reading lines before its first step
 
+### Requirement: Every source is optional
+
+A public layer plugin, a private layer plugin and the user's own file SHALL each be able to change what a configurable skill does, set some of its settings, or both. Each source SHALL be optional and MUST NOT need another one. With none, the skill SHALL follow its defaults.
+
+#### Scenario: No layer and no user's file
+
+- GIVEN `changelog-entry` with its defaults, no override that names a settings file, and no user's file
+- WHEN the agent adds a changelog entry
+- THEN it writes to `CHANGELOG.md` under `Added`, `Changed` or `Fixed`
+- AND it asks only for `Voice`, the one setting with no default
+
+#### Scenario: Only a user's file
+
+- GIVEN `changelog-entry`, no layer plugin, and a user's file that sets `Voice` and says to end each entry with the name of its branch
+- WHEN the agent adds a changelog entry
+- THEN it writes under the default sections in that voice, and ends the entry with the name of its branch
+
 ### Requirement: Layers set part of the settings
 
 A layer plugin MAY set some of a skill's settings with an override whose difference names a settings file in the override's own folder. The skill SHALL read the defaults, then each named file from the lowest layer up, then the user's file. For each setting the last file that sets it SHALL win, and a list value SHALL replace the list below it.
@@ -22,16 +39,9 @@ A layer plugin MAY set some of a skill's settings with an override whose differe
 - WHEN the agent adds a changelog entry through the override
 - THEN it writes to `CHANGELOG.md` under `Features` or `Fixes`, and under no default section
 
-#### Scenario: No layer and no user's file
-
-- GIVEN `changelog-entry` with its defaults, no override that names a settings file, and no user's file
-- WHEN the agent adds a changelog entry
-- THEN it writes to `CHANGELOG.md` under `Added`, `Changed` or `Fixed`
-- AND it asks only for `Voice`, the one setting with no default
-
 ### Requirement: The user's settings file
 
-The user's settings, when there are any, SHALL live in `${XDG_CONFIG_HOME:-~/.config}/<plugin that owns the skill>/<skill>.md`, outside every plugin, and SHALL win over every layer. The file SHALL hold only the settings the user chose.
+The user's file, when there is one, SHALL win over every layer, and SHALL hold only what the user chose. An item that names no setting SHALL change what the skill's steps do.
 
 #### Scenario: The user sets a value that a layer also sets
 
@@ -45,6 +55,28 @@ The user's settings, when there are any, SHALL live in `${XDG_CONFIG_HOME:-~/.co
 - WHEN the user asks the skill to use `Changes` as its only section
 - THEN the agent adds `Sections: Changes` to the user's file and leaves its other lines as they were
 - AND it copies no default or layer value into the file
+
+### Requirement: One settings folder for the stack
+
+The user's files SHALL live outside every plugin, in `${XDG_CONFIG_HOME:-~/.config}/<root>/<layer>/<skill>.md`. `<root>` SHALL be `chrisfls-stack`, or the folder that the environment variable `CHRISFLS_STACK_CONFIG_ROOT` names. `<layer>` SHALL be the name of the layer plugin that owns the skill, and SHALL be left out for a skill of chrisfls-stack.
+
+#### Scenario: A skill of chrisfls-stack
+
+- GIVEN `changelog-entry` in chrisfls-stack, and a layer plugin that overrides it
+- WHEN the agent reads the user's file
+- THEN it reads `~/.config/chrisfls-stack/changelog-entry.md`
+
+#### Scenario: A skill of a layer plugin
+
+- GIVEN a configurable skill `team-report` that the layer plugin `team-stack` owns
+- WHEN the agent reads the user's file
+- THEN it reads `~/.config/chrisfls-stack/team-stack/team-report.md`
+
+#### Scenario: A layer plugin renames the folder
+
+- GIVEN a layer plugin whose session hook sets `CHRISFLS_STACK_CONFIG_ROOT` to `team-stack`
+- WHEN the agent uses `changelog-entry`
+- THEN it reads `~/.config/team-stack/changelog-entry.md`, and saves the user's answers there
 
 ### Requirement: A missing setting is asked for
 

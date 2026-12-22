@@ -22,5 +22,5 @@ When the settings of a skill differ by layer or by person, such as its sections 
 
 - The skill lists each setting and its default in a `## Settings` section at the end of its body, and carries the reading lines of `references/layered-settings.md` before its first step.
 - A layer may set some of them, with an override whose only difference names a settings file in the override's folder.
-- The user may set any of them in `${XDG_CONFIG_HOME:-~/.config}/<plugin>/<skill>.md`, which wins over every layer.
-- Every source is optional: with none, the defaults apply, and the skill asks only for a setting with no default.
+- The user may set any of them, or change a step, in a file of their own that wins over every layer. It sits in one folder for the whole stack, `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`, which an environment variable can rename.
+- Every source is optional and needs none of the others: with none, the defaults apply, and the skill asks only for a setting with no default.

@@ -41,8 +41,8 @@
 #   builds a made-up app with a Git history in the run's folder, as its header says. A test whose frontmatter
 #   says fixture: none, such as one about this plugin itself, starts in an empty folder instead. One that says
 #   fixture: <name> starts in the fixture repository, then runs evals/fixtures/<name>.sh of the layer in the
-#   run's folder, with the plugin's name as its argument and the run's HOME, such as to write a user's file
-#   under $HOME/.config.
+#   run's folder with the run's HOME, such as to write a user's file under $HOME/.config. The export lines it
+#   writes to $HOME/.session-env reach the agent's Bash tool, as those of a plugin's SessionStart hook do.
 #   A test-only skill lives in evals/fixtures/skills/<name>/ of the layer, such as one that shows a convention
 #   that no shipped skill uses yet, and its tests in evals/<name>/ as any skill's. The plugin never loads it:
 #   its tests run in a copy that also holds every skill of evals/fixtures/skills/ in skills/, and no other
@@ -826,11 +826,12 @@ build_copy() { # dest [repo|fixture]
   mv "$1/manifest.json" "$1/.claude-plugin/plugin.json"
   # The fixture's bin/ goes first on the PATH of the agent's Bash tool. The PATH of this process never reaches
   # it, so a SessionStart hook of the copy, which may write to CLAUDE_ENV_FILE, puts it there. The agent did
-  # not find a bin/ outside the copy, so bin/ and the data of its gh are copied into it.
+  # not find a bin/ outside the copy, so bin/ and the data of its gh are copied into it. The hook also passes on
+  # the variables that a test's setup script wrote to $HOME/.session-env.
   mkdir -p "$1/hooks" "$1/fixture-bin"
   rsync -a "$work/fixture/bin" "$work/fixture/gh" "$1/fixture-bin/"
   [[ -f "$1/hooks/hooks.json" ]] || echo '{"hooks":{}}' >"$1/hooks/hooks.json"
-  jq --arg c "printf 'export PATH=\"%s:\$PATH\"\\n' '$1/fixture-bin/bin' >>\"\$CLAUDE_ENV_FILE\"" \
+  jq --arg c "{ printf 'export PATH=\"%s:\$PATH\"\\n' '$1/fixture-bin/bin'; [ ! -f \"\$HOME/.session-env\" ] || cat \"\$HOME/.session-env\"; } >>\"\$CLAUDE_ENV_FILE\"" \
     '.hooks.SessionStart = [{hooks: [{type: "command", command: $c}]}] + (.hooks.SessionStart // [])' \
     "$1/hooks/hooks.json" >"$1/hooks.new"
   mv "$1/hooks.new" "$1/hooks/hooks.json"
@@ -891,7 +892,7 @@ write_scaffold() { # case-dir name [setup]: a case.yaml whose scaffold builds th
   printf 'schema_version: "1.1"\nname: %s\ncontext:\n  scaffold_script: scaffold.sh\n' "$2" >"$1/case.yaml"
   {
     printf '#!/usr/bin/env bash\nset -e\nbash %q %q\n' "$work/fixture/repo.sh" "$work/fixture"
-    [[ -z "${3:-}" ]] || printf 'exec bash %q %q\n' "$work/setup/$3.sh" "$plugin"
+    [[ -z "${3:-}" ]] || printf 'exec bash %q\n' "$work/setup/$3.sh"
   } >"$1/scaffold.sh"
   chmod +x "$1/scaffold.sh"
 }

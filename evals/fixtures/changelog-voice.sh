@@ -3,11 +3,11 @@
 # chose it would. skill-test.sh runs it after repo.sh for a test whose frontmatter says
 # fixture: changelog-voice.
 #
-# Usage: changelog-voice.sh PLUGIN   (the name of the plugin under test)
+# Usage: changelog-voice.sh
 #
 # Reads HOME and XDG_CONFIG_HOME, the folder of the user's settings (default $HOME/.config).
 set -euo pipefail
 
-dir="${XDG_CONFIG_HOME:-$HOME/.config}/${1:?usage: changelog-voice.sh PLUGIN}"
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/chrisfls-stack"
 mkdir -p "$dir"
 printf -- '- Voice: past tense, one line per change.\n' >"$dir/changelog-entry.md"

@@ -2,14 +2,20 @@
 
 ### Requirement: A test may name a setup script
 
-A test file whose frontmatter says `fixture: <name>` SHALL start in the fixture repository, then run the layer's `evals/fixtures/<name>.sh` in the run's folder, with the plugin's name as its argument and the run's `HOME`. `scripts/skill-test.sh check` and `run` MUST report a `fixture:` that names no such script.
+A test file whose frontmatter says `fixture: <name>` SHALL start in the fixture repository, then run the layer's `evals/fixtures/<name>.sh` in the run's folder with the run's `HOME`. The `export` lines that the setup script writes to `$HOME/.session-env` SHALL reach the agent's Bash tool. `scripts/skill-test.sh check` and `run` MUST report a `fixture:` that names no such script.
 
 #### Scenario: A test that needs a user's file
 
 - GIVEN a change test whose frontmatter says `fixture: changelog-voice`
 - WHEN it runs
 - THEN it starts in the fixture repository
-- AND `evals/fixtures/changelog-voice.sh` has written `$HOME/.config/<plugin>/changelog-entry.md` before the agent starts
+- AND `evals/fixtures/changelog-voice.sh` has written `$HOME/.config/chrisfls-stack/changelog-entry.md` before the agent starts
+
+#### Scenario: A test that needs an environment variable
+
+- GIVEN a setup script that writes `export CHRISFLS_STACK_CONFIG_ROOT=team-stack` to `$HOME/.session-env`
+- WHEN the test runs
+- THEN the agent's Bash commands see `CHRISFLS_STACK_CONFIG_ROOT` set to `team-stack`
 
 #### Scenario: A fixture with no setup script
 

@@ -1,6 +1,6 @@
 # Design
 
-The maintainer settled decisions 1 to 7 before this proposal was written. Each one lists the options that lost and why, so that the maintainer can still change one while the pull request is a draft.
+The maintainer settled decisions 1 to 7 before this proposal was written. Each one lists the options that lost and why, so that the maintainer can still change one. Reviewing the pull request, the maintainer changed decision 3 and widened what the user's file can do.
 
 ## 1. Order: the user's file sits above every layer
 
@@ -18,10 +18,19 @@ The skill reads the defaults, then each layer from the lowest up, then the user'
 
 ## 3. Folder of the user's file
 
-- Chosen: `${XDG_CONFIG_HOME:-~/.config}/<plugin that owns the skill>/<skill>.md`, one file per skill. All four harnesses read the same path, so a user who switches harness keeps their settings. Each file holds one skill's settings, so the agent reads only what it needs, and saving an answer touches no other skill's file.
+The maintainer set this shape in review: `${XDG_CONFIG_HOME:-~/.config}/<root>/<layer>/<skill>.md`.
+
+- Chosen: one folder for the whole stack, named after its root plugin, `chrisfls-stack`. The user finds, backs up or shares every file from one place, whichever plugins they install.
+- Chosen: `CHRISFLS_STACK_CONFIG_ROOT` names another folder, for a layer plugin that gives the stack its own. It holds a folder name under `${XDG_CONFIG_HOME:-~/.config}`, not a full path, because `XDG_CONFIG_HOME` already moves the parent.
+- Chosen: a folder for a layer plugin only inside the root, and only for the skills that the layer owns. Two layers may each own a skill of the same name, and their files must not collide. An override adds no folder, so a user who installs or removes a layer keeps the same file for a skill of chrisfls-stack.
+- Chosen: one file per skill. The agent reads only what it needs, and saving an answer touches no other skill's file.
+- Chosen: the reading lines give a command that prints the folder. An agent that only reads a path with a default in it may use the default, and never look at the variable.
+- Lost: `<plugin that owns the skill>/<skill>.md` straight under `~/.config`, as the first draft had it. The stack's files would scatter over one folder per plugin, and no layer could move them together.
 - Lost: one file for every skill, such as `~/.config/agent-settings.md`, with a section per skill. The user would edit one file, but each skill would read every other skill's settings, and a save could break another skill's section.
-- Lost: the harness's own folder, such as `~/.claude/`, `~/.config/amp/` or `~/.codex/`. Each configurable skill would need the path for each of the four harnesses from `skills/harnesses`, and a user who works in two harnesses would keep two copies that drift apart.
+- Lost: the harness's own folder, such as `~/.claude/`, `~/.config/amp/` or `~/.codex/`. Each configurable skill would need the path for each harness from `skills/harnesses`, and a user who works in two harnesses would keep two copies that drift apart.
 - Lost: `~/.config` first, then the harness's folder as a fallback. There would be two places to look and to explain, for no case that the first one misses.
+
+In Claude Code, a layer plugin sets the variable with a `SessionStart` hook in a file of its own, which its manifest names. A run of a small plugin with such a file beside `hooks/hooks.json` showed that both take effect. ⚠️ Not checked: that a variable from the shell profile reaches the agent's commands in Amp, Codex, Antigravity and OpenCode.
 
 ## 4. Format: a Markdown list the agent reads
 
@@ -56,11 +65,11 @@ The user's file holds only what the user chose, never a copy of the defaults or 
 The example must load in a test as a real skill would, with a layer's override and a user's file, but never in the plugin.
 
 - Chosen: test-only skills in `evals/fixtures/skills/<name>/`, which `scripts/skill-test.sh` copies into the test copy of the plugin only for their own tests, as it already does with repository skills. Their tests live in `evals/<name>/`, so they get the `loaded` grader and the result lines of any skill, and `check` asks for no trigger, skip or change test of them, since nobody loads them for real.
-- Chosen: `fixture: <name>` runs `evals/fixtures/<name>.sh` after the fixture repository, with the plugin's name. The run's `HOME` is a temporary folder and the agent's `XDG_CONFIG_HOME` is `$HOME/.config`, so the script writes the user's file there, and the test needs no other change to the environment.
+- Chosen: `fixture: <name>` runs `evals/fixtures/<name>.sh` after the fixture repository. The run's `HOME` is a temporary folder and the agent's `XDG_CONFIG_HOME` is `$HOME/.config`, so the script writes the user's file there.
+- Chosen: the script writes environment variables to `$HOME/.session-env`, which the `SessionStart` hook of the test copy passes on. A variable set in the run's shell profile, or under `env` in its Claude Code settings, reached none of 6 runs each.
 - Lost: the example as a skill in `skills/`, even a hidden one. Every user would install it, and `check-sync.sh` would ask for its trigger and skip cases.
 - Lost: a test of `override-skills` alone. It shows that an author finds the convention, not that an agent follows the settings.
 - `skill-tests` itself is unchanged: the script's header documents both forms, and the skill already points there for the full formats.
-- Provisional names: `team-changelog`, the override, and `changelog-voice`, the setup script.
 
 ## Where the defaults live
 
@@ -71,69 +80,24 @@ The example must load in a test as a real skill would, with a layer's override a
 
 Each configurable skill carries the same few lines that say how to read its settings. `override-skills` gives those lines word for word, so a skill author copies them.
 
-- Chosen, by the maintainer: the copied lines. They fit in about 500 characters, and only the example uses them for now.
+- Chosen, by the maintainer: the copied lines. They fit in about 800 characters, and only the example uses them for now.
 - When a second skill adopts the convention, the reading steps move to a hidden shared skill that every configurable skill names, so they live in one place. Two copies are where the single-source rule starts to cost more than one more skill does.
 
 ## Every source is optional
 
-The maintainer decided these after reading the first draft, which read as if a layer and the user's file were both needed.
+The maintainer decided these after reading the drafts, which read as if a layer and the user's file were both needed.
 
-- Every source is optional, and the sources combine: a skill gets its settings from its defaults alone, from any layers, from the user's file, or from any mix of them, and a file that doesn't exist sets nothing. A user with no layer plugin and no file of their own still gets a working skill, which asks only for a setting with no default.
+- Three kinds of source can change or configure a skill: a public layer plugin, a private layer plugin, and the user's own file, public or private. Each is optional and needs none of the others. A user with no layer plugin and no file still gets a working skill, which asks only for a setting with no default.
+- The maintainer called the sources interchangeable, so the user's file can change a step too, as an override can. An item that names no setting does so. Lost: settings only, which would leave a user with no layer plugin unable to change a step.
 - A value that belongs to one person goes in that person's own configuration: their file, or a layer plugin that only they install. Everyone who installs a layer plugin can read it, so one that others install ships only what all its users share.
 - Chosen: a value too private to ship in any plugin, such as one kept in a password manager or a shared drive, is copied into the user's file once and read from there. That source is no layer, so the copy hides no layer's later change.
 - Lost: fetching such a value from its source on each use. Every run would need the source reachable and signed in, which an unattended run can't count on, and each fetch costs time.
 
-The second draft put one person's values only in their file. After reading it, the maintainer decided that a layer plugin that only one person installs is that person's configuration, as their file is, and whether they share it is up to them.
+## Provisional names
 
-## Draft text
-
-### `override-skills`, a new section
-
-```markdown
-## Settings that stack
-
-When the settings of a skill differ by layer or by person, such as its sections or its voice, make them settings instead of overriding the whole skill. Before you set this up or explain it, read `references/layered-settings.md`, which has the format and the reading lines.
-
-- The skill lists each setting and its default in a `## Settings` section at the end of its body, and carries the reading lines of `references/layered-settings.md` before its first step.
-- A layer may set some of them, with an override whose only difference names a settings file in the override's folder.
-- The user may set any of them in `${XDG_CONFIG_HOME:-~/.config}/<plugin>/<skill>.md`, which wins over every layer.
-- Every source is optional: with none, the defaults apply, and the skill asks only for a setting with no default.
-```
-
-### `override-skills/references/layered-settings.md`
-
-```markdown
-# Layered settings
-
-Every source is optional, and the sources combine. A skill may get its settings from its defaults alone, from any layers, from the user's file, or from any mix of them. A file that doesn't exist sets nothing.
-
-Every settings file is a Markdown list, `- <Setting>: <value>`, with nested items for a list. A setting that a file leaves out keeps the value from below it.
-
-## The Settings section
-
-A `## Settings` section at the end of the skill's body, with one item per setting: its name, what it does, and its default, or "No default: ask." It sits in the body, not in a reference file, because an agent that reaches the skill through an override tends to skip a separate file of defaults.
-
-## The reading lines
-
-Copy these into the configurable skill, before its first step, with its plugin and name:
-
-> Before step 1, read the settings: the defaults under "Settings" below, then the settings file that each override you followed names, from the lowest layer up, then `${XDG_CONFIG_HOME:-~/.config}/<plugin>/<skill>.md`. For each setting the last file that sets it wins, and a list replaces the one before it. When a setting with no default has no value, ask the user, and offer to save the answer in that last file. In an unattended run, write nothing, and stop with the list of missing settings. When the user asks to change a setting, change it in that last file.
-
-## The user's file
-
-It holds only what the user chose. Never copy a default or a layer's value into it, because the user's file wins over every layer, and a copy hides the layer's later changes.
-
-A value that belongs to one person goes in that person's own configuration: their file, or a layer plugin that only they install. Whether they share it is their choice. A layer plugin that others install ships only what all its users share.
-
-A value too private to ship in any plugin, such as one kept in a password manager or a shared drive, is copied into the user's file once and read from there, not fetched from its source on each use. That source is no layer, so the copy hides nothing.
-```
-
-### `docs/Building-on-it.md`, a new section
-
-A row in the opening table, "Set some of a skill's settings: [Settings](#set-a-skills-settings)", and a section that shows:
-
-1. The `## Settings` section of `changelog-entry` in the base, with `File` (default `CHANGELOG.md`), `Sections` (default `Added`, `Changed`, `Fixed`) and `Voice` (no default: ask).
-2. A layer's override, `team-changelog`, whose only difference is "Settings: `references/settings.md` in this skill's folder", and that file setting `Sections` to `Features`, `Fixes`.
-3. A user's `~/.config/<plugin>/changelog-entry.md` setting `Voice` to "past tense, one line per change".
-4. The result: `CHANGELOG.md`, the layer's two sections, and the user's voice.
-5. What happens when no file sets `Voice`: the skill asks, and offers to save it in the user's file.
+- `layered-skill-settings`, this change
+- `CHRISFLS_STACK_CONFIG_ROOT`, the environment variable
+- `## Settings`, the section of a configurable skill
+- "Settings that stack", the section of `override-skills`, and its reference file, `layered-settings.md`
+- `changelog-entry` and `team-changelog`, the example skills, and `evals/fixtures/skills/`, their folder
+- `changelog-voice` and `changelog-moved-root`, the setup scripts, and `.session-env`, the file of variables that a setup script writes

@@ -180,9 +180,15 @@ Follow [[skill:know-your-audience]], with these differences.
 
 ## Set a skill's settings
 
-When the parts of a skill that differ by layer or by person are its settings, such as which sections it writes or its voice, a layer may set some of them, and the user may set any of them. Every source is optional, and they combine: with no layer and no user's file the skill's defaults apply, and a file that doesn't exist sets nothing. Nobody has to override the whole skill.
+Some skills list settings, such as which sections they write or their voice. Three kinds of source can change or configure such a skill, on top of its defaults:
 
-Take a `changelog-entry` skill of a made-up base plugin, `base-stack`, which adds an entry to a project's changelog. It lists each setting and its default in a `## Settings` section at the end of its body:
+1. A public layer plugin, with an override.
+2. A private layer plugin, with an override.
+3. The user's own file, which they may keep public or private.
+
+Each one is optional and needs none of the others. Each may change what the skill does, set some of its settings, or both. With none of them, the skill's defaults apply.
+
+Take a made-up `changelog-entry` skill of chrisfls-stack, which adds an entry to a project's changelog. It lists each setting and its default in a `## Settings` section at the end of its body:
 
 ```markdown
 ## Settings
@@ -195,16 +201,18 @@ Take a `changelog-entry` skill of a made-up base plugin, `base-stack`, which add
 - Voice: how each line reads. No default: ask.
 ```
 
-Before its first step, the skill carries the reading lines that chrisfls-stack gives in `.agents/skills/override-skills/references/layered-settings.md`, word for word. They tell the agent to read the defaults, then the settings file that each override it followed names, from the lowest layer up, then the user's own file. For each setting the last file that sets it wins, and a list replaces the one before it.
+Before its first step, the skill carries the reading lines that chrisfls-stack gives in `.agents/skills/override-skills/references/layered-settings.md`. They tell the agent to read the defaults, then the settings file that each override it followed names, from the lowest layer up, then the user's own file. For each setting the last file that sets it wins, and a list replaces the one before it.
 
-A layer sets its sections with an override whose only difference names a settings file:
+### From a layer plugin
+
+A layer plugin, public or private, sets the sections with an override that names a settings file:
 
 ```markdown
 ---
 name: team-changelog
 description: Use when adding an entry to a project's changelog.
 metadata:
-  overrides: base-stack:changelog-entry
+  overrides: chrisfls-stack:changelog-entry
 ---
 
 # Team changelog
@@ -222,16 +230,59 @@ Its `references/settings.md` holds only what the layer changes:
   - Fixes
 ```
 
-A user sets the voice in `${XDG_CONFIG_HOME:-~/.config}/base-stack/changelog-entry.md`, which wins over every layer:
+To change what the skill does as well, the override lists more differences.
+
+### From the user's own file
+
+A user sets the voice in `~/.config/chrisfls-stack/changelog-entry.md`, which wins over every layer:
 
 ```markdown
 - Voice: past tense, one line per change.
 ```
 
-The agent then adds to `CHANGELOG.md`, under Features and Fixes, in the past tense.
+An item that names no setting changes what the skill does, such as "End each entry with the name of its branch".
 
-- When no file sets `Voice`, the agent asks for it, and offers to save the answer in the user's file. In an unattended run it writes nothing, and stops with the list of missing settings.
+With the layer's override and this file, the agent adds to `CHANGELOG.md`, under Features and Fixes, in the past tense.
+
+- When no source sets `Voice`, the agent asks for it, and offers to save the answer in the user's file. In an unattended run it writes nothing, and stops with the list of missing settings.
 - The user's file holds only what the user chose. A default or a layer's value copied into it would hide the layer's later changes.
+
+### Where the user's files are
+
+The files of the whole stack sit in one folder, whichever plugin owns the skill:
+
+```
+${XDG_CONFIG_HOME:-~/.config}/<root>/<layer>/<skill>.md
+```
+
+| Part | What it is |
+| --- | --- |
+| `<root>` | `chrisfls-stack`, or the folder that `CHRISFLS_STACK_CONFIG_ROOT` names. |
+| `<layer>` | The layer plugin that owns the skill, such as `team-stack`. A skill of chrisfls-stack has no such folder. |
+| `<skill>` | The skill that lists the settings, not its override. |
+
+So a `team-report` skill that `team-stack` owns reads `~/.config/chrisfls-stack/team-stack/team-report.md`.
+
+To keep the files in a folder of its own, a layer plugin sets the environment variable `CHRISFLS_STACK_CONFIG_ROOT`, such as to `team-stack`. In Claude Code, a `SessionStart` hook sets it by adding a line to the file that `CLAUDE_ENV_FILE` names. Put the hook in a file of its own, such as `hooks/config-root.json`, and name that file under `"hooks"` in `.claude-plugin/plugin.json`, because `install-adapter.sh` writes `hooks/hooks.json`:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'export CHRISFLS_STACK_CONFIG_ROOT=team-stack' >>\"$CLAUDE_ENV_FILE\""
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+In any other harness, set it in the environment that the harness starts in, such as the shell profile. The variable renames the folder for every skill of the stack, and moves no file that is already there.
 
 ## Add session context
 
