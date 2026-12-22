@@ -1,6 +1,6 @@
 ## Why
 
-The `skill-tests` spec asks for a trigger case and a skip case for each skill, and eight skills lacked one or both. A change to any of them could stop it from loading, and no run would show it.
+The `skill-tests` spec asks for a trigger case and a skip case for each skill. Eight skills lacked one or both, not counting `keep-work-pushed`, which chrisfls/chrisfls-stack#122 covers. A change to any of them could stop it from loading, and no run would show it.
 
 ## What changes
 
