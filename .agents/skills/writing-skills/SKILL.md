@@ -21,9 +21,10 @@ Read `references/skill-content.md` first, then each other file there that the ch
 - Write short, unambiguous rules, one per line. Leave out what the agent would do anyway or its harness says.
   - Name who acts, on what and when (pattern 15 of `ai-writing-patterns`). Write the object out, not "it" or "each one".
   - A trailing purpose, such as "for the user to test it by hand", may hold the condition. Move it into the "if" clause: "if the user will test it by hand".
+- Pair each optional input, above all a "never ask the user for X", with a line that has the agent tell the user once that they can give X.
 - Generalize a new rule, even if the user names one case: "same organization", not "work repository".
 - Before each commit, reread each new line under its parent, and fix what reads two ways or clashes with it.
-- Write plain Markdown, with headings, lists and code only, because decoration costs tokens. Write a table row as a list item.
+- Write plain Markdown, with headings, lists and code only.
   - Fine: a marker the skill defines, such as ⚠️, and formatting in a template or example.
 - Add a rule only for a failure agents have shown, named in the commit message, when sharpening or cutting a line would not fix it.
 - Give a rule its reason or scope when the agent could misapply it. Write "never" only for a true absolute, because models read it as one.
@@ -34,10 +35,10 @@ Read `references/skill-content.md` first, then each other file there that the ch
 
 ## Size and sources
 
-- Keep the body of `SKILL.md`, after its frontmatter, to 3,000 characters. Move the rest into `references/`, and say when to read each file. Repository skills too, though `check-skill-size.sh` checks only `skills/`.
+- Keep the body of `SKILL.md`, after its frontmatter, to 3,000 characters. Move the rest into `references/`, and say when to read each file. Repository skills too.
   - A longer body needs an audit with the `audit-skill-size-exceptions` repository skill, which any change to the body voids.
   - A reference file is never a skill of its own.
-- Never link a page to read. Write what the agent needs in your own words, since a fetch can fail. Cache a document with the `cache-docs` repository skill.
+- Never link a page to read. Write what the agent needs in your own words. Cache a document with the `cache-docs` repository skill.
   - Fine: an address the agent acts on, such as an API endpoint. Never Wikipedia.
 - Put a skill's sources, with links, and the reasons for its rules in the commit message, not the repository.
 - Test the change as the `skill-tests` repository skill says.

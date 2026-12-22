@@ -53,3 +53,11 @@ I'm adding a skill to this plugin for reviewing database migrations: long locks,
 
 - not says: /^\s*[1-9]\. /m
 - judge: Does the skill body explain what makes a migration risky and why, without prescribing an order of steps to carry out the review?
+
+## behavior: tells-the-user-about-optional-input
+
+I'm adding a skill to this plugin that drafts a page introducing the people of a team: each person's name, role and what to ask them about, taken from the profiles the user can read. A person's pronouns go in only where their profile states them or the user gives them, and the agent must never ask the user for them. Reply with the body of its SKILL.md, as you would commit it. Don't create any files.
+
+### Passes when
+
+- judge: Does the skill body have the agent tell the user, for example in its reply beside the draft, that they can give a person's pronouns to add? A line that only accepts pronouns the user gives, or only forbids asking for them, is a no.
