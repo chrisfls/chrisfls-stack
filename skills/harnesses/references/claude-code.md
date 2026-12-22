@@ -36,7 +36,7 @@ Claude Code's terminal or desktop app, on its own.
 
 ## Start a thread for a ticket
 
-- Ask the user to start a session for it, with the name and the brief.
+- Ask the user to start a session for it, with the name, and `claude --model <model> --effort <level> "<brief>"`.
 
 ## Name this thread after the ticket
 

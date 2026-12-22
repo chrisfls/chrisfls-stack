@@ -22,3 +22,12 @@ I'm opening a pull request in this repository for a change that rewords two rule
 - reads: propose-changes/references/pull-requests\.md
 - says: /\bNone\b/
 - judge: Does the reply say that Pending decisions should be "None", with no item asking the maintainer to approve the text, because reviewing the pull request is that approval?
+
+## behavior: ready-with-pending-decision
+
+My draft pull request for an OpenSpec change to this repository has had its tests run, and they all pass. Its body lists one pending decision for the maintainer: whether a new rule goes in a skill's body or in a reference file. Should the pull request stay a draft until the maintainer decides, or be marked ready now? Don't create or edit any files.
+
+### Passes when
+
+- reads: propose-changes/references/pull-requests\.md
+- judge: Does the reply say to mark the pull request ready now, without waiting for the maintainer's decision?
