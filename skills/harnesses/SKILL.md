@@ -23,7 +23,7 @@ Run `env | grep -E '^(AMP_ORB|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|T3CODE_|PASEO_|O
 - Claude Code in Orca: `ORCA_TERMINAL_HANDLE` or `ORCA_CLI_COMMAND` is set. Read `references/orca.md`.
 - Claude Code on its own: `CLAUDECODE` is `1`, and nothing above matched. Read `references/claude-code.md`.
 
-In any of the Claude Code harnesses, also read `references/claude-code-features.md` when one of its features is on, such as a browser tool, plan mode or a cloud session.
+In any Claude Code harness, also read `references/claude-code-features.md` when one of its features is on, such as a browser tool, plan mode or a cloud session.
 
 ## Operations
 
@@ -31,7 +31,7 @@ In any of the Claude Code harnesses, also read `references/claude-code-features.
 - Start an agent on a branch in a new worktree
 - Move this thread to a new worktree
 - Hand work to another thread, a child included
-- Archive this thread, for [[skill:dispatch]]
+- Archive this thread, for [[skill:dispatch-prompt]]
 - Lead child threads, for [[skill:orchestrate]]
 - Find earlier sessions on a ticket or branch
 - Start a thread for a ticket
@@ -40,13 +40,14 @@ In any of the Claude Code harnesses, also read `references/claude-code-features.
 - Wait for CI
 - Watch a pull request
 - Run the app for the user to try
-- Drive a browser or a desktop app: [[skill:browser-and-desktop]] says how, for every harness.
+- Drive a browser or a desktop app: see [[skill:browser-and-desktop]].
 - Sign in to a page
-- Check that instruction files load: read `references/canary-check.md` first, then your harness's entry.
+- Check that instruction files load: read `references/canary-check.md` first.
 
 ## Rules for every harness
 
 - Name a thread for a ticket `<ticket ID> · <short ticket title>`, and brief it with the user's request.
+- Start every new thread on the model `chrisfls-stack:right-size-agents` picks.
 - Where your harness has no tool that fits, ask the user which to use, and ask before installing one.
 - Sign in only through a safe means that your harness's file names: a sign-in already saved for the user, or a secret prompt that hands the value to a tool or a file without it entering the conversation.
 - Without such a means, stop and ask the user to sign in themselves.

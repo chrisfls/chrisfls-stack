@@ -49,10 +49,13 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 ## Find earlier sessions on a ticket or branch
 
 - `t3_thread_search`, then `t3_thread_read`.
+- A settled thread is done for now: the user settled it, or T3 Code did once its pull request closed or it went quiet. A new message brings it back. The search does not mark settled threads, but `t3_thread_read` and `t3_thread_list` do, with `settled`.
 
 ## Start a thread for a ticket
 
-- `t3_thread_launch`, with the name as `title` and the brief as `message`.
+- `t3_thread_launch`, with the name as `title`, the brief as `message`, and the picked model and thinking as `modelSelection`, such as `{"instanceId": "claudeAgent", "model": "<model ID>", "options": [{"id": "effort", "value": "high"}]}`.
+  - `orchestrator_capabilities` lists the model IDs and each model's options.
+  - Without `modelSelection` the new thread runs on this thread's model. The result names the model it got: check it against your pick.
 
 ## Name this thread after the ticket
 
