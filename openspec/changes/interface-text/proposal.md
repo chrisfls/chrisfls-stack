@@ -12,7 +12,7 @@ The session shows two gaps:
 ## What changes
 
 - `know-your-audience` gets a destination, interface text, with its rules in `references/interface-text.md`: say only what this program adds to what the people who use it already know. Saving, undoing and scrolling are examples of what to leave out. Text for beginners, and text the agent was asked for, stay.
-- `no-gold-plating` names the text a program shows its users next to code comments and docstrings.
+- `no-gold-plating` has the agent read those rules before it writes text that a program shows its users. Naming that text next to code comments and docstrings was too weak: 2 of 6 runs read the rules, against 5 of 6 with a line of its own.
 - `hard-unslop` cuts what `interface-text.md` leaves out, in interface text only, and never restores it.
 - Four lines of `know-your-audience` get shorter, to keep its body under the size limit. No rule is lost.
 
@@ -28,4 +28,4 @@ The issue also proposed these:
 
 - New capability `interface-text`. `writing-patterns` gains a requirement.
 - Skills `know-your-audience`, `no-gold-plating` and `hard-unslop`.
-- `hard-unslop` on documentation drops a plan, such as "In March we plan to add", more often than before, as `references/docs.md` already asks. A roadmap page keeps its plans.
+- `hard-unslop` on documentation now usually drops a plan, such as "In March we plan to add", where it sometimes did before. `references/docs.md` already asks for that. A roadmap page keeps its plans.

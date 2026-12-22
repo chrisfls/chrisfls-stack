@@ -10,7 +10,7 @@
 
 - [x] 2.1 Change test `evals/hard-unslop/20261222T0807Z.md`: the two lines of issue #111 go, and the facts next to them stay
 - [x] 2.2 Change test `evals/know-your-audience/20261222T0807Z.md`: an editor extension's help loses "press Ctrl+Z to undo it" and "Scroll down"
-- [x] 2.3 Change test `evals/no-gold-plating/20261222T0807Z.md`: an agent that writes a program's help reads `interface-text.md`
+- [x] 2.3 Change test `evals/no-gold-plating/20261222T0848Z.md`: an agent that writes a page's help reads `interface-text.md`
 - [x] 2.4 Copy the three into the skills' persistent tests, and add one where the readers are beginners and the save line stays
 
 ## 3. After it lands
