@@ -1,6 +1,6 @@
 # Developing chrisfls-stack
 
-This repository is a plugin that installs a set of skills, and the few pieces that deliver them, into Claude Code, Amp, Codex and Antigravity. These guidelines are for agents that work on the repository. They are not part of what the plugin installs.
+This repository is a plugin that installs a set of skills, and the few pieces that deliver them, into Claude Code, Amp, Codex, Antigravity and OpenCode. These guidelines are for agents that work on the repository. They are not part of what the plugin installs.
 
 ## Public content
 

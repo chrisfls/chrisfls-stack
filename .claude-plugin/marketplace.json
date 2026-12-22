@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "chrisfls-stack",
-      "description": "Skills for coding agents in Claude Code, Amp, Codex and Antigravity: shipping changes, debugging, reviewing and writing for people.",
+      "description": "Skills for coding agents in Claude Code, Amp, Codex, Antigravity and OpenCode: shipping changes, debugging, reviewing and writing for people.",
       "source": "./"
     }
   ]

@@ -1,0 +1,1 @@
+`[[skill:<name>]]` in a skill, or a `<plugin>:<name>` missing from your skills list, means: load the skill `<name>` with the skill tool, by that ID without the plugin, though your skills list leaves it out. Load one only where a skill or an instruction names it.

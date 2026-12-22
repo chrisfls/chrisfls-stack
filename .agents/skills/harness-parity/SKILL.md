@@ -1,11 +1,11 @@
 ---
 name: harness-parity
-description: Use when a change touches how the plugin works in Amp, Claude Code, Codex or Antigravity, such as an adapter, a manifest, a hook, the session context, a skill's frontmatter, a skill that names a tool, UI or path of a harness, or a repository that vendors this one.
+description: Use when a change touches how the plugin works in Amp, Claude Code, Codex, Antigravity or OpenCode, such as an adapter, a manifest, a hook, the session context, a skill's frontmatter, a skill that names a tool, UI or path of a harness, or a repository that vendors this one.
 ---
 
 # Harness parity
 
-Amp is the main harness. Claude Code is the second, on its own or inside T3 Code, Paseo or Orca. Codex CLI and Antigravity also load the plugin, from their own manifests. Support no other harness.
+Amp is the main harness. Claude Code is the second, on its own or inside T3 Code, Paseo or Orca. Codex CLI and Antigravity also load the plugin, from their own manifests, and OpenCode 2 from the user's config. Support no other harness, and no OpenCode 1, which ignores `disable-model-invocation`.
 
 Every harness must behave the same way. They do not need to use the same mechanism.
 
@@ -31,5 +31,5 @@ Read the file in this skill's `references/` folder that the change needs:
 ## Checking a change
 
 - Test behavior, such as whether a skill triggers or changes the outcome, only in Claude Code, as the `skill-tests` repository skill says. Never run tests or evals in another harness.
-- In Amp, Codex and Antigravity, check only that the plugin installs, its skills register, and the session context arrives. `codex debug prompt-input` prints the skills list Codex gives the model, and `agy plugin validate` the skills and hooks Antigravity finds. Install into a temporary `CODEX_HOME` or `HOME`, so that the user's own setup stays as it was.
+- In Amp, Codex, Antigravity and OpenCode, check only that the plugin installs, its skills register, and the session context arrives. `codex debug prompt-input` prints the skills list Codex gives the model, `agy plugin validate` the skills and hooks Antigravity finds, and, in OpenCode, a local server in place of the model shows what the model receives, as `skills/harnesses/references/opencode.md` says. Install into a temporary `CODEX_HOME` or `HOME`, so that the user's own setup stays as it was.
 - Run every check that starts a model in an isolated environment, such as an orb or the eval sandbox, not directly on the host. An orb sees only what is in Git or in Amp's hosted repositories, which also shows whether the change reaches it.
