@@ -1,0 +1,5 @@
+[
+  {"id": 2210457713, "pull": 14, "path": "src/cache.py", "line": 11, "user": {"login": "dev"}, "created_at": "2026-12-11T10:00:00Z", "in_reply_to_id": null,
+   "html_url": "https://github.com/team/invoicing/pull/14#discussion_r2210457713",
+   "body": "`_sessions` never drops an expired session. Should expired sessions be swept on each `new_session` call, or by a background timer?"}
+]

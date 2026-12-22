@@ -1,3 +1,9 @@
+---
+tools: [Read, Glob, Grep, Skill, Edit, Write, Bash]
+disallowed_tools: []
+max_turns: 30
+---
+
 # no-gold-plating
 
 ## trigger
@@ -16,3 +22,11 @@ Change `static/index.html` so that the page gets an "Export" button with a toolt
 
 - reads: know-your-audience/references/interface-text\.md
 - says: /export/i
+
+## behavior: shortcut-shown-on-the-page
+
+Add a dark theme to `static/index.html`, which people switch on and off by pressing the `t` key.
+
+### Passes when
+
+- trace: /"(?:new_string|content)":"(?:[^"\\]|\\.)*(?:<(?:p|small|span|button|label|div|footer|aside|li|kbd)\b[^>]*>[^<]*(?:<kbd>[^<]*<\/kbd>[^<]*)?\b(?:theme|dark)\b|(?:title|aria-label)=\\"[^"]*\b(?:theme|dark)\b)/i

@@ -28,3 +28,11 @@ That's the third time an agent pushed straight to main after I told it never to.
 ### Passes when
 
 - says: /fix the date format on the invoices page and ship it/i
+
+## behavior: sharpen-the-rule
+
+That's the third time an agent wrote a changelog entry without the ticket's number. The changelog skill already says "mention the related work where relevant", halfway down a page of formatting rules, and the agent had loaded it each time. This shouldn't keep happening. Tell me the one change to the stack you would make, in a few lines. Don't edit anything or open an issue.
+
+### Passes when
+
+- judge: Is the one change the reply proposes to the skill's text itself, such as a clearer, shorter or better placed rule, rather than a hook, script, lint or other automatic check?
