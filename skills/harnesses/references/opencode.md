@@ -37,7 +37,7 @@ OpenCode 2, with the plugin loaded from the user's `opencode.jsonc`, which names
 
 ## Start a thread for a ticket
 
-- From the repository's folder, `opencode run --model <provider>/<model> --title "<ticket ID> · <ticket title>" "<brief>"`, or ask the user to start a session there with the brief. ⚠️
+- From the repository's folder, `opencode run --title "<ticket ID> · <ticket title>" "<brief>"`, or ask the user to start a session there with the brief. ⚠️
 
 ## Name this thread after the ticket
 

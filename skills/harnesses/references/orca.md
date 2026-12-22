@@ -43,7 +43,7 @@ Orca is a desktop app that runs terminal agents, such as Claude Code, in paralle
 
 ## Start a thread for a ticket
 
-- `orca worktree create --name <name> --no-parent --agent claude --model <id> --effort <level> --prompt "<brief>" --json`, then `orca worktree set --worktree id:<id> --display-name "<name>" --json`, with the `id` it printed.
+- `orca worktree create --name <name> --no-parent --agent claude --prompt "<brief>" --json`, then `orca worktree set --worktree id:<id> --display-name "<name>" --json`, with the `id` it printed.
 
 ## Name this thread after the ticket
 

@@ -32,7 +32,7 @@ Google Antigravity, with the plugin installed from `.antigravity-plugin/plugin.j
 
 ## Start a thread for a ticket
 
-- Ask the user to start a conversation for it, with the name, the brief and the picked model, whose ID ends in its thinking.
+- Ask the user to start a conversation for it, with the name and the brief.
 
 ## Name this thread after the ticket
 

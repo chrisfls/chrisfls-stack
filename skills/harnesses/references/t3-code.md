@@ -52,9 +52,7 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 
 ## Start a thread for a ticket
 
-- `t3_thread_launch`, with the name as `title`, the brief as `message`, and the picked model and thinking as `modelSelection`, such as `{"instanceId": "claudeAgent", "model": "<model ID>", "options": [{"id": "effort", "value": "high"}]}`.
-  - `orchestrator_capabilities` lists the model IDs and each model's options.
-  - Without `modelSelection` the new thread runs on this thread's model. The result names the model it got: check it against your pick.
+- `t3_thread_launch`, with the name as `title` and the brief as `message`.
 
 ## Name this thread after the ticket
 

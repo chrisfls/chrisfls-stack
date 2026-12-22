@@ -37,7 +37,7 @@ OpenAI's Codex CLI, with the plugin installed from `.codex-plugin/plugin.json`. 
 
 ## Start a thread for a ticket
 
-- Ask the user to start a session for it with `codex -m <model> -c model_reasoning_effort=<level> "<brief>"`, from the repository's folder. ⚠️
+- Ask the user to start a session for it with `codex "<brief>"`, from the repository's folder. ⚠️
 
 ## Name this thread after the ticket
 
