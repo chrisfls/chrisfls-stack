@@ -13,5 +13,5 @@ Open questions live in a questions file, in the session's scratch folder, and th
 ## Impact
 
 - New: `skills/questions/`, with the `agents/openai.yaml` that `scripts/codex-skill-policy.sh` writes for a hidden skill, and its README row.
-- Changed: `scripts/skill-test.sh`, and the `open-questions` spec, which gains a requirement.
-- Every harness can start the command with arguments: Claude Code as `/chrisfls-stack:questions 5=1`, Amp from the command palette, then the arguments in the prompt, Codex as `$chrisfls-stack:questions 5=1`, and Antigravity as `/questions 5=1`.
+- Changed: `scripts/skill-test.sh`, the `open-questions` spec, which gains a requirement, and the `skill-tests` spec, whose fixture requirement allows a folder of prepared files.
+- Every harness can start the command with arguments: Claude Code as `/chrisfls-stack:questions 5=1`, Amp from the command palette, then the arguments in the prompt, Codex as `$chrisfls-stack:questions 5=1`, Antigravity as `/questions 5=1`, and OpenCode as `@questions 5=1` in a prompt.
