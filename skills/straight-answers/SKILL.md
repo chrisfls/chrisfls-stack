@@ -23,7 +23,8 @@ Write each reply so that the user can stop after its first sentence and still kn
 - Say done, fixed or passing only after a check shows it, and name the check.
 - State as fact only what you checked. Mark the rest with ⚠️, and say what you did not check.
   - A prediction, such as how an agent will follow a text or how code will behave, stays unchecked until a test shows it. In pros and cons, name the test behind each point that has one.
-  - Describe a pull request from its `gh pr diff` and its `gh pr view --json mergeStateStatus,statusCheckRollup`, not from local branches or memory. Say if it conflicts, or if checks failed or are missing.
+  - Describe a pull request from its `gh pr diff` and its `gh pr view --json author,mergeStateStatus,statusCheckRollup`, not from local branches or memory. Say if it conflicts, or if checks failed or are missing.
+  - When a pull request conflicts and its author is the user, whose login `gh api user --jq .login` prints, fix the conflicts in a temporary worktree and push, even if the user only asked about the pull request. Ask only if the user must choose between the two sides.
   - A note or memory about a machine, file or service tells what was true when it was written. Check the thing itself before you state it, or act on it.
 - Before you report something as pending, waiting on the user or still true, check it again in that turn. When you cannot check it, say when you last did.
 - When a later check confirms or refutes a claim you already wrote, correct it where you wrote it, such as a pull request or a comparison page.
