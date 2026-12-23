@@ -91,7 +91,7 @@ The rule from issue #136: change a pick only when the new model meets the old pi
 | Driving a live app | Sonnet high locally, Opus low remotely | Sonnet low | OSWorld: 83, against 75 and 64 |
 | Critical review or change | at least Opus high | the same | Safety over cost, and it costs less than before |
 
-Weights: the order of the tasks still holds, and nothing measured here compares one task with another. The ladder absorbs the change instead.
+Weights: the order of the tasks still holds, and nothing measured here compares one task with another. The ladder absorbs the change instead. Planning's line gains "new ideas", because without the Fable line for creative work, agents rated such a job as analysis in 4 of 6 runs.
 
 ## After a failure
 

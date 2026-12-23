@@ -11,13 +11,16 @@ Pick model and thinking for a subagent or new thread, never for your own work. S
 
 ## Models
 
-Picks name Anthropic's models, set for Haiku 5.5, Sonnet 5.6 and Opus 5.6. Elsewhere, take the newest of the family in the same place:
+Picks name Anthropic's models, set for Haiku 5.5, Sonnet 5.6 and Opus 5.6. On another provider's models, change each pick in two steps:
+
+1. Take the newest of the family in the same place in the list below.
+2. For a Sonnet or Opus pick, raise the thinking two levels: low to high, medium or high to extra high.
+
+Take step 2 also when an older Sonnet or Opus runs the pick, such as Opus 5.5.
 
 - Anthropic: Haiku, Sonnet, Opus, Fable.
 - OpenAI: Luna, Terra, Sol, Astra.
 - Google: only Hydrogen and Neon. Hydrogen for Haiku and for Sonnet low; Neon for the rest. Never Argon, Carbon or an older Google model.
-
-When a Sonnet or Opus pick runs on an older version, such as Opus 5.5, or on another provider's model, raise the picked thinking two levels: low to high, medium or high to extra high.
 
 Read [[skill:harnesses]] for the exact values to pass.
 
@@ -47,7 +50,7 @@ Add the weight of its one main task:
 - Changing existing code: 3.
 - Reviewing a code change or findings, or revising text: 4.
 - Writing new code: 6.
-- Planning, architecture or reviewing a design: 7.
+- Planning, new ideas, architecture or reviewing a design: 7.
 
 By total, as written: 0 Haiku low; 1 Haiku medium; 2 Haiku extra high; 3 or 4 Sonnet low; 5 or 6 Sonnet medium; 7 Opus low; 8 or 9 Opus high.
 

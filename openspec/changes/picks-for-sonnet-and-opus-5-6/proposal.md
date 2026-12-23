@@ -12,10 +12,11 @@ The picks in `right-size-agents` were set for Sonnet 5.5, Opus 5.5 and Fable 5.2
   - Total 7: Opus low, from Opus high.
   - Totals 8 and 9: Opus high, from Opus extra high and Fable medium, and from Fable low for new code.
   - The exceptions move the same way. Deciding in the user's place stays on Opus extra high.
-- No job goes to Fable any more, unless the user names it. Opus 5.6 beats it in every comparison, at a lower cost.
+- No job goes to Fable any more, unless the user names it. Opus 5.6 beats it on all seven benchmarks and in our planning trial, at a lower cost.
 - After a failure, the next agent goes from Haiku to Sonnet medium, from Sonnet to Opus low, and from Opus to high, then extra high. "One model up, one thinking level down" would lead to weaker picks.
 - The skill names the versions its picks were set for. Any other model in the place of Sonnet 5.6 or Opus 5.6 gets two thinking levels more, which gives it about the pick it had before.
 - On Google's models, Hydrogen takes the Sonnet picks at low thinking, the routine end of the ladder, and Neon the rest.
+- Planning's weight of 7 now names new ideas too. The Fable line covered them before.
 
 The Haiku picks, the three axes, the task weights and the family order stay.
 
