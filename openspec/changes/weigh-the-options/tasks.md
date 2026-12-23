@@ -1,0 +1,5 @@
+- [x] 1.1 Run both cases 12 times and read the transcripts of the failures
+- [x] 2.1 Say in the `ratchet-existing-patterns` prompt of `evals/correct.md` that the code is not checked out, and check that the case still fails without the rule it tests
+- [x] 2.2 Drop options that go against the user's words, and give the form of the reason, in `skills/tldr-digest/SKILL.md`
+- [x] 2.3 Write the change test `evals/tldr-digest/20261223T0501Z.md`, whose prompt is already the persistent case `take-settled-choices`
+- [ ] 3.1 Run the change test, the persistent cases of both skills, and two prompts on other topics, and push `evals.jsonl`

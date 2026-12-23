@@ -13,16 +13,15 @@ metadata:
 - End the last message of a turn with a `**TL;DR**` section only when the user would not read all of it: it reports several changes, findings or decisions, and runs past about 25 lines. Write nothing after it.
   - Leave it out of a short reply, a single result or a plain answer, even after a lot of work, because it would only repeat the reply.
   - Leave it out while work you wait for still runs.
-- Write it as one to four bullets, each starting with `🔄 **Changed:**`, `🔎 **Found:**`, `❌ **Failed:**` or `➡️ **Next:**`, each with at most two child bullets of evidence, with `file:line` for code.
+- Write it as 1 to 4 bullets, each starting with `🔄 **Changed:**`, `🔎 **Found:**`, `❌ **Failed:**` or `➡️ **Next:**`, each with at most 2 child bullets of evidence, with `file:line` for code.
 - Make each bullet clear without the rest of the reply, so never "see above".
 - Keep it to about 8 lines.
-- Before you ask the user to choose, write your reason to recommend an option. If it says "you" or "your", or cites a rule, the design or the docs, such as "it keeps your rule", the user has already chosen: ask nothing about it, and take that option in one line, such as "Old rows keep their IDs, as your rule says."
+- Before you ask the user to choose, drop each option that goes against what the user said, a rule, the design or the docs. If one is left, or your reason to recommend one is like "it keeps your rule", the user has already chosen it: take it in one line without asking, such as "Old rows keep their IDs, as your rule says."
 - Write each open question under its own `### ❓ Question: <short title>` heading:
   - A plain paragraph, with no bullet or label: what you found, why nothing the user said or the project states decides it, and what the answer changes.
   - One `**1. <name>**` bullet per option, saying what it changes, with `➕` and `➖` child bullets for its pros and cons. Put your recommendation first, marked `(Recommended)`.
-  - Make each `➕` and `➖` a real gain or loss for the user against the other options. Leave out remarks that only describe an option.
-    - Such as how small it is.
-  - A last `*Why I recommend 1:*` bullet: the trade-off that tips it, with no "you", "your", rule, design or docs in it.
+  - Make each `➕` and `➖` a real gain or loss for the user against the other options. Leave out descriptions, such as how small an option is.
+  - A last `*Why I recommend 1:*` bullet: the trade-off, as "<cost of 1> costs less than <cost of 2>", with no "you", "your", rule, design or docs.
 - Ask a question in the reply only once, at its end after any TL;DR, when it is the only open question and no child agent or background work can report before the user answers.
 - Keep every other open question in the questions file that `references/questions-file.md` describes, never in a reply. End the reply with the file's absolute path, how many questions are open, and the titles of new or changed ones.
 
