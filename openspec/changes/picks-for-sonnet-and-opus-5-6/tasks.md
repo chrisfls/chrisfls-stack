@@ -16,7 +16,7 @@
 - [x] 3.1 Change tests: `evals/right-size-agents/20261223T0550Z.md` to `20261223T0601Z.md`
 - [x] 3.2 Update the persistent cases whose pick changed in `evals/right-size-agents.md`
 - [x] 3.3 Run the persistent cases on Haiku, Sonnet 5.6 and Opus 5.6 against the new skill
-- [ ] 3.4 Commit `evals.jsonl`, and post the results with `scripts/skill-test.sh comment`
+- [x] 3.4 Commit `evals.jsonl`, and post the results with `scripts/skill-test.sh comment`
 
 ## 4. After merge
 
