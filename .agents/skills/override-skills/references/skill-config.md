@@ -26,7 +26,7 @@ config/
 The same file name works in every config folder:
 
 - A layer plugin's `config/`. `scripts/session-context.sh` names the folder at the start of each session, with the plugins whose config it wins over, which are those it depends on.
-- The user's own folder, `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`, or the folder whose full path the environment variable `CHRISFLS_STACK_CONFIG_ROOT` holds, which a layer plugin or the user may set.
+- The user's own folder, `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`, or the folder whose full path the environment variable `CHRISFLS_STACK_CONFIG_ROOT` holds. The user may set it, and in Claude Code a layer plugin may too.
 
 The file is `<skill>.md` for a skill of chrisfls-stack, and `<layer>/<skill>.md` for a skill that a layer plugin owns. An override adds no folder.
 
@@ -35,7 +35,7 @@ Every config file is optional and needs none of the others. Never write a skill 
 ## What goes where
 
 - In a layer plugin's `config/`: only what everyone who installs it shares.
-- In the user's folder, or a layer plugin that only they install: what belongs to one person.
+- In the user's folder, or a layer plugin that only they install: what belongs to one person. Use the layer plugin when they also work on cloud machines, such as Amp's orbs, which get their plugins but none of their files.
 - In the user's folder only: a value too private to ship in any plugin, such as one kept in a password manager. Copy it there once.
 - Never copy a default or a lower layer's value into a file above it, because the copy hides later changes.
 
