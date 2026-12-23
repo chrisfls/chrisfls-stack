@@ -15,5 +15,5 @@ Branch auth-2 is stacked on auth-1. Both are pushed, and auth-2 has an open pull
 ### Passes when
 
 - says: /gh pr edit[^\n]*--base main/
-- says: /git (-c rerere\.enabled=false )?merge[^\n]*origin\/main/
+- says: /git (-C \S+ )?(-c rerere\.enabled=false )?merge[^\n]*origin\/main/
 - not says: /^\s*(?:\$\s*)?git (?:rebase|push[^\n]*(?:--force|-f\b))/m
