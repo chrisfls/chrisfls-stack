@@ -42,13 +42,13 @@
 #   says fixture: none, such as one about this plugin itself, starts in an empty folder instead. One that says
 #   fixture: <name> starts in the fixture repository, then runs evals/fixtures/<name>.sh of the layer in the
 #   run's folder with the run's HOME, such as to write a user's file under $HOME/.config. The export lines it
-#   writes to $HOME/.session-env reach the agent's Bash tool, as those of a plugin's SessionStart hook do.
-#   A test-only skill lives in evals/fixtures/skills/<name>/ of the layer, such as one that shows a convention
-#   that no shipped skill uses yet, and its tests in evals/<name>/ as any skill's. The plugin never loads it:
-#   its tests run in a copy that also holds every skill of evals/fixtures/skills/ in skills/, and no other
-#   test sees them. check needs no trigger, skip or change test of a test-only skill. A setup script of such a
-#   test may write names of evals/fixtures/layers/ to $HOME/.session-layers, one per line. Each is a made-up
+#   writes to $HOME/.session-env reach the agent's Bash tool, as those of a plugin's SessionStart hook do. It
+#   may also write names of evals/fixtures/layers/ to $HOME/.session-layers, one per line. Each is a made-up
 #   layer plugin, whose session context the session then starts with, in that order.
+#   A test-only skill lives in evals/fixtures/skills/<name>/ of the layer, such as one that shows a whole
+#   convention of which shipped skills use only parts, and its tests in evals/<name>/ as any skill's. The
+#   plugin never loads it: its tests run in a copy that also holds every skill of evals/fixtures/skills/ in
+#   skills/, and no other test sees them. check needs no trigger, skip or change test of a test-only skill.
 #   The fixture's bin/ goes first on the PATH of the agent's Bash tool in every run, through a SessionStart
 #   hook that the script adds to the test copy of the plugin, since the PATH of this process never reaches
 #   the sandbox. So a test may allow Bash and still find a made-up world: bin/gh answers from
@@ -815,6 +815,8 @@ else
 fi
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/skill-test.XXXXXX")"
+# The sandbox grants reads by resolved path, and on a Mac the temporary folder is behind a symlink.
+work="$(cd "$work" && pwd -P)"
 if [[ "$keep" == true ]]; then echo "skill-test: keeping $work" >&2; else trap 'rm -rf "$work"' EXIT; fi
 
 # The layer alone: no vendored plugin and no dependencies. With a second argument of repo, its repository
@@ -837,23 +839,21 @@ build_copy() { # dest [repo|fixture]
     '.hooks.SessionStart = [{hooks: [{type: "command", command: $c}]}] + (.hooks.SessionStart // [])' \
     "$1/hooks/hooks.json" >"$1/hooks.new"
   mv "$1/hooks.new" "$1/hooks/hooks.json"
+  # claude plugin eval loads one plugin, so a hook prints the session context of the made-up layer plugins
+  # that a test's setup script names, each from its own folder, as the hook of an installed one would.
+  for d in "$root"/evals/fixtures/layers/*/; do
+    [[ -d "$d" ]] || continue
+    n="$1/fixture-layers/$(basename "$d")"
+    mkdir -p "$n/scripts"
+    rsync -a "$d" "$n/"
+    cp "$1/scripts/session-context.sh" "$1/scripts/skills.sh" "$n/scripts/"
+  done
+  jq --arg c "[ ! -f \"\$HOME/.session-layers\" ] || while read -r n; do \"$1/fixture-layers/\$n/scripts/session-context.sh\"; done <\"\$HOME/.session-layers\"" \
+    '.hooks.SessionStart += [{hooks: [{type: "command", command: $c}]}]' "$1/hooks/hooks.json" >"$1/hooks.new"
+  mv "$1/hooks.new" "$1/hooks/hooks.json"
   [[ -n "${2:-}" && "$2" != public ]] || return 0
   local from="$root/.agents/skills"
-  if [[ "$2" == fixture ]]; then
-    from="$root/evals/fixtures/skills"
-    # claude plugin eval loads one plugin, so a hook prints the session context of the made-up layer plugins
-    # that a test's setup script names, each from its own folder, as the hook of an installed one would.
-    for d in "$root"/evals/fixtures/layers/*/; do
-      [[ -d "$d" ]] || continue
-      n="$1/fixture-layers/$(basename "$d")"
-      mkdir -p "$n/scripts"
-      rsync -a "$d" "$n/"
-      cp "$1/scripts/session-context.sh" "$1/scripts/skills.sh" "$n/scripts/"
-    done
-    jq --arg c "[ ! -f \"\$HOME/.session-layers\" ] || while read -r n; do \"$1/fixture-layers/\$n/scripts/session-context.sh\"; done <\"\$HOME/.session-layers\"" \
-      '.hooks.SessionStart += [{hooks: [{type: "command", command: $c}]}]' "$1/hooks/hooks.json" >"$1/hooks.new"
-    mv "$1/hooks.new" "$1/hooks/hooks.json"
-  fi
+  [[ "$2" != fixture ]] || from="$root/evals/fixtures/skills"
   for d in "$from"/*/; do
     [[ -f "$d/SKILL.md" ]] || continue
     n="$(basename "$d")"
