@@ -28,6 +28,7 @@
 - [x] 3.9 `evals/know-your-audience/20261223T0620Z.md`: a chat message takes its shape from one layer, and addenda from two layers and the user's file
 - [x] 3.10 `evals/know-your-audience/20261223T0621Z.md`: an addendum that cancels a rule of the skill is left out and named, and the other one applies
 - [x] 3.11 Rerun the persistent tests of `know-your-audience`, `hard-unslop` and the skills whose tests load it, with no config. One case fails, as it does on `master`: `interface-text-rules` of `no-gold-plating`.
+- [x] 3.12 Check by hand with OpenAI's models in Codex and Amp, and in OpenCode with a local server in place of the model
 
 ## 4. After the merge
 
