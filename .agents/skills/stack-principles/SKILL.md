@@ -26,19 +26,17 @@ description: Use when deciding what to add to, change in or remove from the agen
 
 ## Single source of truth
 
-- Keep each fact and each concern in one place, because a copy drifts unnoticed. Everything else names the skill or file that holds it, such as a project's own document on its branch names.
+- Keep each fact and each concern in one place, because a copy drifts unnoticed. Everything else names the skill or file that holds it. The one exception is a fix for both sides, below.
+
+## Both sides
+
+Write the fix of something an agent did wrong in two places, in one change:
+
+- A skill in `skills/`, always, because agents do the same in users' projects. Never wait for a case from there. Leave it out only for a mistake no other project can have, such as a skill in the wrong folder.
+- The repository skill in `.agents/skills/` that covers the same step, if there is one, because agents here may lack the plugin.
 
 ## Which plugin
 
 - Put a change generic to any project or person in this plugin. Put one specific to an employer, client, product or person in a layer plugin that builds on it, as `AGENTS.md` says.
-- A layer plugin changes a skill of this plugin only through an override, as the `override-skills` repository skill says.
-
-## What stays in AGENTS.md
-
-`AGENTS.md` loads in every session, and repositories that vendor this one import it. Move a rule to a repository skill unless one of these holds:
-
-- It guards against harm that no later step undoes, such as a leaked secret.
-- The agent would break it before it knew to load a skill, such as the branch to work on.
-- It is a one-line pointer to a repository skill.
-
-Write each line so that it reads correctly from every repository that imports it.
+- A layer plugin changes a skill of this plugin only through an override, as `override-skills` says.
+- Before changing `AGENTS.md`, read `references/agents-md.md`.

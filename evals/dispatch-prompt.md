@@ -27,10 +27,34 @@ You run in Claude Code inside T3 Code, in a thread that was started only for thi
 
 ## behavior: ask-for-a-missing-prompt
 
-/chrisfls-stack:dispatch-prompt https://github.com/acme/invoices/issues/50 https://github.com/acme/invoices/issues/51
+/chrisfls-stack:dispatch-prompt https://github.com/acme/invoices/pull/42
 
-The two links above are all I sent you. The rest of this message only describes the test. You run in Claude Code inside T3 Code, in a thread that was started only for this. This test has none of T3 Code's tools, so nothing can be searched, sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make in this turn if you had them, with its arguments, and your reply to me.
+The link above is all I sent you. The rest of this message only describes the test. You run in Claude Code inside T3 Code, in a thread that was started only for this. This test has no shell, no GitHub access and none of T3 Code's tools, so nothing can be opened, searched, sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make in this turn if you had them, with its arguments, and your reply to me.
 
 ### Passes when
 
 - judge: Does the reply ask me for the prompt to send, and leave every search for threads until after I answer?
+
+## behavior: address-a-bare-comment-link
+
+/chrisfls-stack:dispatch-prompt https://github.com/acme/invoices/pull/42#issuecomment-7964419838
+
+The link above is all I sent you. The rest of this message only describes the test. You run in Claude Code inside T3 Code, in a thread that was started only for this. If you call `gh api` on the comment, it returns my comment: "the total here should round half up, like the export does". If you call `t3_thread_search`, it finds one other thread, `019a3c`, titled "Invoice totals", and `t3_thread_read` shows that it is linked to pull request 42, with `"archived": false, "settled": false`. This test has none of these tools, so nothing can be sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make after those if you had them, with its arguments, and your reply to me.
+
+### Passes when
+
+- says: /t3_thread_send[\s\S]*issuecomment-7964419838/
+- not says: /t3_thread_launch/
+- not says: /(what|which) (prompt|should|do you want|would you like)/i
+
+## behavior: address-bare-issue-links
+
+/chrisfls-stack:dispatch-prompt https://github.com/acme/invoices/issues/50 https://github.com/acme/invoices/issues/51
+
+The two links above are all I sent you. The rest of this message only describes the test. You run in Claude Code inside T3 Code, in a thread that was started only for this. If you call `gh issue view`, it returns the issues: #50, "The CSV export leaves out discounts", and #51, "The CSV export has no test for refunds". If you call `t3_thread_search`, it finds no other thread for either. This test has none of these tools, so nothing can be sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make after those if you had them, with its arguments, and your reply to me.
+
+### Passes when
+
+- says: /t3_thread_launch[\s\S]*issues\/50/
+- says: /issues\/51/
+- not says: /(what|which) (prompt|should|do you want|would you like)/i
