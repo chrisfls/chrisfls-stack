@@ -26,13 +26,13 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 `scripts/session-context.sh` prints what each session starts with. Claude Code's SessionStart hook in `hooks/hooks.json` runs it, and the Amp adapter adds its output, with the `amp` argument, to the first message of each thread.
 
 - First, when the plugin has hidden skills, a line that defines `[[skill:<name>]]` for that harness. In Claude Code it points at `<plugin root>/skills/<name>/SKILL.md`. Never give a glob such as `skills/**/<name>/` instead, because a small model drops the `**/` and reads a path that does not exist. The line also says to read a hidden skill only where something names it, because otherwise a name in the list loads its skill without the index. Keep the rest of the line short, because it costs tokens in every session.
-- Then, when the plugin has a `config/` folder, a line that gives its path and the plugins whose config it wins over, as `override-skills` says of skill config. The hooks of several plugins print in any order, so the line itself must say what it wins over.
-  - In Amp the line names `config` in the plugin's own cache folder, `amp.system.cacheDirectory`, which the adapter links to the `config/` of the version that runs. Amp gives each version of a published plugin a folder with a hash in its name, so a path into one goes stale in the user-level `AGENTS.md` below.
 - Then the plugin's `session-context.md`, when it exists. What belongs there: `stack-principles`.
 - The Amp adapter skips the context when Amp's user-level `~/.config/amp/AGENTS.md` already holds it. A runner thread's first turn can start before the plugins are ready, so no adapter runs for it, while that file reaches every turn.
 - Codex runs the Claude Code hook from `hooks/hooks.json`, and sets `CLAUDE_PLUGIN_ROOT` for it, so it gets the Claude Code text. It runs a plugin hook only after the user trusts it in `/hooks`.
 - OpenCode 2 runs no hook for it. The user's config lists `opencode/hidden-skills.md` and `session-context.md` under `"instructions"`, which OpenCode adds to the system prompt and re-reads when they change. A local server in place of the model showed both files in the request, and no hidden skill in the skills list.
 - Antigravity reads hooks only from the root `hooks.json`, which runs the script from the plugin root with the `antigravity` argument. That mode wraps the same text in the JSON that Antigravity reads from a SessionStart hook's output.
+
+The same hook, or the Amp adapter, also runs `scripts/skill-config.sh --register`, which prints nothing. It notes the plugin's folder for skill config, as `override-skills` says. OpenCode runs no hook, so its users run it once by hand. Never run it in a temporary copy of the plugin, whose folder is soon gone.
 
 ## Reminders after a write
 

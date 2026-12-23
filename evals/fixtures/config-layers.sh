@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Set up config for the test-only skill changelog-entry from two made-up layer plugins, my-stack on top of
 # team-stack, and from a user's file, in a config folder that an environment variable moves.
-# my-stack's context comes first, so that only what its line says it wins over gives their order.
+# Their order comes from what each one's plugin.json depends on, not from the order of their names here.
 # skill-test.sh runs it after repo.sh for a test whose frontmatter says fixture: config-layers.
 #
 # Usage: config-layers.sh

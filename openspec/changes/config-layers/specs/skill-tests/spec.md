@@ -42,19 +42,19 @@ A skill in `evals/fixtures/skills/<name>/` SHALL be a test-only skill, which the
 
 ### Requirement: A test may start with made-up layer plugins
 
-A setup script of a test MAY write names of folders in `evals/fixtures/layers/` to `$HOME/.session-layers`, one per line. The session SHALL then start with the session context of each of those layer plugins, in that order, run from its own folder.
+A setup script of a test MAY write names of folders in `evals/fixtures/layers/` to `$HOME/.session-layers`, one per line. The session SHALL then start with what the session hook of each of those layer plugins runs, in that order, each from its own folder.
 
-#### Scenario: Two layers, the top one first
+#### Scenario: Two layers
 
 - GIVEN a setup script that writes `my-stack` and `team-stack` to `$HOME/.session-layers`
 - WHEN the test runs
-- THEN the agent's context names the config folder of `my-stack`, then that of `team-stack`
+- THEN `scripts/skill-config.sh` finds the config of both
 
 #### Scenario: A test of a shipped skill with layers
 
 - GIVEN a test of `know-your-audience` whose setup script writes `team-stack` to `$HOME/.session-layers`
 - WHEN the test runs
-- THEN the agent's context names the config folder of `team-stack`
+- THEN `scripts/skill-config.sh` finds the config of `team-stack`
 - AND its copy of the plugin holds no test-only skill
 
 ### Requirement: Tests may read the plugin's files

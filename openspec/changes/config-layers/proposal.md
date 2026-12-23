@@ -14,17 +14,17 @@ An earlier version of this change let any config file change any setting or step
 - A user fills them in the same file of their own folder, `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`, or the folder that `CHRISFLS_STACK_CONFIG_ROOT` names. A skill that a layer plugin owns has its file in a folder named after that plugin.
 - Every file is optional and needs none of the others.
 - `know-your-audience`, which shapes every text that other people read, is the first installed skill to take config. Its openings are `Shape of <destination>`, one file or value for each destination, and `Addenda`, a list of more rules.
-- A skill that takes config has its agent run a new script, `scripts/skill-config.sh`, first. The script prints the skill's config files, nearest first, with how to combine them and what to leave out. `install-adapter.sh` copies it into layer plugins, for skills of their own.
-- At the start of each session, a plugin with a `config/` folder says where the folder is and whose config it wins over.
-- The agent leaves out whatever else a config file says, and names it in its reply.
+- A skill that takes config has its agent run a new script, `scripts/skill-config.sh`, first. The script finds the files, picks each value, adds up the lists and prints only the result, so neither the skill nor the agent deals with layers. `install-adapter.sh` copies it into layer plugins, for skills of their own.
+- At the start of each session, each plugin's hook notes where the plugin is, for that script. The note adds nothing to the session.
+- The script passes on nothing that fits no opening, and says what it ignored. The agent leaves out an addendum that would cancel a rule of the skill. The reply names both.
 
 ## Impact
 
-- `scripts/session-context.sh` prints one more line, only for a plugin with a `config/` folder. chrisfls-stack has none, so its sessions cost the same. A layer plugin gets the line once it reruns `install-adapter.sh`.
-- `amp/index.ts` links the running version's `config/` from the cache folder that Amp gives each plugin, and only for a plugin that has config.
+- `hooks/hooks.json`, `hooks.json` and `amp/index.ts` run `scripts/skill-config.sh --register` at the start of a session, which writes one small file in `~/.local/state/chrisfls-stack/plugins/`. The session context stays the same. A layer plugin does this once it reruns `install-adapter.sh`.
+- A plugin that the user turns off, or turns on for one project only, still gives its config in every project, until its note or its folder is deleted.
 - `.agents/skills/override-skills/SKILL.md`, a new reference beside it, and `docs/Building-on-it.md` describe the convention, with a made-up skill, `changelog-entry`, that no user installs.
 - `scripts/skill-test.sh` loads test-only skills and made-up layer plugins, runs a setup script that a test names, and grants the Read tool by name. Without that grant, the sandbox denied 12 of 20 reads of the plugin's files in a test that allows Bash.
-- Before it writes a text for other people, an agent runs the script, one more command in each conversation that writes one. With no config file, the script says so in two lines, and the text comes out as before. Where Claude Code asks before it runs a command, it asks for this one too.
-- `know-your-audience` was at its size limit, so other lines of it are shorter. It loses two rules that others cover: to spell out Latin abbreviations, which `unslop` says, and to keep emoji that a repository template requires, since what a repository file says wins.
+- Before it writes a text for other people, an agent runs the script, one more command in each conversation that writes one. With no config file, the script says so in one line, and the text comes out as before. Where Claude Code asks before it runs a command, it asks for this one too.
+- `know-your-audience` was near its size limit, so other lines of it are shorter. It loses no rule.
 - `docs/Building-on-it.md` shows an override with a made-up `team-checks`, because its old example, a rule for commit subjects, now fits config better.
 - To undo it, revert the commits.

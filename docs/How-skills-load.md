@@ -26,7 +26,7 @@ flowchart LR
 | How a hidden skill loads | The agent reads its file. The Skill tool refuses a hidden skill and tells the agent not to do its work by other means, so a skill that named it as `plugin:name` would be skipped | Amp's skill tool loads it by its qualified name | The agent reads its file | The agent reads its file | OpenCode's skill tool loads it by its ID |
 | How you start a command | `/<plugin>:<name>` | A `Use <name>` entry in the command palette | `$<plugin>:<name>` | `/<name>`, for each skill without `disable-slash-command: true`, which every skill with `user-invocable: false` sets | `@<name>` in a prompt |
 
-A plugin with a `config/` folder adds a line to that context, which names the folder, as [Give a skill config](Building-on-it#give-a-skill-config) says. Amp keeps each version of a published plugin in a folder of its own, so there the line names a link that the adapter updates. OpenCode runs no hook, so there an agent finds only the user's own config.
+The session hook also notes the plugin's folder in `~/.local/state/chrisfls-stack/plugins/`, so that a skill that takes [config](Building-on-it#give-a-skill-config) finds what each plugin sets. OpenCode runs no hook, so there [you note it once yourself](Building-on-it#config-in-opencode).
 
 > [!NOTE]
 > Reading a file outside the session's folder needs permission, and an installed plugin is outside it. Claude Code asks for the permission unless the permission mode or the settings allow the read. `claude -p` refuses the read without `--add-dir <plugin folder>`.

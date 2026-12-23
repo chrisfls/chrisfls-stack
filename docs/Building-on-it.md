@@ -183,6 +183,14 @@ Follow [[skill:pre-commit-checks]], with these differences.
 
 Some skills leave openings for what differs by team or person, such as a template, a list of data sources or addenda. An opening is a place in the skill that config fills. A layer plugin or a user fills them with a config file. The file adds to the skill, and never replaces it or drops one of its steps. To change what a skill does, [override it](#override-a-skill).
 
+The agent never sees which plugin or file a value came from. The skill has it run one script, which looks in each place and prints the result:
+
+| Looked up in | An opening for one file or value, such as a template | A list, such as sources or addenda |
+| --- | --- | --- |
+| 1. Your own file, in `~/.config/chrisfls-stack/` | Used when it gives one | Its items are used |
+| 2. Each layer plugin's `config/`, the top layer first | Used when nothing above gives one | Their items are added |
+| 3. The skill itself, such as an example template | Used when nothing above gives one | Its own are always used |
+
 ### Change how the agent writes
 
 `know-your-audience`, which shapes every text that people other than you will read, takes config. It has two openings:
@@ -213,8 +221,6 @@ The examples below use a made-up `changelog-entry` skill of chrisfls-stack, whic
 | `Sources` | A list of places that say what changed | They add up | The commits of the branch, always |
 | `Addenda` | A list of what else goes in an entry | They add up | Nothing |
 
-The user's file is the nearest, then the top layer's, then the next layer's down.
-
 ### From a layer plugin
 
 A team's layer plugin, `team-stack`, brings its template, its readers and a file of data sources:
@@ -244,10 +250,11 @@ A person's own layer plugin, `my-stack`, depends on `team-stack`. It brings anot
   - End each entry with a line that names its branch, such as `Source branch: main`.
 ```
 
-The agent then writes an entry in the shape of `my-stack`'s template, worded for the team's readers, from the commits and the team's sources, with the branch's name at the end.
+The agent then writes an entry in the shape of `my-stack`'s template. It words the entry for the team's readers, draws on the commits and the team's sources, and ends with the branch's name.
 
-- A layer plugin needs only the `config/` folder for this, and no skill. `session-context.sh`, which the [adapter](#install-the-adapter) copies, tells each session where the folder is.
+- A layer plugin needs only the `config/` folder for this, and no skill. Its [adapter](#install-the-adapter) notes where the plugin is at the start of each session, in `~/.local/state/chrisfls-stack/plugins/`.
 - A layer wins over the plugins that its `plugin.json` depends on. When two layer plugins do not depend on each other and both give a template, name the one you want in your own file.
+- A plugin that you turn off, or turn on for one project only, still gives its config in every project. To stop it, delete its file in `~/.local/state/chrisfls-stack/plugins/`.
 
 ### From the user's own file
 
@@ -259,7 +266,7 @@ A user without a layer plugin writes the same file, `changelog-entry.md`, in `~/
   - End each change with the short hash of its commit.
 ```
 
-Every file is optional and needs none of the others. When an opening has no value and no default, the skill asks, and offers to save the answer in the user's file.
+Every file is optional and needs none of the others. When an opening has no value and no default, the skill asks, and offers to save the answer in this file.
 
 ### Where the files are
 
@@ -298,15 +305,31 @@ In any other harness, set it in the environment that the harness starts in, such
 
 ### Config in Amp
 
-In the CLI and on a runner, an agent finds your own folder and the config of every layer plugin. An orb differs, and so does where you set `CHRISFLS_STACK_CONFIG_ROOT`:
+In the CLI and on a runner, an agent finds your own folder and the config of every layer plugin. An orb differs, and so does the place where you set `CHRISFLS_STACK_CONFIG_ROOT`:
 
 - An orb has your plugins but none of the files on your computer, so it has no config folder of your own. What an agent saves there stays in that orb. Put config that you want in every orb in a layer plugin of your own, and publish it to your [personal plugins](https://ampcode.com/docs/customize/global-plugins-and-skills).
 - Set `CHRISFLS_STACK_CONFIG_ROOT` on Amp's [Environment Variables page](https://ampcode.com/settings/environment-variables), where a value may use `$HOME`. It reaches every orb of yours, and each runner that you start with `--amp-env`. Any other runner sees only the variables that it was started with.
-- You may keep a copy of the session context in `~/.config/amp/AGENTS.md`, so that it reaches the first turn of a runner thread. The copy stays right when a plugin is updated, because it names `~/.cache/amp/plugin-cache/<plugin>/config`, which the adapter links to the version that runs.
+
+### Config in OpenCode
+
+OpenCode runs no hook, so nothing notes where a layer plugin is. Run `scripts/skill-config.sh --register` once in your clone of each layer plugin. An update of the clone needs no second run.
 
 ### Make a skill take config
 
-Add a `## Config` section that names the skill's openings and tells the agent to run `scripts/skill-config.sh`. The script prints every config file of the skill, nearest first, and the rules for combining them. Copy the section from `.agents/skills/override-skills/references/skill-config.md`. Never make a step of the skill an opening.
+Add a `## Config` section that names the skill's openings and has the agent run `scripts/skill-config.sh`. This is the section of `changelog-entry`:
+
+```markdown
+## Config
+
+First run `<this skill's folder>/../../scripts/skill-config.sh changelog-entry`, which prints what the user set for these:
+
+- `Template`: use the one it prints. If it prints none, use `references/example-template.md` in this skill's folder.
+- `Readers`: who reads the changelog. It has no default, so if it prints none, ask the user before you write, and offer to save the answer in the file it names. In an unattended run, stop instead, and say that it is missing.
+- `Sources`, a list: read the ones it prints, on top of the commits of the branch.
+- `Addenda`, a list: follow the ones it prints.
+```
+
+The script reads the names and kinds of the openings from this section, and tells the agent about any other item it finds in a config file. Never make a step of the skill an opening. `.agents/skills/override-skills/references/skill-config.md` has the rest of the rules.
 
 ## Add session context
 

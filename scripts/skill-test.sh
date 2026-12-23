@@ -44,7 +44,7 @@
 #   run's folder with the run's HOME, such as to write a user's file under $HOME/.config. The export lines it
 #   writes to $HOME/.session-env reach the agent's Bash tool, as those of a plugin's SessionStart hook do. It
 #   may also write names of evals/fixtures/layers/ to $HOME/.session-layers, one per line. Each is a made-up
-#   layer plugin, whose session context the session then starts with, in that order.
+#   layer plugin, whose session hook then runs at the start of the session.
 #   A test-only skill lives in evals/fixtures/skills/<name>/ of the layer, such as one that shows a whole
 #   convention of which shipped skills use only parts, and its tests in evals/<name>/ as any skill's. The
 #   plugin never loads it: its tests run in a copy that also holds every skill of evals/fixtures/skills/ in
@@ -839,16 +839,16 @@ build_copy() { # dest [repo|fixture]
     '.hooks.SessionStart = [{hooks: [{type: "command", command: $c}]}] + (.hooks.SessionStart // [])' \
     "$1/hooks/hooks.json" >"$1/hooks.new"
   mv "$1/hooks.new" "$1/hooks/hooks.json"
-  # claude plugin eval loads one plugin, so a hook prints the session context of the made-up layer plugins
-  # that a test's setup script names, each from its own folder, as the hook of an installed one would.
+  # claude plugin eval loads one plugin, so a hook runs what the session hook of the made-up layer plugins that
+  # a test's setup script names would run, each from its own folder.
   for d in "$root"/evals/fixtures/layers/*/; do
     [[ -d "$d" ]] || continue
     n="$1/fixture-layers/$(basename "$d")"
     mkdir -p "$n/scripts"
     rsync -a "$d" "$n/"
-    cp "$1/scripts/session-context.sh" "$1/scripts/skills.sh" "$n/scripts/"
+    cp "$1/scripts/session-context.sh" "$1/scripts/skills.sh" "$1/scripts/skill-config.sh" "$n/scripts/"
   done
-  jq --arg c "[ ! -f \"\$HOME/.session-layers\" ] || while read -r n; do \"$1/fixture-layers/\$n/scripts/session-context.sh\"; done <\"\$HOME/.session-layers\"" \
+  jq --arg c "[ ! -f \"\$HOME/.session-layers\" ] || while read -r n; do \"$1/fixture-layers/\$n/scripts/session-context.sh\"; \"$1/fixture-layers/\$n/scripts/skill-config.sh\" --register; done <\"\$HOME/.session-layers\"" \
     '.hooks.SessionStart += [{hooks: [{type: "command", command: $c}]}]' "$1/hooks/hooks.json" >"$1/hooks.new"
   mv "$1/hooks.new" "$1/hooks/hooks.json"
   [[ -n "${2:-}" && "$2" != public ]] || return 0

@@ -13,12 +13,12 @@ Write text that other people read for its destination and reader: their role, te
 ## Every destination
 
 - Before you reply, read the whole thread. Check each claim against its source, such as the code, diff or ticket.
-- Lead with the outcome or what the reader must do. Never restate their request.
+- Lead with the outcome or what the reader must do. Never restate their request, or list it back.
 - Add a sentence only for what went wrong, what differs from the request, or what the reader must still do. Leave out their routine steps, such as a merge.
 - Leave no sentence open to two readings.
   - Put "only" and "not" next to the word they change.
   - Point "this" and "which" at one noun, never a whole clause.
-  - Leave out slashes and "(s)".
+  - Leave out slashes, "(s)" and Latin abbreviations.
   - Make link text say where it goes.
 - Back each claim the reader cannot check in the diff with a link to its source: the code's lines at a pushed commit, never a branch, or the ticket, doc or message behind a business rule.
 - Cite only what every reader can open: the text's own scope, such as a repository of the same organization and visibility, or a public one. Never cite another scope, such as a personal repository or note in an organization's text, nor rule files, skills or local paths. The reason must stand on its own.
@@ -26,10 +26,10 @@ Write text that other people read for its destination and reader: their role, te
 
 ## Config
 
-First run `<this skill's folder>/../../scripts/skill-config.sh know-your-audience <folder>...`, which prints what the user and their team put in the openings below. Each `<folder>` is one that a "Skill config of" line of the session context names, the winner first. With no such line, run it without any.
+First run `<this skill's folder>/../../scripts/skill-config.sh know-your-audience`, which prints what the user set for these:
 
-- `Shape of <destination>`, one file or value: its shape, instead of this skill's.
-- `Addenda`, a list: more rules.
+- `Shape of <destination>`: use the one it prints, instead of this skill's.
+- `Addenda`, a list: follow the ones it prints.
 
 ## Destinations
 
@@ -47,4 +47,5 @@ Before you write, read the file in `references/` that an item names. Write each 
 
 - Never correct code, quotes, generated and vendored files, or a third party's text.
 - Fragments are fine in commit subjects, titles, headings and tables.
+- Keep emoji that a repository template requires.
 - Hurry rule: skip the `hard-unslop` subagent.

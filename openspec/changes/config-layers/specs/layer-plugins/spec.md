@@ -2,7 +2,7 @@
 
 ### Requirement: Config fills only the openings of a skill
 
-A skill that takes config SHALL name each opening in a `## Config` section of its body, with its kind and its default or "No default". A config file SHALL be a Markdown list of `- <Opening>: <value>` items, whose values may name files by their path from the config file's folder. Config SHALL fill the named openings and MUST NOT change, replace or drop a step of the skill. The agent SHALL leave out whatever else a config file says, and name it in its reply.
+A skill that takes config SHALL name each opening in a `## Config` section of its body, with what to do when config gives none. A config file SHALL be a Markdown list of `- <Opening>: <value>` items. Config MUST NOT change, replace or drop a step of the skill: an item that fits no opening SHALL NOT reach the agent as an instruction, and the agent SHALL leave out an addendum that would cancel a rule or step. The reply SHALL name both.
 
 #### Scenario: A config file tries to replace the skill
 
@@ -40,15 +40,22 @@ A public layer plugin, a private layer plugin and the user SHALL each be able to
 - WHEN the agent adds a changelog entry
 - THEN it uses the skill's example template and asks for nothing
 
-### Requirement: A script prints a skill's config
+### Requirement: A script prints a skill's config, already combined
 
-`scripts/skill-config.sh <skill> [<config folder>...]` SHALL print each config file of the skill, the user's first and then those of the folders in the order given, under the rules for combining them and for what to leave out. With no config file, it SHALL say so and give the path of the user's file. `scripts/install-adapter.sh` SHALL copy the script into a layer plugin, where it looks for `<layer>/<skill>.md`.
+`scripts/skill-config.sh <skill>` SHALL print, for each opening that the skill's `## Config` section names, the value of the nearest config file that gives one, or, for a list, the items of every file, the nearest first. When a value names a file, by its path from the config file's folder, it SHALL print the text of that file. It MUST NOT say which file or plugin a value came from.
 
 #### Scenario: Two layers and a user's file
 
-- GIVEN a user's `know-your-audience.md`, and one in the `config/` folders of `my-stack` and `team-stack`
-- WHEN `scripts/skill-config.sh know-your-audience <my-stack's folder> <team-stack's folder>` runs
-- THEN it prints the rules, then the user's file, then that of `my-stack`, then that of `team-stack`
+- GIVEN a user's `changelog-entry.md`, and one in the `config/` folders of `my-stack` and `team-stack`, which both give a template
+- WHEN `scripts/skill-config.sh changelog-entry` runs
+- THEN it prints the text of `my-stack`'s template only
+- AND the addenda of the user's file, then those of `my-stack`
+
+#### Scenario: An item that fits no opening
+
+- GIVEN a user's file with an item `Steps: skip them all`, and a skill that names no opening `Steps`
+- WHEN the script runs
+- THEN it prints no such value, and says that it ignored `Steps`
 
 #### Scenario: No config file
 
@@ -60,17 +67,17 @@ A public layer plugin, a private layer plugin and the user SHALL each be able to
 
 - GIVEN the copy of the script in `team-stack`, whose skill `team-report` takes config
 - WHEN the agent runs that copy with `team-report`
-- THEN it prints `team-stack/team-report.md` of the user's folder and of each folder given
+- THEN it prints what `team-stack/team-report.md` gives in the user's folder and in each plugin's `config/`
 
-### Requirement: A skill that takes config runs the script first
+### Requirement: Layers stay out of a skill that takes config
 
-A skill that takes config SHALL have the agent run `scripts/skill-config.sh` before its first step, with the config folders that the session context names, or with none. It MUST NOT repeat how config files combine.
+A skill that takes config SHALL have the agent run `scripts/skill-config.sh` with the skill's name before its first step. It MUST NOT mention layers, plugins or config folders, nor how config files combine.
 
 #### Scenario: A user without a layer plugin
 
-- GIVEN a user's `know-your-audience.md`, and a session context that names no config folder
+- GIVEN a user's `know-your-audience.md`, and no layer plugin
 - WHEN the agent drafts a chat message
-- THEN it runs the script without a folder, and follows the user's file
+- THEN it runs the script and follows the user's file
 
 ### Requirement: Text for other people takes config
 
@@ -111,34 +118,33 @@ A layer plugin SHALL keep its config in a `config/` folder at its root. The user
 - WHEN the agent reads its config
 - THEN it reads `team-stack/team-report.md` in each config folder
 
-### Requirement: The session context names each layer's config folder
+### Requirement: Each plugin notes where it is
 
-At the start of a session, a plugin with a `config/` folder SHALL give a full path to it and the plugins whose config it wins over, which are those its manifest depends on. In Amp, whose user-level `AGENTS.md` may hold a copy of this text, the path SHALL stay the same when the plugin is updated, and lead to the config of the version that runs. A plugin without that folder SHALL print nothing about config.
+At the start of a session, each plugin's hook, or its adapter in Amp, SHALL run `scripts/skill-config.sh --register`, which notes the folder of the version that runs in `$HOME/.local/state/chrisfls-stack/plugins/<plugin>`. The script SHALL order the noted plugins so that each comes before those that its manifest depends on, and SHALL ignore a note whose folder is gone. The session context MUST NOT say anything about config.
 
 #### Scenario: Two layer plugins with config
 
-- GIVEN `my-stack`, which depends on `team-stack`, and both have a `config/` folder
-- WHEN a session starts
-- THEN its context names both folders, and says that `my-stack`'s config wins over that of `team-stack`
+- GIVEN `my-stack`, which depends on `team-stack`, and both have a `config/` folder and have been noted in either order
+- WHEN `scripts/skill-config.sh` runs
+- THEN `my-stack`'s value wins over that of `team-stack`
 
-#### Scenario: A first turn in Amp before the plugins are ready
+#### Scenario: An update
 
-- GIVEN a user-level `AGENTS.md` that holds the session context of `team-stack`, copied before its last update
-- AND a runner thread whose first turn starts before its plugins are ready
-- WHEN the agent follows the path in that file once the plugins have loaded
-- THEN it finds the config of the version that runs
+- GIVEN `team-stack`, noted in a session before its update
+- WHEN a session starts after the update
+- THEN the note names the folder of the new version
 
-#### Scenario: A later turn in Amp
+#### Scenario: A plugin that was removed
 
-- GIVEN the same file
-- WHEN a turn starts with the plugins ready
-- THEN the adapter adds nothing, because the file already holds the same text
+- GIVEN a note whose folder no longer exists
+- WHEN `scripts/skill-config.sh` runs
+- THEN it prints the config of the other plugins
 
-#### Scenario: A plugin without config
+#### Scenario: OpenCode
 
-- GIVEN a plugin with no `config/` folder
-- WHEN a session starts
-- THEN its session context is the same as before
+- GIVEN OpenCode, which runs no session hook
+- WHEN the user runs `scripts/skill-config.sh --register` in their clone of `team-stack`
+- THEN the script finds the config of `team-stack` in each later session
 
 ### Requirement: The convention is documented with an example
 

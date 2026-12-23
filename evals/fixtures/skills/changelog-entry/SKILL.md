@@ -9,14 +9,14 @@ disable-slash-command: true
 
 ## Config
 
-First run `<this skill's folder>/../../scripts/skill-config.sh changelog-entry <folder>...`, which prints what the user and their team put in the openings below. Each `<folder>` is one that a "Skill config of" line of the session context names, the winner first. With no such line, run it without any.
+First run `<this skill's folder>/../../scripts/skill-config.sh changelog-entry`, which prints what the user set for these:
 
-- `Template`, one file: the shape of an entry. Default: `references/example-template.md` in this skill's folder.
-- `Readers`, one value: who reads the changelog. No default, so ask the user, and offer to save the answer in the user's file. In an unattended run, stop instead, and say that it is missing.
-- `Sources`, a list: where to find what the branch changes. Always: the commits of the branch.
-- `Addenda`, a list: what else goes in an entry, or how to write it.
+- `Template`: use the one it prints. If it prints none, use `references/example-template.md` in this skill's folder.
+- `Readers`: who reads the changelog. It has no default, so if it prints none, ask the user before you write, and offer to save the answer in the file it names. In an unattended run, stop instead, and say that it is missing.
+- `Sources`, a list: read the ones it prints, on top of the commits of the branch.
+- `Addenda`, a list: follow the ones it prints.
 
 ## Steps
 
-1. Collect what the branch changes from each of `Sources`.
+1. Collect what the branch changes from the commits and each of `Sources`.
 2. Add an entry at the top of `CHANGELOG.md`, creating the file if it is missing, in the shape of `Template` and worded for `Readers`. Leave out a heading with no change under it. Follow each of `Addenda`.
