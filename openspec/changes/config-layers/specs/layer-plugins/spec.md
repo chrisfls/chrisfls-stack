@@ -58,13 +58,26 @@ A layer plugin SHALL keep its config in a `config/` folder at its root. The user
 
 ### Requirement: The session context names each layer's config folder
 
-At the start of a session, a plugin with a `config/` folder SHALL give the folder's full path and the plugins whose config it wins over, which are those its manifest depends on. A plugin without that folder SHALL print nothing about config.
+At the start of a session, a plugin with a `config/` folder SHALL give a full path to it and the plugins whose config it wins over, which are those its manifest depends on. In Amp, whose user-level `AGENTS.md` may hold a copy of this text, the path SHALL stay the same when the plugin is updated, and lead to the config of the version that runs. A plugin without that folder SHALL print nothing about config.
 
 #### Scenario: Two layer plugins with config
 
 - GIVEN `my-stack`, which depends on `team-stack`, and both have a `config/` folder
 - WHEN a session starts
 - THEN its context names both folders, and says that `my-stack`'s config wins over that of `team-stack`
+
+#### Scenario: A first turn in Amp before the plugins are ready
+
+- GIVEN a user-level `AGENTS.md` that holds the session context of `team-stack`, copied before its last update
+- AND a runner thread whose first turn starts before its plugins are ready
+- WHEN the agent follows the path in that file once the plugins have loaded
+- THEN it finds the config of the version that runs
+
+#### Scenario: A later turn in Amp
+
+- GIVEN the same file
+- WHEN a turn starts with the plugins ready
+- THEN the adapter adds nothing, because the file already holds the same text
 
 #### Scenario: A plugin without config
 

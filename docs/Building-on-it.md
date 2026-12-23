@@ -248,7 +248,7 @@ Every config folder has the same layout, a layer plugin's `config/` and the user
 | chrisfls-stack | `<skill>.md` |
 | a layer plugin | `<layer>/<skill>.md`, where `<layer>` is the plugin's name, such as `team-stack/team-report.md` |
 
-The user's folder is `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`. To move it, set the environment variable `CHRISFLS_STACK_CONFIG_ROOT` to the full path of another folder. A layer plugin can set it for everyone who installs it. In Claude Code, a `SessionStart` hook does that by adding a line to the file that `CLAUDE_ENV_FILE` names.
+The user's folder is `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`. To move it, set the environment variable `CHRISFLS_STACK_CONFIG_ROOT` to the full path of another folder. In Claude Code, a layer plugin can set it for everyone who installs it, with a `SessionStart` hook that adds a line to the file that `CLAUDE_ENV_FILE` names.
 
 1. Put the hook in a file of its own, such as `hooks/config-root.json`, because `install-adapter.sh` writes `hooks/hooks.json`.
 2. Name that file in `.claude-plugin/plugin.json`: `"hooks": "./hooks/config-root.json"`.
@@ -272,7 +272,15 @@ The user's folder is `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`. To move it
 }
 ```
 
-In any other harness, set it in the environment that the harness starts in, such as the shell profile. The variable does not move the files already in the old folder.
+In any other harness, set it in the environment that the harness starts in, such as the shell profile. For Amp, see below. The variable does not move the files already in the old folder.
+
+### Config in Amp
+
+In the CLI and on a runner, an agent finds your own folder and the config of every layer plugin. An orb differs, and so does where you set `CHRISFLS_STACK_CONFIG_ROOT`:
+
+- An orb has your plugins but none of the files on your computer, so it has no config folder of your own. What an agent saves there stays in that orb. Put config that you want in every orb in a layer plugin of your own, and publish it to your [personal plugins](https://ampcode.com/docs/customize/global-plugins-and-skills).
+- Set `CHRISFLS_STACK_CONFIG_ROOT` on Amp's [Environment Variables page](https://ampcode.com/settings/environment-variables), where a value may use `$HOME`. It reaches every orb of yours, and each runner that you start with `--amp-env`. Any other runner sees only the variables that it was started with.
+- You may keep a copy of the session context in `~/.config/amp/AGENTS.md`, so that it reaches the first turn of a runner thread. The copy stays right when a plugin is updated, because it names `~/.cache/amp/plugin-cache/<plugin>/config`, which the adapter links to the version that runs.
 
 ### Make a skill take config
 

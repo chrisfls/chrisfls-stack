@@ -21,6 +21,11 @@ The maintainer set the model with an example. A weekly report skill has an examp
 - Chosen: each plugin's own session hook prints the folder's path, because no plugin can know where the others are installed. The line adds about 150 characters to each session for each layer plugin that has config, and nothing for the others.
 - Chosen: the line says whose config the plugin wins over, from the dependencies in its manifest. The hooks of several plugins run on their own, so their lines come in any order. When the line said only which plugin it builds on, the lower layer's template won in 3 of 6 runs of a test that printed the top layer first. With "wins over", the top layer's won in all 17 runs that wrote an entry.
 - Lost: an override that names a settings file, as in the first version. Each layer needs a skill of its own just to point at a file, and an agent that loads the skill by its own name misses them all.
+- Chosen: in Amp, the line names a link in the cache folder that Amp gives each plugin, and the adapter points the link at the version that runs. Amp keeps each version of a published plugin in a folder with a hash in its name. A user may also keep the session context in Amp's user-level `AGENTS.md`, which is all an agent has in a first turn that starts before the plugins are ready. In one runner's log, 38 of 54 threads started that way. With a path into the plugin's own folder, that turn got a dead path, and later turns got the whole context twice.
+- Lost: leaving the config line out of `AGENTS.md`. In that first turn the agent would then use the skill's defaults, and nobody would know.
+- Lost: a copy of the folder in place of the link. It could fall behind the plugin.
+- ⚠️ When two projects load different copies of one plugin in Amp, the link leads to the copy that loaded last.
+- ⚠️ A subagent gets no session context, in Amp or in Claude Code, so it finds a layer's config only when the main agent gives it the folder.
 - ⚠️ OpenCode runs no session hook, so there an agent finds only the user's file.
 - ⚠️ Two layer plugins that do not depend on each other have no order. The user's file settles which template to use.
 
@@ -32,6 +37,8 @@ The maintainer set its shape in review: a root that an environment variable can 
 - Chosen: `CHRISFLS_STACK_CONFIG_ROOT` holds a full path, so that the folder can be anywhere, such as in a repository of dotfiles.
 - Chosen: `<layer>/<skill>.md` for a skill that a layer plugin owns, in every config folder. Two plugins may own skills of the same name, and one rule for all folders lets a file move from the user's folder to a layer plugin unchanged.
 - Chosen: the skill gives a command that prints the folder. An agent that only reads a path with a default in it may use the default, and never look at the variable.
+- ⚠️ An Amp orb is a cloud machine with the user's plugins and none of their files, so it has no user's folder. A layer plugin that only the user installs holds their config there.
+- ⚠️ In Amp no plugin sets the variable. The user sets it in Amp's settings, which reach orbs, and runners started with `--amp-env`.
 - Lost: the harness's own folder, such as `~/.claude/`. A user who works in two harnesses would keep two copies.
 
 ## 5. The agent reads the files

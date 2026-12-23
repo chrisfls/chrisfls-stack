@@ -5,12 +5,14 @@
 // Code's SessionStart hook adds it to each session, unless Amp's user-level AGENTS.md already holds it.
 // A runner thread's first turn can start before its plugins are ready, so that no plugin hook runs for
 // it, while Amp reads that file for every thread: a user can put the context there to reach that turn.
+// That context may name the plugin's config/ folder, so the adapter links it from a path that stays the
+// same when the plugin is updated.
 // When a turn ends, scripts/remind-provisional-names.sh checks the files it changed, as Claude Code's
 // PostToolUse hook does after each write. A layer plugin's copy of this adapter has no such script,
 // so it skips the check, and the reminder comes once.
 import type { PluginAPI } from '@ampcode/plugin'
 import { constants } from 'node:fs'
-import { access, readFile } from 'node:fs/promises'
+import { access, mkdir, readFile, rename, symlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -19,7 +21,32 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const plugin = basename(root)
 const userGuidance = join(homedir(), '.config', 'amp', 'AGENTS.md')
 
+// Amp runs each version of a published plugin from a folder of its own, so a path into one goes stale in
+// AGENTS.md. Amp's cache folder for the plugin keeps its path. The link is made aside and renamed over the
+// old one, because Amp may load the plugin several times at once.
+async function linkConfig(cache: string) {
+	const folder = join(root, 'config')
+	const link = join(cache, 'config')
+	const next = `${link}.${process.pid}.${Date.now()}`
+	await mkdir(cache, { recursive: true })
+	await symlink(folder, next)
+	await rename(next, link)
+	return link
+}
+
 export default async function (amp: PluginAPI) {
+	let config = join(root, 'config')
+	const hasConfig = await access(config).then(
+		() => true,
+		() => false,
+	)
+	if (hasConfig) {
+		config = await linkConfig(amp.system.cacheDirectory).catch((error) => {
+			amp.logger.log(`${plugin}: cannot link its config folder: ${error}`)
+			return config
+		})
+	}
+
 	const result = await amp.$`${root}scripts/skills.sh`
 	if (result.stderr) amp.logger.log(result.stderr)
 	for (const line of result.stdout.split('\n')) {
@@ -63,7 +90,7 @@ export default async function (amp: PluginAPI) {
 		return { action: 'continue', userMessage: reminders.join('\n'), maxContinuations: 1 }
 	})
 
-	const context = (await amp.$`${root}scripts/session-context.sh amp`).stdout.trim()
+	const context = (await amp.$`${root}scripts/session-context.sh amp ${config}`).stdout.trim()
 	if (!context) return
 	const started = new Set<string>()
 	amp.on('agent.start', async (event) => {

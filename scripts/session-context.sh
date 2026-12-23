@@ -12,12 +12,20 @@
 # leaves it out, then session-context.md. In each harness, a plugin with a config/ folder also gets a
 # line that names the folder and the plugins whose config it wins over, which a skill with a Config
 # section reads.
-# Reads no environment variables. Prints nothing when there is nothing to say.
+#
+# Usage: session-context.sh [antigravity | amp [<config folder>]]
+#
+# In Amp the line names <config folder>, by default the link that the Amp adapter keeps to the config/ of the
+# version that runs. Amp gives each version of a published plugin a folder of its own, and the user may have
+# saved this output in Amp's user-level AGENTS.md, so a path into a version would go stale there.
+#
+# Reads XDG_CACHE_HOME and HOME, only for that default. Prints nothing when there is nothing to say.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 plugin="$(sed -n 's/^[[:space:]]*"name":[[:space:]]*"\([^"]*\)".*/\1/p' "$root/.claude-plugin/plugin.json" | head -n 1)"
 mode="${1:-}"
+amp_config="${2:-}"
 
 context() {
   # Not a pipe: grep -q exits at the first match, and pipefail turns skills.sh's SIGPIPE into a failure.
@@ -39,11 +47,14 @@ TEXT
   if [[ -d "$root/config" ]]; then
     # A plugin wins over those it depends on. Each plugin's hook runs on its own, so the lines come in any
     # order, and a small model took a line's place for its rank until the line itself said what it wins over.
-    local below
+    local below folder="$root/config"
+    if [[ "$mode" == amp ]]; then
+      folder="${amp_config:-${XDG_CACHE_HOME:-$HOME/.cache}/amp/plugin-cache/$plugin/config}"
+    fi
     below="$(tr -d '\n' <"$root/.claude-plugin/plugin.json" |
       sed -n 's/.*"dependencies"[[:space:]]*:[[:space:]]*\[\([^]]*\)\].*/\1/p' |
       tr ',' '\n' | sed -n 's/^[^"]*"\([^"@]*\).*/`\1`/p' | paste -sd ',' - | sed 's/,/, /g')"
-    printf 'Skill config of `%s`%s: `%s/config`.\n' "$plugin" "${below:+, which wins over that of $below}" "$root"
+    printf 'Skill config of `%s`%s: `%s`.\n' "$plugin" "${below:+, which wins over that of $below}" "$folder"
   fi
   if [[ -f "$root/session-context.md" ]]; then
     cat "$root/session-context.md"
