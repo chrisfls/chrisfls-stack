@@ -15,6 +15,7 @@ Every skill in `skills/` and `.agents/skills/` SHALL have a trigger case, a requ
 - WHEN `scripts/skill-test.sh run --kind trigger` or `--kind skip` runs
 - THEN a trigger case passes when the skill fires in at least 2 of 3 runs
 - AND a skip case passes when it fires in at most 1 of 3
+- AND a case that does neither runs again, as "A failed case runs again" says
 
 #### Scenario: A changed skill without a skip case
 
@@ -133,6 +134,7 @@ Each tested skill SHALL have one file `evals/<skill>.md` with `## trigger`, `## 
 - WHEN `scripts/skill-test.sh run --model <model> --effort <effort>` runs
 - THEN each persistent case runs 3 times on that model
 - AND a trigger or behavior case passes when 2 runs pass, and a skip case when the skill stays unloaded in 2 runs
+- AND a case under 2 runs again, as "A failed case runs again" says
 - AND the results go to the log, and no check reads them
 
 #### Scenario: Settings for every behavior case
@@ -143,7 +145,7 @@ Each tested skill SHALL have one file `evals/<skill>.md` with `## trigger`, `## 
 
 ### Requirement: One log per layer
 
-Every run of either kind SHALL add one line per case to the layer's committed `evals.jsonl`, at its root, with the date, kind, skill, case, model, effort, passes, runs, cost and a hash of the skill's folder and the test file. The date MUST be the UTC time of the run, such as `2026-12-13T04:22:31Z`. Readers MUST accept older lines that hold only the day. A change test's case is its timestamp. Each run MUST leave the lines sorted by skill, then by date.
+Every run of either kind SHALL add one line per case to the layer's committed `evals.jsonl`, at its root, with the date, kind, skill, case, model, effort, passes, runs, cost and a hash of the skill's folder and the test file. The date MUST be the UTC time of the run, such as `2026-12-13T04:22:31Z`. Readers MUST accept older lines that hold only the day. A line of a case that ran at the merge base too SHALL also hold that run's passes, runs and commit, in `base`. A change test's case is its timestamp. Each run MUST leave the lines sorted by skill, then by date.
 
 #### Scenario: Two checkouts run tests
 
@@ -198,8 +200,8 @@ A pull request body SHALL carry no skill-test results. The author SHALL post the
 - AND its headline is `## 🧪 Skill tests: ✅ pass`, or `## 🧪 Skill tests: ❌ fail` when any row is ❌
 - AND its table has the columns status, skill, case, kind, result, needed and before, where needed is 2/3 of the runs, rounded up
 - AND it has a row for each change test, whose case is its `# title` and whose kind is `fix` when the branch has a run of it at the base and `feature` otherwise, with that base run as before for a fix
-- AND it has a row for each persistent case new to the branch, and for each persistent case that is not ✅, with before the latest run of the same case, model and effort on the default branch at the merge base
-- AND a row is ✅ when it passes, ⚠️ when it passes but fails more than one run beyond what before's rate predicts, that is when (runs − passes) − (before's runs − before's passes) × runs / before's runs > 1, so that 2/3 and 4/5 against 3/3 are ✅, ❌ when it falls under needed or is a fix that does not beat its base, and ➖ when it is a persistent case that fails on the default branch too
+- AND it has a row for each persistent case new to the branch, and for each persistent case that is not ✅, with before the base runs of its line, or, when the line has none, the latest run of the same case, model and effort on the default branch at the merge base
+- AND a row is ✅ when it passes, ⚠️ when it passes but fails more than one run beyond what before's rate predicts, that is when (runs − passes) − (before's runs − before's passes) × runs / before's runs > 1, so that 2/3 and 4/5 against 3/3 are ✅, ❌ when it falls under needed or is a fix that does not beat its base, and ➖ when it is a persistent case that falls under needed and does no worse than the base runs of its line by more than chance, or, when the line has none, that fails on the default branch too
 - AND a last line gives the model, effort and day, the count of the other persistent cases, which passed as on the default branch, and what ➖ means when a row has it
 
 #### Scenario: The author reruns a test
@@ -265,11 +267,11 @@ A pull request body SHALL carry no skill-test results. The author SHALL post the
 
 ### Requirement: A persistent miss gets one decision
 
-A persistent trigger or skip case that fails on Haiku at low effort SHALL be rerun 5 times on that model and effort. When it still fails, it SHALL also run 5 times on a stronger model or at a higher effort. It SHALL then get one decision, fix the skill, change the test or accept the miss, recorded with its runs in the `design.md` of an OpenSpec change. A test MUST change only to remove a cause that is not the skill's, never only to make the skill load more often.
+A persistent trigger or skip case that passes under 8 of its 12 runs on Haiku at low effort SHALL also run 5 times on a stronger model or at a higher effort. It SHALL then get one decision, fix the skill, change the test or accept the miss, recorded with its runs in the `design.md` of an OpenSpec change. A test MUST change only to remove a cause that is not the skill's, never only to make the skill load more often.
 
 #### Scenario: A stronger model fixes the miss
 
-- GIVEN a trigger case that passes 2 of 5 runs on Haiku at low effort and 5 of 5 on Sonnet at low effort
+- GIVEN a trigger case that passes 5 of 12 runs on Haiku at low effort and 5 of 5 on Sonnet at low effort
 - WHEN the agent settles it
 - THEN the decision records both rates
 - AND the case is accepted, unless a small fix to the skill's description is clear
@@ -382,7 +384,7 @@ When the first `git` on `PATH` is `/usr/bin/git` on macOS, the run SHALL add to 
 
 ### Requirement: Reads through Bash count
 
-`reads: <regex>` and the generated `loaded` grader MUST match a Bash command that names a matching file, such as `cat`, as well as a Read of it. The `loaded` grader MUST also match a command that prints the skill's `SKILL.md` without naming the file, such as a loop over skill names.
+`reads: <regex>` and the generated `loaded` grader MUST match a Bash command that names a matching file, such as `cat`, as well as a Read of it. The `loaded` grader MUST also match a command that prints the skill's `SKILL.md` without naming the file, such as a loop over skill names. In a behavior case it MUST also match a read of a file in the skill's `references/`, because another skill can send the agent straight to one.
 
 #### Scenario: An agent reads a reference with cat
 
@@ -395,6 +397,13 @@ When the first `git` on `PATH` is `/usr/bin/git` on macOS, the run SHALL add to 
 - GIVEN a case that expects `pre-commit-checks` to load
 - WHEN the agent runs `for s in pre-commit-checks know-your-audience; do cat "$s/SKILL.md"; done`
 - THEN the `loaded` grader passes
+
+#### Scenario: Another skill sends the agent to a reference
+
+- GIVEN a behavior case of `harnesses`, and a skill that names one of its references by path
+- WHEN the agent reads that reference and never reads `harnesses/SKILL.md`
+- THEN the `loaded` grader passes
+- AND in a trigger case the same reads fail it
 
 ### Requirement: A closing reason stays testable
 
@@ -463,3 +472,45 @@ On a branch other than the default branch, `scripts/check-sync.sh` SHALL give `s
 - GIVEN a repository whose origin's default branch is `main`
 - WHEN `scripts/check-sync.sh` runs on a feature branch
 - THEN it checks the branch's commits since `origin/main`
+
+### Requirement: A failed case runs again
+
+When `scripts/skill-test.sh run` runs persistent cases without `--runs`, it SHALL run each case that passes under 2 of its 3 runs 9 more times, and count all 12. It SHALL also run the case 12 times in the plugin as it is at the merge base with the default branch, with the branch's test. It SHALL leave out those base runs for a case that the merge base does not have, and when nothing but tests changed since the merge base.
+
+#### Scenario: A set number of runs
+
+- WHEN `scripts/skill-test.sh run --runs 24` runs
+- THEN each case runs 24 times and passes at 16, with no second round
+
+### Requirement: A rerun case fails only when the branch made it worse
+
+A case that ran again SHALL pass at 8 of 12. Under that, it SHALL fail only when it has no base runs, or passes fewer of its runs than the base by more than chance: a one-sided Fisher exact test under 0.05.
+
+#### Scenario: An unlucky case
+
+- GIVEN a trigger case that passes about 8 of 10 runs, on a branch that does not touch what it tests
+- WHEN it passes 1 of its first 3 runs, 6 of 9 more, and 9 of 12 at the merge base
+- THEN it passed 7 of 12, which is not worse than the base by more than chance
+- AND the run does not fail, and the comment shows ➖ with "9/12 at base"
+
+#### Scenario: A case the branch broke
+
+- GIVEN a branch that changes a skill's description so that its trigger case no longer loads it
+- WHEN the case passes 0 of 12 runs, and 12 of 12 at the merge base
+- THEN the run fails, and the comment shows ❌
+
+#### Scenario: A case new to the branch
+
+- GIVEN a persistent case that the merge base does not have
+- WHEN it passes 5 of 12 runs
+- THEN it has no base runs, and the run fails
+
+### Requirement: The judge is a stronger model than the one under test
+
+`scripts/skill-test.sh run` SHALL have Sonnet answer each `judge:` question, whatever model runs the case.
+
+#### Scenario: A judge question on a Haiku run
+
+- GIVEN a behavior case with a `judge:` grader
+- WHEN `scripts/skill-test.sh run` runs it on Haiku
+- THEN Sonnet answers the question for each run
