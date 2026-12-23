@@ -10,4 +10,4 @@
 - [x] 3.3 Fill the tests' repository with a bot's comments, issues and past sessions
 - [x] 3.4 Change test: `evals/check-dont-ask/20261223T0735Z.md`
 - [x] 3.5 Find what made two cases of `writing-skills` fail more often than on `master`, and move the rule out of the file that every use reads
-- [ ] 3.6 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`
+- [x] 3.6 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`
