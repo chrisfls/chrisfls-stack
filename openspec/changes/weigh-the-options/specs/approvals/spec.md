@@ -2,7 +2,7 @@
 
 ### Requirement: No question about a choice already made
 
-The `tldr-digest` skill SHALL have the agent drop each option that goes against what the user said, a rule, a doc or the project's design before it asks the user to choose. When one option is left, or the agent's reason to recommend one would be one of those, the agent SHALL take that option, say so in one line, and ask no question about it. The reason the agent gives for its recommendation SHALL compare what the options cost. The skill's example SHALL show a question that nothing settles.
+The `tldr-digest` skill SHALL have the agent drop each option that goes against what the user said, a rule, a doc or the project's design before it asks the user to choose. When one option is left, or the agent's reason to recommend one would be one of those, the agent SHALL take that option, say so in one line, and ask no question about it. The reason the agent gives for its recommendation SHALL say what goes wrong with the other option, and for whom, and what the recommended one costs. The skill's example SHALL show a question that nothing settles.
 
 #### Scenario: The user's design covers the case
 

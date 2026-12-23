@@ -16,14 +16,14 @@ metadata:
 - Write it as 1 to 4 bullets, each starting with `🔄 **Changed:**`, `🔎 **Found:**`, `❌ **Failed:**` or `➡️ **Next:**`, each with at most 2 child bullets of evidence, with `file:line` for code.
 - Make each bullet clear without the rest of the reply, so never "see above".
 - Keep it to about 8 lines.
-- Before you ask the user to choose, drop each option that goes against what the user said, a rule, the design or the docs. If one is left, or your reason to recommend one is like "it keeps your rule", the user has already chosen it: take it in one line without asking, such as "Old rows keep their IDs, as your rule says."
+- Before you ask the user to choose, drop each option that goes against what the user said, a rule, the design or the docs. If one is left, or your reason to recommend one is like "it keeps your rule", the user has already chosen: take it in one line without asking, such as "Old rows keep their IDs, as your rule says."
 - Write each open question under its own `### ❓ Question: <short title>` heading:
-  - A plain paragraph, with no bullet or label: what you found, why nothing the user said or the project states decides it, and what the answer changes.
-  - One `**1. <name>**` bullet per option, saying what it changes, with `➕` and `➖` child bullets for its pros and cons. Put your recommendation first, marked `(Recommended)`.
-  - Make each `➕` and `➖` a real gain or loss for the user against the other options. Leave out descriptions, such as how small an option is.
-  - A last `*Why I recommend 1:*` bullet: the trade-off, as "<cost of 1> costs less than <cost of 2>", with no "you", "your", rule, design or docs.
+  - A paragraph with no bullet or label: what you found, why nothing the user said or the project states decides it, and what the answer changes.
+  - One `**1. <name>**` bullet per option, saying what it changes, with `➕` and `➖` child bullets for pros and cons. Put your recommendation first, marked `(Recommended)`.
+  - Make each `➕` and `➖` a real gain or loss for the user against the other options. Leave out descriptions, such as an option's size.
+  - A last `*Why I recommend 1:*` bullet: the trade-off, as "<what goes wrong with 2 and for whom>, while <cost of 1>", with no "you", "your", rule, design or docs.
 - Ask a question in the reply only once, at its end after any TL;DR, when it is the only open question and no child agent or background work can report before the user answers.
-- Keep every other open question in the questions file that `references/questions-file.md` describes, never in a reply. End the reply with the file's absolute path, how many questions are open, and the titles of new or changed ones.
+- Keep every other open question in the questions file that `references/questions-file.md` describes, never in a reply. End the reply with the file's absolute path, how many are open, and the titles of new or changed ones.
 
 Example:
 
@@ -44,5 +44,5 @@ Two clients still send the timeout in milliseconds. Neither the issue nor the do
 - **2. Seconds only, now**: every value reads as seconds.
   - ➕ Ships today, with no extra code.
   - ➖ Both clients time out until they update.
-- *Why I recommend 1:* Code kept until March costs less than two broken clients.
+- *Why I recommend 1:* Both clients fail until they update, while 1 costs a cleanup in March.
 ```
