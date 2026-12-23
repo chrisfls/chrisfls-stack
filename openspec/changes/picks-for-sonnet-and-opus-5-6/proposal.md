@@ -2,21 +2,20 @@
 
 ## Why
 
-The picks in `right-size-agents` were set for Sonnet 5.5, Opus 5.5 and Fable 5.2. Sonnet 5.6 and Opus 5.6 came out on 2026-12-21, and score higher at low thinking than the older models did at extra high. So most picks now pay for thinking, or for a model, that the job no longer needs. Issue #136 asks to check each one.
+The picks in `right-size-agents` were set for Sonnet 5.5, Opus 5.5 and Fable 5.2. Sonnet 5.6 and Opus 5.6 came out on 2026-12-21, and each does the work of a larger older model. Issue #136 asks to check each pick.
+
+The maintainer decided what may change: which model does a job, never less thinking for it.
 
 ## What changes
 
-- Each pick moves to a cheaper model or thinking level that scores at least as high as the old pick on every benchmark with a score per effort level. `design.md` has the numbers.
-  - Totals 3 and 4: Sonnet low, from Sonnet medium and high.
-  - Totals 5 and 6: Sonnet medium, from Opus low and medium, and from Sonnet extra high for new code.
-  - Total 7: Opus low, from Opus high.
-  - Totals 8 and 9: Opus high, from Opus extra high and Fable medium, and from Fable low for new code.
-  - The exceptions move the same way. Deciding in the user's place stays on Opus extra high.
-- No job goes to Fable any more, unless the user names it. Opus 5.6 beats it on all seven benchmarks and in our planning trial, at a lower cost.
-- After a failure, the next agent goes from Haiku to Sonnet medium, from Sonnet to Opus low, and from Opus to high, then extra high. "One model up, one thinking level down" would lead to weaker picks.
-- The skill names the versions its picks were set for. Any other model in the place of Sonnet 5.6 or Opus 5.6 gets two thinking levels more, which gives it about the pick it had before.
-- On Google's models, Hydrogen takes the Sonnet picks at low thinking, the routine end of the ladder, and Neon the rest.
-- Planning's weight of 7 now names new ideas too. The Fable line covered them before.
+- Each model family has its own kind of job, and the skill says which. `design.md` has the numbers.
+  - Haiku: rote or narrow work, as before.
+  - Sonnet: all other development, however hard, unless critical. It takes over from Opus and Fable at extra high thinking for new code, and at high for most of the rest.
+  - Opus: planning, design, new ideas, and anything critical. It takes over the planning that went to Fable, at extra high thinking.
+  - Fable: only ideas where originality matters most and a wrong one costs little, at low thinking.
+- After a failure on Opus, the next agent is Opus with more thinking, not Fable.
+- The picks for OpenAI's and Google's models, and for Anthropic's where Sonnet 5.6 or Opus 5.6 does not run, stay as they were. They move to `references/other-models.md`, because the two lists now differ.
+- Planning's weight of 7 now names new ideas too, because without it agents rated such a job as analysis.
 
 The Haiku picks, the three axes, the task weights and the family order stay.
 

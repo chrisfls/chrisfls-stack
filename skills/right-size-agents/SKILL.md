@@ -11,7 +11,7 @@ Pick model and thinking for a subagent or new thread, never for your own work. S
 
 ## Models
 
-The picks here are for Haiku 5.5, Sonnet 5.6, Opus 5.6 and Fable 5.2. On OpenAI's or Google's models, or where only an older Sonnet or Opus runs, take the picks in `references/other-models.md` instead.
+The picks here need Sonnet 5.6 and Opus 5.6. If you can start only older ones, or run on OpenAI's or Google's models, take every pick from `references/other-models.md` instead, for new code too.
 
 - Haiku: rote or narrow work.
 - Sonnet: all other development, however hard, unless critical.

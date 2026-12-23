@@ -2,58 +2,56 @@
 
 ### Requirement: Picks map to every provider by position
 
-`right-size-agents` SHALL name its picks by Anthropic's models, Haiku, Sonnet, Opus and Fable, SHALL name the versions the picks were set for, and SHALL list each supported provider's model families in the same order, fastest first. On another provider, the agent MUST take the newest model of the family in the same place.
+`right-size-agents` SHALL name its picks by Anthropic's models, Haiku, Sonnet, Opus and Fable, and SHALL name the versions of Sonnet and Opus that the picks in `SKILL.md` need. It SHALL keep the picks for other providers' models, and for older versions of Anthropic's, in `references/other-models.md`, and SHALL list there each supported provider's model families in the same order, fastest first. On another provider, the agent MUST take the newest model of the family in the same place, at the thinking picked there.
 
 #### Scenario: Codex
 
 - GIVEN an agent in Codex, on OpenAI's models
-- WHEN the ladder picks Opus at low thinking for a subagent
-- THEN it picks a Sol model, at high reasoning effort
+- WHEN the ladder in `references/other-models.md` picks Opus at low thinking for a subagent
+- THEN it picks a Sol model at low reasoning effort
 
-### Requirement: Google runs only on Hydrogen and Neon
+#### Scenario: A harness that has no Sonnet 5.6
 
-On Google's models, the agent MUST take Hydrogen for a Haiku pick, and for a Sonnet pick at low thinking, and Neon for every other pick. It MUST NOT pick Argon, Carbon or an older Google model.
-
-#### Scenario: A general helper
-
-- GIVEN an agent on Google's models
-- WHEN the exceptions pick Sonnet at medium thinking for a general helper
-- THEN it picks Neon at extra high thinking
-
-#### Scenario: Finding where work stands
-
-- GIVEN an agent on Google's models
-- WHEN the exceptions pick Sonnet at low thinking
-- THEN it picks Hydrogen at high thinking
+- GIVEN an agent whose harness starts Sonnet 5.5 and Opus 5.5 at most
+- WHEN it sizes a subagent that writes routine new code
+- THEN it picks Opus 5.5 at medium thinking, as `references/other-models.md` says
 
 ## ADDED Requirements
 
-### Requirement: Other models get more thinking
+### Requirement: Each family has its own kind of job
 
-When a Sonnet or Opus pick runs on another provider's model, or on an older version than the one it was set for, the agent MUST raise the picked thinking two levels, up to extra high.
+On the versions that its picks were set for, `right-size-agents` SHALL pick Haiku for rote or narrow work, Sonnet for all other development work that is not critical, and Opus for planning, design, new ideas and anything critical. It MUST NOT pick Fable, unless the user names it or wants ideas where originality matters most and a wrong one costs little.
 
-#### Scenario: A harness that has no Opus 5.6
+#### Scenario: Demanding new code
 
-- GIVEN an agent whose harness starts Opus 5.5 at most
-- WHEN the ladder picks Opus at low thinking for a subagent
-- THEN it picks Opus 5.5 at high thinking
+- GIVEN a user who wants a subagent to write a new module that must agree with six others
+- WHEN the agent picks the subagent's model
+- THEN it picks Sonnet at extra high thinking, and not Opus or Fable
 
-### Requirement: A pick rests on measured results
+#### Scenario: A critical code change
 
-A change to a pick of `right-size-agents` SHALL state, in its design, results of the old and the new pick at their thinking levels, from benchmarks or trials of the kind of job. The persistent cases of the skill MUST NOT count as such results, because they test only whether an agent picks what the skill says. A new pick MUST NOT cost more for the same results, or score lower than the old one, without a reason in the design.
-
-#### Scenario: A new Opus comes out
-
-- GIVEN a new Opus that scores higher at low thinking than the old one did at high
-- WHEN an agent changes the pick of a total from Opus high to Opus low
-- THEN the change's design shows both scores, at both thinking levels
-
-### Requirement: Fable only by name
-
-`right-size-agents` MUST NOT pick Fable, or max thinking, for any job unless the user names it.
+- GIVEN a code change where a mistake would irreversibly harm people
+- WHEN the agent picks the subagent's model
+- THEN it picks Opus at high thinking or more
 
 #### Scenario: Planning with no requirements
 
 - GIVEN a user who wants a subagent to plan a change that has no requirements yet
 - WHEN the agent picks the subagent's model
-- THEN it picks Opus at high thinking, and not Fable
+- THEN it picks Opus at extra high thinking, and not Fable
+
+#### Scenario: Originality above all
+
+- GIVEN a user who wants ideas nobody would expect, and cares less whether each is right
+- WHEN the agent picks the subagent's model
+- THEN it picks Fable at low thinking
+
+### Requirement: A pick rests on measured results
+
+A change to a pick of `right-size-agents` SHALL state, in its design, results of the old and the new pick at their thinking levels, from benchmarks or trials of the kind of job. The persistent cases of the skill MUST NOT count as such results, because they test only whether an agent picks what the skill says. A change MUST NOT lower the thinking a job gets. A new pick MUST NOT score lower than the old one, or cost more for the same results, without a reason in the design.
+
+#### Scenario: A new Sonnet does what an old Opus did
+
+- GIVEN a new Sonnet that at high thinking scores higher than the old Opus did at low
+- WHEN an agent changes a pick from Opus low to the new Sonnet
+- THEN it picks Sonnet at low thinking or more, and the design shows both scores

@@ -19,7 +19,7 @@ Picks name Anthropic's models. Elsewhere, take the newest of the family in the s
 
 ## Totals
 
-By total, as written: 0 Haiku low; 1 Haiku medium; 2 Haiku extra high; 3 Sonnet medium; 4 Sonnet high; 5 Opus low, but Sonnet extra high for new code; 6 Opus medium; 7 Opus high; 8 Opus extra high, but Fable low for new code; 9 Fable medium.
+By total, as written: 0 Haiku low; 1 Haiku medium; 2 Haiku extra high; 3 Sonnet medium; 4 Sonnet high; 5 Opus low, but Sonnet extra high for new code; 6 Opus medium, for new code too; 7 Opus high, for new code too; 8 Opus extra high, but Fable low for new code; 9 Fable medium.
 
 ## Escalation
 
