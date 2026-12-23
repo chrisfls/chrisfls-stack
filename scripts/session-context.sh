@@ -10,8 +10,8 @@
 # JSON that Antigravity's hooks return. The Amp adapter runs it with "amp": it
 # prints that the form means loading the skill with Amp's skill tool, though the model's skills list
 # leaves it out, then session-context.md. In each harness, a plugin with a config/ folder also gets a
-# line that names the folder and the plugins whose config it wins over, which a skill with a Config
-# section reads.
+# line that names the folder and the plugins whose config it wins over. A skill with a Config section
+# has the agent pass that folder to skill-config.sh.
 #
 # Usage: session-context.sh [antigravity | amp [<config folder>]]
 #

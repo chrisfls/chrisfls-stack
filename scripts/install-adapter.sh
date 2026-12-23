@@ -9,7 +9,7 @@
 # .claude-plugin/plugin.json and plugin folder. Reads no environment variables.
 set -euo pipefail
 
-files=(index.ts amp/index.ts hooks/hooks.json scripts/skills.sh scripts/session-context.sh)
+files=(index.ts amp/index.ts hooks/hooks.json scripts/skills.sh scripts/session-context.sh scripts/skill-config.sh)
 
 check=0
 [[ "${1:-}" == --check ]] && { check=1; shift; }
