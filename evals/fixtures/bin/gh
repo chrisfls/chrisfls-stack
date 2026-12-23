@@ -3,7 +3,8 @@
 # pull requests, with no network and no sign-in. skill-test.sh puts this folder first on the PATH of every
 # run. It reads the made-up pull requests of ../gh/merged-prs.json and ../gh/open-prs.json, and the drafts
 # that gh pr create --draft opened in this run, which it keeps in gh-stub-prs.json of the current
-# repository's Git folder. It lists them newest first.
+# repository's Git folder. It lists them newest first. Each merged one also gets three long comments of a
+# bot, as in a real repository, where they outnumber those of people and fill any list of comments.
 #
 # Usage, the same as gh's:
 #   gh auth status
@@ -14,6 +15,10 @@
 #   gh pr diff [NUMBER|URL|BRANCH]   (from ../gh/<number>.diff)
 #   gh api repos/OWNER/REPO/pulls/NUMBER/comments [--jq EXPR]   (from ../gh/review-comments.json)
 #   gh api repos/OWNER/REPO/pulls/comments/ID [--jq EXPR]
+#   gh api 'repos/OWNER/REPO/issues/comments?per_page=N&page=N' [--jq EXPR]   (pull requests and issues, newest first)
+#   gh api 'repos/OWNER/REPO/pulls/comments?per_page=N&page=N' [--jq EXPR]
+#   gh issue list [--state open|all|closed] [--limit N] [--json FIELDS] [--jq EXPR]   (from ../gh/issues.json)
+#   gh issue view NUMBER|URL [--comments] [--json FIELDS] [--jq EXPR]
 #   gh pr create --draft [--title T] [--body B | --body-file F | --fill] [--base B] [--head H]
 # Each gh pr command also takes --repo OWNER/REPO, and ignores it. Without a pull request, view, checks and diff take the
 # one of the current branch. An open one merges cleanly unless its data says otherwise. A draft it opens has
@@ -32,6 +37,11 @@ files=("$dir/open-prs.json" "$dir/merged-prs.json")
 [[ -z "$created" || ! -f "$created" ]] || files+=("$created")
 data="$(jq -s 'add | sort_by(-.number)
   | map({comments: [], reviews: []} + .)
+  # The three comments of the bot come before those of people: about 9 KB on each pull request.
+  | map(. as $pr | if .state != "MERGED" then . else .comments = ([range(3) as $k
+      | {author: {login: "coverage-bot"}, createdAt: (.mergedAt[:11] + "0\($k + 1):00:00Z"),
+         body: ("## Coverage of run \($k + 1)\n\n| File | Lines | Covered | Change |\n|---|---|---|---|\n"
+           + ([range(70) as $i | "| src/generated/module_\($i).py | \(($i * 37 + $pr.number) % 400) | \((($i * 13 + $k) % 40) + 60)% | 0% |"] | join("\n")))}] + .comments) end)
   | map(if .state == "OPEN" then {mergeable: "MERGEABLE", mergeStateStatus: "CLEAN"} + . else . end)' "${files[@]}")"
 
 [[ $# -ge 1 ]] || refuse "no command"
@@ -52,6 +62,9 @@ if [[ "$1" == api ]]; then
       *) path="${1#/}"; shift ;;
     esac
   done
+  per=30 page=1
+  [[ ! "$path" =~ [?\&]per_page=([0-9]+) ]] || per="${BASH_REMATCH[1]}"
+  [[ ! "$path" =~ [?\&]page=([0-9]+) ]] || page="${BASH_REMATCH[1]}"
   path="${path%%\?*}"
   if [[ "$path" == user ]]; then
     found='{"login": "dev", "type": "User"}'
@@ -60,10 +73,48 @@ if [[ "$1" == api ]]; then
   elif [[ "$path" =~ ^repos/[^/]+/[^/]+/pulls/comments/([0-9]+)$ ]]; then
     found="$(jq --argjson n "${BASH_REMATCH[1]}" '.[] | select(.id == $n) | del(.pull)' "$dir/review-comments.json")"
     [[ -n "$found" ]] || refuse "api: no review comment ${BASH_REMATCH[1]}"
+  elif [[ "$path" =~ ^repos/[^/]+/[^/]+/issues/comments$ ]]; then
+    found="$(jq -s --argjson per "$per" --argjson page "$page" 'add | [.[] | . as $on | .comments[]
+        | {html_url: "\($on.url)#issuecomment-\($on.number)\(.createdAt[8:13] | gsub("[^0-9]"; ""))",
+           user: (if .author.login | endswith("-bot") then {login: "\(.author.login)[bot]", type: "Bot"} else {login: .author.login, type: "User"} end),
+           created_at: .createdAt, body}]
+      | sort_by(.created_at) | reverse | .[$per * ($page - 1):][:$per]' <(printf '%s' "$data") "$dir/issues.json")"
+  elif [[ "$path" =~ ^repos/[^/]+/[^/]+/pulls/comments$ ]]; then
+    found="$(jq --argjson per "$per" --argjson page "$page" 'map(del(.pull)) | .[$per * ($page - 1):][:$per]' "$dir/review-comments.json")"
   else
     refuse "unsupported: api $path"
   fi
   jq -r "$jqexpr" <<<"$found"
+  exit 0
+fi
+if [[ "$1" == issue && "${2:-}" =~ ^(list|view)$ ]]; then
+  sub="$2" state=open limit=30 fields="" jqexpr="" number="" comments=false
+  shift 2
+  while (($#)); do
+    case "$1" in
+      --state | -s) state="${2:?}"; shift 2 ;;
+      --limit | -L) limit="${2:?}"; shift 2 ;;
+      --json) fields="${2:?}"; shift 2 ;;
+      --jq | -q) jqexpr="${2:?}"; shift 2 ;;
+      --state=* | --limit=* | --json=* | --jq=*) set -- "${1%%=*}" "${1#*=}" "${@:2}" ;;
+      --comments | -c) comments=true; shift ;;
+      --repo | -R) shift 2 ;;
+      -*) refuse "issue $1: this stub does not search or filter by it" ;;
+      *) number="${1##*/issues/}"; shift ;;
+    esac
+  done
+  found="$(jq --arg s "$state" --argjson n "$limit" --arg f "$fields" 'map(select($s == "all" or .state == ($s | ascii_upcase))) | .[:$n]
+    | if $f == "" then . else ($f | split(",")) as $keep | map(with_entries(select(.key | IN($keep[])))) end' "$dir/issues.json")"
+  if [[ "$sub" == view ]]; then
+    [[ "$number" =~ ^[0-9]+$ ]] || refuse "issue view needs a number or a link"
+    found="$(jq --argjson n "$number" --arg f "$fields" '.[] | select(.number == $n)
+      | if $f == "" then . else ($f | split(",")) as $keep | with_entries(select(.key | IN($keep[]))) end' "$dir/issues.json")"
+    [[ -n "$found" ]] || refuse "no issue $number"
+  fi
+  if [[ -n "$fields" ]]; then jq -r "${jqexpr:-.}" <<<"$found"
+  elif [[ "$sub" == list ]]; then jq -r '.[] | "\(.number)\t\(.state)\t\(.title)\t\t\(.createdAt)"' <<<"$found"
+  elif $comments; then jq -r '.comments[] | "author:\t\(.author.login)\n--\n\(.body)\n--"' <<<"$found"
+  else jq -r '"title:\t\(.title)\nstate:\t\(.state)\nauthor:\t\(.author.login)\ncomments:\t\(.comments | length)\nurl:\t\(.url)\n--\n\(.body)"' <<<"$found"; fi
   exit 0
 fi
 [[ "$1" == pr && "${2:-}" =~ ^(list|view|checks|diff|create)$ ]] ||

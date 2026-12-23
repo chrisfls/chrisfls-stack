@@ -15,4 +15,4 @@
 ## Impact
 
 - `skills/correct/SKILL.md`, its persistent case and a change test.
-- The description stays as it is. A longer one, which also named a user who says that agents keep making a mistake, was tried over 24 runs a side: it loaded the skill no more often.
+- The description stays as it is. A longer one, which also named a user who says that agents keep making a mistake, passed this case in 32 of 36 runs, against 29 of 36, which chance explains. It would add tokens to every session.

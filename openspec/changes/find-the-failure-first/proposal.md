@@ -7,16 +7,31 @@ Agents act on a guess, or ask the user for an example, when a request leaves out
 
 `check-dont-ask` said to find a fact in "the code, the design, the data, the logs and the history". Agents read that as the repository: in 24 runs of two vague requests, none opened a pull request.
 
+Telling them where to look was not enough. A first version of this change named the places and gave the `gh` command. It passed 21 of 24 runs in the tests' small repository, and 17 of 120 in one as full as a real one. That command prints 105 KB in this repository, and the agent's Bash tool shows 2 KB of an output that long. No run opened a past session. The maintainer's own request, replayed on the repository and sessions of that minute, never found its case in 20 runs.
+
 ## What changes
 
-- `check-dont-ask` opens with "Look before you ask": when a request leaves out what went wrong, or an example the agent needs, search outside the code for the case before planning, guessing, asking or advising against it. It names where to look, comments first.
+- `scripts/find-case.sh <word>...` prints the comments people wrote on the repository's pull requests and issues, and what the user typed in past sessions, as short snippets: the newest first, then the best matches.
+- `check-dont-ask` opens with "Look before you ask": unless a request leaves nothing to decide, run that script before planning, guessing, asking or advising against it, and open the plan with the case found. Without that last part, agents saw the case in 21 of 24 runs of the maintainer's request and used it in 13.
 - `chrisfls-mode` has the agent start each task with that section, before it reads the code. Without this line, one of the two requests found its case in only 3 of 12 runs.
 - `writing-skills` says to find the failure in the user's past sessions before choosing a change to a skill, and to replay it as the change test.
-- The tests' stand-in for `gh` returns empty lists of comments and reviews for a pull request that has none, as `gh` does, and two of its pull requests have a comment that holds a case.
+- `harnesses` names the script where it says how to find past sessions, and says that T3 Code's search skips archived threads.
+- The tests' repository is as full as a real one: long comments of a bot, issues, and ten past sessions. Its stand-in for `gh` lists issues and the newest comments, and returns empty lists where `gh` does.
 
 ## Impact
 
-- A vague request costs one or two searches before the first plan. A complete request, such as a named option with its behavior, sometimes costs one too: 5 of 12 runs.
+- On Haiku at low effort, in how many runs the agent's answer named the case:
+
+  | Requests | Before | First version | This version |
+  |---|---|---|---|
+  | Five vague ones, in a repository as full as a real one | not run | 17 of 120 | 58 of 60 |
+  | Three more, which no wording was written for | not run | 1 of 36 | 32 of 36 |
+  | The maintainer's own, on the repository and sessions of that minute | 0 of 12 | 0 of 12 | 19 of 24 |
+
+- Five complete requests still get a good answer in 60 of 60 runs.
+- A vague request costs one search before the first plan. The script takes about 9 seconds with a thousand sessions and a busy repository.
+- The script reads the transcripts of Claude Code and Codex. For Amp, OpenCode and Antigravity, `harnesses` says how to search.
+- It reads only the sessions of the current repository, so that work and personal projects do not mix. `--all` reads every project.
 - With chrisfls mode off, the rule applies only once the agent loads `check-dont-ask`, whose description is unchanged.
 - The session note stays as it is. A sentence there, with no other change, brought 1 of 24 runs to the case.
 - Other lines of `check-dont-ask` and `writing-skills` are shorter, with the same meaning, to make room.

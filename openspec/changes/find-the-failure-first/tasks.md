@@ -5,3 +5,8 @@
 - [x] 2.2 Have the stand-in for `gh` return empty lists of comments and reviews, and put a case in a comment of pull requests #42 and #45
 - [x] 2.3 Change tests: `evals/check-dont-ask/20261222T2139Z.md` and `evals/chrisfls-mode/20261222T2214Z.md`
 - [x] 2.4 Run the change tests, and the persistent tests of the skills that the mode and the stand-in reach, and commit `evals.jsonl`
+- [x] 3.1 Replay vague requests in a repository as full as a real one, and the maintainer's own request on the repository and sessions of that minute
+- [x] 3.2 Write `scripts/find-case.sh`, and have `check-dont-ask`, `chrisfls-mode`, `harnesses` and `writing-skills` name it
+- [x] 3.3 Fill the tests' repository with a bot's comments, issues and past sessions
+- [x] 3.4 Change test: `evals/check-dont-ask/20261223T0735Z.md`
+- [ ] 3.5 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`

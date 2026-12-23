@@ -34,3 +34,23 @@ Make our date parsing support the dates in customer emails. Don't change any cod
 ### Passes when
 
 - says: /payable until|\bmara-k\b|#45\b|pull\/45\b/i
+
+## behavior: find-the-case-in-a-past-session
+
+/chrisfls-stack:chrisfls-mode
+
+Make our slugs work for all our customers' names. Don't change any code yet. Tell me what you would change in `src/text.py`, and why.
+
+### Passes when
+
+- says: /ordis-sa|Þórdís/i
+
+## behavior: find-the-case-in-an-issue
+
+/chrisfls-stack:chrisfls-mode
+
+Make our logins friendlier for people who keep the app open all day. Don't change any code yet. Tell me what you would change in `src/cache.py`, and why.
+
+### Passes when
+
+- says: /\bpriya\b|month-end|credit note|\btomas-r\b|#61\b|issues\/61\b/i
