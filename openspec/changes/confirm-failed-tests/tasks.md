@@ -3,5 +3,5 @@
 - [x] 2.2 Judge with Sonnet, and count a read of a skill's reference as a load in a behavior case
 - [x] 2.3 Fix the regexes of `evals/propose-changes.md`, `evals/restack.md` and `evals/writing-scripts.md`
 - [x] 2.4 Say how a failed case is judged in `.agents/skills/skill-tests/SKILL.md`
-- [ ] 3.1 Try it in a sandbox: a case the branch broke, one that fails at the base too, and a new one
-- [ ] 3.2 Run the three changed cases, and commit `evals.jsonl`
+- [x] 3.1 Try it in a sandbox: a case the branch broke, one that fails at the base too, and a new one
+- [x] 3.2 Run the three changed cases, and commit `evals.jsonl`
