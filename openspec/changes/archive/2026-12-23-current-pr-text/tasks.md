@@ -17,4 +17,4 @@
 
 ## 3. After it lands
 
-- [ ] 3.1 Archive this change on `master`
+- [x] 3.1 Archive this change on `master`
