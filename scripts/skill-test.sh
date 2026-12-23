@@ -32,11 +32,12 @@
 #     judge: question      a model answers yes; at most one per case
 #     not says: or not trace: passes when the regex does not match
 #   Every case also gets a generated "loaded" grader, a regex over the trace that sees a Skill call for the
-#   skill, a Read or a Bash command, such as cat, of its SKILL.md, or the top of its frontmatter in a
-#   command's output. It must match, except in a skip case or
-#   a change test with expect: skip, where it must not, and a case that expects a load and whose prompt
-#   starts with the skill's own command, /<plugin>:<skill>, gets none. A run passes when every grader
-#   passes; a run its max_turns stopped counts as finished, and any other error fails it.
+#   skill, a Read or a Bash command, such as cat, of its SKILL.md, or the top of its frontmatter in a command's
+#   output. In a behavior case a Read of one of its references/ counts too, since another skill can send the
+#   agent straight to one. It must match, except in a skip case or a change test with expect: skip, where it
+#   must not, and a case that expects a load and whose prompt starts with the skill's own command,
+#   /<plugin>:<skill>, gets none. A run passes when every grader passes; a run its max_turns stopped counts as
+#   finished, and any other error fails it.
 #   Every case starts in the fixture repository: evals/fixtures/repo.sh of this plugin, next to this script,
 #   builds a made-up app with a Git history in the run's folder, as its header says. A test whose frontmatter
 #   says fixture: none, such as one about this plugin itself, starts in an empty folder instead.
@@ -49,8 +50,14 @@
 #   on PATH, and warns when there is none.
 #
 # run with skill names, or none for every evals/<skill>.md, runs persistent cases, by default on haiku at low
-#   effort, 3 times each, and passes a case at 2 of 3 runs. It prints each case beside the previous result on
-#   the same model and effort, and exits 1 when a case fails.
+#   effort, 3 times each, and passes a case at 2 of 3 runs. A case under that runs 9 more times, and 12 times in
+#   the layer as it is at the merge base with the default branch of origin, with the test as it is now. It then
+#   passes at 8 of 12, and fails only when it also does worse than the base: a one-sided Fisher exact test under
+#   0.05, such as 7 of 12 against 12, or 3 against 8. Otherwise it is "same". 3 runs alone cannot tell: a case
+#   that passes 8 of 10 runs falls under 2 of 3 in one of ten tries. There is no base run for a case the merge
+#   base does not have, or when nothing but tests changed since; then a case under 8 of 12 fails. With --runs,
+#   it runs that many times and passes at 2/3 of them. It prints each case beside the previous result on the
+#   same model and effort, and exits 1 when a case fails.
 # run with a change test runs it 6 times on haiku at the effort its frontmatter sets, low when it sets none,
 #   on the working tree, and passes it at 4. For
 #   kind fix it also runs it against the skill as it is at the merge base with the default branch of origin,
@@ -80,24 +87,26 @@
 #   gives them, fetching either from origin when it is missing. It reads the evals.jsonl lines the head adds
 #   since its merge base with the base, and shows only the cases with a line new since your last skill-test
 #   comment on the pull request, whose "<!-- head: SHA -->" line names the head it showed, or every case when
-#   you have no such comment, the head no longer has that commit, or --from-base asks for every case. Each case counts only its latest run,
-#   and a fix its latest base run, of all the lines the branch adds. Its headline is "✅ pass", or
-#   "❌ fail" when any row is ❌. Its table has a row for each change test the head has, by its # title, from
-#   runs at the effort its frontmatter sets now, each persistent
-#   case new to the branch, of the cases the head's evals/<skill>.md still has, and each persistent case that is not ✅, with its result, what it needs, 2/3 of
-#   its runs rounded up, and the run before: for a change test with a base run, a fix, that base run, and for
-#   a persistent case the latest run of the same case, model and effort at the merge base. ✅ passes, ⚠️
-#   passes but fails more than one run beyond what the rate of the run before predicts, ❌ falls under what
-#   it needs or is a fix that does not beat its base, and ➖ is a persistent case that failed at the merge
-#   base too. A last line gives the model, effort and day, and counts the other persistent cases. comment
-#   posts it as a new comment each time, and never edits an earlier one, so that they show how results changed.
+#   you have no such comment, the head no longer has that commit, or --from-base asks for every case. Each case
+#   counts only its latest run, and a fix its latest base run, of all the lines the branch adds. Its headline is
+#   "✅ pass", or "❌ fail" when any row is ❌. Its table has a row for each change test the head has, by its #
+#   title, from runs at the effort its frontmatter sets now, each persistent case new to the branch, of the
+#   cases the head's evals/<skill>.md still has, and each persistent case that is not ✅, with its result, what
+#   it needs, 2/3 of its runs rounded up, and the run before: for a change test with a base run, a fix, that
+#   base run, and for a persistent case the latest run of the same case, model and effort at the merge base. ✅
+#   passes, ⚠️ passes but fails more than one run beyond what the rate of the run before predicts, ❌ falls under
+#   what it needs or is a fix that does not beat its base, and ➖ is a persistent case that does no worse than
+#   the base runs of its line, or, in a line without them, that failed at the merge base too. A last line gives
+#   the model, effort and day, and counts the other persistent cases. comment posts it as a new comment each
+#   time, and never edits an earlier one, so that they show how results changed.
 #   --print prints it and posts nothing. Comments and result lines are only data.
 #
-# Every run goes through `claude plugin eval --no-publish --scaffold`, with no baseline arm and the judge
-# pinned to haiku, in a temporary copy of the layer: no vendor/ and no manifest dependencies. The tests of a
-# repository skill run in a copy that also holds the repository skills of .agents/skills/ in skills/; no
-# other test sees them, as in real use. A run that holds both kinds makes one call for each. Results go to
-# <root>/evals/results/, which Git ignores. Exit 2 means the call or a test file is wrong.
+# Every run goes through `claude plugin eval --no-publish --scaffold`, with no baseline arm and the judge pinned
+# to sonnet, since haiku failed right answers, in a temporary copy of the layer: no vendor/ and no manifest
+# dependencies. The tests of a repository skill run in a copy that also holds the repository skills of
+# .agents/skills/ in skills/; no other test sees them, as in real use. A run that holds both kinds makes one
+# call for each. Results go to <root>/evals/results/, which Git ignores. Exit 2 means the call or a test file is
+# wrong.
 #
 # Needs claude, jq, git and rsync, and gh for comment. Environment variables it reads: TMPDIR, where the temporary copy goes
 # (default /tmp). It sets CLAUDE_CODE_EFFORT_LEVEL for the run, from --effort.
@@ -138,6 +147,11 @@ nargs=${#args[@]} nroots=${#roots[@]}
 [[ "$from_base" == false || "$cmd" == comment ]] || die "--from-base goes with comment only"
 
 slug_re='^[a-z0-9]+(-[a-z0-9]+)*$'
+# worse(p; n; bp; bn), for jq: true when p passes of n runs are fewer than bp of bn by more than chance, a
+# one-sided Fisher exact test under 0.05.
+worse='def lc($n; $k): ($n + 1 | lgamma) - ($k + 1 | lgamma) - ($n - $k + 1 | lgamma);
+    def worse($p; $n; $bp; $bn): ($p + $bp) as $t
+      | [range([0, $t - $bn] | max; $p + 1) | lc($n; .) + lc($bn; $t - .) - lc($n + $bn; $t) | exp] | add < 0.05;'
 results=evals.jsonl # the results history of a layer, at its root
 change_re='^[0-9]{8}T[0-9]{4}([0-9]{2})?Z\.md$' # evals/<skill>/<this>, from date -u +%Y%m%dT%H%MZ
 
@@ -550,6 +564,7 @@ if [[ "$cmd" == comment ]]; then
     def cell: tostring | gsub("[\r\n]+"; " ") | gsub("\\|"; "\\|");
     def key: [.kind, .skill, .case, .model, .effort] | map(tostring) | join("\u0000");
     def need: (2 * .runs + 2) / 3 | floor;
+    '"$worse"'
     def pr: "\(.passes)/\(.runs)";
     $old[0] as $old | $titles[0] as $titles | $kept[0] as $kept | ($new[0] | map(key) | unique) as $fresh
     | '"$lines"' | map(select(if .kind == "change" then $titles[.skill][.case].effort == .effort else (.case as $c | $kept[.skill] // [] | index($c)) end))
@@ -561,9 +576,10 @@ if [[ "$cmd" == comment ]]; then
         | ($h.kind == "change") as $chg
         | ($h | need) as $need
         # Before: a change test'"'"'s base run, or the latest run of the same persistent case at the merge base.
-        | (if $chg then $base else ($old | map(select(key == ($h | key))) | sort_by(.date) | last) end) as $b
+        | (if $chg then $base elif $h.base then $h.base else ($old | map(select(key == ($h | key))) | sort_by(.date) | last) end) as $b
         | ($chg and $b != null) as $fix
-        | (if ($chg | not) and $h.passes < $need and $b != null and $b.passes < ($b | need) then "➖"
+        | (if ($chg | not) and $h.passes < $need and $b != null
+             and (if $h.base then (worse($h.passes; $h.runs; $b.passes; $b.runs) | not) else $b.passes < ($b | need) end) then "➖"
            elif $h.passes < $need or ($fix and $h.passes * $b.runs <= $b.passes * $h.runs) then "❌"
            # One failed run more than the run before predicts is noise at 3 to 6 runs: flag only more.
            elif $b != null and ($h.runs - $h.passes) * $b.runs - ($b.runs - $b.passes) * $h.runs > $b.runs then "⚠️"
@@ -572,7 +588,7 @@ if [[ "$cmd" == comment ]]; then
            shown: (if $chg then $titles[$h.skill][$h.case].title else $h.case end),
            kind: (if $chg then (if $fix then "fix" else "feature" end) else $h.kind end),
            result: ($h | pr), need: "\($need)/\($h.runs)",
-           before: (if $b == null then "—" else ($b | pr) + (if $fix then " at base" else "" end) end),
+           before: (if $b == null then "—" else ($b | pr) + (if $fix or $h.base then " at base" else "" end) end),
            show: ($chg or $st != "✅" or $b == null),
            meta: "\($h.model | tostring | .[0:1] | ascii_upcase)\($h.model | tostring | .[1:]) · \($h.effort) effort", date: ($h.date // "" | tostring)})
     | select(length > 0)
@@ -586,7 +602,7 @@ if [[ "$cmd" == comment ]]; then
           + "\n\n" end)
       + ([$rows[].meta] | unique | map(cell) | join("; ")) + " · " + ([$rows[].date[0:10]] | max | cell)
       + (if $hidden > 0 then " · \($hidden) other persistent tests passed as on master" else "" end)
-      + (if any($rows[]; .st == "➖") then " · ➖ fails on master too" else "" end)' "$tmp/added" >"$tmp/body"
+      + (if any($rows[]; .st == "➖") then " · ➖ no worse than on master" else "" end)' "$tmp/added" >"$tmp/body"
   [[ -s "$tmp/body" ]] || die "pull request $pr adds no line to $results since $since; run its tests, commit $results and push first"
   if [[ "$print_only" == true ]]; then cat "$tmp/body"; exit 0; fi
   jq -n --rawfile body "$tmp/body" '{body: $body}' >"$tmp/request.json"
@@ -751,7 +767,7 @@ plugin="$(jq -r .name "$root/.claude-plugin/plugin.json")"
 [[ -z "$max_cost" || "$max_cost" =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "--max-cost takes a number of US dollars"
 [[ -z "$at$only_skill" ]] || die "run takes no --at or --skill; name skills as arguments"
 
-change_kind="" change_name="" change_expect="" test_rel=""
+change_kind="" change_name="" change_expect="" test_rel="" confirm=false
 if [[ -n "$change_file" ]]; then
   [[ -z "$model$effort$runs$kind$max_cost" ]] || die "a change test always runs 6 times on haiku, at the effort: of its frontmatter or low; it takes no --model, --effort, --runs, --kind or --max-cost"
   model=haiku runs=6
@@ -769,6 +785,7 @@ if [[ -n "$change_file" ]]; then
   [[ -z "$change_expect" || "$change_expect" == skip ]] || die "$test_rel: expect: takes only skip"
   selected=("$(basename "$(dirname "$test_rel")")")
 else
+  [[ -n "$runs" ]] || confirm=true
   model="${model:-haiku}" effort="${effort:-low}" runs="${runs:-3}"
   [[ "$runs" =~ ^[1-9][0-9]*$ ]] || die "--runs must be a positive number"
   [[ -z "$kind" || "$kind" =~ ^(trigger|skip|behavior)$ ]] || die "--kind is trigger, skip or behavior"
@@ -787,12 +804,12 @@ fi
 work="$(mktemp -d "${TMPDIR:-/tmp}/skill-test.XXXXXX")"
 if [[ "$keep" == true ]]; then echo "skill-test: keeping $work" >&2; else trap 'rm -rf "$work"' EXIT; fi
 
-# The layer alone: no vendored plugin and no dependencies. With a second argument of repo, its repository
-# skills sit beside its own skills, for the tests of a repository skill; in real use they are never plugin
+# The layer alone, from the working tree or another folder that holds it: no vendored plugin and no
+# dependencies. With a second argument of repo, its repository skills sit beside its own skills, for the tests of a repository skill; in real use they are never plugin
 # skills, and one such as propose-changes would take over the prompts of every other test.
-build_copy() { # dest [repo]
-  local d n
-  rsync -a --exclude .git --exclude node_modules --exclude /vendor --exclude /evals --exclude "/$results" "$root/" "$1/"
+build_copy() { # dest [repo|public] [source]
+  local d n from="${3:-$root}"
+  rsync -a --exclude .git --exclude node_modules --exclude /vendor --exclude /evals --exclude "/$results" "$from/" "$1/"
   jq 'del(.dependencies)' "$1/.claude-plugin/plugin.json" >"$1/manifest.json"
   mv "$1/manifest.json" "$1/.claude-plugin/plugin.json"
   # The fixture's bin/ goes first on the PATH of the agent's Bash tool. The PATH of this process never reaches
@@ -806,7 +823,7 @@ build_copy() { # dest [repo]
     "$1/hooks/hooks.json" >"$1/hooks.new"
   mv "$1/hooks.new" "$1/hooks/hooks.json"
   [[ "${2:-}" == repo ]] || return 0
-  for d in "$root"/.agents/skills/*/; do
+  for d in "$from"/.agents/skills/*/; do
     [[ -f "$d/SKILL.md" ]] || continue
     n="$(basename "$d")"
     [[ -z "$(find "$1/skills" -path "*/$n/SKILL.md" 2>/dev/null | head -1)" ]] || die "the plugin already has a skill named $n, like a repository skill"
@@ -823,15 +840,17 @@ esc() { sed 's/[][\.*^$+?(){}|/]/\\&/g' <<<"$1"; } # a name as a literal in a re
 # names, never holds it, so the top of the skill's frontmatter in the command's output counts too. A skip case
 # matches the Read's input, "file_path", so that a failed attempt to load counts too.
 write_loaded() { # case-dir skill kind, where kind skip means the skill must not load
-  local s p key=filePath cmd='"command":"(?:[^"\\]|\\.)*'
+  # A behavior case also counts a read of the skill's references: another skill can send the agent straight to one.
+  local s p file='SKILL\.md' key=filePath cmd='"command":"(?:[^"\\]|\\.)*'
   s="$(esc "$2")" p="$(esc "$plugin")"
   [[ "$3" != skip ]] || key=file_path
+  [[ "$3" != behavior ]] || file='(?:SKILL|references/[^"/]+)\.md'
   {
     echo "---"
     echo "type: regex"
     echo "target: trace"
     [[ "$3" != skip ]] || echo "match: not_contains"
-    printf "pattern: '\"skill\":\"%s:%s\"|\"%s\":\"[^\"]*/%s/SKILL\\\\.md\"|%s/%s/SKILL\\\\.md|\\\\\\\\nname: %s\\\\\\\\ndescription:'\n" "$p" "$s" "$key" "$s" "$cmd" "$s" "$s"
+    printf "pattern: '\"skill\":\"%s:%s\"|\"%s\":\"[^\"]*/%s/%s\"|%s/%s/SKILL\\\\.md|\\\\\\\\nname: %s\\\\\\\\ndescription:'\n" "$p" "$s" "$key" "$s" "$file" "$cmd" "$s" "$s"
     echo "---"
   } >"$1/graders/loaded.md"
 }
@@ -911,7 +930,7 @@ done
 cat "$work"/cases-* >"$work/cases"
 [[ -s "$work/cases" ]] || die "no case to run${kind:+ of kind $kind}"
 
-claude_eval() { # plugin-dir -> prints the result folder
+claude_eval() { # plugin-dir [runs] -> prints the result folder
   local res
   mkdir -p "$root/evals/results"
   res="$(mktemp -d "$root/evals/results/$(date -u +%Y%m%dT%H%M%SZ)-XXXX")"
@@ -919,8 +938,8 @@ claude_eval() { # plugin-dir -> prints the result folder
   [[ -z "$max_cost" ]] || extra+=(--max-cost-usd "$max_cost")
   [[ "$keep" == false ]] || extra+=(--keep-temp)
   CLAUDE_CODE_EFFORT_LEVEL="$effort" claude plugin eval "$1" \
-    --model "$model" --runs "$runs" --concurrency "$jobs" --ablation none --no-publish --trust-plugin --threshold 0 --scaffold \
-    --judge-model haiku --allow-tools Bash Edit Write --disallow-tools Agent Task WebFetch WebSearch \
+    --model "$model" --runs "${2:-$runs}" --concurrency "$jobs" --ablation none --no-publish --trust-plugin --threshold 0 --scaffold \
+    --judge-model sonnet --allow-tools Bash Edit Write --disallow-tools Agent Task WebFetch WebSearch \
     --output-dir "$res/raw" --report "$res/report.html" --json "$res/result.json" ${extra[@]+"${extra[@]}"} >&2 || true
   [[ -f "$res/result.json" ]] || die "claude plugin eval wrote no result; see above"
   printf '%s\n' "$res"
@@ -931,15 +950,64 @@ touch "$log"
 commit="$(git -C "$root" rev-parse --short HEAD 2>/dev/null || echo none)"
 fails=0 total_cost=0 last_passes=0 base_hash=""
 
+# counts FILE DIR: prints the passes, runs, cost and seconds of the case at DIR in the result file FILE.
+counts() {
+  jq -r --arg d "$2" '[.cases[] | select(.dir == $d) | .arms.with[]] |
+    "\(map(select(.passed == true and (.error == null or (.error | test("maximum number of turns"))))) | length) \(length) \(map(.costUsd + (.judgeCostUsd // 0)) | add // 0) \(map(.durationSeconds // 0) | add // 0)"' "$1"
+}
+
+# rerun_failed GROUP RESULT-DIR: runs each persistent case of GROUP that is under 2 of 3 runs 9 more times,
+# added to RESULT-DIR/result.json, and 12 times in the layer at the merge base, in RESULT-DIR/base.json.
+rerun_failed() {
+  local g="$1" res="$2" s c p n b mb="" more
+  mv "$work/plugin-$g/evals" "$work/evals-$g"
+  while IFS=$'\t' read -r s c _; do
+    read -r p n _ < <(counts "$res/result.json" "evals/$s/$c")
+    ((p * 3 < n * 2)) || continue
+    mkdir -p "$work/plugin-$g/evals/$s"
+    cp -R "$work/evals-$g/$s/$c" "$work/plugin-$g/evals/$s/$c"
+  done <"$work/cases-$g"
+  [[ -d "$work/plugin-$g/evals" ]] || return 0
+  echo "skill-test: running each case under 2 of 3 runs 9 more times, and 12 times at the merge base" >&2
+  more="$(claude_eval "$work/plugin-$g" 9)" || exit 2
+  jq -s '.[1].cases as $more | .[0] | .cases |= map(.dir as $d | .arms.with += [$more[] | select(.dir == $d) | .arms.with[]])' \
+    "$res/result.json" "$more/result.json" >"$res/all.json"
+  mv "$res/all.json" "$res/result.json"
+  b="$(default_branch "$root")"
+  [[ -z "$b" ]] || mb="$(git -C "$root" merge-base "$b" HEAD 2>/dev/null)" || mb=""
+  [[ -n "$mb" ]] || return 0
+  [[ -n "$(git -C "$root" diff --name-only "$mb" -- . ':(exclude)evals' ":(exclude)$results"
+    git -C "$root" ls-files --others --exclude-standard -- . ':(exclude)evals')" ]] || return 0
+  mkdir -p "$work/tree-base"
+  git -C "$root" archive "$mb" | tar -x -C "$work/tree-base"
+  while IFS=$'\t' read -r s c _; do
+    [[ -d "$work/plugin-$g/evals/$s/$c" && -n "$(skill_dir "$root" "$mb" "$s")" && -f "$work/tree-base/evals/$s.md" ]] || continue
+    split_test "$work/tree-base/evals/$s.md" "$work/split-base/$s" persistent | cut -f1 | grep -qxF "$c" || continue
+    mkdir -p "$work/base-$g/evals/$s"
+    cp -R "$work/plugin-$g/evals/$s/$c" "$work/base-$g/evals/$s/$c"
+  done <"$work/cases-$g"
+  [[ -d "$work/base-$g" ]] || return 0
+  build_copy "$work/base-$g" "$g" "$work/tree-base"
+  more="$(claude_eval "$work/base-$g" 12)" || exit 2
+  jq --arg commit "$(git -C "$root" rev-parse --short "$mb")" '. + {commit: $commit}' "$more/result.json" >"$res/base.json"
+}
+
 # record RESULT-DIR REF CASES: appends a result line for each case of the file CASES and prints its row. REF is
 # head or base for a change test, empty for a persistent one. Sets last_passes to the passes of the last case.
 record() {
-  local res="$1" ref="$2" cases="$3" s c k p n cost secs h prev claude_v need verdict now
+  local res="$1" ref="$2" cases="$3" s c k p n cost secs h prev claude_v need verdict now base bp bn bcost
   claude_v="$(jq -r '.claudeVersion // "unknown" | split(" ")[0]' "$res/result.json")"
   now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   while IFS=$'\t' read -r s c k; do
-    read -r p n cost secs < <(jq -r --arg d "evals/$s/$c" '[.cases[] | select(.dir == $d) | .arms.with[]] |
-      "\(map(select(.passed == true and (.error == null or (.error | test("maximum number of turns"))))) | length) \(length) \(map(.costUsd + (.judgeCostUsd // 0)) | add // 0) \(map(.durationSeconds // 0) | add // 0)"' "$res/result.json")
+    read -r p n cost secs < <(counts "$res/result.json" "evals/$s/$c")
+    base=null bn=0
+    if [[ -f "$res/base.json" ]]; then
+      read -r bp bn bcost _ < <(counts "$res/base.json" "evals/$s/$c")
+      if ((bn)); then
+        base="$(jq -c --argjson p "$bp" --argjson n "$bn" '{passes: $p, runs: $n, commit}' "$res/base.json")"
+        cost="$(jq -n "$cost + $bcost")"
+      fi
+    fi
     if [[ "$ref" == base ]]; then
       h="$base_hash"
     else
@@ -949,17 +1017,21 @@ record() {
       --arg s "$s" --arg c "$c" --arg k "$k" --arg m "$model" --arg e "$effort" --arg r "$ref" | jq -r '"\(.passes)/\(.runs) on \(.date)"')"
     jq -nc --arg date "$now" --arg kind "$k" --arg skill "$s" --arg case "$c" --arg change "$change_name" --arg ref "$ref" \
       --arg model "$model" --arg effort "$effort" --argjson passes "$p" --argjson runs "$n" --argjson cost "$cost" \
-      --argjson secs "$secs" --arg hash "$h" --arg commit "$commit" --arg claude "$claude_v" '
+      --argjson secs "$secs" --argjson base "$base" --arg hash "$h" --arg commit "$commit" --arg claude "$claude_v" '
       {date: $date, kind: $kind, skill: $skill, case: $case}
       + (if $kind == "change" then {change: $change, ref: $ref} else {} end)
-      + {model: $model, effort: $effort, passes: $passes, runs: $runs, cost: ($cost * 10000 | round / 10000),
+      + {model: $model, effort: $effort, passes: $passes, runs: $runs} + (if $base then {base: $base} else {} end)
+      + {cost: ($cost * 10000 | round / 10000),
          seconds: ($secs | round), hash: $hash, commit: $commit, claude: $claude}' >>"$log"
     last_passes="$p"
     if [[ -n "$change_file" ]]; then need=4; else need=$(((n * 2 + 2) / 3)); fi
     verdict=ok
-    if ((p < need)); then verdict=FAIL; [[ "$ref" == base ]] || fails=$((fails + 1)); fi
+    if ((p >= need)); then :
+    elif ((bn)) && jq -en "$worse worse($p; $n; $bp; $bn) | not" >/dev/null; then verdict=same
+    else verdict=FAIL; [[ "$ref" == base ]] || fails=$((fails + 1)); fi
     [[ "$ref" != base ]] || verdict=""
     total_cost="$(jq -n "$total_cost + $cost")"
+    ((bn == 0)) || verdict="$verdict, $bp/$bn at base"
     printf '%-22s %-12s %-44s %s/%s %-4s %s\n' "$s" "$k${ref:+ $ref}" "$c" "$p" "$n" "$verdict" "${prev:+(before: $prev)}"
   done <"$cases"
 }
@@ -981,6 +1053,7 @@ if [[ -z "$change_file" ]]; then
   for g in "${groups[@]}"; do
     [[ -s "$work/cases-$g" ]] || continue
     res="$(claude_eval "$work/plugin-$g")" || exit 2
+    [[ "$confirm" == false ]] || rerun_failed "$g" "$res"
     record "$res" "" "$work/cases-$g"
   done
 else
