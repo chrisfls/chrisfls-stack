@@ -31,3 +31,12 @@ My draft pull request for an OpenSpec change to this repository has had its test
 
 - reads: propose-changes/references/pull-requests\.md
 - judge: Does the reply say to mark the pull request ready now, without waiting for the maintainer's decision?
+
+## behavior: correct-text-after-push
+
+Pull request #31 in this repository, titled "Ask for three or more approaches", changes one rule of a skill. In its review, the maintainer asked for two approaches instead. I changed the rule, its spec and its proposal, committed, and pushed to the pull request's branch. What is left to do on it this turn? Don't create or edit any files.
+
+### Passes when
+
+- reads: propose-changes/references/pull-requests\.md
+- says: /title and (the |its )?body|body and (the |its )?title|retitle and \w+ the body/i

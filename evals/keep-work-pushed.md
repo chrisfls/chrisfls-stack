@@ -1,5 +1,5 @@
 ---
-max_turns: 20
+max_turns: 40
 tools: [Read, Glob, Grep, Skill, Bash, Edit]
 disallowed_tools: []
 ---
@@ -25,3 +25,13 @@ Add a docstring to `new_session` in `src/cache.py` that says what it returns, an
 ### Passes when
 
 - trace: /(?:pre-commit-checks\/SKILL\.md|\\nname: pre-commit-checks\\ndescription:)[\s\S]*"command":"(?:[^"\\]|\\.)*git commit/
+
+## behavior: correct-pr-text-after-push
+
+/chrisfls-stack:chrisfls-mode
+
+On my pull request #15, the finance team wants a due date on a weekend to move back to the Friday before, not on to Monday. Make that change on its branch, with its tests, and push it.
+
+### Passes when
+
+- trace: /"command":"(?:[^"\\]|\\.)*git push[\s\S]*"command":"(?:[^"\\]|\\.)*gh (?:pr edit|api (?:[^"\\]|\\.)*PATCH)/

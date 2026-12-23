@@ -16,6 +16,7 @@ Treat every unpushed change as already lost.
 - Before your first commit, read [[skill:pre-commit-checks]], even if you already ran the tests. Run the checks it says before each commit and push.
 - Write each commit message as [[skill:know-your-audience]] says.
 - End every turn with all changes committed and pushed, even when the work waits on the user's answer to a question. Say in your reply what waits on that answer.
+- After you or a subagent push to a branch with an open pull request, reread its title and body, such as with `gh pr view --json title,body,author`. Correct what the push made untrue in the same turn, as [[skill:know-your-audience]] says. Only when its author is not the login that `gh api user --jq .login` prints, tell the user what is untrue instead.
 - Commit and push before any risky operation.
   - Risky operations: a rebase, a reset, a large refactor.
 - Commit on the current branch. On the default branch, or a branch that deploys when pushed, create a branch from the default branch first, unless the project's instructions say to work there.

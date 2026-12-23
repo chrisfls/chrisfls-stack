@@ -6,6 +6,7 @@
 - Link the change folder on the pull request's branch, or say why there is none.
 - Link each pending decision to the lines it needs read in the Files changed tab, `https://github.com/<owner>/<repo>/pull/<number>/files#diff-<hash>R<first>-R<last>`. `<hash>` is the output of `printf %s <path> | shasum -a 256`, and the lines are numbers in the new file.
 - The body carries no skill-test results. The change's `tasks.md` lists its tests by path.
+- After you or a subagent push to an open pull request, reread its title and body, and correct in the same turn what the push made untrue, such as a title that names a design the review replaced.
 
 ## Draft or ready
 
