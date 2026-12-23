@@ -13,6 +13,8 @@ An earlier version of this change let any config file change any setting or step
 - A layer plugin fills openings in `config/<skill>.md`, which may name other files beside it, such as a template.
 - A user fills them in the same file of their own folder, `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`, or the folder that `CHRISFLS_STACK_CONFIG_ROOT` names. A skill that a layer plugin owns has its file in a folder named after that plugin.
 - Every file is optional and needs none of the others.
+- `know-your-audience`, which shapes every text that other people read, is the first installed skill to take config. Its openings are `Shape of <destination>`, one file or value for each destination, and `Addenda`, a list of more rules.
+- A skill that takes config has its agent run a new script, `scripts/skill-config.sh`, first. The script prints the skill's config files, nearest first, with how to combine them and what to leave out. `install-adapter.sh` copies it into layer plugins, for skills of their own.
 - At the start of each session, a plugin with a `config/` folder says where the folder is and whose config it wins over.
 - The agent leaves out whatever else a config file says, and names it in its reply.
 
@@ -22,5 +24,7 @@ An earlier version of this change let any config file change any setting or step
 - `amp/index.ts` links the running version's `config/` from the cache folder that Amp gives each plugin, and only for a plugin that has config.
 - `.agents/skills/override-skills/SKILL.md`, a new reference beside it, and `docs/Building-on-it.md` describe the convention, with a made-up skill, `changelog-entry`, that no user installs.
 - `scripts/skill-test.sh` loads test-only skills and made-up layer plugins, runs a setup script that a test names, and grants the Read tool by name. Without that grant, the sandbox denied 12 of 20 reads of the plugin's files in a test that allows Bash.
-- No installed skill takes config yet, so users see nothing new until one does.
+- Before it writes a text for other people, an agent runs the script, one more command in each conversation that writes one. With no config file, the script says so in two lines, and the text comes out as before. Where Claude Code asks before it runs a command, it asks for this one too.
+- `know-your-audience` was at its size limit, so other lines of it are shorter. It loses two rules that others cover: to spell out Latin abbreviations, which `unslop` says, and to keep emoji that a repository template requires, since what a repository file says wins.
+- `docs/Building-on-it.md` shows an override with a made-up `team-checks`, because its old example, a rule for commit subjects, now fits config better.
 - To undo it, revert the commits.

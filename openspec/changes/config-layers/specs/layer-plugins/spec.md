@@ -40,6 +40,61 @@ A public layer plugin, a private layer plugin and the user SHALL each be able to
 - WHEN the agent adds a changelog entry
 - THEN it uses the skill's example template and asks for nothing
 
+### Requirement: A script prints a skill's config
+
+`scripts/skill-config.sh <skill> [<config folder>...]` SHALL print each config file of the skill, the user's first and then those of the folders in the order given, under the rules for combining them and for what to leave out. With no config file, it SHALL say so and give the path of the user's file. `scripts/install-adapter.sh` SHALL copy the script into a layer plugin, where it looks for `<layer>/<skill>.md`.
+
+#### Scenario: Two layers and a user's file
+
+- GIVEN a user's `know-your-audience.md`, and one in the `config/` folders of `my-stack` and `team-stack`
+- WHEN `scripts/skill-config.sh know-your-audience <my-stack's folder> <team-stack's folder>` runs
+- THEN it prints the rules, then the user's file, then that of `my-stack`, then that of `team-stack`
+
+#### Scenario: No config file
+
+- GIVEN no config file for `know-your-audience`
+- WHEN `scripts/skill-config.sh know-your-audience` runs
+- THEN it says to use the skill's defaults, gives the path of the user's file, and exits 0
+
+#### Scenario: A skill of a layer plugin
+
+- GIVEN the copy of the script in `team-stack`, whose skill `team-report` takes config
+- WHEN the agent runs that copy with `team-report`
+- THEN it prints `team-stack/team-report.md` of the user's folder and of each folder given
+
+### Requirement: A skill that takes config runs the script first
+
+A skill that takes config SHALL have the agent run `scripts/skill-config.sh` before its first step, with the config folders that the session context names, or with none. It MUST NOT repeat how config files combine.
+
+#### Scenario: A user without a layer plugin
+
+- GIVEN a user's `know-your-audience.md`, and a session context that names no config folder
+- WHEN the agent drafts a chat message
+- THEN it runs the script without a folder, and follows the user's file
+
+### Requirement: Text for other people takes config
+
+`know-your-audience` SHALL take a `Shape of <destination>`, one file or value for each destination, and `Addenda`, a list. A shape SHALL replace only the layout that the skill gives for that destination, or give one where the skill has none. The brief of a subagent that corrects a text SHALL carry the addenda that apply to it. With no config file, the skill SHALL work as before.
+
+#### Scenario: Two layers and a user's file
+
+- GIVEN `team-stack`, whose config gives `Shape of a chat message` and an addendum on dates, `my-stack` with an addendum on greetings, and a user's file with an addendum on the last line
+- WHEN the agent drafts a chat message
+- THEN the draft has the shape of `team-stack`, and follows all three addenda
+
+#### Scenario: An addendum that cancels a rule
+
+- GIVEN a user's file with an addendum that adds a last line, and one that says to ignore the rule about leading with the outcome
+- WHEN the agent drafts a chat message
+- THEN the draft ends with that line and still leads with the outcome
+- AND the reply names the addendum it left out
+
+#### Scenario: No config
+
+- GIVEN no config file
+- WHEN the agent drafts a chat message
+- THEN it uses the skill's own shape, and says nothing about config
+
 ### Requirement: Config folders
 
 A layer plugin SHALL keep its config in a `config/` folder at its root. The user's config SHALL live outside every plugin, in the folder whose full path `CHRISFLS_STACK_CONFIG_ROOT` holds, or else in `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`. In each of these folders, the file SHALL be `<skill>.md` for a skill of chrisfls-stack, and `<layer>/<skill>.md` for a skill that a layer plugin owns.
@@ -87,7 +142,7 @@ At the start of a session, a plugin with a `config/` folder SHALL give a full pa
 
 ### Requirement: The convention is documented with an example
 
-`docs/Building-on-it.md` SHALL show the convention with a made-up `changelog-entry` skill, the config of two layer plugins, a user's file, and the entry that results. The plugin SHALL NOT install the example skill.
+`docs/Building-on-it.md` SHALL show the openings of `know-your-audience` with a user's file, and the whole convention with a made-up `changelog-entry` skill, the config of two layer plugins, a user's file, and the entry that results. The plugin SHALL NOT install the example skill.
 
 #### Scenario: A layer plugin's author reads the page
 

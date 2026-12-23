@@ -1,4 +1,4 @@
-<!-- covers: opencode/ scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/override-skills/references/skill-config.md .agents/skills/harness-parity/references/vendoring.md -->
+<!-- covers: opencode/ scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/override-skills/references/skill-config.md scripts/skill-config.sh .agents/skills/harness-parity/references/vendoring.md -->
 # Building on chrisfls-stack
 
 A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-stack's skills, add its own, and override skills of chrisfls-stack.
@@ -27,9 +27,10 @@ team-stack/
 │   └── hooks.json            copied
 ├── scripts/
 │   ├── session-context.sh    copied
+│   ├── skill-config.sh       copied
 │   └── skills.sh             copied
 ├── skills/
-│   └── team-voice/
+│   └── team-checks/
 │       └── SKILL.md
 ├── vendor/
 │   └── chrisfls-stack/          the submodule
@@ -89,17 +90,17 @@ Amp has no dependencies. Install both plugins there, each as the [README's Amp s
 
 ## Install the adapter
 
-The adapter is the five files that load a plugin's skills in Claude Code and Amp. Without it, Claude Code still loads the layer plugin's listed skills, but its agent cannot load the hidden ones, and Amp has no `index.ts` to load the layer plugin from.
+The adapter is the six files that load a plugin's skills, and their config, in Claude Code and Amp. Without it, Claude Code still loads the layer plugin's listed skills, but its agent cannot load the hidden ones, and Amp has no `index.ts` to load the layer plugin from.
 
 > [!WARNING]
-> Each run of `install-adapter.sh` overwrites the five files. Keep your own hooks in another file, and name it under `"hooks"` in `plugin.json`.
+> Each run of `install-adapter.sh` overwrites the six files. Keep your own hooks in another file, and name it under `"hooks"` in `plugin.json`.
 
 1. Add chrisfls-stack as a submodule: `git submodule add https://github.com/chrisfls/chrisfls-stack.git vendor/chrisfls-stack`.
 2. Copy the adapter: `vendor/chrisfls-stack/scripts/install-adapter.sh .`.
-3. Commit the five files it copied.
+3. Commit the six files it copied.
 4. After each update of the submodule, run step 2 again, and commit what changed.
 
-The script copies `index.ts`, `amp/index.ts`, `hooks/hooks.json`, `scripts/skills.sh` and `scripts/session-context.sh`.
+The script copies `index.ts`, `amp/index.ts`, `hooks/hooks.json`, `scripts/skills.sh`, `scripts/session-context.sh` and `scripts/skill-config.sh`.
 
 - The copies call nothing in the submodule, so someone who installs the layer plugin does not need it.
 - `install-adapter.sh --check .` changes nothing. It names each missing or stale copy and exits 1.
@@ -152,35 +153,56 @@ The agents that work on the layer plugin can follow chrisfls-stack's rules for d
 
 ## Override a skill
 
-An override is a skill of your layer plugin that an agent follows in place of a skill of chrisfls-stack. It names that skill, and lists what differs. Override a whole skill, never part of one.
+An override is a skill of your layer plugin that an agent follows in place of a skill of chrisfls-stack. It names that skill, and lists what differs. Override a whole skill, never part of one. When you only add to a skill that has openings, [give it config](#give-a-skill-config) instead.
 
 ```markdown
 ---
-name: team-voice
-description: Use when writing text that people other than the user will read, such as a commit message or a pull request.
+name: team-checks
+description: Use when committing or pushing in a Git repository, to run the project's checks first.
 metadata:
-  overrides: chrisfls-stack:know-your-audience
+  overrides: chrisfls-stack:pre-commit-checks
 ---
 
-# Team voice
+# Team checks
 
-Follow [[skill:know-your-audience]], with these differences.
+Follow [[skill:pre-commit-checks]], with these differences.
 
-- Write a commit subject as the ticket's id, a colon, then a summary.
+- Before each push, run `make verify`. Run no checks before a commit.
 ```
 
 > [!IMPORTANT]
-> Nothing redirects the name `chrisfls-stack:know-your-audience` to the override. An agent that loads that name gets the original.
+> Nothing redirects the name `chrisfls-stack:pre-commit-checks` to the override. An agent that loads that name gets the original.
 
 - The agent finds the override as it finds any skill. Give it a description that fits the same situation, or name it in a listed skill or in the [session context](#add-session-context).
 - Nothing picks between two layer plugins that override the same skill. The agent loads each one whose description fits.
 - Indent `overrides:` by two spaces under `metadata:`, and start a line of the body with "Follow [[skill:<skill>]], with" for a hidden skill, or "Follow `<plugin>:<skill>`, with" for a listed one. `check-overrides.sh` matches that text.
 - To change only one part of a skill, ask for that part to become a skill of its own in chrisfls-stack, owned by the skill it came from, then override the new skill.
-- Name an override for what it changes, such as `team-voice`. When no short name says what changes, use the overridden skill's name with a prefix of your own.
+- Name an override for what it changes, such as `team-checks`. When no short name says what changes, use the overridden skill's name with a prefix of your own.
 
 ## Give a skill config
 
 Some skills leave openings for what differs by team or person, such as a template, a list of data sources or addenda. An opening is a place in the skill that config fills. A layer plugin or a user fills them with a config file. The file adds to the skill, and never replaces it or drops one of its steps. To change what a skill does, [override it](#override-a-skill).
+
+### Change how the agent writes
+
+`know-your-audience`, which shapes every text that people other than you will read, takes config. It has two openings:
+
+| Opening | What it holds | When several files fill it |
+| --- | --- | --- |
+| `Shape of <destination>` | One file or one value: how a kind of text is laid out, instead of the skill's own shape. The skill may have no shape of its own for it. | The nearest file wins |
+| `Addenda` | A list of more rules, for every text or for the kinds they name | They add up |
+
+For example, write this in `~/.config/chrisfls-stack/know-your-audience.md`:
+
+```markdown
+- Shape of a chat message: three short lines, with what changes, why, and what the reader must do
+- Addenda:
+  - Write each date as year, month and day, such as 2026-03-09.
+```
+
+The next chat message that the agent drafts for you has three short lines: what changes, why, and what the reader must do. Every text it writes for others has its dates written as year, month and day. A layer plugin can set the same rules for a whole team, in a file of the same name in its `config/` folder.
+
+### A skill with every kind of opening
 
 The examples below use a made-up `changelog-entry` skill of chrisfls-stack, which adds an entry to a project's changelog. Its `## Config` section names four openings:
 
@@ -284,7 +306,7 @@ In the CLI and on a runner, an agent finds your own folder and the config of eve
 
 ### Make a skill take config
 
-Copy the lines that `.agents/skills/override-skills/references/skill-config.md` gives into the skill, and name your openings in them. Never make a step of the skill an opening.
+Add a `## Config` section that names the skill's openings and tells the agent to run `scripts/skill-config.sh`. The script prints every config file of the skill, nearest first, and the rules for combining them. Copy the section from `.agents/skills/override-skills/references/skill-config.md`. Never make a step of the skill an opening.
 
 ## Add session context
 

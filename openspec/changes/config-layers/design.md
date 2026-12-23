@@ -45,10 +45,27 @@ The maintainer set its shape in review: a root that an environment variable can 
 
 - Chosen: a Markdown list, `- <Opening>: <value>`. The agent merges the files itself, so no parser is needed, and prose values need no quoting.
 - Chosen: when an opening has no value and no default, the skill asks, and offers to save the answer in the user's file. In an unattended run it stops with the list of what is missing.
-- Chosen: each configurable skill carries the lines that say how to read config. When a second skill takes config, they move to a hidden skill that both name.
+- Chosen: `scripts/skill-config.sh <skill> <folder>...` finds the files and prints them, nearest first, under the rules for using them. It parses nothing, so the agent still merges the files. The agent sees those rules only when there is config, and at the moment it needs them. The agent passes the folders, because only the session context knows where each plugin is installed.
+- Lost: a copy of the rules in each configurable skill, as in the first version. They take about 1,200 characters, and `know-your-audience` had none to spare under the limit of 3,000.
+- Lost: a hidden skill, `skill-config`, that holds the rules, which the maintainer had approved. When `know-your-audience` pointed to it, the agent often skipped it, or read it and missed the user's file. The test in which two layers and a user add to a chat message passed in 0 or 1 of 6 runs in Haiku at low effort, for each of four wordings, and in 3 of 6 in Sonnet.
+- Lost: a rule in the session context to read the config of each skill the agent loads. It passed in 0 of 6 runs.
+- Lost: running the script only when the session context names config. The agent ran it in 5 of the 9 runs in which it read the skill.
+- Chosen: the command names the folders, and says to run it without any when there are none. With that wording, the agent ran the script in all 26 runs in which it read the skill. With "if any" in its place, it ran the script in 4 of 12.
 
-## 6. The example and its tests
+## 6. The first skill that takes config
 
+The maintainer asked why the change touched almost nothing in `skills/`, and approved `know-your-audience` as the first skill to take config. Without config, a team that only adds rules to it has to override the whole skill, and an agent that reads the skill by its own name misses those rules.
+
+- Chosen: two openings. `Addenda` holds what a team or a person adds. `Shape of <destination>` holds the layout of one kind of text, because a shape is chosen, not added up, and a layer may bring one for a destination the skill does not list.
+- ⚠️ In 1 to 2 of 6 runs of the tests, the agent never opens `know-your-audience`, though `ask-before-notifying` names it, and then uses no config. This change leaves that pointer as it was.
+- Chosen: the brief of the subagent that corrects a finished text carries the addenda, because a subagent gets no session context, and might otherwise correct away what an addendum asks for.
+- Chosen: what a repository says about a destination still wins over config, as it wins over the skill.
+- Lost: only `Addenda`. A layer's shape may contradict the skill's own, such as a note that names a pull request by number where the skill asks for a link, and an addendum that contradicts the skill is left out.
+- Lost: one opening for all shapes, `Shapes`, as a list. Lists add up, so two layers' shapes for one destination would both apply.
+
+## 7. The example and its tests
+
+- `changelog-entry` stays, because it has every kind of opening: one with a default, one without, and two lists. `know-your-audience` has no opening that must be filled.
 - The example is a made-up `changelog-entry` skill in `evals/fixtures/skills/`, which `scripts/skill-test.sh` copies into the test copy of the plugin only for that skill's own tests. No user loads it.
 - `claude plugin eval` loads one plugin. The made-up layer plugins in `evals/fixtures/layers/` therefore sit inside the test copy, and a hook runs the session context of each one from its own folder, top layer first, as the hooks of installed plugins may.
 - `fixture: <name>` runs `evals/fixtures/<name>.sh` after the fixture repository, to write a user's file, set variables through `$HOME/.session-env`, and name layer plugins in `$HOME/.session-layers`.
@@ -56,7 +73,9 @@ The maintainer set its shape in review: a root that an environment variable can 
 ## Provisional names
 
 - "Opening", for a place that config fills
+- `scripts/skill-config.sh`, and `Shape of <destination>` and `Addenda`, the openings of `know-your-audience`
 - `Template`, `Readers`, `Sources` and `Addenda`, the openings of the example skill `changelog-entry`
 - `references/skill-config.md`, the convention's file in `override-skills`
+- `team-checks`, the made-up override in `docs/Building-on-it.md`
 - `evals/fixtures/skills/` and `evals/fixtures/layers/`, with the made-up plugins `team-stack` and `my-stack`
-- `config-layers` and `config-too-much`, the setup scripts, and `.session-env` and `.session-layers`, the files they write
+- `config-layers`, `config-too-much`, `config-shape` and `config-rule-breaker`, the setup scripts, and `.session-env` and `.session-layers`, the files they write
