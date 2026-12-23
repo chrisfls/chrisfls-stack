@@ -27,7 +27,7 @@
 - [x] 3.8 Check by hand in Amp, with no model: the plugins load and are noted, and an update changes the note
 - [x] 3.9 `evals/know-your-audience/20261223T0620Z.md`: a chat message takes its shape from one layer, and addenda from two layers and the user's file
 - [x] 3.10 `evals/know-your-audience/20261223T0621Z.md`: an addendum that cancels a rule of the skill is left out and named, and the other one applies
-- [x] 3.11 Rerun the persistent tests of `know-your-audience`, `hard-unslop` and the skills whose tests load it, with no config. Two cases fail, as they do on `master`: the trigger of `know-your-audience`, and `interface-text-rules` of `no-gold-plating`.
+- [x] 3.11 Rerun the persistent tests of `know-your-audience`, `hard-unslop` and the skills whose tests load it, with no config. One case fails, as it does on `master`: `interface-text-rules` of `no-gold-plating`.
 
 ## 4. After the merge
 
