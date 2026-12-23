@@ -2,21 +2,25 @@
 
 ### Requirement: Picks map to every provider by position
 
-`right-size-agents` SHALL name its picks by Anthropic's models, Haiku, Sonnet, Opus and Fable, and SHALL name the versions of Sonnet and Opus that the picks in `SKILL.md` need. It SHALL keep the picks for other providers' models, and for older versions of Anthropic's, in `references/other-models.md`, and SHALL list there each supported provider's model families in the same order, fastest first. On another provider, the agent MUST take the newest model of the family in the same place, at the thinking picked there.
+`right-size-agents` SHALL name its picks by Anthropic's models, Haiku, Sonnet, Opus and Fable, and SHALL list each supported provider's model families in the same order, fastest first. On another provider, the agent MUST take the newest model of the family in the same place, at the thinking picked for other models.
 
 #### Scenario: Codex
 
 - GIVEN an agent in Codex, on OpenAI's models
-- WHEN the ladder in `references/other-models.md` picks Opus at low thinking for a subagent
+- WHEN the ladder for other models picks Opus at low thinking for a subagent
 - THEN it picks a Sol model at low reasoning effort
+
+## ADDED Requirements
+
+### Requirement: Other models have a list of picks of their own
+
+`right-size-agents` SHALL name the versions of Sonnet and Opus that the picks in `SKILL.md` need. It SHALL keep the picks for other providers' models, and for older Anthropic ones, in `references/other-models.md`. A change to one list MUST NOT change the other unasked.
 
 #### Scenario: A harness that has no Sonnet 5.6
 
 - GIVEN an agent whose harness starts Sonnet 5.5 and Opus 5.5 at most
-- WHEN it sizes a subagent that writes routine new code
+- WHEN it sizes a subagent that writes ordinary new code
 - THEN it picks Opus 5.5 at medium thinking, as `references/other-models.md` says
-
-## ADDED Requirements
 
 ### Requirement: Each family has its own kind of job
 
