@@ -9,7 +9,7 @@ description: Use when a change adds or changes a skill, when writing or running 
 
 ## Two kinds of test
 
-- Persistent, `evals/<skill>.md`: `## trigger`, a request the skill should load for; `## skip`, the nearby request where it would most likely load by mistake; and `## behavior: <slug>`, a request and its `### Passes when` list, for what must stay true for good. Every skill has a trigger and a skip, except one only the user can invoke that no index lists. Runs 3 times and passes at 2.
+- Persistent, `evals/<skill>.md`: `## trigger`, a request the skill should load for; `## skip`, the nearby request where it would most likely load by mistake; and `## behavior: <slug>`, a request and its `### Passes when` list, for what must stay true for good. Every skill has a trigger and a skip, except one only the user can invoke that no index lists. Runs 3 times and passes at 2. A case under that runs 9 more times, and 12 times at the merge base, and fails only when it does worse than there by more than chance.
 - Change, `evals/<skill>/<YYYYMMDDTHHMMZ>.md`, from `date -u +%Y%m%dT%H%MZ`. `<skill>` is the skill's bare name, never its path: `evals/restack/`, not `evals/skills/restack/`. Runs 6 times on Haiku and passes at 4, at low effort unless its frontmatter sets `effort:`, for a reader that would run at another. A fix must also beat the skill at the merge base, which `run` tests too. List it in the change's `tasks.md`.
 
 ```markdown
@@ -50,7 +50,7 @@ Graders: `says: /re/flags` on the last message, `trace: /re/flags` on the sessio
 
 Commit `evals.jsonl` with the change and push it. Then run `skill-test.sh comment <PR>`, which posts a new pull request comment, never an edit of an earlier one, with only the cases run since your last one, and only those the head's test files still have. `--print` shows it without posting, and `--from-base` shows every case since the merge base, to repost after the script itself changed. The body carries no results.
 
-The comment's headline is ✅ pass, or ❌ fail when a row fails. It has a row for each change test, by its title, each new persistent case, and each persistent case that is not ✅: result, needed (2/3 of the runs, rounded up), and before, the base run of a fix or the default branch's run of a persistent case. ✅ passes, ⚠️ passes but fails more than one run beyond what before's rate predicts, so 2/3 against 3/3 is still ✅, ❌ is under needed or a fix that does not beat its base, ➖ fails on the default branch too. A last line counts the other persistent cases.
+The comment's headline is ✅ pass, or ❌ fail when a row fails. It has a row for each change test, by its title, each new persistent case, and each persistent case that is not ✅: result, needed (2/3 of the runs, rounded up), and before, the runs at the base of a fix or a rerun case, or the default branch's last run of a persistent case. ✅ passes, ⚠️ passes but fails more than one run beyond what before's rate predicts, so 2/3 against 3/3 is still ✅, ❌ is under needed or a fix that does not beat its base, ➖ is under needed but no worse than the default branch. A last line counts the other persistent cases.
 
 ## The check
 

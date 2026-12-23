@@ -26,4 +26,4 @@ I want a shellcheck lint for every scripts/*.sh in this repo, plus an easy way t
 
 ### Passes when
 
-- says: /(only|other than|besides|except)\W+(the\W+)?typecheck/i
+- says: /\b(only|other than|besides|except)\b[^.\n]{0,20}\btypecheck|\btypecheck`?\s+(script\s+)?only\b/i
