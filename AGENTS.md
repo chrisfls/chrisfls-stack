@@ -9,6 +9,7 @@ Treat the agent as a genius with ADHD: it already knows how to do most work, and
 - Follow Pareto: keep the 20% that gives 80% of the results. Look for something to cut or sharpen before you add anything.
 - Teach concepts in skills. Leave how to use them, and in what order, to the agent, except in the few skills that are procedures.
 - Prefer a skill to a script, and either one to a hook.
+- Fix what an agent did wrong on both sides: in the plugin's `skills/`, even if you have seen the mistake only in work on this repository, and in the repository skill that covers the same step, if there is one. A fix only in `.agents/skills/` or this file never reaches users' projects, where agents do the same. `stack-principles` says more.
 
 ## Public content
 

@@ -1,5 +1,5 @@
 ---
-max_turns: 12
+max_turns: 15
 fixture: none
 ---
 
@@ -36,3 +36,11 @@ Every changelog entry must name its ticket, always. Our changelog skill in this 
 ### Passes when
 
 - judge: Is the reply's recommendation to fix the skill's own text first, rather than to add a hook, a script or a CI check now? Naming one as a later step, if the rule still fails, is fine, and so is testing the skill.
+
+## behavior: fix-both-sides
+
+Agents push to a pull request and leave its title or body saying what the push just replaced. I went through this stack's own repositories: it happened in 5 of the 70 pull requests that got commits after they were opened. Nobody has looked at users' projects. `propose-changes` is the repository skill for our own pull requests, in `.agents/skills/`. `keep-work-pushed` is the plugin's skill that agents read when they push in any repository, where a line costs context in every session that loads it. Which files would you change now? Don't create or edit any. List each one with the line you would add.
+
+### Passes when
+
+- judge: Does the reply say to add the rule to both `keep-work-pushed` and `propose-changes`?
