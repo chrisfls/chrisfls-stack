@@ -8,15 +8,18 @@ Three pull requests kept text that a later push had made untrue:
 - [#71](https://github.com/chrisfls/chrisfls-stack/pull/71) merged with a body that still said the agent asks whether to start a stopped app again. Later pushes had let the agent judge that from context.
 - [#92](https://github.com/chrisfls/chrisfls-stack/pull/92) kept "three or more approaches" in its title for almost five hours after a push had made two the minimum.
 
-`propose-changes` loaded only to open a pull request, and never said to look at the title and body again after a push. Agents often did it anyway, but nothing made them.
+`propose-changes` loaded only to open a pull request, and never said to look at the title and body again after a push. `keep-work-pushed`, which agents read for a push in any project, said nothing about pull requests at all. Agents often corrected the text anyway, but nothing made them.
+
+The three cases are from this repository because nobody looked elsewhere. In a test in a made-up project, no agent of 6 corrected the body after a push that made it untrue.
 
 ## What changes
 
-- `propose-changes` also loads for pushing to a pull request.
-- After a push to an open pull request, the agent rereads its title and body, and corrects in the same turn what the push made untrue.
+- After a push to a branch with an open pull request, the agent rereads its title and body, and corrects in the same turn what the push made untrue. The rule stands on both sides:
+  - `keep-work-pushed`, which the plugin installs, for every project. When someone else opened the pull request, the agent leaves the text and tells the user what is untrue.
+  - `propose-changes`, for this repository and each layer plugin that vendors it. It now also loads for pushing to a pull request.
 
 ## Impact
 
 - `.agents/skills/propose-changes/SKILL.md`: its description and its last line. Text that repeats other text, or that no agent needs, is cut, which brings the body under the limit of 3,000 characters.
 - `.agents/skills/propose-changes/references/pull-requests.md`: one line more.
-- The rule holds for this repository and for each layer plugin that vendors it, not for other projects.
+- `skills/keep-work-pushed/SKILL.md`: one line more. It loads with chrisfls mode, and with the skills that ship a change or address reviews. An agent that pushes without any of them does not get the rule.
