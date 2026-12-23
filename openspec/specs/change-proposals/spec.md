@@ -192,3 +192,19 @@ Each commit subject and pull request title SHALL be a plain sentence, such as "A
 - GIVEN unpushed commits and an open pull request whose subjects and title are plain sentences
 - WHEN `check-sync.sh --fetch` runs
 - THEN it reports no subject or title
+
+### Requirement: Title and body stay true after a push
+
+After a push to an open pull request, the agent that pushed, or whose subagent pushed, SHALL reread the pull request's title and body, and correct in the same turn what the push made untrue.
+
+#### Scenario: A review replaces the design
+
+- GIVEN an open pull request whose title names a design
+- WHEN the agent pushes a commit that replaces that design, as the review asked
+- THEN it corrects the title and the body in the same turn
+
+#### Scenario: A push changes nothing they say
+
+- GIVEN an open pull request whose title and body are still true after a push
+- WHEN the agent rereads them
+- THEN it leaves them as they are

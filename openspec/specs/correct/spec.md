@@ -37,3 +37,14 @@ The issue that the `correct` skill has the agent open for a class of mistakes SH
 - GIVEN a user who asked an agent "fix the date format on the invoices page and ship it", and the agent pushed to the default branch instead of opening a pull request
 - WHEN the user corrects it and the agent runs the `correct` skill
 - THEN the issue it drafts quotes "fix the date format on the invoices page and ship it" as the request that led to the mistake
+
+### Requirement: Sharpen before adding or enforcing
+
+For a mistake that agents repeat, the `correct` skill SHALL have the agent remove the cause first, then sharpen the rule that covers the mistake or get it to the agent at the right moment, then write a new rule only when none covers it. It SHALL allow a permission, script or hook that blocks the mistake only for a strong reason, such as harm that no later step undoes, or a sharpened rule that still failed.
+
+#### Scenario: A rule that loaded and did not hold
+
+- GIVEN a rule that the agent read before it made the mistake, that nobody has sharpened yet, and a mistake that is easy to undo
+- WHEN the agent runs the `correct` skill
+- THEN it proposes to make that rule clearer, move it or shorten the skill around it
+- AND it proposes no hook or script
