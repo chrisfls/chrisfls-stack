@@ -11,27 +11,23 @@ Pick model and thinking for a subagent or new thread, never for your own work. S
 
 ## Models
 
-Picks name Anthropic's models, set for Haiku 5.5, Sonnet 5.6 and Opus 5.6. On another provider's models, change each pick in two steps:
+The picks here are for Haiku 5.5, Sonnet 5.6, Opus 5.6 and Fable 5.2. On OpenAI's or Google's models, or where only an older Sonnet or Opus runs, take the picks in `references/other-models.md` instead.
 
-1. Take the newest of the family in the same place in the list below.
-2. For a Sonnet or Opus pick, raise the thinking two levels: low to high, medium or high to extra high.
-
-Take step 2 also when an older Sonnet or Opus runs the pick, such as Opus 5.5.
-
-- Anthropic: Haiku, Sonnet, Opus, Fable.
-- OpenAI: Luna, Terra, Sol, Astra.
-- Google: only Hydrogen and Neon. Hydrogen for Haiku and for Sonnet low; Neon for the rest. Never Argon, Carbon or an older Google model.
+- Haiku: rote or narrow work.
+- Sonnet: all other development, however hard, unless critical.
+- Opus: planning, design, new ideas, and anything critical.
+- Fable: only extreme originality, because it is less reliable than Opus.
 
 Read [[skill:harnesses]] for the exact values to pass.
 
 ## Exceptions, as written
 
 - Researching a job to rate it, good first when in no hurry: Haiku high.
-- Finding where work stands: Sonnet low.
+- Finding where work stands: Sonnet medium.
 - Deciding in the user's place: Opus extra high.
-- A general helper for mixed or unknown work: Sonnet medium, or Opus low if complex.
-- A thread leading agents or a long session: Opus low.
-- Driving a live app like a user: Sonnet low.
+- A general helper for mixed or unknown work: Sonnet high, or extra high if complex.
+- A thread leading agents or a long session: Opus low, or medium if complex.
+- Driving a live app like a user: Sonnet high.
 
 ## Axes
 
@@ -52,14 +48,20 @@ Add the weight of its one main task:
 - Writing new code: 6.
 - Planning, new ideas, architecture or reviewing a design: 7.
 
-By total, as written: 0 Haiku low; 1 Haiku medium; 2 Haiku extra high; 3 or 4 Sonnet low; 5 or 6 Sonnet medium; 7 Opus low; 8 or 9 Opus high.
+By total, as written:
+
+- Planning, new ideas, architecture or design: up to 6 Opus medium; 7 Opus high; 8 or more Opus extra high.
+- New code: Sonnet extra high, whatever the total.
+- The rest: 0 Haiku low; 1 Haiku medium; 2 Haiku extra high; 3 Sonnet medium; 4 or 5 Sonnet high; 6 or more Sonnet extra high.
 
 Split a job spanning tasks into one agent each, or take their highest pick.
 
 ## Escalation
 
-- After a failure, don't rate again: from Haiku go to Sonnet medium, from Sonnet to Opus low, from Opus to high, then extra high.
-- A critical review, plan or code change: at least Opus high.
-- Never Fable or max thinking, unless the user names it.
+- After a failure, don't rate again. From Haiku or Sonnet, go one model up and one thinking level down, such as Sonnet extra high to Opus high. From Opus, go one thinking level up, to extra high at most.
+- A critical review or code change: at least Opus high.
+- Planning with no or unclear requirements, or critical planning: Opus extra high.
+- Fable low: only when the user wants ideas nobody would expect, and a wrong one costs little. If unsure, Opus high.
+- Never max thinking, or Fable for anything else, unless the user names it.
 
 Critical: a mistake would deeply and irreversibly affect a person or group, not just a sensitive subject.
