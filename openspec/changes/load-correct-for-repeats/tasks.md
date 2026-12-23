@@ -1,0 +1,5 @@
+- [x] 1.1 Run the case 12 times and read the transcripts of the failures
+- [x] 2.1 Name the repeated mistake in the description of `skills/correct/SKILL.md`, and list the three parts of a ratchet
+- [x] 2.2 State true facts in the `ratchet-existing-patterns` prompt of `evals/correct.md`, and replace its judge with code graders, checked against a stronger model
+- [x] 2.3 Write the change test `evals/correct/20261223T0517Z.md`
+- [ ] 3.1 Run the change test, the persistent cases of `correct`, and every trigger and skip, and push `evals.jsonl`
