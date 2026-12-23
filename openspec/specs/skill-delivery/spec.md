@@ -125,7 +125,7 @@ The plugin's `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` 
 
 ### Requirement: A skill before an MCP server
 
-The `stack-principles` repository skill SHALL list an MCP server among the additions, with a rule, an always-loaded instruction, a custom agent, a hook and plugin code, that the stack makes only when a skill cannot provide the behavior, or when the addition is more convenient than a skill, such as an MCP server that is easier to configure than a CLI.
+The `stack-principles` repository skill SHALL list an MCP server among the additions, with an always-loaded instruction, a custom agent and plugin code, that the stack makes only when a skill cannot provide the behavior, or when the addition is more convenient than a skill, such as an MCP server that is easier to configure than a CLI.
 
 #### Scenario: A service has both an MCP server and a CLI
 
@@ -148,3 +148,47 @@ OpenCode 2 has no manifest or hook to read, so the plugin SHALL reach it from th
 - GIVEN the plugin's two instruction files under `"instructions"` in OpenCode 2's config
 - WHEN a session starts and a skill names a hidden skill as `[[skill:<name>]]`
 - THEN the agent loads it with the skill tool, by the ID `<name>`
+
+### Requirement: A hook only for a strong reason
+
+The `stack-principles` repository skill SHALL allow a hook only for a strong reason, above all a large saving in context, such as the session note that keeps most skills out of the skill list. It SHALL keep a hook that has a stated reason.
+
+#### Scenario: A rule that agents forget
+
+- GIVEN agents that keep forgetting a rule of a skill they loaded
+- WHEN an agent is asked whether to add a hook that reminds them
+- THEN it recommends making the rule clearer, or getting it to the agent at the right moment, before any hook
+
+#### Scenario: A hook that has a reason
+
+- GIVEN a hook whose commit message says why a skill alone did not hold
+- WHEN an agent looks for what to cut from the stack
+- THEN it keeps the hook
+
+### Requirement: A script as the exception
+
+The `stack-principles` repository skill SHALL allow a script only for work that an agent would do slowly or wrongly by hand, or to block harm that no later step undoes.
+
+#### Scenario: A short procedure
+
+- GIVEN a procedure of a few commands that an agent runs correctly by hand
+- WHEN an agent decides how the stack delivers it
+- THEN it writes the procedure in a skill, with no script
+
+### Requirement: A fix reaches users and maintainers
+
+`AGENTS.md` and `stack-principles` SHALL have an agent write the fix of an agent's mistake on both sides in one change: in a skill in `skills/`, and in the repository skill that covers the same step, if there is one. The agent SHALL do so even when the mistake was seen only in work on this repository. It MAY leave out `skills/` only for a mistake that no other project can have.
+
+#### Scenario: A mistake that any project can have
+
+- GIVEN an agent that left a pull request's title untrue after a push to this repository
+- AND nobody has looked for the same mistake in users' projects
+- WHEN an agent changes the stack to prevent it
+- THEN it adds the rule to a skill in `skills/`, such as `keep-work-pushed`
+- AND to `propose-changes`, which covers pull requests in this repository
+
+#### Scenario: A mistake that only this repository can have
+
+- GIVEN an agent that put a repository skill in the wrong folder
+- WHEN an agent changes the stack to prevent it
+- THEN it changes only the repository skill
