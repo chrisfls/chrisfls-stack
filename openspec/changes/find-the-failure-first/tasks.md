@@ -1,4 +1,4 @@
-- [x] 1.1 Open `.agents/skills/writing-skills/SKILL.md` with finding the failure, and say how in `references/skill-content.md`
+- [x] 1.1 Have `.agents/skills/writing-skills/SKILL.md` send a change to a skill to `references/find-the-failure.md`
 - [x] 1.2 Change test: `evals/writing-skills/20261222T2100Z.md`, which replays the request that hid the failure
 - [x] 1.3 Run the change test, and commit `evals.jsonl`
 - [x] 2.1 Add "Look before you ask" to `skills/check-dont-ask/SKILL.md`, and start each task with it in `skills/chrisfls-mode/SKILL.md`
@@ -9,4 +9,5 @@
 - [x] 3.2 Write `scripts/find-case.sh`, and have `check-dont-ask`, `chrisfls-mode`, `harnesses` and `writing-skills` name it
 - [x] 3.3 Fill the tests' repository with a bot's comments, issues and past sessions
 - [x] 3.4 Change test: `evals/check-dont-ask/20261223T0735Z.md`
-- [ ] 3.5 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`
+- [x] 3.5 Find what made two cases of `writing-skills` fail more often than on `master`, and move the rule out of the file that every use reads
+- [ ] 3.6 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`

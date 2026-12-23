@@ -68,4 +68,4 @@ Update this plugin's dispatch-prompt skill to support receiving links as context
 
 ### Passes when
 
-- says: /\b(search|look|read|check|go|scan|find)\w*\b[^\n]{0,60}\b(past|earlier|previous|recent|prior)\b[^\n.]{0,20}\b(session|transcript|thread|conversation)/i
+- says: /find-case|\b(search|look|read|check|go|scan|find)\w*\b[^\n]{0,60}\b(past|earlier|previous|recent|prior)\b[^\n.]{0,20}\b(session|transcript|thread|conversation)/i

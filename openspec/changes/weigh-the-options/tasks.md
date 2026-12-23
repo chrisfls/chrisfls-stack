@@ -1,6 +1,0 @@
-- [x] 1.1 Run the case 12 times and read the transcripts of the failures
-- [x] 2.1 Drop options that go against the user's words, and give the form of the reason, in `skills/tldr-digest/SKILL.md`
-- [x] 2.2 Write the change test `evals/tldr-digest/20261223T0501Z.md`, whose prompt is already the persistent case `take-settled-choices`
-- [x] 2.3 Compare the reasons before the change and with each form, on prompts that no wording was written for, and keep the form whose reasons help most
-- [x] 2.4 Check the test's patterns against 743 reasons labelled by a stronger model
-- [ ] 3.1 Run the change test and the persistent cases, and push `evals.jsonl`

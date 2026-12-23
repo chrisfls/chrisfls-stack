@@ -14,7 +14,7 @@ Telling them where to look was not enough. A first version of this change named 
 - `scripts/find-case.sh <word>...` prints the comments people wrote on the repository's pull requests and issues, and what the user typed in past sessions, as short snippets: the newest first, then the best matches.
 - `check-dont-ask` opens with "Look before you ask": unless a request leaves nothing to decide, run that script before planning, guessing, asking or advising against it, and open the plan with the case found. Without that last part, agents saw the case in 21 of 24 runs of the maintainer's request and used it in 13.
 - `chrisfls-mode` has the agent start each task with that section, before it reads the code. Without this line, one of the two requests found its case in only 3 of 12 runs.
-- `writing-skills` says to find the failure in the user's past sessions before choosing a change to a skill, and to replay it as the change test.
+- `writing-skills` says, in a file that only a change to a skill reads, to find the failure in the user's past sessions first, and to replay it as the change test. At the top of `skill-content.md`, which every use reads, the same rule made agents who wrote a new skill explain its concepts less often: 39 of 84 runs, against 32 of 48 on `master`.
 - `harnesses` names the script where it says how to find past sessions, and says that T3 Code's search skips archived threads.
 - The tests' repository is as full as a real one: long comments of a bot, issues, and ten past sessions. Its stand-in for `gh` lists issues and the newest comments, and returns empty lists where `gh` does.
 
