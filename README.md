@@ -3,7 +3,7 @@
 chrisfls-stack is a set of skills for coding agents in Claude Code, Amp, Codex, Antigravity and OpenCode. It covers shipping a change from request to pull request, debugging, reviewing, planning, keeping work pushed and writing for other people.
 
 A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 950 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
-<!-- context-cost: 3506 characters -->
+<!-- context-cost: 3889 characters -->
 <!-- context-budget: 1,000 tokens -->
 
 ## Install
@@ -48,7 +48,7 @@ codex plugin add chrisfls-stack@chrisfls-stack
 ```
 
 > [!IMPORTANT]
-> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, and its PostToolUse hook, which reminds the agent to list the provisional names in a design it writes.
+> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the provisional names in a design it writes, and its Stop hook, which does nothing until you turn on [Keep going](#keep-going).
 
 ### Antigravity
 
@@ -112,6 +112,19 @@ Start a command with `/chrisfls-stack:<name>` in Claude Code, `$chrisfls-stack:<
 | Answer the feedback on your pull requests | `address-reviews` |
 | Keep answering it until nothing waits on you | `babysit` |
 | See your pull requests, tickets and the feedback on them | `whats-up` |
+
+### Keep going
+
+An agent often ends its turn with "Want me to open the pull request?" when it could have opened it. To send it back to take such a step, set `CHRISFLS_STACK_KEEP_GOING` to `low`, for example in the `env` of your Claude Code `settings.json`:
+
+```json
+{ "env": { "CHRISFLS_STACK_KEEP_GOING": "low" } }
+```
+
+At the end of each turn, Haiku then looks for a step that waits only for your word, and the agent takes it if it can undo it later. It never merges, releases, deploys, writes to people, spends or deletes because of this. It works at most once a turn, stays out of plan mode, and adds about 3 seconds and one Haiku call to each turn.
+
+> [!WARNING]
+> The agent also takes some steps you would have skipped. In a replay of 617 real turns, it took 93 steps: the user had wanted 40, said nothing about 42, and went against 11.
 
 ## How the skills load
 

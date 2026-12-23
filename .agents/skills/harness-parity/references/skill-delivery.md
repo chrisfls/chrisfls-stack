@@ -43,6 +43,16 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 - OpenCode: none, because the plugin has no OpenCode code to run one. The rule in the skill covers it alone.
 - Layer plugins: `scripts/install-adapter.sh` copies the hook and the adapter but not the script, so each runs the script only when its plugin has it. Copying the script too would remind the agent once for each installed plugin.
 
+## At the end of a turn
+
+`scripts/keep-going.sh` sends the agent back, once a turn, when it stops on a step it could take alone and undo later. It is off until the user sets `CHRISFLS_STACK_KEEP_GOING`, so it costs nothing until then.
+
+- Claude Code: a Stop hook in `hooks/hooks.json` returns `"decision": "block"` with the step. Live sessions confirmed it.
+- Codex runs the same hook, but no run has confirmed that it passes the last message under the same name. The script needs `claude` for Haiku there too. ⚠️
+- Amp: none yet. The adapter could call the script when a turn ends, as it does for the reminder above.
+- Antigravity and OpenCode: none, for the reasons above. `check-dont-ask` covers the behavior alone.
+- Layer plugins: as for the reminder, only the plugin that holds the script runs it.
+
 ## Repository files
 
 - Keep repository rules in `AGENTS.md`, which Amp reads. Claude Code reads `CLAUDE.md` instead, so keep `CLAUDE.md` as the single line `@AGENTS.md`.
