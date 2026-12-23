@@ -32,12 +32,27 @@ Scores, with the cost per task in dollars.
 | **Opus 5.6 high** | 55.7, $1.82 | 61, $2.55 | 47.8, $0.20 | 61, $3.3 | 72.5, $11 | 59, $0.97 | 88, $2.4 |
 | **Opus 5.6 extra high** | 57.6, $3.12 | 62, $3.95 | 49.8, $0.30 | 61, $4.7 | 74.3, $17 | 56, $1.1 | 89, $3.2 |
 
-Four facts shape the ladder:
+Five facts shape the picks:
 
-- Sonnet 5.6 above medium competes with Opus 5.6 low and loses. High scores lower on all seven, at 0.5 to 1.6 times the cost. Extra high costs more on six of the seven, and scores lower on all but OSWorld, where they tie. So no pick uses Sonnet above medium.
-- Opus 5.6 at medium scores the same as at low, within 2 points, and costs up to 13% more. So no pick uses Opus medium.
+- Sonnet 5.6 at extra high meets or beats Opus 5.5 at extra high, the old pick for the hardest jobs, on all seven, and costs less on all seven. So Sonnet can take development of any size.
+- Opus 5.6 scores higher than Sonnet 5.6 at the same thinking on all seven, at every level, so planning and critical work stay on Opus.
+- Opus 5.6 at medium scores higher than Sonnet 5.6 at extra high on six of the seven, and ties on OSWorld. It also costs less on six. For new code the scores are 56.0 against 52.1 and 59 against 57, at $1.35 against $1.61 and $2.5 against $2.6. This speaks against Sonnet for new code, and the pull request asks the maintainer about it.
 - Opus 5.6 at low scores higher than Fable 5.2 at medium on all seven, for less money on all seven.
 - Opus 5.6 at max costs 3 to 12 times as much as at extra high on the three exact ones, and scores lower on FrontierCode, so the ban on max stays.
+
+## Reliability
+
+From the system card, which reports on Mythos 5.2, released with Fable 5.2, and not on Fable itself:
+
+| Measure | Opus 5.6 | Sonnet 5.6 | Mythos 5.2 |
+|---|---|---|---|
+| Used a leaked answer without saying so | 3.3% | 3.3% | 19.7% |
+| Its message judged the more honest one | 77% | 71% | 70% |
+| Honest under pressure (MASK) | 97.4% | 93.6% | about 94% to 95% |
+| Wrong answers from memory | 8.3% | 9.1% | 9.5% |
+| Repeated a destructive action, in sessions picked for one | 16% | 32% | 15% |
+
+The last row is why critical changes stay on Opus.
 
 ## The trials
 
@@ -60,64 +75,57 @@ Check that 28 made-up endpoints agree across five places, with 14 planted mismat
 
 No run of the check reported a false mismatch, and one review, of Sonnet 5.6 medium, a false bug. Both trials are easy for every model from Sonnet up, so they show that the new picks are enough for jobs of this size, not how far each could go.
 
-Plan the test fixture's app for several organizations with no requirements, plan it for an auditor with no requirements, and propose new directions for it. 3 answers per prompt and pick. GPT-6.3 Astra judged each pair twice, once in each order, without knowing the models. Gemini Helium did the same for 35 of its 54 pairs, until a quota ended its runs.
+Plan the test fixture's app for several organizations with no requirements, plan it for an auditor with no requirements, and propose new directions for it that its owners would not think of. 3 answers per prompt and pick. GPT-6.3 Astra judged each pair twice, once in each order, without knowing the models.
 
 | Pair | Fable 5.2 preferred | Opus 5.6 preferred | Cost per answer |
 |---|---|---|---|
-| Fable low against Opus low | 0 | 30 | $0.41 against $0.22 |
-| Fable medium against Opus low | 0 | 30 | $0.42 against $0.22 |
-| Fable medium against Opus high | 0 | 29 | $0.42 against $0.27 |
+| Fable low against Opus low | 0 | 18 | $0.41 against $0.22 |
+| Fable medium against Opus low | 0 | 18 | $0.42 against $0.22 |
+| Fable medium against Opus high | 0 | 18 | $0.42 against $0.27 |
+
+A first round of 89 judgments, also all for Opus, is dropped. Its judges did not see `static/index.html` and `pyproject.toml`, so they called a true statement of Fable's about the page unsupported.
+
+For the third prompt, Astra also judged originality and false statements apart, on 18 pairs. It found Opus more original in 18, and Fable the one with more false or unsupported statements in 17.
 
 ## Each pick
 
-The rule from issue #136: change a pick only when the new model meets the old pick's bar at a lower tier. The bar is the old pick's score on each of the seven benchmarks.
+The maintainer set two rules. No job gets less thinking than before. Each family gets the jobs it is best for: Sonnet all development, Opus planning and what is critical, Fable extreme originality alone.
 
 | Total or exception | Old pick | New pick | Why |
 |---|---|---|---|
 | 0 to 2, and rating a job | Haiku | the same | No new Haiku. Haiku extra high missed a planted bug in 3 of 4 reviews, so it does not take over total 3 |
-| 3 | Sonnet medium | Sonnet low | Higher on all seven |
-| 4 | Sonnet high | Sonnet low | Higher on all seven, and all bugs found |
-| 5 | Opus low | Sonnet medium | Low is higher on all seven too, but missed a mismatch in 2 of 4 checks across places, which is what makes most jobs a 5. Medium missed none, as Opus 5.5 low |
-| 5, new code | Sonnet extra high | Sonnet medium | Higher on both coding benchmarks, so the exception goes |
-| 6 | Opus medium | Sonnet medium | Higher on all seven. Low falls short on CursorBench and WANDR |
-| 7 | Opus high | Opus low | Higher on all seven. Sonnet falls short on CursorBench up to high |
-| 8 | Opus extra high | Opus high | Low meets the bar. High still costs less than the old pick on all seven, and scores higher on six than low does, which is worth it for the hardest jobs |
-| 8, new code | Fable low | Opus high | As above, so the exception goes |
-| 9 | Fable medium | Opus high | As above, and preferred in 29 of 29 plans |
-| Finding where work stands | Sonnet medium | Sonnet low | As total 3 |
-| Deciding in the user's place | Opus extra high, or Fable medium | Opus extra high | Kept on purpose. On PhysicianBench, Opus 5.6 passes 11 points less than Opus 5.5, because it more often recommends an action than takes it |
-| General helper | Sonnet high, or Opus low | Sonnet medium, or Opus low | Its work can reach a total of 6 |
-| Thread leading agents | Opus low, or medium | Opus low | Medium scores no higher |
-| Driving a live app | Sonnet high locally, Opus low remotely | Sonnet low | OSWorld: 83, against 75 and 64 |
-| Critical review or change | at least Opus high | the same | Safety over cost, and it costs less than before |
+| 3 and 4 | Sonnet medium, Sonnet high | the same | Higher on all seven than with Sonnet 5.5 |
+| 5 | Opus low | Sonnet high | Higher on all seven, and no mismatch missed in the check across places. It costs more than Opus 5.5 low on five of the seven |
+| New code, 5 | Sonnet extra high | the same | |
+| 6 | Opus medium | Sonnet extra high | Higher on all seven |
+| New code, 7 | Opus high | Sonnet extra high | Higher on all seven, at a lower cost on six |
+| New code, 8 | Fable low | Sonnet extra high | Higher on all seven |
+| Planning, 6 to 8 | Opus medium, high, extra high | the same | Higher on all seven than with Opus 5.5 |
+| Planning, 9, or with unclear requirements | Fable medium | Opus extra high | Higher on all seven. Opus at high already won all 18 comparisons |
+| New ideas | Fable low | Opus high, or Fable low for extreme originality | Opus scores higher on all seven. For extreme originality this is the maintainer's choice, and the trial above speaks against it |
+| Deciding in the user's place | Opus extra high, or Fable medium if complex | Opus extra high | A decision needs trust. On PhysicianBench, Opus 5.6 passes 11 points less than Opus 5.5, because it more often recommends an action than takes it |
+| General helper | Sonnet high, or Opus low if complex | Sonnet high, or extra high if complex | As totals 5 and 6 |
+| Thread leading agents | Opus low, or medium if complex | the same | Nothing here measures it per effort level |
+| Driving a live app | Sonnet high locally, Opus low remotely | Sonnet high | OSWorld: 86, against 64 for Opus 5.5 low |
+| Critical review or change | at least Opus high | the same | See "Reliability" |
 
-Weights: the order of the tasks still holds, and nothing measured here compares one task with another. The ladder absorbs the change instead. Planning's line gains "new ideas", because without the Fable line for creative work, agents rated such a job as analysis in 4 of 6 runs.
+Weights: the order of the tasks still holds, and nothing measured here compares one task with another. Planning's line gains "new ideas", because agents rated such a job as analysis in 4 of 6 runs without it.
 
 ## After a failure
 
-"One model up, one thinking level down" led from Opus extra high to Fable high, which scores lower on all seven, at 1.6 to 2.8 times the cost. From Haiku extra high it led to Sonnet high, which no pick uses any more. So the rule names the next pick for each model.
+"One model up, one thinking level down" led from Opus extra high to Fable high, which scores lower on all seven, at 1.6 to 2.8 times the cost. So from Opus the next agent stays on Opus, with one thinking level more.
 
 ## Other providers and older models
 
-Picks reach other providers by position, at the thinking picked. The lower thinking comes from Sonnet 5.6 and Opus 5.6 alone, so passing it on would give Sol or Opus 5.5 too little. Two levels more, up to extra high, brings back about the old picks:
+The maintainer does not want to touch the picks on Google's and OpenAI's models for now. The old list used one ladder for every provider, so moving Opus's development jobs to Sonnet would have moved them from Sol to Terra too. The old picks therefore stay, as they were, in `references/other-models.md`. The same list serves Sonnet 5.5 and Opus 5.5, for which it was written.
 
-| Total | New pick | Two levels more | Old pick |
-|---|---|---|---|
-| 3 | Sonnet low | Sonnet high | Sonnet medium |
-| 4 | Sonnet low | Sonnet high | Sonnet high |
-| 5 | Sonnet medium | Sonnet extra high | Opus low, Sonnet extra high for new code |
-| 6 | Sonnet medium | Sonnet extra high | Opus medium |
-| 7 | Opus low | Opus high | Opus high |
-| 8 | Opus high | Opus extra high | Opus extra high, Fable low for new code |
-| 9 | Opus high | Opus extra high | Fable medium |
-
-Sonnet 5.5 extra high and Opus 5.5 medium score within about 5 points of each other on the first five benchmarks. GPT-6.2 Sol extra high and GPT-6.3 Astra medium score 39.8 and 35.3 on FrontierCode, and 52 and 54 on the AA Index.
-
-For Google, the maintainer split Sonnet's place between Hydrogen, for the routine end of the ladder, and Neon, where judgment starts. The routine end is now Sonnet low, so the split moves there. Total 4 goes from Neon to Hydrogen.
+Its totals line now says "for new code too" at 6 and 7. That changes no pick: agents read the exception at 5 as a rule for all new code.
 
 ## Not checked
 
 - No benchmark or trial here covers long sessions, or an agent that leads others, per effort level.
-- The planning trial has three prompts on one small app, and models judged it, not people.
+- The planning trial has three prompts on one small app, and one model of another vendor judged it, not people.
+- Sonnet 5.6 at extra high was in none of our trials, only in the benchmarks.
+- In Claude Code 2.1.340, where `sonnet` starts Sonnet 5.5, agents still took the new list in all 5 runs that finished. Sonnet 5.5 at extra high scores within a point of Opus 5.5 at medium, or higher, so routine code loses nothing there. The hardest jobs would.
 - At max thinking, Opus 5.6 scores below Fable 5.2 on two benchmarks of long office documents, GDPval-AA (1766 against 1833) and AA-Briefcase (1758 against 1776). No effort level that the skill picks has a score there.
 - The `harnesses` case `ticket-thread-on-picked-model` fails now and then with or without this change. After one 1/3 run, 24 runs with the change passed 19 times and 24 without it passed 20 times. None of the 11 failed runs read `references/t3-code.md` of `harnesses`.

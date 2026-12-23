@@ -5,7 +5,7 @@
 - [x] 1.1 Collect the scores and costs per effort level of the announcement and system card
 - [x] 1.2 Run the persistent cases on Sonnet 5.6 and Opus 5.6 against the old skill
 - [x] 1.3 Run trials for checks across places, code review and open-ended planning
-- [ ] 1.4 Judge the plans again, with every file of the app, and judge originality and false claims apart
+- [x] 1.4 Judge the plans again, with every file of the app, and judge originality and false claims apart
 
 ## 2. Skill
 
