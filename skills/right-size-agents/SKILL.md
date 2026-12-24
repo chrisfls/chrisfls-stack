@@ -49,8 +49,8 @@ Add the weight of its one main task:
 
 By total, as written:
 
-- 0 Haiku low; 1 Haiku medium; 2 Haiku extra high; 3 Sonnet medium; 4 Sonnet high.
-- 5: Opus low to review or revise; Sonnet high to analyze or change code; Sonnet extra high for new code.
+- 0 Haiku low; 1 Haiku medium; 2 Sonnet low, but Hydrogen extra high on Google's models; 3 Sonnet medium; 4 Sonnet high.
+- 5: Opus low to analyze, review or revise; Sonnet high to change code; Sonnet extra high for new code.
 - 6: Sonnet extra high for new code; Opus medium for the rest.
 - 7 Opus high; 8 or 9 Opus extra high.
 

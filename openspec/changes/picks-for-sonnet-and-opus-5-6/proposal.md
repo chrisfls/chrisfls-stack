@@ -4,21 +4,25 @@
 
 The picks in `right-size-agents` were set for Sonnet 5.5, Opus 5.5 and Fable 5.2. Sonnet 5.6 and Opus 5.6 came out on 2026-12-21, and each does the work of a larger older model. Issue #136 asks to check each pick.
 
-The maintainer decided what may change: which model does a job, never less thinking for it.
+The maintainer decided what may change: which model does a job, never less thinking for it on the same model. The reasons, from use:
+
+- Opus did much of the work because Sonnet was unreliable. Sonnet is more useful now, and Opus is still needed for creativity and insight.
+- Opus is now more trustworthy than Fable, so Fable is left with creativity alone.
+- Haiku at extra high did simple edits because Sonnet at low was unreliable. Sonnet at low is now the better of the two.
 
 ## What changes
 
 - Each model family has its own kind of job, and the skill says which. `design.md` has the numbers.
-  - Haiku: rote or narrow work, as before.
-  - Sonnet: the development work that comes in volume. It takes over from Opus everyday new code, at extra high thinking, and analysis and edits across many places, at high.
-  - Opus: work that is rarer and matters more. It keeps planning, design, critical work, and the new code and reviews that need judgment. It takes over from Fable the hardest new code and planning, at extra high thinking, and new ideas, at high.
+  - Haiku: finding, collecting and checking, as before. It loses the simple edits, and the checks that need judgment, to Sonnet.
+  - Sonnet: the development work that comes in volume. It takes over from Haiku the simple edits, at low thinking. It takes over from Opus everyday new code, at extra high, and edits across many places, at high.
+  - Opus: work that is rarer and needs more insight or trust. It keeps planning, design, critical work, causes to trace across many places, and the new code and reviews that need judgment. It takes over from Fable the hardest new code and planning, at extra high thinking, and new ideas, at high.
   - Fable: only ideas where originality matters most and a wrong one costs little, at low thinking.
 - After a failure on Opus, the next agent is Opus with more thinking, not Fable.
 - A job that spans tasks names an example of the split: Opus to plan, Sonnet to write the code.
-- The lines on OpenAI's and Google's models stay word for word, as the maintainer asked. Those models still take the pick in the same place, so there too a job moves with the ladder, such as from Sol to Terra.
+- The lines on OpenAI's and Google's models stay word for word, as the maintainer asked. Those models still take the pick in the same place, so there too a job moves with the ladder, such as from Sol to Terra. One pick names Google's Hydrogen, so that simple edits there do not go from extra high to low thinking on the same model.
 - Planning's weight of 7 now names new ideas too, because without it agents rated such a job as analysis.
 
-The Haiku picks, the three axes, the task weights and the family order stay.
+The three axes, the task weights and the family order stay.
 
 ## Impact
 

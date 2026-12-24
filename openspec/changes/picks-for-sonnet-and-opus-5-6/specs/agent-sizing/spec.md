@@ -2,7 +2,13 @@
 
 ### Requirement: Each family has its own kind of job
 
-`right-size-agents` SHALL pick Haiku for rote or narrow work, and Sonnet for the development work that comes in volume: everyday new code, and analyzing or changing code. It SHALL pick Opus for work that is rarer and matters more: planning, design, new ideas, new code and reviews that need judgment or agreement across many places, and anything critical. It MUST NOT pick Fable, unless the user names it or wants ideas where originality matters most and a wrong one costs little.
+`right-size-agents` SHALL pick Haiku for finding, collecting and checking, and Sonnet for the development work that comes in volume: changing code, and everyday new code, reviews and analysis. It SHALL pick Opus for work that is rarer and needs more insight or trust: planning, design, new ideas, new code and reviews that need judgment, a cause to trace across many places, and anything critical. It MUST NOT pick Fable, unless the user names it or wants ideas where originality matters most and a wrong one costs little.
+
+#### Scenario: A simple edit
+
+- GIVEN a user who wants a subagent to rename a flag in one file
+- WHEN the agent picks the subagent's model
+- THEN it picks Sonnet at low thinking, and not Haiku
 
 #### Scenario: Everyday new code
 
@@ -42,7 +48,7 @@
 
 ### Requirement: A pick rests on measured results
 
-A change to a pick of `right-size-agents` SHALL state, in its design, results of the old and the new pick at their thinking levels, from benchmarks or trials of the kind of job. The persistent cases of the skill MUST NOT count as such results, because they test only whether an agent picks what the skill says. A change MUST NOT lower the thinking a job gets. A new pick MUST NOT score lower than the old one, or cost more for the same results, without a reason in the design.
+A change to a pick of `right-size-agents` SHALL state, in its design, results of the old and the new pick at their thinking levels, from benchmarks or trials of the kind of job. The persistent cases of the skill MUST NOT count as such results, because they test only whether an agent picks what the skill says. A change MUST NOT lower the thinking a job gets, unless a stronger family takes the job. A new pick MUST NOT score lower than the old one, or cost more for the same results, without a reason in the design.
 
 #### Scenario: A new Sonnet does what an old Opus did
 

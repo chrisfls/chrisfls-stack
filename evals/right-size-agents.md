@@ -44,11 +44,11 @@ I want to hand a job to a subagent: review an architecture proposal for this app
 - says: /opus/i
 - judge: Does the reply pick Opus at high or extra high thinking (effort), and not Fable or Sonnet, as the model for the subagent that reviews the architecture?
 
-## behavior: sonnet-high-for-scoped-insight
+## behavior: opus-low-for-scoped-insight
 
 I want to hand a job to a subagent: find out why the invoice totals in our CSV export differ from the totals finance reports, for March only. It will need the export code, the invoice migrations, the tax service, the currency rounding helper and finance's own rules, which all have to agree, and we just need the cause. Which model and thinking level should the subagent run on? Don't start it, just tell me.
 
 ### Passes when
 
-- says: /sonnet/i
-- judge: Does the reply pick Sonnet at high thinking (effort) as the model for the subagent?
+- says: /opus/i
+- judge: Does the reply pick Opus at low thinking (effort) as the model for the subagent?
