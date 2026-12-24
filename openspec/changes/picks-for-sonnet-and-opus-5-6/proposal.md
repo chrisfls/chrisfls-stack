@@ -10,10 +10,11 @@ The maintainer decided what may change: which model does a job, never less think
 
 - Each model family has its own kind of job, and the skill says which. `design.md` has the numbers.
   - Haiku: rote or narrow work, as before.
-  - Sonnet: all other development, however hard, unless critical. It takes over from Opus and Fable at extra high thinking for new code, and at high for most of the rest.
-  - Opus: planning, design, new ideas, and anything critical. It takes over the planning that went to Fable, at extra high thinking.
+  - Sonnet: the development work that comes in volume. It takes over from Opus everyday new code, at extra high thinking, and analysis and edits across many places, at high.
+  - Opus: work that is rarer and matters more. It keeps planning, design, critical work, and the new code and reviews that need judgment. It takes over from Fable the hardest new code and planning, at extra high thinking, and new ideas, at high.
   - Fable: only ideas where originality matters most and a wrong one costs little, at low thinking.
 - After a failure on Opus, the next agent is Opus with more thinking, not Fable.
+- A job that spans tasks names an example of the split: Opus to plan, Sonnet to write the code.
 - The lines on OpenAI's and Google's models stay word for word, as the maintainer asked. Those models still take the pick in the same place, so there too a job moves with the ladder, such as from Sol to Terra.
 - Planning's weight of 7 now names new ideas too, because without it agents rated such a job as analysis.
 

@@ -2,13 +2,25 @@
 
 ### Requirement: Each family has its own kind of job
 
-`right-size-agents` SHALL pick Haiku for rote or narrow work, Sonnet for all other development work that is not critical, and Opus for planning, design, new ideas and anything critical. It MUST NOT pick Fable, unless the user names it or wants ideas where originality matters most and a wrong one costs little.
+`right-size-agents` SHALL pick Haiku for rote or narrow work, and Sonnet for the development work that comes in volume: everyday new code, and analyzing or changing code. It SHALL pick Opus for work that is rarer and matters more: planning, design, new ideas, new code and reviews that need judgment or agreement across many places, and anything critical. It MUST NOT pick Fable, unless the user names it or wants ideas where originality matters most and a wrong one costs little.
+
+#### Scenario: Everyday new code
+
+- GIVEN a user who wants a subagent to write a new command in line with the ones that exist
+- WHEN the agent picks the subagent's model
+- THEN it picks Sonnet at extra high thinking
 
 #### Scenario: Demanding new code
 
 - GIVEN a user who wants a subagent to write a new module that must agree with six others
 - WHEN the agent picks the subagent's model
-- THEN it picks Sonnet at extra high thinking, and not Opus or Fable
+- THEN it picks Opus at extra high thinking, and not Fable or Sonnet
+
+#### Scenario: A review that needs judgment
+
+- GIVEN a code change that weighs one goal against another
+- WHEN the agent picks the model of the subagent that reviews it
+- THEN it picks Opus at low thinking
 
 #### Scenario: A critical code change
 

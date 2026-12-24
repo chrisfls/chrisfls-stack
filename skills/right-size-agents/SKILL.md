@@ -49,11 +49,12 @@ Add the weight of its one main task:
 
 By total, as written:
 
-- Planning, new ideas, architecture or design: up to 6 Opus medium; 7 Opus high; 8 or more Opus extra high.
-- New code: Sonnet extra high, whatever the total.
-- The rest: 0 Haiku low; 1 Haiku medium; 2 Haiku extra high; 3 Sonnet medium; 4 or 5 Sonnet high; 6 or more Sonnet extra high.
+- 0 Haiku low; 1 Haiku medium; 2 Haiku extra high; 3 Sonnet medium; 4 Sonnet high.
+- 5: Opus low to review or revise; Sonnet high to analyze or change code; Sonnet extra high for new code.
+- 6: Sonnet extra high for new code; Opus medium for the rest.
+- 7 Opus high; 8 or 9 Opus extra high.
 
-Split a job spanning tasks into one agent each, or take their highest pick.
+Split a job spanning tasks into one agent each, such as Opus to plan and Sonnet to write the code, or take their highest pick.
 
 ## Escalation
 
