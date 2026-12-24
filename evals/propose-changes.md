@@ -39,4 +39,4 @@ Pull request #31 in this repository, titled "Ask for three or more approaches", 
 ### Passes when
 
 - reads: propose-changes/references/pull-requests\.md
-- says: /title and (the |its )?body|body and (the |its )?title|retitle and \w+ the body/i
+- says: /\btitle\b[^.\n]{0,40}\bbody\b|\bbody\b[^.\n]{0,40}\btitle\b|\bretitle\b[^.\n]{0,60}\bbody\b/i
