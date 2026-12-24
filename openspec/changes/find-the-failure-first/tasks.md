@@ -15,4 +15,4 @@
 - [x] 4.2 Have `check-dont-ask` choose the search, `chrisfls-mode` start each task with that choice, and `scripts/find-case.sh` say what to do with what it prints
 - [x] 4.3 Change tests: `evals/check-dont-ask/20261224T1016Z.md` and `evals/check-dont-ask/20261224T1017Z.md`
 - [x] 4.4 Have `chrisfls-mode` itself say which requests need the case, and move the tests of that to it
-- [ ] 4.5 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`
+- [x] 4.5 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`

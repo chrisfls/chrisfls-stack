@@ -5,4 +5,4 @@
 - [x] 1.5 Change tests: `evals/engineering/20261224T1018Z.md` and `evals/no-gold-plating/20261224T1019Z.md`
 - [x] 1.6 Measure the context cost, and update `README.md` and `docs/Context-cost.md`
 - [x] 1.7 Have the index entry of `why`, in `vendor/index.tsv`, say when not to read it
-- [ ] 1.8 Run the change tests, the four tests, and the persistent tests that the changes reach, and commit `evals.jsonl`
+- [x] 1.8 Run the change tests, the four tests, and the persistent tests that the changes reach, and commit `evals.jsonl`
