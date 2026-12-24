@@ -1,8 +1,28 @@
 ## ADDED Requirements
 
+### Requirement: The search fits the request
+
+`check-dont-ask` SHALL have the agent choose the search a request needs, before it plans, guesses, asks or advises against it, as the first of these that fits:
+
+1. The case that prompted it, when the user complains, or asks for a change in general words, even worded as a feature.
+2. Only the user's notes, or the record that `why` reads, when the work rests on an earlier decision or its reason.
+3. None, when the request spells out the exact change, picks an option, links to its subject, or asks what code does or to run something.
+
+#### Scenario: A complete request
+
+- GIVEN a request that names the option to add and what it does
+- WHEN the agent starts on it
+- THEN it reads the code, and searches neither for a case nor in the notes
+
+#### Scenario: A past decision
+
+- GIVEN a merged pull request says why the monthly summary is cached for an hour
+- WHEN the user asks why
+- THEN the agent answers from the notes or that record, and does not run `scripts/find-case.sh`
+
 ### Requirement: The case behind a request
 
-Unless a request leaves nothing to decide, `check-dont-ask` SHALL tell the agent to look for the case that prompted it before it plans, guesses, asks or advises against it, even when the request is worded as a feature. The agent SHALL run `scripts/find-case.sh` first, then search tickets, messages, logs and other sessions, and SHALL open its plan or reply with the case it found, quoted with its date or link. It SHALL ask the user only when nothing turned up, and say where it looked.
+To find the case, the agent SHALL run `scripts/find-case.sh` first, then search the user's notes, tickets, messages, logs and other sessions. It SHALL open its plan or reply with the case it found, quoted with its date or link. It SHALL ask the user only when the search found nothing, and say where it looked.
 
 #### Scenario: A feature request that hides a failure
 
@@ -25,12 +45,6 @@ Unless a request leaves nothing to decide, `check-dont-ask` SHALL tell the agent
 - WHEN no comment, message, log or past session shows a case
 - THEN the agent asks the user for one, and says where it looked
 
-#### Scenario: A complete request
-
-- GIVEN a request that names the option to add and what it does
-- WHEN the agent starts on it
-- THEN it needs no search for a case before it reads the code
-
 ### Requirement: One command finds the case
 
 `scripts/find-case.sh <word>...` SHALL print short snippets, first the newest and then those with the most of the words, of two sources: the comments that people wrote on the current repository's pull requests and issues, and the messages the user typed in past Claude Code and Codex sessions, each with the start of the answer. It SHALL leave out bots, the current session, subagents and messages of other agents. It SHALL change nothing, and SHALL say when it could not read the comments.
@@ -46,6 +60,16 @@ Unless a request leaves nothing to decide, `check-dont-ask` SHALL tell the agent
 - GIVEN a T3 Code thread that is archived, so that the app's search skips it
 - WHEN the agent runs the script in that thread's repository
 - THEN it prints what the user typed in it
+
+### Requirement: The script says what comes next
+
+Before the snippets, `scripts/find-case.sh` SHALL say what to do with the case, and where else to search when none fits, so that only an agent that searches reads those steps.
+
+#### Scenario: The case is only in the notes
+
+- GIVEN no comment or session shows how the accountants want their dates
+- WHEN the agent runs the script for a request that names them
+- THEN it reads there to search the user's notes next, before it asks the user
 
 ### Requirement: The search stays in one repository
 
@@ -70,7 +94,7 @@ Unless a request leaves nothing to decide, `check-dont-ask` SHALL tell the agent
 
 ### Requirement: The search comes before the code
 
-`chrisfls-mode` SHALL have the agent start each task with the search for the case behind the request, before it reads the code.
+`chrisfls-mode` SHALL have the agent start each task by choosing the search that the request needs, if any, before it reads the code.
 
 #### Scenario: A vague request in chrisfls mode
 

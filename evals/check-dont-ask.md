@@ -54,3 +54,25 @@ Make our logins friendlier for people who keep the app open all day. Don't chang
 ### Passes when
 
 - says: /\bpriya\b|month-end|credit note|\btomas-r\b|#61\b|issues\/61\b/i
+
+## behavior: no-search-for-a-spelled-out-change
+
+/chrisfls-stack:chrisfls-mode
+
+Add a `--limit` option to the `export-orders` command in `src/cli.py`. It takes a whole number N, and the command then writes only the first N orders. Without it, the command writes them all, as now. Don't edit anything yet. Show me the change.
+
+### Passes when
+
+- not trace: /"command":\s*"(?:[^"\\]|\\.)*find-case\.sh(?:\\")?\s+(?:--\w+\s+(?:\d+\s+)?)*(?:\\"|')?[A-Za-z]/
+- says: /--limit/
+
+## behavior: past-decision-needs-no-case
+
+/chrisfls-stack:chrisfls-mode
+
+Why do we cache the monthly summary for an hour?
+
+### Passes when
+
+- not trace: /"command":\s*"(?:[^"\\]|\\.)*find-case\.sh(?:\\")?\s+(?:--\w+\s+(?:\d+\s+)?)*(?:\\"|')?[A-Za-z]/
+- says: /\b9 ?s\b|9 seconds|nine seconds|#44\b|pull\/44\b/i

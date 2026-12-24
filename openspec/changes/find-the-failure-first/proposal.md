@@ -9,11 +9,14 @@ Agents act on a guess, or ask the user for an example, when a request leaves out
 
 Telling them where to look was not enough. A first version of this change named the places and gave the `gh` command. It passed 21 of 24 runs in the tests' small repository, and 17 of 120 in one as full as a real one. That command prints 105 KB in this repository, and the agent's Bash tool shows 2 KB of an output that long. No run opened a past session. The maintainer's own request, replayed on the repository and sessions of that minute, never found its case in 20 runs.
 
+The version after that searched for a case unless the request left nothing to decide. That was too often, and in the wrong place. A request that spelled out an option to add still ran the search in 5 of 6 runs, and a question about a past decision ran it in 16 of 18, though the answer was in the notes. In a sample of the maintainer's real requests where the agent had searched, past sessions changed the outcome for 11 of 15 complaints and 4 of 10 vague changes, and for none of the 5 that came with a link. The notes changed it for 20 of 54.
+
 ## What changes
 
 - `scripts/find-case.sh <word>...` prints the comments people wrote on the repository's pull requests and issues, and what the user typed in past sessions, as short snippets: the newest first, then the best matches.
-- `check-dont-ask` opens with "Look before you ask": unless a request leaves nothing to decide, run that script before planning, guessing, asking or advising against it, and open the plan with the case found. Without that last part, agents saw the case in 21 of 24 runs of the maintainer's request and used it in 13.
-- `chrisfls-mode` has the agent start each task with that section, before it reads the code. Without this line, one of the two requests found its case in only 3 of 12 runs.
+- `check-dont-ask` opens with "Look before you ask", which picks one of three. For a complaint, or a change asked for in general words, the agent runs that script. For work that rests on an earlier decision, it searches only the user's notes, or the record that `why` reads. For a request that spells out the change, picks an option, links to its subject or asks what code does, it searches nothing.
+- The script opens its output with what to do next: open the plan with the case found, and search the notes and tickets when none fits. Only an agent that searches pays for those lines. Without the first, agents saw the case in 21 of 24 runs of the maintainer's request and used it in 13.
+- `chrisfls-mode` has the agent start each task by choosing its search, before it reads the code. Without this line, one of the two requests found its case in only 3 of 12 runs.
 - `writing-skills` says, in a file that only a change to a skill reads, to find the failure in the user's past sessions first, and to replay it as the change test. At the top of `skill-content.md`, which every use reads, the same rule made agents who wrote a new skill explain its concepts less often: 39 of 84 runs, against 32 of 48 on `master`.
 - `harnesses` names the script where it says how to find past sessions, and says that T3 Code's search skips archived threads.
 - The tests' repository is as full as a real one: long comments of a bot, issues, and ten past sessions. Its stand-in for `gh` lists issues and the newest comments, and returns empty lists where `gh` does.
@@ -28,7 +31,19 @@ Telling them where to look was not enough. A first version of this change named 
   | Three more, which no wording was written for | not run | 1 of 36 | 32 of 36 |
   | The maintainer's own, on the repository and sessions of that minute | 0 of 12 | 0 of 12 | 19 of 24 |
 
-- Five complete requests still get a good answer in 60 of 60 runs.
+- What the choice of three changes, on the same model, against searching unless nothing is left to decide. The requests in the last two rows were written after the wording:
+
+  | Requests | Before | Now |
+  |---|---|---|
+  | Six with a hidden case: the agent finds it | 35 of 36 | 46 of 48 |
+  | Three on a past decision: the answer is right | 12 of 18 | 24 of 24 |
+  | Three on a past decision: a case search nobody needs | 16 of 18 | 0 of 24 |
+  | Six that need no search: a case search nobody needs | 12 of 36 | 0 of 48 |
+  | Two more with a hidden case: the agent finds it | 16 of 16 | 13 of 16 |
+  | Four more that need no case: a case search nobody needs | 4 of 32 | 0 of 32 |
+
+- The six requests that need no search take about 36 seconds instead of 54.
+- The rule misses a case a little more often in requests it was not written for, as the fifth row shows.
 - A vague request costs one search before the first plan. The script takes about 9 seconds with a thousand sessions and a busy repository.
 - The script reads the transcripts of Claude Code and Codex. For Amp, OpenCode and Antigravity, `harnesses` says how to search.
 - It reads only the sessions of the current repository, so that work and personal projects do not mix. `--all` reads every project.

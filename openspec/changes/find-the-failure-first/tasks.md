@@ -11,3 +11,7 @@
 - [x] 3.4 Change test: `evals/check-dont-ask/20261223T0735Z.md`
 - [x] 3.5 Find what made two cases of `writing-skills` fail more often than on `master`, and move the rule out of the file that every use reads
 - [x] 3.6 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`
+- [x] 4.1 Judge in which of the maintainer's real requests a search changed the outcome, and compare wordings that choose between a case, the notes and no search
+- [x] 4.2 Have `check-dont-ask` choose the search, `chrisfls-mode` start each task with that choice, and `scripts/find-case.sh` say what to do with what it prints
+- [x] 4.3 Change tests: `evals/check-dont-ask/20261224T1016Z.md` and `evals/check-dont-ask/20261224T1017Z.md`
+- [ ] 4.4 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`

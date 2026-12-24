@@ -50,6 +50,9 @@ defs='def low: ascii_downcase;
     | .[:8] as $new | (.[8:] | map(select(.n > 0)) | sort_by(-.n) | .[:12]) as $hit
     | if . == [] then "nothing" else "Newest:", ($new[] | .line), "With your words:", (if $hit == [] then "nothing more" else $hit[] | .line end) end;'
 
+# First, since agents often cut long output with head.
+echo "Open your plan or reply with the case below that fits, quoted with its date or link, and solve it first. If none fits, search the user's notes, tickets, messages, logs and, as the harnesses skill says, sessions of other harnesses, before you ask the user."
+echo
 echo "## Comments"
 for p in 1 2 3 4 5 6 7 8 9 10; do
   for k in issues pulls; do
