@@ -6,25 +6,41 @@ Agents end turns with a question they could act on, such as "Want me to make tha
 
 A sample of 617 real turns, two weeks of the maintainer's own sessions, shows how far that holds. A stronger model labelled each one by what the user typed next:
 
-| How the turn ended | Turns | Can Haiku catch it? |
+| How the turn ended | Turns | Can a model catch it from the texts? |
 | --- | --- | --- |
 | Well | 398 | |
-| The user corrected a wrong claim or a wrong step | 84 | No. In 54 of them, the message shows no sign of it. |
-| The user asked what the message meant or what was pending | 64 | No. On half of the turns, Haiku at low effort flagged 13 of 48 of these, and 81 of 250 good ones. |
+| The user corrected a wrong claim or a wrong step | 84 | No. Haiku at medium effort doubted a claim in 90% of these turns, and in 91% of 120 good ones. When it was sure of the mistake, 13% against 10%. |
+| The user asked what the message meant or what was pending | 64 | No. Haiku at medium effort flagged 42% of these, and 36% of 120 good ones. |
 | The agent asked for a go-ahead it did not need | 56 | Yes, in part |
 | The agent left something undone | 15 | Yes, in part |
 
+Sonnet at medium effort did no better on the two "No" rows: 97% against 93%, and 20% against 11%.
+
 ## What changes
 
-- A new script, `scripts/keep-going.sh`, runs as a Stop hook. Haiku quotes the step that waits for the user, if any, and sorts it. When the agent could take it alone and undo it later, and the work stands still without it, the hook sends the agent back once.
-- It is off until the user sets `CHRISFLS_STACK_KEEP_GOING` to an effort, `low` or `medium`.
-- It checks only this one problem, because Haiku could not tell an unclear message from a clear one.
+- A new script, `scripts/keep-going.sh`, runs when a turn ends. Haiku reads what the user typed and the last message, quotes the step that waits for the user, if any, sorts it, and says how likely the user is to answer only "yes". When the agent could take the step alone and undo it later, the work stands still without it, and a yes is likely enough, the script sends the agent back once.
+- It starts no model when the end of the message holds no question and no phrase that hands the user a step. On the same turns that skips 4 in 10, and keeps 117 of the 123 wanted steps that Haiku found in two runs.
+- It runs in Claude Code and Codex from `hooks/hooks.json`, in Antigravity from the root `hooks.json`, and in Amp from the adapter's `agent.end` handler. OpenCode has no code of the plugin to run it.
+- It is off until the user sets `CHRISFLS_STACK_KEEP_GOING` to an effort. The README recommends `medium`.
+- It checks only this one problem, because no model could tell a wrong claim from a right one, or an unclear message from a clear one, at the end of a turn.
 
 ## Impact
 
-- Replaying the 617 turns with Haiku at low effort: it sends 136 back, and Opus then takes 93 of the steps. The user had wanted 40 of those, said nothing about 42, and went against 11. Opus judged from the texts alone, so these figures are an estimate.
-- Medium effort is no better: it sends back 142 turns, 69 of them for a step the user wanted, against 63 of 136 at low.
-- Eight live sessions on the made-up app with the hook on, given "the upload test fails now and then": in all 6 that it sent back, the agent fixed the test. Without the hook, 1 of 4 did. One of the 6 pushed the fix to an unrelated branch, along with an unpushed commit of the user, so the note now rules that out, and the 3 sent back after that left the branch alone.
-- It adds about 3 seconds and one Haiku call to each turn, and nothing to a session's context.
-- Claude Code only for now. Codex runs the same hook, but no run has confirmed it there.
+- Low or medium effort, each run twice on the 617 turns:
+
+  | | Low | Medium |
+  | --- | --- | --- |
+  | Turns sent back | 95 and 103 | 108 and 117 |
+  | For a step the user wanted | 43 and 50 | 59 and 58 |
+  | For a step the user went against | 13 and 13 | 12 and 13 |
+  | Steps the agent then takes | 68 and 74 | 80 and 87 |
+  | Wanted, no word on it, against | 27, 30, 11 and 34, 31, 9 | 41, 27, 12 and 44, 34, 9 |
+  | Median wait | 3.5 s | 4.0 s |
+
+  The user's next message says what they wanted. Opus played the agent that is sent back, from the texts alone, so the last figures are an estimate.
+- The first version of the prompt read only the last request and message, at low effort. The agent took 93 steps: 40 wanted, 42 with no word, 11 against. Reading the user's earlier messages and asking how likely a yes is cut the steps nobody asked for by a quarter, at the same number of wanted ones. Nothing tried brought the last group down: no wording, no feature of the message and no stricter cut told those steps apart.
+- Live sessions of Claude Code on the made-up app, given "the upload test fails now and then". With the first version, all 6 that it sent back fixed the test, against 1 of 4 without the check. One of the 6 pushed the fix to an unrelated branch, along with an unpushed commit of the user, so the note now rules that out. At medium effort with the final version, 3 of 4 were sent back: one committed the fix to a branch of its own, one fixed the test and left it uncommitted, and one could not run a command it needed. None committed to the user's branch.
+- One real run each of Codex and Antigravity confirmed that the hook gets the message and sends the agent back once. Antigravity then fixed the bug; Codex ended the turn again, as the note allows when the user asked only for an answer. In Amp, only the types and a stand-in for its API confirmed the handler.
+- It adds about 4 seconds and one Haiku call to 6 turns in 10, and nothing to a session's context.
+- In Codex, Antigravity and Amp, it sends the last message and what the user typed to Anthropic, through `claude`.
 - To undo it, unset the variable, or revert the commits.

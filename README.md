@@ -115,16 +115,18 @@ Start a command with `/chrisfls-stack:<name>` in Claude Code, `$chrisfls-stack:<
 
 ### Keep going
 
-An agent often ends its turn with "Want me to open the pull request?" when it could have opened it. To send it back to take such a step, set `CHRISFLS_STACK_KEEP_GOING` to `low`, for example in the `env` of your Claude Code `settings.json`:
+An agent often ends its turn with "Want me to open the pull request?" when it could have opened it. To send it back to take such a step, set `CHRISFLS_STACK_KEEP_GOING` to `medium`, for example in the `env` of your Claude Code `settings.json`:
 
 ```json
-{ "env": { "CHRISFLS_STACK_KEEP_GOING": "low" } }
+{ "env": { "CHRISFLS_STACK_KEEP_GOING": "medium" } }
 ```
 
-At the end of each turn, Haiku then looks for a step that waits only for your word, and the agent takes it if it can undo it later. It never merges, releases, deploys, writes to people, spends or deletes because of this. It works at most once a turn, stays out of plan mode, and adds about 3 seconds and one Haiku call to each turn.
+For Codex, Antigravity or Amp, export it in the shell that starts them. The check runs Haiku through the `claude` command there too, so it needs Claude Code installed and signed in, and sends the last message and your own to Anthropic. OpenCode has no hook for it.
+
+When a turn ends on a question or an offer, Haiku then reads that message and what you typed before it. If a step waits only for your word, and you would likely say yes, the agent takes it, as long as it can undo it later. It never merges, releases, deploys, writes to people, spends or deletes because of this. It works at most once a turn and stays out of plan mode. About 4 turns in 10 skip the check, and the others wait about 4 seconds for one Haiku call.
 
 > [!WARNING]
-> The agent also takes some steps you would have skipped. In a replay of 617 real turns, it took 93 steps: the user had wanted 40, said nothing about 42, and went against 11.
+> The agent also takes some steps you would have skipped. In two replays of 617 real turns, it took 80 and 87 steps: the user had wanted about half, said nothing about a third, and went against 1 in 8.
 
 ## How the skills load
 

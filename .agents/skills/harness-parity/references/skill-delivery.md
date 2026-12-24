@@ -45,12 +45,13 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 
 ## At the end of a turn
 
-`scripts/keep-going.sh` sends the agent back, once a turn, when it stops on a step it could take alone and undo later. It is off until the user sets `CHRISFLS_STACK_KEEP_GOING`, so it costs nothing until then.
+`scripts/keep-going.sh` sends the agent back, once a turn, when it stops on a step it could take alone and undo later. It is off until the user sets `CHRISFLS_STACK_KEEP_GOING`, so it costs nothing until then. It asks Haiku through `claude`, in every harness, and reads each harness's own input.
 
 - Claude Code: a Stop hook in `hooks/hooks.json` returns `"decision": "block"` with the step. Live sessions confirmed it.
-- Codex runs the same hook, but no run has confirmed that it passes the last message under the same name. The script needs `claude` for Haiku there too. ⚠️
-- Amp: none yet. The adapter could call the script when a turn ends, as it does for the reminder above.
-- Antigravity and OpenCode: none, for the reasons above. `check-dont-ask` covers the behavior alone.
+- Codex runs the same hook, with the same names for the last message and for a turn that a hook already continued. A real run confirmed both.
+- Antigravity: a `Stop` hook in the root `hooks.json`, which must answer `"decision": "continue"`. Its input holds no last message, so the script reads the transcript. A real run confirmed it.
+- Amp: the adapter's `agent.end` handler passes the script the last message and what the user typed, and returns `action: 'continue'` with the note. Only the types and a stand-in for the API confirmed it, because `amp plugins exec` does not deliver that event. ⚠️
+- OpenCode: none, for the reason above. `check-dont-ask` covers the behavior alone.
 - Layer plugins: as for the reminder, only the plugin that holds the script runs it.
 
 ## Repository files

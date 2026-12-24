@@ -6,9 +6,10 @@
 // A runner thread's first turn can start before its plugins are ready, so that no plugin hook runs for
 // it, while Amp reads that file for every thread: a user can put the context there to reach that turn.
 // When a turn ends, scripts/remind-provisional-names.sh checks the files it changed, as Claude Code's
-// PostToolUse hook does after each write. A layer plugin's copy of this adapter has no such script,
-// so it skips the check, and the reminder comes once.
-import type { PluginAPI } from '@ampcode/plugin'
+// PostToolUse hook does after each write, and scripts/keep-going.sh reads the last message, as its Stop hook
+// does, when the user set CHRISFLS_STACK_KEEP_GOING. A layer plugin's copy of this adapter has neither
+// script, so it skips both checks, and each note comes once.
+import type { PluginAPI, ThreadMessage } from '@ampcode/plugin'
 import { constants } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -38,29 +39,52 @@ export default async function (amp: PluginAPI) {
 	}
 
 	// Claude Code's PostToolUse hook reminds the agent after each write to a design document that
-	// lacks a list of provisional names. Amp's adapter checks the files of a turn when it ends,
-	// and sends the reminder once as a follow-up message.
+	// lacks a list of provisional names, and its Stop hook sends the agent back when it stopped on a
+	// step it could take. Amp's adapter runs both checks when a turn ends, and sends what they print
+	// once as a follow-up message.
+	const executable = (path: string) =>
+		access(path, constants.X_OK).then(
+			() => true,
+			() => false,
+		)
 	const remind = `${root}scripts/remind-provisional-names.sh`
-	const canRemind = await access(remind, constants.X_OK).then(
-		() => true,
-		() => false,
-	)
-	if (canRemind) amp.on('agent.end', async (event) => {
+	const canRemind = await executable(remind)
+	const keepGoing = `${root}scripts/keep-going.sh`
+	const canKeepGoing = Boolean(process.env.CHRISFLS_STACK_KEEP_GOING) && (await executable(keepGoing))
+	const textOf = (message: ThreadMessage | undefined) =>
+		(message?.content ?? []).flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n')
+	const sent = new Set<string>()
+	if (canRemind || canKeepGoing) amp.on('agent.end', async (event, ctx) => {
 		if (event.status !== 'done') return
-		const paths = new Set<string>()
-		for (const { call, result } of amp.helpers.toolCallsInMessages(event.messages)) {
-			if (result.status !== 'done') continue
-			for (const uri of amp.helpers.filesModifiedByToolCall(call) ?? []) {
-				paths.add(amp.helpers.filePathFromURI(uri))
+		const notes: string[] = []
+		if (canRemind) {
+			const paths = new Set<string>()
+			for (const { call, result } of amp.helpers.toolCallsInMessages(event.messages)) {
+				if (result.status !== 'done') continue
+				for (const uri of amp.helpers.filesModifiedByToolCall(call) ?? []) {
+					paths.add(amp.helpers.filePathFromURI(uri))
+				}
+			}
+			for (const path of paths) {
+				const text = (await amp.$`${remind} ${path}`).stdout.trim()
+				if (text) notes.push(text)
 			}
 		}
-		const reminders: string[] = []
-		for (const path of paths) {
-			const text = (await amp.$`${remind} ${path}`).stdout.trim()
-			if (text) reminders.push(text)
+		// A turn that one of these notes started is not checked again.
+		if (canKeepGoing && !sent.has(event.message.trim())) {
+			const earlier = await ctx.thread.messages({ from: 'end', limit: 20 }).catch(() => [])
+			const typed = earlier.filter((message) => message.role === 'user').map(textOf).filter((text) => text.trim())
+			const input = JSON.stringify({
+				last_assistant_message: textOf(event.messages.filter((message) => message.role === 'assistant').at(-1)),
+				user_messages: typed.length ? typed : [event.message],
+			})
+			const answer = (await amp.$`${keepGoing} ${input}`).stdout.trim()
+			if (answer) notes.push(JSON.parse(answer).reason)
 		}
-		if (!reminders.length) return
-		return { action: 'continue', userMessage: reminders.join('\n'), maxContinuations: 1 }
+		if (!notes.length) return
+		const userMessage = notes.join('\n')
+		sent.add(userMessage.trim())
+		return { action: 'continue', userMessage, maxContinuations: 1 }
 	})
 
 	const context = (await amp.$`${root}scripts/session-context.sh amp`).stdout.trim()

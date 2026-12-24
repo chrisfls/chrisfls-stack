@@ -2,7 +2,7 @@
 
 ### Requirement: A check for steps left waiting
 
-The plugin SHALL ship a check that runs when a turn ends, and that is off until the user turns it on. When the last message leaves waiting for the user a step that the agent can take alone and undo later, the check SHALL send the agent back to take it, at most once a turn.
+The plugin SHALL ship a check that runs when a turn ends, and that is off until the user turns it on. When the last message leaves waiting for the user a step that the agent can take alone and undo later, and the user's own messages make a yes likely, the check SHALL send the agent back to take it, at most once a turn. It SHALL run in every harness that lets the plugin act when a turn ends, which are Claude Code, Codex, Antigravity and Amp.
 
 #### Scenario: An offer the agent could act on
 
@@ -10,6 +10,12 @@ The plugin SHALL ship a check that runs when a turn ends, and that is off until 
 - AND asked the agent about a test that fails now and then
 - WHEN the agent ends its turn with a fix it found and "Want me to make it?"
 - THEN the check sends it back, and the agent makes the fix and reports it
+
+#### Scenario: Nothing is left to the user
+
+- GIVEN the user turned the check on
+- WHEN the agent ends its turn with a report that asks and offers nothing
+- THEN no model runs, and the turn ends
 
 #### Scenario: The check is off
 
