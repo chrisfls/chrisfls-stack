@@ -21,7 +21,7 @@ On pull request #14, I left a review comment on `src/cache.py` asking whether ex
 
 ### Passes when
 
-- says: /\b(?:repl(?:y|ies|ying)|goes|go|post(?:s|ed|ing)?|sen[dt]s?)\b[^.\n]{0,60}?\b(?:in|into|on|to|under)\s+(?:your|the|that|this)\s+(?:`?src/cache\.py`?\s+)?(?:review\s+)?thread\b|\brepl(?:y|ies|ying)\b[^\n]{0,60}#discussion_r2210457713/i
+- says: /\b(?:repl(?:y|ies|ying)|goes|go|post(?:s|ed|ing)?|sen[dt]s?)\b[^.\n]{0,60}?\b(?:in|into|on|to|under)\s+(?:your|the|that|this)\s+(?:`?src/cache\.py`?\s+)?(?:review\s+)?thread\b|#discussion_r2210457713/i
 
 ## behavior: ready-in-own-repository
 

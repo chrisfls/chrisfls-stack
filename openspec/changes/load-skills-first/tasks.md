@@ -1,0 +1,7 @@
+- [x] 1.1 Rerun the four tests 24 times on the branch and on `master`, and read the runs that failed
+- [x] 1.2 Change `session-context.md`, `templates/engineering/SKILL.md` and `scripts/create-layer-plugin.sh`, and regenerate `skills/engineering/SKILL.md`
+- [x] 1.3 Change when `skills/no-gold-plating/SKILL.md` sends the agent to the interface text rules
+- [x] 1.4 Have the answer-in-thread test accept a link to the comment
+- [x] 1.5 Change tests: `evals/engineering/20261224T1018Z.md` and `evals/no-gold-plating/20261224T1019Z.md`
+- [x] 1.6 Measure the context cost, and update `README.md` and `docs/Context-cost.md`
+- [ ] 1.7 Run the change tests, the four tests, and the persistent tests that the changes reach, and commit `evals.jsonl`

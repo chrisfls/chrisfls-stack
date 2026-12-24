@@ -9,7 +9,7 @@ disable-slash-command: true
 
 # Engineering rules of thumb
 
-When one of these situations comes up, read `../<name>/SKILL.md` from this skill's folder and follow it.
+This is only an index: the rules are in the files it names. Before your next step, read `../<name>/SKILL.md` from this skill's folder for every situation below that fits, not only the first, and follow each.
 
 - [[skill:benchmarking]]: Use when measuring performance, or before reporting a speedup or a regression.
 - [[skill:blast-radius]]: Use when checking what a change could break outside its diff, such as before shipping a risky change or reviewing a small diff you don't trust.
