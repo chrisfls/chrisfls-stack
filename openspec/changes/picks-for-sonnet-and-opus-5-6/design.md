@@ -115,18 +115,28 @@ Weights: the order of the tasks still holds, and nothing measured here compares 
 
 "One model up, one thinking level down" led from Opus extra high to Fable high, which scores lower on all seven, at 1.6 to 2.8 times the cost. So from Opus the next agent stays on Opus, with one thinking level more.
 
-## Other providers and older models
+## Other providers
 
-The maintainer does not want to touch the picks on Google's and OpenAI's models for now. The old list used one ladder for every provider, so moving Opus's development jobs to Sonnet would have moved them from Sol to Terra too. The old picks therefore stay, as they were, in `references/other-models.md`. The same list serves Sonnet 5.5 and Opus 5.5, for which it was written.
+One ladder serves every provider, and each one's families sit in the same order, so an agent takes the family in the same place. The maintainer chose this in the change `provider-neutral-models`, and wants the lines on OpenAI's and Google's models left as they are. An earlier version of this change moved those models to a list of their own, with the old picks. The maintainer rejected it, because it set them aside.
 
-Its totals line now says "for new code too" at 6 and 7. That changes no pick: agents read the exception at 5 as a rule for all new code.
+So a job that moves on Anthropic's models moves on the others too:
+
+| Job | OpenAI, before | OpenAI, now | Google, before | Google, now |
+|---|---|---|---|---|
+| Total 5 | Sol low | Terra high | Neon low | Neon high |
+| Total 6 | Sol medium | Terra extra high | Neon medium | Neon extra high |
+| New code, 7 | Sol high | Terra extra high | Neon high | Neon extra high |
+| New code, 8 | Astra low | Terra extra high | Neon low | Neon extra high |
+| Planning, 9, or with unclear requirements | Astra medium | Sol extra high | Neon medium | Neon extra high |
+
+No job gets less thinking there either. No benchmark or trial here measured Terra against Sol, or Neon at two levels.
 
 ## Not checked
 
 - No benchmark or trial here covers long sessions, or an agent that leads others, per effort level.
 - The planning trial has three prompts on one small app, and one model of another vendor judged it, not people.
 - Sonnet 5.6 at extra high was in none of our trials, only in the benchmarks.
-- In Claude Code 2.1.340, where `sonnet` starts Sonnet 5.5, agents still took the new list in all 5 runs that finished. Sonnet 5.5 at extra high scores within a point of Opus 5.5 at medium, or higher, so routine code loses nothing there. The hardest jobs would.
+- Claude Code 2.1.340 starts Sonnet 5.5 for `sonnet`, so new code goes to Sonnet 5.5 at extra high there. It scores within a point of Opus 5.5 at medium, or higher, so routine code loses nothing. The hardest jobs would, until Claude Code is updated.
 - At max thinking, Opus 5.6 scores below Fable 5.2 on two benchmarks of long office documents, GDPval-AA (1766 against 1833) and AA-Briefcase (1758 against 1776). No effort level that the skill picks has a score there.
 - The `harnesses` case `ticket-thread-on-picked-model` fails now and then with or without this change. After one 1/3 run, 24 runs with the change passed 19 times and 24 without it passed 20 times. None of the 11 failed runs read `references/t3-code.md` of `harnesses`.
 - `haiku-low-for-mechanical-match` is flaky too, and as often without this change: 14 of 15 passed with it and 13 of 15 on `master`. Its failed runs rate reading the route handlers as analysis.

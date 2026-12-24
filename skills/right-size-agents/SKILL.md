@@ -11,12 +11,11 @@ Pick model and thinking for a subagent or new thread, never for your own work. S
 
 ## Models
 
-The picks here need Sonnet 5.6 and Opus 5.6. If you can start only older ones, or run on OpenAI's or Google's models, take every pick from `references/other-models.md` instead, for new code too.
+Picks name Anthropic's models. Elsewhere, take the newest of the family in the same place, at the same thinking:
 
-- Haiku: rote or narrow work.
-- Sonnet: all other development, however hard, unless critical.
-- Opus: planning, design, new ideas, and anything critical.
-- Fable: only extreme originality, because it is less reliable than Opus.
+- Anthropic: Haiku, Sonnet, Opus, Fable.
+- OpenAI: Luna, Terra, Sol, Astra.
+- Google: only Hydrogen and Neon. Hydrogen for Haiku, and for Sonnet at medium thinking or less; Neon for the rest. Never Argon, Carbon or an older Google model.
 
 Read [[skill:harnesses]] for the exact values to pass.
 

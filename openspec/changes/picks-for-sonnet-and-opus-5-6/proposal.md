@@ -14,7 +14,7 @@ The maintainer decided what may change: which model does a job, never less think
   - Opus: planning, design, new ideas, and anything critical. It takes over the planning that went to Fable, at extra high thinking.
   - Fable: only ideas where originality matters most and a wrong one costs little, at low thinking.
 - After a failure on Opus, the next agent is Opus with more thinking, not Fable.
-- The picks for OpenAI's and Google's models, and for Anthropic's where Sonnet 5.6 or Opus 5.6 does not run, stay as they were. They move to `references/other-models.md`, because the two lists now differ.
+- The lines on OpenAI's and Google's models stay word for word, as the maintainer asked. Those models still take the pick in the same place, so there too a job moves with the ladder, such as from Sol to Terra.
 - Planning's weight of 7 now names new ideas too, because without it agents rated such a job as analysis.
 
 The Haiku picks, the three axes, the task weights and the family order stay.
