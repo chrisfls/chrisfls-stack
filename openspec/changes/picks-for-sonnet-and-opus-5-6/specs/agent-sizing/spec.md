@@ -1,8 +1,8 @@
 ## ADDED Requirements
 
-### Requirement: Each family has its own kind of job
+### Requirement: Haiku checks and Sonnet develops
 
-`right-size-agents` SHALL pick Haiku for finding, collecting and checking, and Sonnet for the development work that comes in volume: changing code, and everyday new code, reviews and analysis. It SHALL pick Opus for work that is rarer and needs more insight or trust: planning, design, new ideas, new code and reviews that need judgment, a cause to trace across many places, and anything critical. It MUST NOT pick Fable, unless the user names it or wants ideas where originality matters most and a wrong one costs little.
+`right-size-agents` SHALL pick Haiku for finding, collecting and checking. It SHALL pick Sonnet for the development work that comes in volume: changing code, and everyday new code, reviews and analysis.
 
 #### Scenario: A simple edit
 
@@ -15,6 +15,10 @@
 - GIVEN a user who wants a subagent to write a new command in line with the ones that exist
 - WHEN the agent picks the subagent's model
 - THEN it picks Sonnet at extra high thinking
+
+### Requirement: Opus takes what needs insight or trust
+
+`right-size-agents` SHALL pick Opus for work that is rarer and needs more insight or trust: planning, design, new ideas, new code and reviews that need judgment, a cause to trace across many places, and anything critical.
 
 #### Scenario: Demanding new code
 
@@ -40,15 +44,29 @@
 - WHEN the agent picks the subagent's model
 - THEN it picks Opus at extra high thinking, and not Fable
 
+### Requirement: Fable only invents
+
+`right-size-agents` MUST NOT pick Fable, unless the user names it or wants ideas where originality matters most and a wrong one costs little.
+
 #### Scenario: Originality above all
 
 - GIVEN a user who wants ideas nobody would expect, and cares less whether each is right
 - WHEN the agent picks the subagent's model
 - THEN it picks Fable at low thinking
 
+### Requirement: No job thinks less on the same model
+
+A change to a pick of `right-size-agents` MUST NOT lower the thinking a job gets, unless a stronger family takes the job. This holds for every provider, whatever family the job moves to by position.
+
+#### Scenario: Two families that are one model at another provider
+
+- GIVEN a pick that moves from Haiku at extra high thinking to Sonnet at low
+- WHEN both places are Hydrogen on Google's models
+- THEN the pick there stays Hydrogen at extra high thinking
+
 ### Requirement: A pick rests on measured results
 
-A change to a pick of `right-size-agents` SHALL state, in its design, results of the old and the new pick at their thinking levels, from benchmarks or trials of the kind of job. The persistent cases of the skill MUST NOT count as such results, because they test only whether an agent picks what the skill says. A change MUST NOT lower the thinking a job gets, unless a stronger family takes the job. A new pick MUST NOT score lower than the old one, or cost more for the same results, without a reason in the design.
+A change to a pick of `right-size-agents` SHALL state, in its design, results of the old and the new pick at their thinking levels, from benchmarks or trials of the kind of job. The persistent cases of the skill MUST NOT count as such results, because they test only whether an agent picks what the skill says. A new pick MUST NOT score lower than the old one, or cost more for the same results, without a reason in the design.
 
 #### Scenario: A new Sonnet does what an old Opus did
 
