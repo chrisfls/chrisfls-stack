@@ -21,4 +21,4 @@ This is only an index: the rules are in the files it names. Before your next ste
 - [[skill:ship-task]]: Use when the user asks to ship a ticket, or a change that has no ticket.
 - [[skill:stop-digging]]: Use when a problem persists after two fixes or changes based on the same idea, such as the same kind of fix tried twice.
 - [[skill:testing]]: Use when writing, changing or keeping a test.
-- [[skill:why]]: Use when asked for the history behind code or a design, such as what led to a past decision and who made it.
+- [[skill:why]]: Use when asked for the history behind code or a design, such as what led to a past decision and who made it. Never for how code works now or why it fails.

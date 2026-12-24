@@ -14,7 +14,7 @@ Asking what a check can settle costs the user a turn. Check, then take the step.
 Before you plan, guess, ask or advise against a request, take the first that fits:
 
 1. Find the case, when the user complains, or asks for a change in general words, such as "make search work for long titles", even if you see a likely fix. From the user's repository, run `<this skill's folder>/../../scripts/find-case.sh <word>...`, with words of someone it hit, such as `upload slow timeout`.
-2. Search only the user's notes, with the skill that does, or else follow [[skill:why]], when the work rests on an earlier decision or its reason.
+2. Search only the user's notes, with the skill that does, or else `gh pr list --state all --search <word>`, when the work rests on an earlier decision or its reason.
 3. Search nothing when the request spells out the exact change, picks an option, links to its subject, or asks what code does or to run something.
 
 Ask the user for a case or fact only if the search found none, and say where you looked.
@@ -38,14 +38,14 @@ Take every other step without asking, such as:
 
 - An approval covers that kind of step for the rest of the work. Ask again only when the risk grows, such as a new destination.
 - A later message from the user beats an earlier rule. A rule from a handoff, note or memory, such as "no uploads without my OK", ends once the user approves such a step.
-- Never ask again what the user answered or the project's design states.
+- Never ask what the user answered or the project's design states.
 
 ## Check instead
 
-- Before a step, run the checks that would catch harm, such as a dry run or a look at what it touches and for a backup.
+- First run the checks that would catch harm, such as a dry run or a look at what it touches and for a backup.
 - When a check waits on an event, such as a new upload, cause it yourself: replay a real past item through the code the event runs, or start the run. Say what that left untested.
-  - Do this unasked when it only runs the app or changes test or mock data.
-  - Ask first when it could destroy something unrecoverable, above all remote data others use, even after earlier approval. [[skill:autonomous-mode]] postpones it.
+  - Do this unasked when it only runs the app or changes test data.
+  - Ask first when it could destroy something unrecoverable, above all data others use, even after earlier approval. [[skill:autonomous-mode]] postpones it.
   - Don't offer to wait for the event, or to close the check on weaker evidence. Ask only for what the user alone can do, such as looking at their phone.
 - Report the step with each check and what it showed.
 - When a check shows a risk the user has not accepted, stop, show it and ask.

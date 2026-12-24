@@ -5,7 +5,7 @@
 `check-dont-ask` SHALL have the agent choose the search a request needs, before it plans, guesses, asks or advises against it, as the first of these that fits:
 
 1. The case that prompted it, when the user complains, or asks for a change in general words, even worded as a feature.
-2. Only the user's notes, or the record that `why` reads, when the work rests on an earlier decision or its reason.
+2. Only the user's notes, or the repository's pull requests when no skill searches notes, when the work rests on an earlier decision or its reason.
 3. None, when the request spells out the exact change, picks an option, links to its subject, or asks what code does or to run something.
 
 #### Scenario: A complete request
@@ -18,7 +18,7 @@
 
 - GIVEN a merged pull request says why the monthly summary is cached for an hour
 - WHEN the user asks why
-- THEN the agent answers from the notes or that record, and does not run `scripts/find-case.sh`
+- THEN the agent answers from the notes or that pull request, and does not run `scripts/find-case.sh`
 
 ### Requirement: The case behind a request
 
@@ -94,7 +94,7 @@ Before the snippets, `scripts/find-case.sh` SHALL say what to do with the case, 
 
 ### Requirement: The search comes before the code
 
-`chrisfls-mode` SHALL have the agent start each task by choosing the search that the request needs, if any, before it reads the code.
+`chrisfls-mode` SHALL have the agent start each task by choosing the search that the request needs, if any, before it reads the code. It SHALL say itself that a complaint, or a change asked for in general words, needs its case, and that the notes do not replace it, because the agent picks a search before it has read `check-dont-ask`.
 
 #### Scenario: A vague request in chrisfls mode
 

@@ -19,6 +19,6 @@ When this turns the parts on, read the skill each part names right away, before 
 
 When this turns the parts on, also read `chrisfls-stack:ask-before-notifying` and `chrisfls-stack:check-dont-ask` right away. They are listed skills, which load only once the agent sees that they apply, and that can come too late, such as at a question that ends a turn.
 
-Then start the task, and each later one, by choosing its search, if it needs one, as `chrisfls-stack:check-dont-ask` says under "Look before you ask", before you read the code.
+Then start the task, and each later one, by choosing its search, if it needs one, as `chrisfls-stack:check-dont-ask` says under "Look before you ask", before you read the code. A complaint, or a change asked for in general words, needs its case, found with `find-case.sh`. The notes do not replace it.
 
 - Say in each summary of the conversation which parts are on, and keep them so after it.
