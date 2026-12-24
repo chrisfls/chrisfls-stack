@@ -1,8 +1,8 @@
 ## ADDED Requirements
 
-### Requirement: Haiku checks and Sonnet develops
+### Requirement: Haiku checks and Sonnet changes code
 
-`right-size-agents` SHALL pick Haiku for finding, collecting and checking. It SHALL pick Sonnet for the development work that comes in volume: changing code, and everyday new code, reviews and analysis.
+`right-size-agents` SHALL pick Haiku for finding, collecting and checking. It SHALL pick Sonnet for changing code, and for everyday reviews and analysis.
 
 #### Scenario: A simple edit
 
@@ -10,15 +10,27 @@
 - WHEN the agent picks the subagent's model
 - THEN it picks Sonnet at low thinking, and not Haiku
 
+#### Scenario: An edit across many places
+
+- GIVEN a user who wants a subagent to change code in five places that must agree
+- WHEN the agent picks the subagent's model
+- THEN it picks Sonnet at high thinking
+
+### Requirement: Opus writes new code and takes what needs insight or trust
+
+`right-size-agents` SHALL pick Opus for new code, and for work that needs more insight or trust: planning, design, new ideas, reviews that need judgment, a cause to trace across many places, and anything critical.
+
 #### Scenario: Everyday new code
 
 - GIVEN a user who wants a subagent to write a new command in line with the ones that exist
 - WHEN the agent picks the subagent's model
-- THEN it picks Sonnet at extra high thinking
+- THEN it picks Opus at medium thinking, and not Sonnet
 
-### Requirement: Opus takes what needs insight or trust
+#### Scenario: Simple new code
 
-`right-size-agents` SHALL pick Opus for work that is rarer and needs more insight or trust: planning, design, new ideas, new code and reviews that need judgment, a cause to trace across many places, and anything critical.
+- GIVEN a user who wants a subagent to write a small new script, and says exactly what it does
+- WHEN the agent picks the subagent's model
+- THEN it picks Opus at low thinking, and not Sonnet
 
 #### Scenario: Demanding new code
 
@@ -64,6 +76,12 @@ A change to a pick of `right-size-agents` MUST NOT lower the thinking a job gets
 - WHEN both places are Hydrogen on Google's models
 - THEN the pick there stays Hydrogen at extra high thinking
 
+#### Scenario: Simple new code on Google's models
+
+- GIVEN a pick that moves from Sonnet at extra high thinking to Opus at low
+- WHEN both places are Neon on Google's models
+- THEN the pick there stays Neon at extra high thinking
+
 ### Requirement: A pick rests on measured results
 
 A change to a pick of `right-size-agents` SHALL state, in its design, results of the old and the new pick at their thinking levels, from benchmarks or trials of the kind of job. The persistent cases of the skill MUST NOT count as such results, because they test only whether an agent picks what the skill says. A new pick MUST NOT score lower than the old one, or cost more for the same results, without a reason in the design.
@@ -73,3 +91,13 @@ A change to a pick of `right-size-agents` SHALL state, in its design, results of
 - GIVEN a new Sonnet that at high thinking scores higher than the old Opus did at low
 - WHEN an agent changes a pick from Opus low to the new Sonnet
 - THEN it picks Sonnet at low thinking or more, and the design shows both scores
+
+### Requirement: No pick loses to a cheaper one
+
+`right-size-agents` MUST NOT keep a pick when another family, at a level the skill picks, scores at least as high on every benchmark of the design for less money on most of them, unless the design gives a reason.
+
+#### Scenario: A stronger family at low thinking costs less
+
+- GIVEN an Opus that at low thinking scores at least as high as Sonnet at extra high on every benchmark, for less money on most
+- WHEN an agent sets the picks
+- THEN no job gets Sonnet at extra high thinking

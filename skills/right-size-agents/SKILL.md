@@ -24,7 +24,7 @@ Read [[skill:harnesses]] for the exact values to pass.
 - Researching a job to rate it, good first when in no hurry: Haiku high.
 - Finding where work stands: Sonnet medium.
 - Deciding in the user's place: Opus extra high.
-- A general helper for mixed or unknown work: Sonnet high, or extra high if complex.
+- A general helper for mixed or unknown work: Sonnet high, or Opus low if complex.
 - A thread leading agents or a long session: Opus low, or medium if complex.
 - Driving a live app like a user: Sonnet high.
 
@@ -32,7 +32,7 @@ Read [[skill:harnesses]] for the exact values to pass.
 
 Weigh other jobs on three axes, 0 by default:
 
-- Thinking: -1 rote, the request says what and how; 1 judgment, real trade-offs or more trust than usual, such as long or complex text. Take the requester's word for simple, mechanical, everyday or demanding.
+- Thinking: -1 rote, the request says what and how; 1 judgment, real trade-offs or more trust than usual, such as long or complex text. Take the requester's word: simple or mechanical is -1, everyday or ordinary 0, demanding 1.
 - Degrees: four or more places named in the job that must agree make its weight 2 in place of thinking, not added. Sections of one text are one place.
 - Volume: from 1,000,000 characters read, many independent items or no bound, take 1 off, not below -1.
 
@@ -50,15 +50,14 @@ Add the weight of its one main task:
 By total, as written:
 
 - 0 Haiku low; 1 Haiku medium; 2 Sonnet low, but Hydrogen extra high on Google's models; 3 Sonnet medium; 4 Sonnet high.
-- 5: Opus low to analyze, review or revise; Sonnet high to change code; Sonnet extra high for new code.
-- 6: Sonnet extra high for new code; Opus medium for the rest.
-- 7 Opus high; 8 or 9 Opus extra high.
+- 5 Opus low, but Sonnet high to change code and, on Google's models, Neon extra high for new code.
+- 6 Opus medium; 7 Opus high; 8 or 9 Opus extra high.
 
-Split a job spanning tasks into one agent each, such as Opus to plan and Sonnet to write the code, or take their highest pick.
+Split a job spanning tasks into one agent each, such as Opus to plan and Sonnet to change the code, or take their highest pick.
 
 ## Escalation
 
-- After a failure, don't rate again. From Haiku or Sonnet, go one model up and one thinking level down, such as Sonnet extra high to Opus high. From Opus, go one thinking level up, to extra high at most.
+- After a failure, don't rate again. From Haiku or Sonnet, go one model up and one thinking level down, such as Sonnet high to Opus medium. From Opus, go one thinking level up, to extra high at most.
 - A critical review or code change: at least Opus high.
 - Planning with no or unclear requirements, or critical planning: Opus extra high.
 - Fable low: only when the user wants ideas nobody would expect, and a wrong one costs little. If unsure, Opus high.

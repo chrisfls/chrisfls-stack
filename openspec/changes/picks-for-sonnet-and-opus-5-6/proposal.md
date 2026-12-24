@@ -14,13 +14,14 @@ The maintainer decided what may change: which model does a job, never less think
 
 - Each model family has its own kind of job, and the skill says which. `design.md` has the numbers.
   - Haiku: finding, collecting and checking, as before. It loses the simple edits, and the checks that need judgment, to Sonnet.
-  - Sonnet: the development work that comes in volume. It takes over from Haiku the simple edits, at low thinking. It takes over from Opus everyday new code, at extra high, and edits across many places, at high.
-  - Opus: work that is rarer and needs more insight or trust. It keeps planning, design, critical work, causes to trace across many places, and the new code and reviews that need judgment. It takes over from Fable the hardest new code and planning, at extra high thinking, and new ideas, at high.
+  - Sonnet: changing code, and everyday reviews and analysis. It takes over from Haiku the simple edits, at low thinking. It takes over from Opus the edits across many places, at high. It loses simple new code to Opus.
+  - Opus: new code, and work that needs more insight or trust. It keeps planning, design, critical work, causes to trace across many places, reviews that need judgment, and all new code that is not simple. It takes over simple new code from Sonnet, at low thinking, because it scores at least as high there for less money. It takes over from Fable the hardest new code and planning, at extra high thinking, and new ideas, at high.
   - Fable: only ideas where originality matters most and a wrong one costs little, at low thinking.
 - After a failure on Opus, the next agent is Opus with more thinking, not Fable.
-- A job that spans tasks names an example of the split: Opus to plan, Sonnet to write the code.
-- The lines on OpenAI's and Google's models stay word for word, as the maintainer asked. Those models still take the pick in the same place, so there too a job moves with the ladder, such as from Sol to Terra. One pick names Google's Hydrogen, so that simple edits there do not go from extra high to low thinking on the same model.
+- A job that spans tasks names an example of the split: Opus to plan, Sonnet to change the code.
+- The lines on OpenAI's and Google's models stay word for word, as the maintainer asked. Those models still take the pick in the same place, so there too a job moves with the ladder, such as from Sol to Terra. Two picks name Google's models, so that simple edits on Hydrogen, and simple new code on Neon, do not go from extra high to low thinking on the same model.
 - Planning's weight of 7 now names new ideas too, because without it agents rated such a job as analysis.
+- The skill says what each word of the requester is worth on the thinking axis: simple or mechanical -1, everyday or ordinary 0, demanding 1. Before, agents rated ordinary new code as rote in 3 of 6 runs.
 
 The three axes, the task weights and the family order stay.
 

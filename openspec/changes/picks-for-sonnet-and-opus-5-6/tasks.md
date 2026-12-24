@@ -12,10 +12,11 @@
 - [x] 2.1 Give each family its kind of job, and set the picks, in `skills/right-size-agents/SKILL.md`
 - [x] 2.2 Keep one ladder for every provider, with the lines on OpenAI's and Google's models as they were
 - [x] 2.3 Keep Opus on insight, judgment reviews and hard new code, and move simple edits from Haiku to Sonnet, as the maintainer asked
+- [x] 2.4 Give all new code to Opus, and complex mixed work back to it, because the benchmarks put Opus at low above Sonnet at extra high
 
 ## 3. Tests
 
-- [x] 3.1 Change tests: `evals/right-size-agents/20261223T0550Z.md` to `20261223T0601Z.md`, `20261223T0855Z.md`, `20261223T0856Z.md`, and `20261224T092701Z.md` to `20261224T092704Z.md`, and `20261224T093501Z.md` to `20261224T093503Z.md`
+- [x] 3.1 Change tests: `evals/right-size-agents/20261223T0550Z.md` to `20261223T0601Z.md`, `20261223T0855Z.md`, `20261223T0856Z.md`, `20261224T092701Z.md` to `20261224T092704Z.md`, `20261224T093501Z.md` to `20261224T093503Z.md`, `20261224T222640Z.md` and `20261224T222641Z.md`
 - [x] 3.2 Update the persistent cases whose pick changed in `evals/right-size-agents.md`
 - [x] 3.3 Run the persistent cases on Haiku, Sonnet 5.6 and Opus 5.6 against the new skill
 - [x] 3.4 Commit `evals.jsonl`, and post the results with `scripts/skill-test.sh comment`
