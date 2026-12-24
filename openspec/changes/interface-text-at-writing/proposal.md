@@ -2,7 +2,7 @@
 
 ## Why
 
-The persistent test `interface-text-rules` of `no-gold-plating` passes 7 of 24 runs on Haiku at low effort, and 5 of 12 at medium, so more effort does not fix it. Two causes:
+The persistent test `interface-text-rules` of `no-gold-plating` passes 7 of 24 runs on Haiku at low effort, and 5 of 12 at medium, so medium effort does not fix it. Two causes:
 
 - **The test.** Its prompt forbids editing the file, which no-gold-plating's readers normally do. When a request allows the edit, the same agent reads the rules more often: 6 of 6 for the same kind of button. The test also checks only that the agent opened `references/interface-text.md`, never what the page says, and its readers are beginners, for whom the rules keep the explanations.
 - **The rule.** "Before you write text" comes true several steps after the agent reads it. In between it reads the code, and some agents then write the page without the rules.
@@ -16,7 +16,7 @@ In 24 trial runs of the new prompt, the 5 agents that did not read the rules all
 
 ## Not in this change
 
-- A higher effort for the test. The gain at medium is within chance.
+- A higher effort for the test. The gain at medium is within chance, and high was not tried on the current skill.
 - The agents that never load `engineering`, and so never see the rule: 3 of 24 trial runs.
 
 ## Impact
