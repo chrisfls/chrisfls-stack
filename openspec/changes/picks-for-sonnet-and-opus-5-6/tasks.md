@@ -14,6 +14,7 @@
 - [x] 2.3 Keep Opus on insight, judgment reviews and hard new code, and move simple edits from Haiku to Sonnet, as the maintainer asked
 - [x] 2.4 Give all new code to Opus, and complex mixed work back to it, because the benchmarks put Opus at low above Sonnet at extra high
 - [x] 2.5 Move each kind of new code one step down, from Opus at low to Sonnet at high for simple code, as the maintainer asked, and keep the thinking of OpenAI's and Google's models
+- [x] 2.6 Leave Fable to a user who names it, because Opus at low scores higher on every benchmark, for less money, and was the more original in our trial
 
 ## 3. Tests
 

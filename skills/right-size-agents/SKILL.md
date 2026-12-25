@@ -60,7 +60,6 @@ Split a job spanning tasks into one agent each, such as Opus to plan and Sonnet 
 - After a failure, don't rate again. From Haiku or Sonnet, go one model up and one thinking level down, such as Sonnet high to Opus medium. From Opus, go one thinking level up, to extra high at most.
 - A critical review or code change: at least Opus high.
 - Planning with no or unclear requirements, or critical planning: Opus extra high.
-- Fable low: only when the user wants ideas nobody would expect, and a wrong one costs little. If unsure, Opus high.
-- Never max thinking, or Fable for anything else, unless the user names it.
+- Never max thinking, or Fable, unless the user names it.
 
 Critical: a mistake would deeply and irreversibly affect a person or group, not just a sensitive subject.

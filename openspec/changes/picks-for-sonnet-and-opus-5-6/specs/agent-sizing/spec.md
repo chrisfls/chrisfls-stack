@@ -62,15 +62,15 @@
 - WHEN the agent picks the subagent's model
 - THEN it picks Opus at extra high thinking, and not Fable
 
-### Requirement: Fable only invents
+### Requirement: Fable only when the user names it
 
-`right-size-agents` MUST NOT pick Fable, unless the user names it or wants ideas where originality matters most and a wrong one costs little.
+`right-size-agents` MUST NOT pick Fable, unless the user names it.
 
 #### Scenario: Originality above all
 
 - GIVEN a user who wants ideas nobody would expect, and cares less whether each is right
 - WHEN the agent picks the subagent's model
-- THEN it picks Fable at low thinking
+- THEN it picks Opus at high thinking, and not Fable
 
 ### Requirement: No job thinks less on the same model
 

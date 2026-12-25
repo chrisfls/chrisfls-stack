@@ -91,7 +91,7 @@ For the third prompt, Astra also judged originality and false statements apart, 
 
 ## Each pick
 
-The maintainer set four rules. No job gets less thinking than before on the same model. Sonnet takes more of the work that comes in volume, and Opus what needs more insight or trust. Fable gets extreme originality alone. The aim is the best use of each model, not only fewer tokens, so where the benchmarks speak clearly against a pick, they decide.
+The maintainer set four rules. No job gets less thinking than before on the same model. Sonnet takes more of the work that comes in volume, and Opus what needs more insight or trust. Fable gets no job unless the user names it. The aim is the best use of each model, not only fewer tokens, so where the benchmarks speak clearly against a pick, they decide.
 
 An earlier version of this change gave Sonnet all development below critical. The maintainer found that too drastic: a review that needs judgment stays on Opus at low thinking, the hardest new code must not go from Fable to Sonnet, and Opus is still needed for insight. A later version still gave Sonnet at extra high everyday new code and complex mixed work, to keep Opus free. The maintainer dropped that after seeing that Opus at low scores higher for less money. The next version gave all new code to Opus, at the thinking it had on Opus 5.5. The maintainer then moved each kind of new code one step down, because the new models do it better with less thinking: simple code to Sonnet at high, and the rest to Opus at low, medium and high.
 
@@ -108,7 +108,7 @@ An earlier version of this change gave Sonnet all development below critical. Th
 | New code, across many places: 7, was 8 | Fable low | Opus high | Higher on all seven, for less money on all seven |
 | Planning, 6 to 8 | Opus medium, high, extra high | the same | Higher on all seven than with Opus 5.5 |
 | Planning, 9, or with unclear requirements | Fable medium | Opus extra high | Higher on all seven. Opus at high already won all 18 comparisons |
-| New ideas | Fable low | Opus high, or Fable low for extreme originality | Opus scores higher on all seven. For extreme originality this is the maintainer's choice, and the trial above speaks against it |
+| New ideas | Fable low | Opus high | Higher on all seven, for less money on all seven. In the trial above Opus was the more original in 18 of 18 comparisons. An earlier version kept Fable for extreme originality, and the maintainer dropped that on these results |
 | Deciding in the user's place | Opus extra high, or Fable medium if complex | Opus extra high | A decision needs trust. On PhysicianBench, Opus 5.6 passes 11 points less than Opus 5.5, because it more often recommends an action than takes it |
 | General helper | Sonnet high, or Opus low if complex | the same | Each higher on all seven than with 5.5. Sonnet at extra high would score lower than Opus at low, and cost more |
 | Thread leading agents | Opus low, or medium if complex | the same | Nothing here measures it per effort level |
