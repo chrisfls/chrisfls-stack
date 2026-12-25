@@ -9,7 +9,7 @@ That change also left one job on Haiku at high: researching a job to rate it. So
 ## What changes
 
 - Analysis in volume that only reads, such as the cause of each of 3,000 tickets, goes to Haiku at extra high instead of Sonnet at low. Each agent gets at most 100,000 tokens to read, because Haiku's price jumps there.
-- Edits in volume stay on Sonnet at low.
+- Edits in volume go to Sonnet at low, simple ones too. Agents took one off for rote work and one more for volume, and so gave simple edits in volume to Haiku at medium. The volume axis now says that rote work stays at -1.
 - Researching a job to rate it goes to Sonnet at low instead of Haiku at high. On Google's models it stays on Hydrogen at high, because both places are Hydrogen there and the job would only think less.
 
 Finding, collecting and checking in volume do not change: they stay on Haiku at low or medium.

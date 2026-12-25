@@ -35,6 +35,12 @@
 - WHEN the agent picks the subagent's model
 - THEN it picks Sonnet at low thinking, and not Haiku
 
+#### Scenario: Simple edits in volume
+
+- GIVEN a user who wants a subagent to make the same mechanical edit in 2,000 files
+- WHEN the agent picks the subagent's model
+- THEN it picks Sonnet at low thinking, and not Haiku
+
 #### Scenario: A job nobody has rated
 
 - GIVEN a user in no hurry who cannot tell how hard a job is
