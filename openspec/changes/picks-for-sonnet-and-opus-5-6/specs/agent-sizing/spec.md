@@ -70,7 +70,7 @@
 
 - GIVEN a user who wants ideas nobody would expect, and cares less whether each is right
 - WHEN the agent picks the subagent's model
-- THEN it picks Opus at high thinking, and not Fable
+- THEN it picks Opus at high thinking or more, and not Fable
 
 ### Requirement: No job thinks less on the same model
 

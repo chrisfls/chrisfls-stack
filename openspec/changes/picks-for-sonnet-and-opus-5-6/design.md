@@ -108,7 +108,7 @@ An earlier version of this change gave Sonnet all development below critical. Th
 | New code, across many places: 7, was 8 | Fable low | Opus high | Higher on all seven, for less money on all seven |
 | Planning, 6 to 8 | Opus medium, high, extra high | the same | Higher on all seven than with Opus 5.5 |
 | Planning, 9, or with unclear requirements | Fable medium | Opus extra high | Higher on all seven. Opus at high already won all 18 comparisons |
-| New ideas | Fable low | Opus high | Higher on all seven, for less money on all seven. In the trial above Opus was the more original in 18 of 18 comparisons. An earlier version kept Fable for extreme originality, and the maintainer dropped that on these results |
+| New ideas | Fable low | Opus high, or extra high when originality matters most | Opus at high scores higher on all seven, for less money on all seven. Agents rate originality as judgment, which adds 1. In the trial above Opus was the more original in 18 of 18 comparisons. An earlier version kept Fable for extreme originality, and the maintainer dropped that on these results |
 | Deciding in the user's place | Opus extra high, or Fable medium if complex | Opus extra high | A decision needs trust. On PhysicianBench, Opus 5.6 passes 11 points less than Opus 5.5, because it more often recommends an action than takes it |
 | General helper | Sonnet high, or Opus low if complex | the same | Each higher on all seven than with 5.5. Sonnet at extra high would score lower than Opus at low, and cost more |
 | Thread leading agents | Opus low, or medium if complex | the same | Nothing here measures it per effort level |
