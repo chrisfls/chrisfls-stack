@@ -21,7 +21,7 @@ Read [[skill:harnesses]] for the exact values to pass.
 
 ## Exceptions, as written
 
-- Researching a job to rate it, good first when in no hurry: Haiku high.
+- Researching a job to rate it, good first when in no hurry: Sonnet low, but Hydrogen high on Google's models.
 - Finding where work stands: Sonnet medium.
 - Deciding in the user's place: Opus extra high.
 - A general helper for mixed or unknown work: Sonnet high, or Opus low if complex.
@@ -51,6 +51,7 @@ By total, as written:
 
 - 0 Haiku low; 1 Haiku medium; 2 Sonnet low, but Hydrogen extra high on Google's models; 3 Sonnet medium; 4 Sonnet high.
 - 5 Opus low, but Sonnet high to change code; 6 Opus medium; 7 Opus high; 8 or 9 Opus extra high.
+- 2, when volume applies and the job only reads: Haiku extra high, with at most 100,000 tokens for each agent, where Haiku's price jumps.
 - New code on OpenAI's or Google's models: one thinking level more.
 
 Split a job spanning tasks into one agent each, such as Opus to plan and Sonnet to change the code, or take their highest pick.
