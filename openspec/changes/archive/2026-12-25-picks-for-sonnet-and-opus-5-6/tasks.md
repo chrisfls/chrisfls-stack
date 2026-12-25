@@ -25,4 +25,4 @@
 
 ## 4. After merge
 
-- [ ] 4.1 Archive this change on `master`
+- [x] 4.1 Archive this change on `master`
