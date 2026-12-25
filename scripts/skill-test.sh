@@ -958,20 +958,23 @@ counts() {
     "\(map(select(.passed == true and (.error == null or (.error | test("maximum number of turns"))))) | length) \(length) \(map(.costUsd + (.judgeCostUsd // 0)) | add // 0) \(map(.durationSeconds // 0) | add // 0)"' "$1"
 }
 
-# why FILE DIR: prints one short phrase for each grader that failed in the runs of the case at DIR in the result
-# file FILE, joined by "; ", at most two, or nothing when no run failed. A judge grader gives the criterion it
-# voted no on, a pattern grader the text and pattern it missed, and a run that errored its error.
+# why FILE DIR: prints the root cause of the failing runs of the case at DIR in the result file FILE, in short
+# phrases joined by "; ", at most two, or nothing when no run failed. The first phrase is the root cause when the
+# generated "loaded" grader failed: the skill was not loaded, in how many runs. A judge grader gives the criterion
+# it voted no on, a pattern grader the text and pattern it missed, and a run that errored its error. Phrases keep
+# the order they were found in, so the root cause comes first.
 why() {
-  jq -r --arg d "$2" '[.cases[] | select(.dir == $d) | . as $c | .arms.with[] as $r
-    | (([$r.graders[]? | select(.passed == false) | . as $g
+  jq -r --arg d "$2" '[.cases[] | select(.dir == $d) | . as $c | .arms.with as $runs
+    | ([$runs[] | select(any(.graders[]?; .name == "loaded" and .passed == false))] | length) as $noload
+    | ((if $noload > 0 then ["the skill was not loaded in \($noload) of \($runs | length) runs"] else [] end)
+       + [$runs[] | (.graders[]? | select(.passed == false and .name != "loaded") | . as $g
           | ($c.graders[]? | select(.name == $g.name)) as $def
           | if $def.type == "llm" then "the judge voted no on: " + (($def.config.criteria // "") | split("\n")[0] | .[0:200])
-            elif $g.name == "skill-loaded" then "the skill was not loaded"
             elif $def.type == "regex" then "the " + ($def.config.target // "reply") + " did not match /" + ($def.config.pattern // "") + "/"
-            else $g.name + " did not pass" end])
-       + (if $r.passed == false and ([$r.graders[]? | select(.passed == false)] | length) == 0
-            then ["run error: " + (($r.error // "no grader failed") | tostring | .[0:160])] else [] end))[]]
-    | unique | .[0:2] | join("; ")' "$1"
+            else $g.name + " did not pass" end),
+         (select(.passed == false and ([.graders[]? | select(.passed == false)] | length) == 0)
+          | "run error: " + ((.error // "no grader failed") | tostring | .[0:160]))])
+    | reduce .[] as $m ([]; if index([$m]) == null then . + [$m] else . end) | .[0:2] | join("; ")][]' "$1"
 }
 
 # rerun_failed GROUP RESULT-DIR: runs each persistent case of GROUP that is under 2 of 3 runs 9 more times,

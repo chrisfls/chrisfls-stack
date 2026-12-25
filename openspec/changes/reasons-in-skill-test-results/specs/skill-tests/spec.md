@@ -21,3 +21,13 @@ A result line of a case with a failing run SHALL carry a `why` field: one short 
 - GIVEN a row that is ✅
 - WHEN the comment is built
 - THEN the row gets no line
+
+### Requirement: The root cause comes first
+
+When the generated `loaded` grader failed in a run, the first phrase of `why` SHALL name that the skill was not loaded, with the number of runs out of all runs. Phrases of the other graders SHALL follow it, in the order they were found.
+
+#### Scenario: A skill that was not loaded
+
+- GIVEN a persistent case whose `loaded` grader failed in two of three runs, and whose `says` grader failed in the same runs
+- WHEN `scripts/skill-test.sh run` records its result line
+- THEN the line's `why` begins "the skill was not loaded in 2 of 3 runs"
