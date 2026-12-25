@@ -18,7 +18,7 @@ Follow the Pareto principle: about 20% of the effort reaches 80% of the results.
 - Mention other dead code you notice without removing it.
 - Write code comments and docstrings as [[skill:know-your-audience]] says.
 - Tell users about each feature you add where they would look for it, such as a hint on the page for a shortcut, or the README for a setting.
-- Before you write text that a program shows its users, such as a tooltip, status or help, read `references/interface-text.md` of [[skill:know-your-audience]].
+- When the change writes text that a program shows its users, such as a tooltip, status or help, read `references/interface-text.md` of [[skill:know-your-audience]] now, before the code.
 - When a simpler approach than the one asked for exists, say so before building.
 - Do not propose again an approach the user rejected, unless they bring it back.
 - Ask before changing behavior that the request does not set. Silence or "I don't know" is not approval.
