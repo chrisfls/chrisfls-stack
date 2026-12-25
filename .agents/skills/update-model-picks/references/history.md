@@ -34,7 +34,7 @@ The maintainer set it from use, before anyone compared scores. Against the score
 
 ## Generation 5.6: Haiku 5.5, Sonnet 5.6, Opus 5.6, Fable 5.2 (today)
 
-The overlap is gone: Sonnet at low beats every Haiku, and Opus at low every Sonnet. Haiku at high and extra high, Sonnet at extra high and all of Fable were cut. Nine rungs are left: Haiku low and medium, Sonnet low to high, Opus low to extra high.
+The overlap is gone: Sonnet at low beats every Haiku, and Opus at low every Sonnet. Haiku at high and extra high, Sonnet at extra high and all of Fable were cut. Haiku at extra high keeps one job, analysis in volume. Nine rungs are left: Haiku low and medium, Sonnet low to high, Opus low to extra high.
 
 - Haiku to Sonnet: every level > low
 - Sonnet to Opus: every level > low
@@ -49,8 +49,11 @@ The overlap is gone: Sonnet at low beats every Haiku, and Opus at low every Sonn
 | New code, 5 | Sonnet high | Opus low | Opus medium | Opus high |
 | Planning, 7 | Opus medium | Opus high | Opus extra high | Opus extra high |
 
+Analysis in volume, such as the cause of each of 3,000 tickets, stays on Haiku at extra high when it only reads. The volume axis moves everyday work to the simple column, so everyday edits in volume go to Sonnet at low.
+
 Exceptions that moved:
 
+- Researching a job to rate it: Haiku high > Sonnet low, but Hydrogen stays at high on Google's models.
 - Complex decisions for the user, and planning that is critical or unclear: Fable medium > Opus extra high.
 - Driving a remote app: Opus low > Sonnet high.
 - Original ideas: Fable low > the planning row.
@@ -65,7 +68,6 @@ What the maintainer corrected on the way, and the rule it became:
 - Edits across many places on Opus: moved to Sonnet, which had become reliable (rule 4).
 - All development on Sonnet, and the hardest new code from Fable to Sonnet: too drastic. Opus is for insight, and for what is rare and matters (rule 5).
 - The old picks kept for OpenAI and Google in a file of their own: rejected, because it set them aside (rule 8).
-
-Not settled: researching a job to rate it still runs on Haiku at high, though that level was cut and rule 7 gives Sonnet at low. On the AA Index, Sonnet at low scores 46 to 26, at $0.56 to $0.84 a task. In small trials of ours, though, Haiku at extra high cost a quarter of Sonnet at low.
+- Analysis in volume from Haiku at extra high to Sonnet at low: given back on 2026-12-25. Only the AA Index cut that level, and it does not measure many small items. In our trial of 28, Haiku found 56 of 56 mismatches and Sonnet 54, for a quarter of the cost (rule 2).
 
 Check of the rules, 2026-12-25: two agents, an Opus and a Sonnet, had the 5.5 grid, the 5.6 scores and the rules, but not the 5.6 grid. Both got all 24 cells. The one exception they got wrong, original ideas, is now in rule 7. The rules were written after 5.6, though, so the next release is their first real test.

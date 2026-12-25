@@ -32,6 +32,13 @@ The repository SHALL keep a repository skill with the rules by which a model get
 - THEN the jobs of Haiku at extra high go to Sonnet at low
 - AND the jobs of Haiku at low and medium stay
 
+#### Scenario: A benchmark that does not measure the work
+
+- GIVEN a new Sonnet that at low thinking beats Haiku at extra high on the AA Index, the only benchmark both have
+- WHEN an agent updates the picks
+- THEN analysis in volume that only reads stays on Haiku at extra high
+- AND simple edits go to Sonnet at low
+
 ### Requirement: The rules explain the picks so far
 
 The skill SHALL keep a history of the ladder, the jumps and the grid of each release. Its rules MUST turn each grid there into the next one. When a rule changes, the agent MUST check that again.
