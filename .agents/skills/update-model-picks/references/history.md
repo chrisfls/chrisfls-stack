@@ -49,7 +49,7 @@ The overlap is gone: Sonnet at low beats every Haiku, and Opus at low every Sonn
 | New code, 5 | Sonnet high | Opus low | Opus medium | Opus high |
 | Planning, 7 | Opus medium | Opus high | Opus extra high | Opus extra high |
 
-Analysis in volume, such as the cause of each of 3,000 tickets, stays on Haiku at extra high when it only reads. The volume axis moves everyday work to the simple column, so everyday edits in volume go to Sonnet at low.
+Analysis in volume, such as the cause of each of 3,000 tickets, stays on Haiku at extra high when it only reads. The volume axis moves everyday work to the simple column and leaves simple work there, so both kinds of edits in volume go to Sonnet at low.
 
 Exceptions that moved:
 
@@ -68,6 +68,6 @@ What the maintainer corrected on the way, and the rule it became:
 - Edits across many places on Opus: moved to Sonnet, which had become reliable (rule 4).
 - All development on Sonnet, and the hardest new code from Fable to Sonnet: too drastic. Opus is for insight, and for what is rare and matters (rule 5).
 - The old picks kept for OpenAI and Google in a file of their own: rejected, because it set them aside (rule 8).
-- Analysis in volume from Haiku at extra high to Sonnet at low: given back on 2026-12-25. Only the AA Index cut that level, and it does not measure many small items. In our trial of 28, Haiku found 56 of 56 mismatches and Sonnet 54, for a quarter of the cost (rule 2).
+- Analysis in volume from Haiku at extra high to Sonnet at low: given back on 2026-12-25. Only the AA Index cut that level, and it does not measure many small items. In our trial, a check of 28 endpoints, Haiku found 56 of 56 mismatches at $0.03 a run, and Sonnet 54 at $0.12 (rule 2).
 
 Check of the rules, 2026-12-25: two agents, an Opus and a Sonnet, had the 5.5 grid, the 5.6 scores and the rules, but not the 5.6 grid. Both got all 24 cells. The one exception they got wrong, original ideas, is now in rule 7. The rules were written after 5.6, though, so the next release is their first real test.

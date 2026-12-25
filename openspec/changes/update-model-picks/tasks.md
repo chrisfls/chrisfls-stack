@@ -9,4 +9,5 @@
 - [x] 2.4 Write `references/history.md`, add the `--ladder` mode and the AA Index scores of every Haiku level
 - [x] 2.5 Let two agents that do not know the 5.6 picks redo that update from the 5.5 grid. Both got all 24 cells. Reword the rules they found unclear
 - [x] 2.6 Let a level that only the AA Index cuts keep read-only analysis in volume, as the change `haiku-for-volume-reading` does
+- [x] 2.7 Let an agent that does not know the 5.6 picks redo that update with the rule on volume. It got all 24 cells, analysis and edits in volume, and rating a job
 - [ ] 3.1 After merge, archive this change on `master`
