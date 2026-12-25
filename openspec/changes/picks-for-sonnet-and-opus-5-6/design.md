@@ -32,12 +32,13 @@ Scores, with the cost per task in dollars.
 | **Opus 5.6 high** | 55.7, $1.82 | 61, $2.55 | 47.8, $0.20 | 61, $3.3 | 72.5, $11 | 59, $0.97 | 88, $2.4 |
 | **Opus 5.6 extra high** | 57.6, $3.12 | 62, $3.95 | 49.8, $0.30 | 61, $4.7 | 74.3, $17 | 56, $1.1 | 89, $3.2 |
 
-Six facts shape the picks:
+Seven facts shape the picks:
 
 - Sonnet 5.6 at extra high meets or beats Opus 5.5 at extra high, the old pick for the hardest jobs, on all seven, and costs less on all seven. So Sonnet can take work that went to Opus, such as edits across many places.
 - Opus 5.6 scores higher than Sonnet 5.6 at the same thinking on all seven, at every level, so what matters most stays on Opus.
-- Opus 5.6 at low, and at medium, scores higher than Sonnet 5.6 at extra high on six of the seven, and ties on OSWorld. Each also costs less on six. For new code, low scores 56.2 against 52.1 and 59 against 57, at $1.28 against $1.61 and $2.3 against $2.6. So no job on Anthropic's models gets Sonnet at extra high.
+- Opus 5.6 at low, and at medium, scores higher than Sonnet 5.6 at extra high on six of the seven, and ties on OSWorld. Each also costs less on six. On the two coding ones, low scores 56.2 against 52.1 and 59 against 57, at $1.28 against $1.61 and $2.3 against $2.6. So no job on Anthropic's models gets Sonnet at extra high.
 - Opus 5.6 at low scores higher than Sonnet 5.6 at high on all seven too, but costs more on five. So Sonnet at high stays a fair pick for less money.
+- More thinking adds little to the code of Opus 5.6. At low, medium and high it scores 56.2, 56.0 and 55.7 on FrontierCode, and 59, 59 and 61 on CursorBench, while the cost rises by about 40%.
 - Opus 5.6 at low scores higher than Fable 5.2 at medium on all seven, for less money on all seven.
 - Opus 5.6 at max costs 3 to 12 times as much as at extra high on the three exact ones, and scores lower on FrontierCode, so the ban on max stays.
 
@@ -92,7 +93,7 @@ For the third prompt, Astra also judged originality and false statements apart, 
 
 The maintainer set four rules. No job gets less thinking than before on the same model. Sonnet takes more of the work that comes in volume, and Opus what needs more insight or trust. Fable gets extreme originality alone. The aim is the best use of each model, not only fewer tokens, so where the benchmarks speak clearly against a pick, they decide.
 
-An earlier version of this change gave Sonnet all development below critical. The maintainer found that too drastic: a review that needs judgment stays on Opus at low thinking, the hardest new code must not go from Fable to Sonnet, and Opus is still needed for insight. A later version still gave Sonnet at extra high everyday new code and complex mixed work, to keep Opus free. The maintainer dropped that after seeing that Opus at low scores higher for less money.
+An earlier version of this change gave Sonnet all development below critical. The maintainer found that too drastic: a review that needs judgment stays on Opus at low thinking, the hardest new code must not go from Fable to Sonnet, and Opus is still needed for insight. A later version still gave Sonnet at extra high everyday new code and complex mixed work, to keep Opus free. The maintainer dropped that after seeing that Opus at low scores higher for less money. The next version gave all new code to Opus, at the thinking it had on Opus 5.5. The maintainer then moved each kind of new code one step down, because the new models do it better with less thinking: simple code to Sonnet at high, and the rest to Opus at low, medium and high.
 
 | Total or exception | Old pick | New pick | Why |
 |---|---|---|---|
@@ -100,11 +101,11 @@ An earlier version of this change gave Sonnet all development below critical. Th
 | 2 | Haiku extra high | Sonnet low | The maintainer's experience is that Sonnet at low is now the better one. Our trials are mixed: it found all 10 bugs in 4 of 4 reviews against 1 of 4, but missed 2 of 56 mismatches against none. It took a fifth of the time, at 4 times the cost, $0.08 to $0.12 a job |
 | 3 and 4 | Sonnet medium, Sonnet high | the same | Higher on all seven than with Sonnet 5.5 |
 | Changing code, 5 | Opus low | Sonnet high | Higher than Opus 5.5 low on all seven, though it costs more on five, and no mismatch missed in the check across places. Opus 5.6 at low scores higher still, at a higher cost on five |
-| New code, 5 | Sonnet extra high | Opus low, but Neon extra high on Google's models | Higher than Sonnet 5.5 at extra high on all seven, for less money on six. Against Sonnet 5.6 at extra high, higher on six and level on one, for less money on six |
+| New code, simple: 4, was 5 | Sonnet extra high | Sonnet high | Higher than Sonnet 5.5 at extra high on all seven, for less money on all seven. Opus 5.6 at low scores higher still on all seven, for more money on five |
 | Analyzing, reviewing or revising, 5 and 6 | Opus low, Opus medium | the same | Higher on all seven than with Opus 5.5 |
-| New code, 6 | Opus medium | the same | Higher on all seven than with Opus 5.5, and higher than Sonnet 5.6 at extra high on six |
-| New code, 7 | Opus high | the same | Higher on all seven than with Opus 5.5 |
-| New code, 8 | Fable low | Opus extra high | Higher on all seven, at a higher cost on five |
+| New code, everyday: 5, was 6 | Opus medium | Opus low | Higher than Opus 5.5 at medium on all seven, for less money on five and the same on one |
+| New code, with judgment: 6, was 7 | Opus high | Opus medium | Higher than Opus 5.5 at high on all seven, for less money on six and the same on one |
+| New code, across many places: 7, was 8 | Fable low | Opus high | Higher on all seven, for less money on all seven |
 | Planning, 6 to 8 | Opus medium, high, extra high | the same | Higher on all seven than with Opus 5.5 |
 | Planning, 9, or with unclear requirements | Fable medium | Opus extra high | Higher on all seven. Opus at high already won all 18 comparisons |
 | New ideas | Fable low | Opus high, or Fable low for extreme originality | Opus scores higher on all seven. For extreme originality this is the maintainer's choice, and the trial above speaks against it |
@@ -114,7 +115,7 @@ An earlier version of this change gave Sonnet all development below critical. Th
 | Driving a live app | Sonnet high locally, Opus low remotely | Sonnet high | OSWorld: 86, against 64 for Opus 5.5 low |
 | Critical review or change | at least Opus high | the same | See "Reliability" |
 
-Weights: the order of the tasks still holds, and nothing measured here compares one task with another. Planning's line gains "new ideas", because agents rated such a job as analysis in 4 of 6 runs without it. The thinking axis now gives each word of the requester its number, because in 3 of 6 runs an agent took "ordinary" new code as -1, the number for rote work, and picked Opus at low instead of medium.
+Weights: the order of the tasks still holds, and nothing measured here compares one task with another. New code goes from 6 to 5, because that alone gives the four picks the maintainer chose. Planning's line gains "new ideas", because agents rated such a job as analysis in 4 of 6 runs without it. The thinking axis now gives each word of the requester its number, because in 3 of 6 runs an agent took "ordinary" new code as -1, the number for rote work, and picked Opus at low instead of medium.
 
 ## After a failure
 
@@ -130,18 +131,20 @@ So a job that moves on Anthropic's models moves on the others too:
 |---|---|---|---|---|
 | 2 | Luna extra high | Terra low | Hydrogen extra high | the same |
 | Changing code, 5 | Sol low | Terra high | Neon low | Neon high |
-| New code, 5 | Terra extra high | Sol low | Neon extra high | the same |
-| New code, 8 | Astra low | Sol extra high | Neon low | Neon extra high |
+| New code, simple | Terra extra high | the same | Neon extra high | the same |
+| New code, everyday | Sol medium | the same | Neon medium | the same |
+| New code, with judgment | Sol high | the same | Neon high | the same |
+| New code, across many places | Astra low | Sol extra high | Neon low | Neon extra high |
 | Planning, 9, or with unclear requirements | Astra medium | Sol extra high | Neon medium | Neon extra high |
 
-By position alone, total 2 would go from Hydrogen at extra high to Hydrogen at low, and new code at total 5 from Neon at extra high to Neon at low. Each is the same model with less thinking, so those two picks name Google's model. No benchmark or trial here measured Terra against Luna or Sol, Sol against Astra, or Neon at two levels.
+By position alone, total 2 would go from Hydrogen at extra high to Hydrogen at low, so that pick names Hydrogen. New code would lose a thinking level on Terra, Sol and Neon, and the scores that allow it are of Anthropic's new models alone. So new code takes one thinking level more on OpenAI's and Google's models, which gives back every pick they had, except the one that moves off Fable's place. No benchmark or trial here measured Terra against Luna or Sol, Sol against Astra, or Neon at two levels.
 
 ## Not checked
 
 - No benchmark or trial here covers long sessions, or an agent that leads others, per effort level.
 - The planning trial has three prompts on one small app, and one model of another vendor judged it, not people.
 - No trial here had an agent write new code. For that the picks rest on the benchmarks alone.
-- Claude Code 2.1.340 starts the 5.5 models for `sonnet` and `opus`, so simple edits go there to Sonnet 5.5 at low, which the maintainer found unreliable. Update Claude Code before using these picks. The other new picks do not all hold there either. Opus 5.5 at extra high scores below Fable 5.2 at low on none of the seven, but Opus 5.5 at low, now the pick for simple new code, scores below Sonnet 5.5 at extra high on all seven.
+- Claude Code 2.1.340 starts the 5.5 models for `sonnet` and `opus`, so simple edits go there to Sonnet 5.5 at low, which the maintainer found unreliable. New code gets worse there too, because the 5.5 models run it at less thinking than before. The picks for simple and everyday new code score below the old ones on all seven, the pick for new code with judgment on six, and the pick for new code across many places on four. Update Claude Code before using these picks.
 - No trial here had a simple edit in it, the main job at total 2.
 - At max thinking, Opus 5.6 scores below Fable 5.2 on two benchmarks of long office documents, GDPval-AA (1766 against 1833) and AA-Briefcase (1758 against 1776). No effort level that the skill picks has a score there.
 - The `harnesses` case `ticket-thread-on-picked-model` fails now and then with or without this change. After one 1/3 run, 24 runs with the change passed 19 times and 24 without it passed 20 times. None of the 11 failed runs read `references/t3-code.md` of `harnesses`.

@@ -2,7 +2,7 @@
 
 ### Requirement: Haiku checks and Sonnet changes code
 
-`right-size-agents` SHALL pick Haiku for finding, collecting and checking. It SHALL pick Sonnet for changing code, and for everyday reviews and analysis.
+`right-size-agents` SHALL pick Haiku for finding, collecting and checking. It SHALL pick Sonnet for changing code, for simple new code, and for everyday reviews and analysis.
 
 #### Scenario: A simple edit
 
@@ -16,27 +16,33 @@
 - WHEN the agent picks the subagent's model
 - THEN it picks Sonnet at high thinking
 
+#### Scenario: Simple new code
+
+- GIVEN a user who wants a subagent to write a small new script, and says exactly what it does
+- WHEN the agent picks the subagent's model
+- THEN it picks Sonnet at high thinking, and not Opus
+
 ### Requirement: Opus writes new code and takes what needs insight or trust
 
-`right-size-agents` SHALL pick Opus for new code, and for work that needs more insight or trust: planning, design, new ideas, reviews that need judgment, a cause to trace across many places, and anything critical.
+`right-size-agents` SHALL pick Opus for new code that is not simple, and for work that needs more insight or trust: planning, design, new ideas, reviews that need judgment, a cause to trace across many places, and anything critical.
 
 #### Scenario: Everyday new code
 
 - GIVEN a user who wants a subagent to write a new command in line with the ones that exist
 - WHEN the agent picks the subagent's model
-- THEN it picks Opus at medium thinking, and not Sonnet
-
-#### Scenario: Simple new code
-
-- GIVEN a user who wants a subagent to write a small new script, and says exactly what it does
-- WHEN the agent picks the subagent's model
 - THEN it picks Opus at low thinking, and not Sonnet
+
+#### Scenario: New code that needs judgment
+
+- GIVEN a user who wants a subagent to write a new cache, with real trade-offs to weigh
+- WHEN the agent picks the subagent's model
+- THEN it picks Opus at medium thinking, and not Sonnet
 
 #### Scenario: Demanding new code
 
 - GIVEN a user who wants a subagent to write a new module that must agree with six others
 - WHEN the agent picks the subagent's model
-- THEN it picks Opus at extra high thinking, and not Fable or Sonnet
+- THEN it picks Opus at high thinking, and not Fable or Sonnet
 
 #### Scenario: A review that needs judgment
 
@@ -68,7 +74,7 @@
 
 ### Requirement: No job thinks less on the same model
 
-A change to a pick of `right-size-agents` MUST NOT lower the thinking a job gets, unless a stronger family takes the job. This holds for every provider, whatever family the job moves to by position.
+A change to a pick of `right-size-agents` MUST NOT lower the thinking a job gets, unless a stronger family or a newer model takes it. This holds for every provider.
 
 #### Scenario: Two families that are one model at another provider
 
@@ -78,9 +84,15 @@ A change to a pick of `right-size-agents` MUST NOT lower the thinking a job gets
 
 #### Scenario: Simple new code on Google's models
 
-- GIVEN a pick that moves from Sonnet at extra high thinking to Opus at low
-- WHEN both places are Neon on Google's models
+- GIVEN simple new code that moves from Sonnet at extra high thinking to a newer Sonnet at high
+- WHEN Google's models are the same as before
 - THEN the pick there stays Neon at extra high thinking
+
+#### Scenario: Everyday new code on OpenAI's models
+
+- GIVEN everyday new code that moves from Opus at medium thinking to a newer Opus at low
+- WHEN OpenAI's models are the same as before
+- THEN the pick there stays Sol at medium thinking
 
 ### Requirement: A pick rests on measured results
 

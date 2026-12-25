@@ -44,14 +44,14 @@ Add the weight of its one main task:
 - Analysis, such as understanding code or tracing a cause: 3.
 - Changing existing code: 3.
 - Reviewing a code change or findings, or revising text: 4.
-- Writing new code: 6.
+- Writing new code: 5.
 - Planning, new ideas, architecture or reviewing a design: 7.
 
 By total, as written:
 
 - 0 Haiku low; 1 Haiku medium; 2 Sonnet low, but Hydrogen extra high on Google's models; 3 Sonnet medium; 4 Sonnet high.
-- 5 Opus low, but Sonnet high to change code and, on Google's models, Neon extra high for new code.
-- 6 Opus medium; 7 Opus high; 8 or 9 Opus extra high.
+- 5 Opus low, but Sonnet high to change code; 6 Opus medium; 7 Opus high; 8 or 9 Opus extra high.
+- New code on OpenAI's or Google's models: one thinking level more.
 
 Split a job spanning tasks into one agent each, such as Opus to plan and Sonnet to change the code, or take their highest pick.
 
