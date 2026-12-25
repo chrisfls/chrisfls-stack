@@ -6,4 +6,6 @@
 - [x] 2.1 Persistent test: `evals/update-model-picks.md`
 - [x] 2.2 Change tests: `evals/update-model-picks/20261225T083001Z.md` to `20261225T083003Z.md`
 - [x] 2.3 Let agents that know only the repository do an update for an invented Fable and an invented Sonnet, and fix what they found
+- [x] 2.4 Write `references/history.md`, add the `--ladder` mode and the AA Index scores of every Haiku level
+- [x] 2.5 Let two agents that do not know the 5.6 picks redo that update from the 5.5 grid. Both got all 24 cells. Reword the rules they found unclear
 - [ ] 3.1 After merge, archive this change on `master`

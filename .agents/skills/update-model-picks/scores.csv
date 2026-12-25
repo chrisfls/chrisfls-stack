@@ -1,7 +1,15 @@
 # Score and dollars per task of each model at each thinking level. scripts/compare-models.sh reads it.
-# Source of every row: Anthropic's announcement of Opus 5.6 and Sonnet 5.6, 2026-12-21, and its system card.
-# The last four benchmarks are read off the system card's figures, to about half a point.
+# AA Index 5.1 is the one benchmark with every family at every level, from artificialanalysis.ai/providers/anthropic.
+# Haiku 5.5, and Sonnet 5.5 at low: that page, version 5.1.1, read on 2026-12-25.
+# Every other row: Anthropic's announcement of Opus 5.6 and Sonnet 5.6, 2026-12-21, and its system card. Its last
+# four benchmarks are read off the card's figures, to about half a point. Its AA scores match the page, and its AA
+# costs are about a tenth higher.
 model,thinking,benchmark,score,dollars
+Haiku 5.5,low,AA Index 5.1,17,0.18
+Haiku 5.5,medium,AA Index 5.1,22,0.46
+Haiku 5.5,high,AA Index 5.1,26,0.84
+Haiku 5.5,extra high,AA Index 5.1,31,1.33
+Sonnet 5.5,low,AA Index 5.1,23,0.63
 Sonnet 5.5,medium,FrontierCode 2.0,15.0,0.37
 Sonnet 5.5,medium,AA Index 5.1,28,0.94
 Sonnet 5.5,medium,Materials science,29.2,0.07

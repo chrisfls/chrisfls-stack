@@ -5,27 +5,28 @@ description: Use when a provider releases a new version of a model family that r
 
 # Update model picks
 
-`skills/right-size-agents` says which model does each kind of job. A new version should cost the maintainer one look at one table. Settle each pick by the rules below. Leave as pending decisions only what they do not cover.
+`skills/right-size-agents` puts each job on a rung of one ladder of models and thinking levels. A release changes the ladder, seldom the weights. Read `references/history.md` first, for today's grid and how it came to be.
 
 ## Steps
 
-1. Add the new version to `scores.csv`, next to this file: score and cost at each thinking level, from the provider's announcement and system card.
-2. Run `scripts/compare-models.sh "<today's pick>"` for each pick. It lists what beats it, cheapest first. With two picks it compares them. Never count by hand. Haiku has no scores there, so its jobs stay.
-3. Choose each new pick by the rules. Check the exceptions and the steps after a failure too.
-4. Make the change as `propose-changes` says, with the script's lines in `design.md`. Correct the persistent cases whose pick changed. Landed change tests never run again.
-5. In the pull request body, put one table in place of the solutions, with only the jobs that change: today's pick, the new one, the script's line, and where it lands on OpenAI's and Google's models. Name the harness version that starts the new models.
-6. Correct each rule here that the release made untrue. When the maintainer corrects a pick, add the reason as a rule, in the same pull request.
+1. Add the new version to `scores.csv`: score and cost at each thinking level. Include the AA Index, the one that covers every family.
+2. Run `scripts/compare-models.sh --ladder "<Haiku>" "<Sonnet>" "<Opus>" "<Fable>"` with the newest version of each. It prints the rungs, the levels cut because another beats them for less money, and each model's jumps to the next. Never count by hand.
+3. Fill in the grid by the rules below, then the exceptions and the steps after a failure.
+4. Fit the skill's weights and totals to the grid, as `propose-changes` says. Correct persistent cases whose pick changed.
+5. Put the grid in the pull request body, with the old and new pick in each cell that changed, and the harness version that starts the new models.
+6. Add the release to `history.md`: the ladder, the jumps, the grid, and each correction by the maintainer with its reason. Change the rule that a correction proves wrong, and check that the rules still turn each grid there into the next.
 
 ## Rules
 
-The spec `agent-sizing` holds the hard limits: no job thinks less on the same model, and no pick loses to a cheaper one. To beat a pick is to score at least as high on every benchmark, and higher on most. Cheaper means on most.
+Apply each rule to the whole grid before the next one, which may change its result. "Stronger" is further along the ladder. The old pick is the one before the release.
 
-- The aim is the best use of each model. Saving tokens comes second.
-- Clear benchmarks win over habit and opinion, the maintainer's too.
-- Haiku finds and checks. Sonnet does volume work: changes to code, simple new code, everyday reviews and analysis. Opus does the rest.
-- A smaller family takes over volume work, new code included, when it beats today's pick for less money, and does it at high thinking. Planning, insight, judgment, critical work and leading agents stay on Opus even then: they are rare, and no benchmark here measures them.
-- New code that stays in its family goes one thinking level down on a new version that still beats today's pick. Never two, so that simple, everyday and hard code stay apart. Other jobs keep their level.
-- After a failure, the next pick beats the failed one, or is the same model with more thinking.
-- Fable has no job, because Opus 5.6 beat Fable 5.2 for less money. A new Fable that beats Opus at extra high, and is no less honest or careful in its system card, takes totals 8 and 9, and planning that is critical or has no clear requirements, at its lowest level that does. Nothing else, however well it scores. Cost does not count there.
-- All providers share one ladder, by position. Where a new pick would make another provider's same model think less, keep its level with one clause, never a list of their own, until its own new version earns the drop.
-- Run no trial of your own. Small ones were too easy to tell models apart.
+1. A level keeps its cells while it is a rung on the new version, even if a lower level now beats the old version. Only rule 3 makes the same model think less.
+2. A cut level gives its cells to the weakest rung that beats it and is stronger than the cell to its left, or else to the top rung. A model with no rung left runs only when the user names it.
+3. New code goes one rung down, once per release, where that rung beats the old pick.
+4. Changing code and driving an app go no higher than Sonnet high, at any cost, if it beats the old pick.
+5. Planning, reviews on Opus, deciding for the user, leading agents and critical work, code too, never go below Opus: no benchmark here measures judgment. If their level was cut, they take Opus's next rung up.
+6. A new Fable whose system card shows it no less honest or careful than Opus is the top rung, at its weakest level that beats Opus at extra high. It gets only the last cell of planning, and critical or unclear planning.
+7. An exception on a cut level takes a cell: rating a job, scanning with judgment; critical or unclear planning and complex decisions, the last of planning. Original ideas join the planning row. A step after a failure stays while its pick beats the failed one, or else adds thinking to the same model.
+8. Other providers share the ladder, by position. Where a cell would make their same model think less, keep its level with a clause, never a list of their own.
+
+Clear benchmarks win over habit and opinion, the maintainer's too. Run no trials: small ones were too easy to tell models apart.

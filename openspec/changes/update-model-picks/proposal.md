@@ -8,10 +8,11 @@ A new Fable, and a new version from any provider, will need the same work.
 
 ## What changes
 
-- A repository skill, `update-model-picks`, holds those rules and the steps. The maintainer gets one table of the jobs that change, in the pull request.
+- A repository skill, `update-model-picks`, holds the steps and those rules. The rules take the grid of jobs from one release to the next. The maintainer gets that grid, in the pull request.
 - `scores.csv`, next to the skill, holds the score and cost of each model at each thinking level.
-- `scripts/compare-models.sh` compares two picks, or lists all that beat one, so that nobody counts by hand.
-- Each correction by the maintainer becomes a rule in the skill, so that it is made once.
+- `scripts/compare-models.sh --ladder` prints the levels worth using, the levels another one beats for less money, and where each model jumps to the next. It also compares two picks, or lists all that beat one, so that nobody counts by hand.
+- `references/history.md` holds how the picks came to be: the ladder, the jumps and the grid of each release, and each correction by the maintainer with the rule it became.
+- A changed rule must still turn each grid there into the next one.
 
 ## Impact
 
