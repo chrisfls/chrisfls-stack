@@ -34,7 +34,7 @@ Weigh other jobs on three axes, 0 by default:
 
 - Thinking: -1 rote, the request says what and how; 1 judgment, real trade-offs or more trust than usual, such as long or complex text. Take the requester's word: simple or mechanical is -1, everyday or ordinary 0, demanding 1.
 - Degrees: four or more places named in the job that must agree make its weight 2 in place of thinking, not added. Sections of one text are one place.
-- Volume: from 1,000,000 characters read, many independent items or no bound, take 1 off, not below -1.
+- Volume: from 1,000,000 characters read, many independent items or no bound, take 1 off, but rote work stays at -1.
 
 ## Tasks
 
@@ -51,7 +51,7 @@ By total, as written:
 
 - 0 Haiku low; 1 Haiku medium; 2 Sonnet low, but Hydrogen extra high on Google's models; 3 Sonnet medium; 4 Sonnet high.
 - 5 Opus low, but Sonnet high to change code; 6 Opus medium; 7 Opus high; 8 or 9 Opus extra high.
-- 2, when volume applies and the job only reads: Haiku extra high, at most 100,000 tokens per agent, where Haiku's price jumps.
+- 2 with volume, when the job only reads: Haiku extra high, at most 100,000 tokens per agent, where Haiku's price jumps.
 - New code on OpenAI's or Google's models: one thinking level more.
 
 Split a job spanning tasks into one agent each, such as Opus to plan and Sonnet to change the code, or take their highest pick.
