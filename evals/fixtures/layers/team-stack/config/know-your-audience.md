@@ -1,0 +1,3 @@
+- Shape of a chat message: know-your-audience/chat-message.md
+- Addenda:
+  - Write each date as year, month and day, such as 2026-03-09.

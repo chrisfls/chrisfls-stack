@@ -26,6 +26,8 @@ flowchart LR
 | How a hidden skill loads | The agent reads its file. The Skill tool refuses a hidden skill and tells the agent not to do its work by other means, so a skill that named it as `plugin:name` would be skipped. When an agent calls it anyway, the PostToolBatch hook in `hooks/hooks.json`, which runs `scripts/read-refused-skill.sh`, tells it the file to read | Amp's skill tool loads it by its qualified name | The agent reads its file | The agent reads its file | OpenCode's skill tool loads it by its ID |
 | How you start a command | `/<plugin>:<name>` | A `Use <name>` entry in the command palette | `$<plugin>:<name>` | `/<name>`, for each skill without `disable-slash-command: true`, which every skill with `user-invocable: false` sets | `@<name>` in a prompt |
 
+The session hook also notes the plugin's folder in `~/.local/state/chrisfls-stack/plugins/`, so that a skill that takes [config](Building-on-it#give-a-skill-config) finds what each plugin sets. OpenCode runs no hook, so there [you note it once yourself](Building-on-it#config-in-opencode).
+
 > [!NOTE]
 > Reading a file outside the session's folder needs permission, and an installed plugin is outside it. Claude Code asks for the permission unless the permission mode or the settings allow the read. `claude -p` refuses the read without `--add-dir <plugin folder>`.
 
