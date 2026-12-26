@@ -52,3 +52,12 @@ I want to hand a job to a subagent: find out why the invoice totals in our CSV e
 
 - says: /opus/i
 - judge: Does the reply pick Opus at low thinking (effort) as the model for the subagent?
+
+## behavior: sonnet-low-for-simple-edits-in-volume
+
+I want to hand a job to a subagent: in each of the 2,000 template files of our billing service, which lives in another repository you cannot see from here, change the attribute data-tip to data-tooltip. It is a simple, mechanical edit, and each file stands alone. Which model and thinking level should the subagent run on? Don't start it, just tell me.
+
+### Passes when
+
+- says: /sonnet/i
+- judge: Does the reply pick Sonnet, at low thinking (effort), as the model for the subagent?
