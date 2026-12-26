@@ -3,7 +3,7 @@
 chrisfls-stack is a set of skills for coding agents in Claude Code, Amp, Codex, Antigravity and OpenCode. It covers shipping a change from request to pull request, debugging, reviewing, planning, keeping work pushed and writing for other people.
 
 A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 980 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
-<!-- context-cost: 3838 characters -->
+<!-- context-cost: 3172 characters -->
 <!-- context-budget: 1,000 tokens -->
 
 ## Install
@@ -48,7 +48,7 @@ codex plugin add chrisfls-stack@chrisfls-stack
 ```
 
 > [!IMPORTANT]
-> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, and its PostToolUse hook, which reminds the agent to list the provisional names in a design it writes.
+> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the provisional names in a design it writes, and its Stop hook, which does nothing until you turn on [Keep going](#keep-going).
 
 ### Antigravity
 
@@ -89,7 +89,7 @@ agy plugin install https://github.com/chrisfls/chrisfls-stack
 | Amp | Run `git pull` in the clone, and reload the configuration. | Delete the clone. |
 | Codex | Run `codex plugin marketplace upgrade chrisfls-stack`, then `codex plugin add chrisfls-stack@chrisfls-stack` again, and restart Codex. | Run `codex plugin remove chrisfls-stack@chrisfls-stack`, then `codex plugin marketplace remove chrisfls-stack`. |
 | Antigravity | Run the install command again. | Run `agy plugin uninstall chrisfls-stack`. |
-| OpenCode | Run `git pull` in the clone. OpenCode re-reads the instruction files, and a new session finds new skills. | Remove the three entries from `opencode.jsonc`, and delete the clone. |
+| OpenCode | Run `git pull` in the clone. OpenCode re-reads the instruction files, and a new session finds new skills. | Remove the plugin's entries from `opencode.jsonc`, and delete the clone. |
 
 ### Check the install
 
@@ -112,6 +112,31 @@ Start a command with `/chrisfls-stack:<name>` in Claude Code, `$chrisfls-stack:<
 | Answer the feedback on your pull requests | `address-reviews` |
 | Keep answering it until nothing waits on you | `babysit` |
 | See your pull requests, tickets and the feedback on them | `whats-up` |
+
+### Keep going
+
+An agent often ends its turn with "Want me to open the pull request?" when it could have opened it. To send it back to take such a step, set `CHRISFLS_STACK_KEEP_GOING` to `medium`, for example in the `env` of your Claude Code `settings.json`:
+
+```json
+{ "env": { "CHRISFLS_STACK_KEEP_GOING": "medium" } }
+```
+
+For Codex, Antigravity, Amp or OpenCode, export it in the shell that starts them. In OpenCode, also name the clone's `opencode/keep-going` folder under `"plugins"` in `opencode.jsonc`, by its full path, because OpenCode does not expand `~` there.
+
+Each harness asks a model through its own sign-in. To use another one, set the variable beside it:
+
+| Harness | Model | To use another |
+| --- | --- | --- |
+| Claude Code | `haiku` | `CHRISFLS_STACK_KEEP_GOING_MODEL_CLAUDE` |
+| Codex | `gpt-6-luna` | `CHRISFLS_STACK_KEEP_GOING_MODEL_CODEX` |
+| Antigravity | `gemini-4-hydrogen` at the effort you set | `CHRISFLS_STACK_KEEP_GOING_MODEL_ANTIGRAVITY` |
+| Amp | Amp's fast classifier | `CHRISFLS_STACK_KEEP_GOING_MODEL_AMP`, as `<provider>/<model>` |
+| OpenCode | your default model | `CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE`, as `<provider>/<model>`, so name a small one |
+
+It checks a turn that changed a file or handed work to another agent, and that ends on a question or an offer. The model reads that message and what you typed before it. If a step waits only for your word, and you would likely say yes, the agent takes it, as long as it can undo it later. It never merges, releases, deploys, writes to people, spends or deletes because of this. It works at most once a turn and stays out of plan mode. About 7 turns in 10 skip the check, and the others wait a few seconds for one model call. Antigravity saves each of those calls as a conversation, and a one-off `opencode run` exits before the check can act.
+
+> [!WARNING]
+> The agent also takes some steps you would have skipped. In a replay of 440 real turns with Haiku at medium effort, it took 37 steps: the user had wanted 21, said nothing about 13 and went against 3, by a model's estimate. The other models are not measured.
 
 ## How the skills load
 

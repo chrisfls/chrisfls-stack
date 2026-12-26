@@ -3,5 +3,10 @@
     "SessionStart": [
       { "type": "command", "command": "./scripts/session-context.sh antigravity", "timeout": 10 }
     ]
+  },
+  "keep-going": {
+    "Stop": [
+      { "type": "command", "command": "./scripts/keep-going.sh", "timeout": 30 }
+    ]
   }
 }

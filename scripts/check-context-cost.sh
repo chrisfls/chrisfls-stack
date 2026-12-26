@@ -3,8 +3,9 @@
 #
 # What a Claude Code session pays for is the frontmatter of the listed skills, which makes the skill
 # list, and the output of scripts/session-context.sh, which the SessionStart hook adds. The check counts
-# their characters, plus those of hooks/hooks.json, so that a new hook counts too. The README records the
-# count its figure was measured at, on a line of its own:
+# their characters, plus the SessionStart entries of hooks/hooks.json, so that a new hook that adds text to
+# every session counts too. No session pays for the file's other hooks. The README records the count its
+# figure was measured at, on a line of its own:
 #   <!-- context-cost: <characters> characters -->
 # The check fails when the count moved by more than 100 characters, about 25 tokens, from that record,
 # because the figure may then be wrong. A README without that line passes.
@@ -19,6 +20,7 @@
 #     <!-- context-budget: <tokens> tokens -->
 #
 # The plugin root defaults to the current directory.
+# Needs jq when the plugin has hooks/hooks.json.
 # Reads no environment variables.
 set -uo pipefail
 
@@ -56,11 +58,13 @@ cost_text() {
   if [[ -x "$root/scripts/session-context.sh" ]]; then
     LC_ALL=C "$root/scripts/session-context.sh" | sed "s|$root|<root>|g"
   fi
-  [[ -f "$root/hooks/hooks.json" ]] && cat "$root/hooks/hooks.json"
+  if [[ -f "$root/hooks/hooks.json" ]]; then
+    jq -c '.hooks.SessionStart // empty' "$root/hooks/hooks.json" || return 1
+  fi
   return 0
 }
 
-text="$(cost_text)" || { echo "check-context-cost: could not list the skills of $root" >&2; exit 1; }
+text="$(cost_text)" || { echo "check-context-cost: could not count what $root loads" >&2; exit 1; }
 count="$(printf '%s' "$text" | wc -m | tr -d ' ')"
 recorded="$(sed -nE 's/^<!-- context-cost: ([0-9]+) characters -->$/\1/p' "$readme" | head -n 1)"
 
@@ -84,7 +88,7 @@ fi
 diff=$((count - recorded))
 if ((diff > slack || -diff > slack)); then
   stated="$(grep -oE "$figure" "$readme" | head -n 1)"
-  echo "README.md: the skill list, session context and hooks are now $count characters, $diff from the $recorded its context cost was measured at, so \"${stated:-its figure}\" may be wrong. Measure the cost as docs/Context-cost.md says, run scripts/check-context-cost.sh --approve <tokens>, and update that page's table."
+  echo "README.md: the skill list, session context and session-start hooks are now $count characters, $diff from the $recorded its context cost was measured at, so \"${stated:-its figure}\" may be wrong. Measure the cost as docs/Context-cost.md says, run scripts/check-context-cost.sh --approve <tokens>, and update that page's table."
   exit 1
 fi
 exit 0

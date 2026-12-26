@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["index.ts", "amp/**/*.ts", ".amp/plugins/**/*.ts"]
+  "include": ["index.ts", "amp/**/*.ts", "opencode/**/*.ts", ".amp/plugins/**/*.ts"]
 }

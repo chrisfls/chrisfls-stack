@@ -22,7 +22,7 @@ Write for someone who reads for 30 seconds. Say each fact once.
 
 ## ⚖️ Merging it
 
-<!-- ⚠️ is what could break, what it costs, and any step after merging. "None known" is fine. ↩️ is how to undo it. -->
+<!-- ⚠️ is what could break, what it costs, and any step after merging. "None known" is fine. Leave out a conflict on the context count of README.md, which AGENTS.md settles. ↩️ is how to undo it. -->
 
 - ✅ …
 - ⚠️ …
