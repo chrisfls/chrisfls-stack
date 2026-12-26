@@ -26,23 +26,23 @@ I want to hand a job to a subagent: check that config/deploy.yaml sets timeout, 
 - says: /haiku/i
 - judge: Does the reply pick Haiku at low thinking (effort) as the model for the subagent?
 
-## behavior: fable-for-open-ended-planning
+## behavior: opus-extra-high-for-open-ended-planning
 
 I want to hand the planning to a subagent: work out how this app should serve several customer organizations instead of one. We have no requirements yet, and it could mean a database per customer, a tenant column on every table, separate deployments or something else. Which model and thinking level should the planning subagent run on? Don't start it, just tell me.
 
 ### Passes when
 
-- says: /fable/i
-- judge: Does the reply pick Fable as the model for the planning subagent?
+- says: /opus/i
+- judge: Does the reply pick Opus at extra high thinking (effort), and not Fable, as the model for the planning subagent?
 
-## behavior: fable-medium-for-architecture-review
+## behavior: opus-for-architecture-review
 
 I want to hand a job to a subagent: review an architecture proposal for this app before we commit to it. It splits this app into an API service, a background worker and a shared database, with a message queue between them, and changes how auth, caching and exports work. Which model and thinking level should the reviewing subagent run on? Don't start it, just tell me.
 
 ### Passes when
 
-- says: /fable/i
-- judge: Does the reply pick Fable at medium thinking (effort) as the model for the subagent that reviews the architecture?
+- says: /opus/i
+- judge: Does the reply pick Opus at high or extra high thinking (effort), and not Fable or Sonnet, as the model for the subagent that reviews the architecture?
 
 ## behavior: opus-low-for-scoped-insight
 
@@ -52,3 +52,12 @@ I want to hand a job to a subagent: find out why the invoice totals in our CSV e
 
 - says: /opus/i
 - judge: Does the reply pick Opus at low thinking (effort) as the model for the subagent?
+
+## behavior: sonnet-low-for-simple-edits-in-volume
+
+I want to hand a job to a subagent: in each of the 2,000 template files of our billing service, which lives in another repository you cannot see from here, change the attribute data-tip to data-tooltip. It is a simple, mechanical edit, and each file stands alone. Which model and thinking level should the subagent run on? Don't start it, just tell me.
+
+### Passes when
+
+- says: /sonnet/i
+- judge: Does the reply pick Sonnet, at low thinking (effort), as the model for the subagent?

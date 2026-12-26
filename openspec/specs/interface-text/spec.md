@@ -25,13 +25,19 @@ The `know-your-audience` skill SHALL have the agent leave out of interface text 
 
 ### Requirement: Agents that write code reach the rules
 
-The `no-gold-plating` skill SHALL have an agent read `references/interface-text.md` of `know-your-audience` before it writes text that a program shows its users, such as a tooltip, a status line or help.
+The `no-gold-plating` skill SHALL have an agent whose change writes text that a program shows its users, such as a tooltip, a status line or help, read `references/interface-text.md` of `know-your-audience` as soon as it has read the skill, before the code.
 
 #### Scenario: Help written as strings in code
 
 - GIVEN a request to add a tooltip and a help section to a page
-- WHEN the agent writes it
-- THEN it reads `references/interface-text.md` of `know-your-audience` first
+- WHEN the agent has read `no-gold-plating`
+- THEN it reads `references/interface-text.md` of `know-your-audience` before the page's code
+
+#### Scenario: A panel inside another program
+
+- GIVEN a page that opens as a side panel in the spreadsheet program its users work in all day
+- WHEN the agent adds a status line for unsaved changes and a help section
+- THEN neither tells the users to save the workbook
 
 ### Requirement: Users can find what was added
 

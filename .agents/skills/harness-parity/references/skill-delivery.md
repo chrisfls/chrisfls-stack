@@ -34,6 +34,15 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 
 The same hook, or the Amp adapter, also runs `scripts/skill-config.sh --register`, which prints nothing. It notes the plugin's folder for skill config, as `override-skills` says. OpenCode runs no hook, so its users run it once by hand. Never run it in a temporary copy of the plugin, whose folder is soon gone.
 
+## After a refused skill
+
+The session note alone does not stop every call: an agent that calls a hidden skill anyway is told by Claude Code not to do its work by other means, and gives it up. `scripts/read-refused-skill.sh` then tells it the file to read.
+
+- Claude Code: a PostToolBatch hook in `hooks/hooks.json` adds that as `additionalContext`. Neither PreToolUse nor PostToolUseFailure fires for the refusal.
+- Codex, Amp and OpenCode need nothing: Codex and OpenCode never refuse the read or the load described above, and Amp's skill tool loads a hidden skill. Codex ignores the PostToolBatch entry and still runs the other hooks.
+- Antigravity: none, because no source showed that its skill tool refuses hidden skills. ⚠️
+- Layer plugins: `scripts/install-adapter.sh` copies the script with the hook, and each copy answers only for its own plugin's skills.
+
 ## Reminders after a write
 
 `scripts/remind-provisional-names.sh` reminds the agent to end a design document it wrote with a list of provisional names. It prints nothing for any other file, so it costs no context until it fires.
