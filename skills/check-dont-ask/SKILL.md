@@ -25,11 +25,6 @@ Take every other step without asking, such as:
 - The project's normal operation, such as its sync or import, when its design makes a rerun safe, such as one that resumes or skips what is done.
 - A change that Git, a backup or a rerun can undo.
 
-## Computed values
-
-- When two branches conflict on one, rerun the script and push. Nobody sets it by hand.
-- Say nothing of a conflict only a later merge brings, nor that you left it out.
-
 ## What counts as approval
 
 - An approval covers that kind of step for the rest of the work, not one run. Ask again only when the risk grows, such as a larger scope or a new destination.
