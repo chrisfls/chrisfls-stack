@@ -26,6 +26,7 @@ team-stack/
 │   └── hooks.json            copied
 ├── scripts/
 │   ├── session-context.sh    copied
+│   ├── read-refused-skill.sh copied
 │   └── skills.sh             copied
 ├── skills/
 │   └── team-voice/
@@ -88,17 +89,17 @@ Amp has no dependencies. Install both plugins there, each as the [README's Amp s
 
 ## Install the adapter
 
-The adapter is the five files that load a plugin's skills in Claude Code and Amp. Without it, Claude Code still loads the layer plugin's listed skills, but its agent cannot load the hidden ones, and Amp has no `index.ts` to load the layer plugin from.
+The adapter is the six files that load a plugin's skills in Claude Code and Amp. Without it, Claude Code still loads the layer plugin's listed skills, but its agent cannot load the hidden ones, and Amp has no `index.ts` to load the layer plugin from.
 
 > [!WARNING]
-> Each run of `install-adapter.sh` overwrites the five files. Keep your own hooks in another file, and name it under `"hooks"` in `plugin.json`.
+> Each run of `install-adapter.sh` overwrites the six files. Keep your own hooks in another file, and name it under `"hooks"` in `plugin.json`.
 
 1. Add chrisfls-stack as a submodule: `git submodule add https://github.com/chrisfls/chrisfls-stack.git vendor/chrisfls-stack`.
 2. Copy the adapter: `vendor/chrisfls-stack/scripts/install-adapter.sh .`.
 3. Commit the five files it copied.
 4. After each update of the submodule, run step 2 again, and commit what changed.
 
-The script copies `index.ts`, `amp/index.ts`, `hooks/hooks.json`, `scripts/skills.sh` and `scripts/session-context.sh`.
+The script copies `index.ts`, `amp/index.ts`, `hooks/hooks.json`, `scripts/skills.sh`, `scripts/session-context.sh` and `scripts/read-refused-skill.sh`.
 
 - The copies call nothing in the submodule, so someone who installs the layer plugin does not need it.
 - `install-adapter.sh --check .` changes nothing. It names each missing or stale copy and exits 1.

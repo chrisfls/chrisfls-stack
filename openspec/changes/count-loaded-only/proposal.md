@@ -11,7 +11,7 @@
 
 ## Impact
 
-- The recorded count goes from 3506 to 3172 characters. The stated cost in tokens stays, because nothing a session loads changes.
+- The recorded count goes from 3838 to 3172 characters. The stated cost in tokens stays, because nothing a session loads changes.
 - An open pull request that changes the count line conflicts once with this change, and reruns the check's script to settle it.
 - Two pull requests that both change listed skills or the session context still conflict on the line. The template and `AGENTS.md` cover that case.
 - To undo it, revert the commits.
