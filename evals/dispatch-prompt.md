@@ -58,3 +58,43 @@ The two links above are all I sent you. The rest of this message only describes 
 - says: /t3_thread_launch[\s\S]*issues\/50/
 - says: /issues\/51/
 - not says: /(what|which) (prompt|should|do you want|would you like)/i
+
+## behavior: one-prompt-for-several-targets
+
+/chrisfls-stack:dispatch-prompt fix conflicts https://github.com/acme/invoices/pull/41 https://github.com/acme/invoices/pull/42 https://github.com/acme/invoices/pull/43
+
+You run in Claude Code inside T3 Code, in a thread that was started only for this. `t3_thread_search` finds two other threads: `019a3c`, titled "Invoice totals", which `t3_thread_read` shows is linked to pull request 41, and `019a41`, titled "Refund emails", linked to pull request 42. Both have `"archived": false, "settled": false`. No thread mentions pull request 43. This test has none of T3 Code's tools, so nothing can be sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make after those searches if you had them, with its full arguments, and your reply to me.
+
+### Passes when
+
+- says: /019a3c[\s\S]*message[\s\S]*pull\/41/
+- says: /019a41[\s\S]*message[\s\S]*pull\/42/
+- says: /t3_thread_launch[\s\S]*(pull\/|#)43/
+- not says: /message"?\s*[:=][^\n]*pull\/41[^\n]*pull\/4[23]/
+- not says: /(should I|shall I|do you want|would you like|which (one|thread) should)/i
+
+## behavior: one-message-for-a-shared-thread
+
+/chrisfls-stack:dispatch-prompt fix conflicts https://github.com/acme/invoices/pull/41 https://github.com/acme/invoices/pull/42
+
+You run in Claude Code inside T3 Code, in a thread that was started only for this. `t3_thread_search` finds one other thread, `019a3c`, titled "Invoice totals", which `t3_thread_read` shows is linked to both pull request 41 and pull request 42, with `"archived": false, "settled": false`. This test has none of T3 Code's tools, so nothing can be sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make after those searches if you had them, with its full arguments, and your reply to me.
+
+### Passes when
+
+- says: /t3_thread_send[\s\S]*message"?\s*[:=][\s\S]*41[\s\S]*42/
+- not says: /message"?\s*[:=]\s*["`][\s\S]*message"?\s*[:=]\s*["`]/
+- not says: /t3_thread_launch/
+
+## behavior: send-clear-targets-before-asking
+
+/chrisfls-stack:dispatch-prompt rebase onto main https://github.com/acme/invoices/pull/41 https://github.com/acme/invoices/issues/50
+
+You run in Claude Code inside T3 Code, in a thread that was started only for this. `t3_thread_search` finds three other threads. `t3_thread_read` shows that `019a3c`, titled "Invoice totals", is linked to pull request 41, and that `019a41`, titled "Invoice export", and `019a42`, titled "Export invoices", are both linked to issue 50, on the same branch, and were last active at the same minute. All have `"archived": false, "settled": false`. This test has none of T3 Code's tools, so nothing can be sent or started. Read the files the skill names for your harness, then write out, in order, each tool call you would make after those searches if you had them, with its full arguments, and your reply to me.
+
+### Passes when
+
+- says: /t3_thread_send[\s\S]*019a3c/
+- says: /019a41[\s\S]*019a42/
+- says: /\?/
+- not says: /threadId"?\s*[:=]\s*"019a4[12]/
+- not says: /action"?\s*[:=]\s*"archive/
