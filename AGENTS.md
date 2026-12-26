@@ -37,6 +37,7 @@ The rules for developing this repository live in repository skills, in `.agents/
 - `override-skills`: a skill that changes a skill of another plugin, or a split that lets one do so.
 - `harness-parity`: anything that differs between harnesses, an adapter, a hook, or vendoring this repository.
 - `audit-skill-size-exceptions`: a skill past the size limit, or a split skill whose every use reads the same reference file.
+- `update-model-picks`: a new version of a model family that `right-size-agents` names, or which model does a kind of job.
 - `update-writing-patterns`: a pattern of `skills/ai-writing-patterns`, or a check of its sources for new ones.
 - `skill-tests`: testing a skill change, or whether a skill triggers.
 - `cache-docs`: caching or refreshing an outside document that a skill needs, or removing links from skills.
