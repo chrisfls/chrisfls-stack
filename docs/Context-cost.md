@@ -39,6 +39,6 @@ The figures above come from Claude Code 2.1.340 on 2026-12-21. The note names th
 
 ## Keep it true
 
-`scripts/check-context-cost.sh` counts the characters of the listed skills' frontmatter, the session note and `hooks/hooks.json`, and `scripts/check-sync.sh` fails when that count moves by more than 100 from the one the README records next to its figure.
+`scripts/check-context-cost.sh` counts the characters of the listed skills' frontmatter, the session note and the SessionStart entries of `hooks/hooks.json`, and `scripts/check-sync.sh` fails when that count moves by more than 100 from the one the README records next to its figure.
 
 After measuring, run `scripts/check-context-cost.sh --approve <tokens>` to record the new figure in the README, so the check passes, and update this page's table, Claude Code version and date. It refuses a figure above the budget.

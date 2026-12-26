@@ -23,6 +23,8 @@ Take every other step without asking, such as:
 - The work the user asked for, and the steps it needs.
 - The project's normal operation, such as its sync or import, when its design makes a rerun safe, such as one that resumes or skips what is done.
 - A change that Git, a backup or a rerun can undo.
+- Settling a conflict on a value that a script computes, such as a recorded count: rerun the script on the merged files, commit and push.
+  - A conflict like this that only a later merge would bring is nothing to ask about or to leave for whoever merges, in a reply or a pull request body. Settle it once it appears.
 
 ## What counts as approval
 
