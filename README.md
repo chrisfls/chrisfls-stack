@@ -196,6 +196,7 @@ Each name links to the skill's instructions.
 | ✨ [`settle-names`](skills/settle-names/SKILL.md) | Ask for the final names of provisional ones, and rename. |
 | ✨ [`unslop`](skills/unslop/SKILL.md) | Cut AI tells from any writing. |
 | ✨ [`hard-unslop`](skills/hard-unslop/SKILL.md) | Run `unslop`, and also correct every pattern in `ai-writing-patterns`. |
+| ✨ [`questions`](skills/questions/SKILL.md) | Show the open questions of the questions file in the chat, or answer them by number. |
 | [`straight-answers`](skills/straight-answers/SKILL.md) | Lead each reply with the answer, the outcome or the decision needed. |
 | [`tldr-digest`](skills/tldr-digest/SKILL.md) | End a long reply with a short digest, and ask open questions in a set format, in a file the user edits when more than one is open. |
 | [`know-your-audience`](skills/know-your-audience/SKILL.md) | Shape text for its reader and destination, such as a commit message, pull request or doc. [You can add rules and shapes of your own](https://github.com/chrisfls/chrisfls-stack/wiki/Building-on-it#give-a-skill-config). |
