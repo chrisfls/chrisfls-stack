@@ -21,6 +21,16 @@
         ]
       }
     ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/scripts/read-refused-skill.sh\"; [ ! -x \"$f\" ] || exec \"$f\""
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
