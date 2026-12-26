@@ -18,11 +18,24 @@ Sonnet at medium effort did no better on the two "No" rows: 97% against 93%, and
 
 ## What changes
 
-- A new script, `scripts/keep-going.sh`, runs when a turn ends. Haiku reads what the user typed and the last message, quotes the step that waits for the user, if any, sorts it, and says how likely the user is to answer only "yes". When the agent could take the step alone and undo it later, the work stands still without it, and a yes is likely enough, the script sends the agent back once.
+- A new script, `scripts/keep-going.sh`, runs when a turn ends. A small model reads what the user typed and the last message, quotes the step that waits for the user, if any, sorts it, and says how likely the user is to answer only "yes". When the agent could take the step alone and undo it later, the work stands still without it, and a yes is likely enough, the script sends the agent back once.
 - It starts no model when the end of the message holds no question and no phrase that hands the user a step. On the same turns that skips 4 in 10, and keeps 117 of the 123 wanted steps that Haiku found in two runs.
-- It runs in Claude Code and Codex from `hooks/hooks.json`, in Antigravity from the root `hooks.json`, and in Amp from the adapter's `agent.end` handler. OpenCode has no code of the plugin to run it.
+- It runs in Claude Code and Codex from `hooks/hooks.json`, in Antigravity from the root `hooks.json`, in Amp from the adapter's `agent.end` handler, and in OpenCode from a plugin in `opencode/keep-going/` that the user's config names.
+- Each harness asks its own model: `haiku`, `gpt-6-luna`, `gemini-4-hydrogen`, Amp's fast classifier, or OpenCode's default. `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces it.
+- It skips a turn that changed no file and handed work to no agent.
 - It is off until the user sets `CHRISFLS_STACK_KEEP_GOING` to an effort. The README recommends `medium`.
 - It checks only this one problem, because no model could tell a wrong claim from a right one, or an unclear message from a clear one, at the end of a turn.
+
+## The turns that changed nothing
+
+A replay of 440 recent turns with the real script, Haiku at medium effort and a model's estimate of each step:
+
+| The check sends back | Steps | Wanted | No word | Against |
+| --- | --- | --- | --- | --- |
+| Every turn | 71 | 32 | 33 | 6 |
+| Only a turn that changed something | 37 | 21 | 13 | 3 |
+
+The maintainer chose the second: a lost step costs a "yes", and an unasked one costs a review. The gap was wide in one half of the sample and narrow in the other. The figures below are from before this rule.
 
 ## Impact
 
@@ -41,6 +54,5 @@ Sonnet at medium effort did no better on the two "No" rows: 97% against 93%, and
 - The first version of the prompt read only the last request and message, at low effort. The agent took 93 steps: 40 wanted, 42 with no word, 11 against. Reading the user's earlier messages and asking how likely a yes is cut the steps nobody asked for by a quarter, at the same number of wanted ones. Nothing tried brought the last group down: no wording, no feature of the message and no stricter cut told those steps apart.
 - Live sessions of Claude Code on the made-up app, given "the upload test fails now and then". With the first version, all 6 that it sent back fixed the test, against 1 of 4 without the check. One of the 6 pushed the fix to an unrelated branch, along with an unpushed commit of the user, so the note now rules that out. At medium effort with the final version, 3 of 4 were sent back: one committed the fix to a branch of its own, one fixed the test and left it uncommitted, and one could not run a command it needed. None committed to the user's branch.
 - One real run each of Codex and Antigravity confirmed that the hook gets the message and sends the agent back once. Antigravity then fixed the bug; Codex ended the turn again, as the note allows when the user asked only for an answer. In Amp, only the types and a stand-in for its API confirmed the handler.
-- It adds about 4 seconds and one Haiku call to 6 turns in 10, and nothing to a session's context.
-- In Codex, Antigravity and Amp, it sends the last message and what the user typed to Anthropic, through `claude`.
+- It adds one model call and a few seconds to about 3 turns in 10, and nothing to a session's context.
 - To undo it, unset the variable, or revert the commits.

@@ -89,7 +89,7 @@ agy plugin install https://github.com/chrisfls/chrisfls-stack
 | Amp | Run `git pull` in the clone, and reload the configuration. | Delete the clone. |
 | Codex | Run `codex plugin marketplace upgrade chrisfls-stack`, then `codex plugin add chrisfls-stack@chrisfls-stack` again, and restart Codex. | Run `codex plugin remove chrisfls-stack@chrisfls-stack`, then `codex plugin marketplace remove chrisfls-stack`. |
 | Antigravity | Run the install command again. | Run `agy plugin uninstall chrisfls-stack`. |
-| OpenCode | Run `git pull` in the clone. OpenCode re-reads the instruction files, and a new session finds new skills. | Remove the three entries from `opencode.jsonc`, and delete the clone. |
+| OpenCode | Run `git pull` in the clone. OpenCode re-reads the instruction files, and a new session finds new skills. | Remove the plugin's entries from `opencode.jsonc`, and delete the clone. |
 
 ### Check the install
 
@@ -121,12 +121,22 @@ An agent often ends its turn with "Want me to open the pull request?" when it co
 { "env": { "CHRISFLS_STACK_KEEP_GOING": "medium" } }
 ```
 
-For Codex, Antigravity or Amp, export it in the shell that starts them. The check runs Haiku through the `claude` command there too, so it needs Claude Code installed and signed in, and sends the last message and your own to Anthropic. OpenCode has no hook for it.
+For Codex, Antigravity, Amp or OpenCode, export it in the shell that starts them. In OpenCode, also name the clone's `opencode/keep-going` folder under `"plugins"` in `opencode.jsonc`, by its full path, because OpenCode does not expand `~` there.
 
-When a turn ends on a question or an offer, Haiku then reads that message and what you typed before it. If a step waits only for your word, and you would likely say yes, the agent takes it, as long as it can undo it later. It never merges, releases, deploys, writes to people, spends or deletes because of this. It works at most once a turn and stays out of plan mode. About 4 turns in 10 skip the check, and the others wait about 4 seconds for one Haiku call.
+Each harness asks a model through its own sign-in. To use another one, set the variable beside it:
+
+| Harness | Model | To use another |
+| --- | --- | --- |
+| Claude Code | `haiku` | `CHRISFLS_STACK_KEEP_GOING_MODEL_CLAUDE` |
+| Codex | `gpt-6-luna` | `CHRISFLS_STACK_KEEP_GOING_MODEL_CODEX` |
+| Antigravity | `gemini-4-hydrogen` at the effort you set | `CHRISFLS_STACK_KEEP_GOING_MODEL_ANTIGRAVITY` |
+| Amp | Amp's fast classifier | `CHRISFLS_STACK_KEEP_GOING_MODEL_AMP`, as `<provider>/<model>` |
+| OpenCode | your default model | `CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE`, as `<provider>/<model>`, so name a small one |
+
+It checks a turn that changed a file or handed work to another agent, and that ends on a question or an offer. The model reads that message and what you typed before it. If a step waits only for your word, and you would likely say yes, the agent takes it, as long as it can undo it later. It never merges, releases, deploys, writes to people, spends or deletes because of this. It works at most once a turn and stays out of plan mode. About 7 turns in 10 skip the check, and the others wait a few seconds for one model call. Antigravity saves each of those calls as a conversation, and a one-off `opencode run` exits before the check can act.
 
 > [!WARNING]
-> The agent also takes some steps you would have skipped. In two replays of 617 real turns, it took 80 and 87 steps: the user had wanted about half, said nothing about a third, and went against 1 in 8.
+> The agent also takes some steps you would have skipped. In a replay of 440 real turns with Haiku at medium effort, it took 37 steps: the user had wanted 21, said nothing about 13 and went against 3, by a model's estimate. The other models are not measured.
 
 ## How the skills load
 

@@ -9,3 +9,7 @@
 - [x] 2.2 Measure whether Haiku or Sonnet at medium effort can catch a wrong claim or an unclear message
 - [x] 2.3 Skip the model for a message that leaves no step to the user
 - [x] 2.4 Run the check in Codex, Antigravity and Amp too, and confirm it in one real run each of Codex and Antigravity
+- [x] 3.1 Skip a turn that changed no file and handed work to no agent, and replay it on 440 turns
+- [x] 3.2 Ask each harness's own model, with a variable per harness to replace it
+- [x] 3.3 Add the OpenCode plugin, and confirm it with a stand-in model
+- [x] 3.4 Confirm the judge with one real call in Codex and in Antigravity, and the whole loop in Amp threads

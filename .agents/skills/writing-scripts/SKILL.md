@@ -17,5 +17,5 @@ description: Use when writing or changing a script, command-line tool or plugin 
 ## Tests
 
 - Do not write unit tests for scripts. Test a script by running it for real in a sandbox: a temporary `HOME`, temporary folders, and local bare Git repositories in place of remote ones, so that nothing outside the sandbox changes.
-- Never write tests that run a language model. A test, and any script it runs, must not start `claude`, `amp` or any other agent, or call a model API. Run checks that need a model as `harness-parity` says. Only `scripts/skill-test.sh`, as `skill-tests` says, and the Stop hook `scripts/keep-going.sh`, when the user turns it on, start `claude`.
+- Never write tests that run a language model. A test, and any script it runs, must not start `claude`, `amp` or any other agent, or call a model API. Run checks that need a model as `harness-parity` says. Only `scripts/skill-test.sh`, as `skill-tests` says, and the Stop hook `scripts/keep-going.sh`, when the user turns it on, start an agent.
 - For how to write a test, load [[skill:testing]].
