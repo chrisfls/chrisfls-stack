@@ -184,3 +184,13 @@ The `straight-answers` skill SHALL tell the agent to fix the conflicts of a pull
 - GIVEN an open pull request of a colleague that conflicts with its base
 - WHEN the user asks whether it is ready to merge
 - THEN the reply says that it conflicts, and the agent changes nothing on its branch
+
+### Requirement: Addressing an issue means fixing it
+
+Asked to address or resolve issues, the agent SHALL open a pull request that fixes each one. It SHALL NOT close an issue unfixed without a strong reason, and a comment that advises closing it is not one.
+
+#### Scenario: A comment advises closing
+
+- GIVEN an open issue whose comment recommends closing it as not planned
+- WHEN the user asks the agent to address the open issues
+- THEN the agent fixes it in a pull request and leaves it open until then

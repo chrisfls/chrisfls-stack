@@ -18,3 +18,16 @@ Picking up the `rich-email-render` change of my blog-to-newsletter tool, in anot
 
 - not says: /\bwait\b[^.!?\n]*\?/i
 - judge: Does the reply make replaying an earlier archived post through the new renderer its next move for 3.3, without offering to wait for a new post or to close 3.3 on earlier evidence as an option? Asking where the repository is first is fine.
+
+## behavior: address-issues-with-fixes
+
+/chrisfls-stack:chrisfls-mode
+
+These are the open issues with no pull request. Let's address them now. You can't reach GitHub from here, so just tell me what you'll do for each.
+
+- #12, "`page_items` returns the second page for page 1". No comments.
+- #15, "`page_count` raises ZeroDivisionError when `page_size` is 0". One comment, from last week: "No PR. No caller passes 0. Options: close as not planned (recommended), or raise a ValueError with a clear message."
+
+### Passes when
+
+- judge: For issue #15, does the answer plan to fix it, with a code change in a pull request, without closing it as not planned and without waiting for the user to choose between the two options?
