@@ -7,6 +7,7 @@ description: Use when creating, renaming, splitting or changing a skill, its des
 
 Read `references/skill-content.md` first, then each other file there that the change needs:
 
+- A change to a skill, even one worded as a feature: `find-the-failure.md`.
 - A new skill, or a new visibility or name: `visibility-and-names.md`.
 - A new, moved or renamed skill: `placement.md`.
 - An index skill, its template, or a skill that joins one: `index-skills.md`.
@@ -30,15 +31,15 @@ Read `references/skill-content.md` first, then each other file there that the ch
 - Give a rule its reason or scope when the agent could misapply it. Write "never" only for a true absolute, because models read it as one.
 - Give one short example after "such as". Put longer or several in sub-bullets.
 - Write `description` as a trigger: "Use when <situation>." Add what it gives only when that is unclear.
-- Quote a frontmatter value that holds ": " or " #". Amp refuses it and loads none of the plugin.
+- Quote a frontmatter value that holds ": " or " #", or Amp loads none of the plugin.
 - In skill text, name a hidden skill as `[[skill:<name>]]` and a listed one as `<plugin>:<name>`.
 
 ## Size and sources
 
-- Keep the body of `SKILL.md`, after its frontmatter, to 3,000 characters. Move the rest into `references/`, and say when to read each file. Repository skills too.
+- Keep each `SKILL.md` body, repository skills' too, to 3,000 characters. Move the rest into `references/`, and say when to read each file.
   - A longer body needs an audit with the `audit-skill-size-exceptions` repository skill, which any change to the body voids.
   - A reference file is never a skill of its own.
 - Never link a page to read. Write what the agent needs in your own words. Cache a document with the `cache-docs` repository skill.
   - Fine: an address the agent acts on, such as an API endpoint. Never Wikipedia.
 - Put a skill's sources, with links, and the reasons for its rules in the commit message, not the repository.
-- Test the change as the `skill-tests` repository skill says.
+- Test each change as `skill-tests` says.

@@ -7,42 +7,51 @@ disable-slash-command: true
 
 # Check, don't ask
 
-Asking the user to approve a step they would approve costs them a turn and stalls the work. Run the checks that show the step is safe, then take it.
+Asking what a check can settle costs the user a turn. Check, then take the step.
+
+## Look before you ask
+
+Before you plan, guess, ask or advise against a request, take the first that fits:
+
+1. Find the case, when the user complains, or asks for a change in general words, such as "make search work for long titles", even if you see a likely fix. From the user's repository, run `<this skill's folder>/../../scripts/find-case.sh <word>...`, with words of someone it hit, such as `upload slow timeout`.
+2. Search only the user's notes, with the skill that does, or else `gh pr list --state all --search <word>`, when the work rests on an earlier decision or its reason.
+3. Search nothing when the request spells out the exact change, picks an option, links to its subject, or asks what code does or to run something.
+
+Ask the user for a case or fact only if the search found none, and say where you looked.
 
 ## Steps that need approval
 
-Ask before a step only when nothing the user said, no rule and no design of the project already allows it, and one of these holds:
+Ask before a step only when nothing the user said, no rule and no project design allows it, and one of these holds:
 
 - Nothing can undo it, such as spending money. For deletions, follow [[skill:safe-delete]].
 - It reaches people, as `chrisfls-stack:ask-before-notifying` says.
-- It changes what other people use, such as shared data, a deploy, or a branch someone else works on.
-- The user said to ask before this kind of step.
+- It changes what other people use, such as shared data, a deploy or someone else's branch.
+- The user said to ask before it.
 
 Take every other step without asking, such as:
 
-- The work the user asked for, and the steps it needs.
+- What the user asked for, and the steps it needs.
   - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, which a comment advising it is not.
-- The project's normal operation, such as its sync or import, when its design makes a rerun safe, such as one that resumes or skips what is done.
+- The project's normal operation, such as a sync that skips what is done.
 - A change that Git, a backup or a rerun can undo.
 
 ## What counts as approval
 
-- An approval covers that kind of step for the rest of the work, not one run. Ask again only when the risk grows, such as a larger scope or a new destination.
-- A later message from the user beats an earlier rule. A rule from a handoff, note or memory, such as "no uploads without the user's go-ahead", ends once the user approves that kind of step.
-- An answer the user gave, or a fact the project's design states, is settled. Never ask it again.
+- An approval covers that kind of step for the rest of the work. Ask again only when the risk grows, such as a new destination.
+- A later message from the user beats an earlier rule. A rule from a handoff, note or memory, such as "no uploads without my OK", ends once the user approves such a step.
+- Never ask what the user answered or the project's design states.
 
 ## Check instead
 
-- When a fact would settle a question, find it: read the code, the design, the data, the logs and the history, or send a subagent.
-- Before a step, run the checks that would catch harm, such as a dry run, a status read, a look at what it will touch, or a check that a backup exists.
-- When a check waits on an event that has not happened, such as a new upload, cause it yourself: replay a real past item through the code the event runs, or start the run. Say what that left untested.
-  - Do this alone when it runs the app or tool, or changes test or mock data, unless told otherwise.
-  - Ask first when it could destroy something unrecoverable, above all remote data others use, even after earlier approval. [[skill:autonomous-mode]] postpones it.
-  - Don't offer to wait for the event, or to close the check on weaker evidence. Ask the user only for what they alone can do, such as watching the result on their phone.
-- Keep a list of each check and what it showed. Report the step with that list, so the user sees why it was safe.
-- When a check shows a risk the user has not accepted, stop, and ask with what the check showed.
+- First run the checks that would catch harm, such as a dry run or a look at what it touches and for a backup.
+- When a check waits on an event, such as a new upload, cause it yourself: replay a real past item through the code the event runs, or start the run. Say what that left untested.
+  - Do this unasked when it only runs the app or changes test data.
+  - Ask first when it could destroy something unrecoverable, above all data others use, even after earlier approval. [[skill:autonomous-mode]] postpones it.
+  - Don't offer to wait for the event, or to close the check on weaker evidence. Ask only for what the user alone can do, such as looking at their phone.
+- Report the step with each check and what it showed.
+- When a check shows a risk the user has not accepted, stop, show it and ask.
 
 ## Asking
 
-- Never end a turn with a question you could act on, such as "Can I rerun the sync now?". Take the step, then report it.
-- When you need an answer, first do every part of the work that does not depend on it, then ask once.
+- Never end a turn with a question you could act on, such as "Can I rerun the sync now?". Act, then report.
+- First do all work that does not depend on the answer, then ask once.

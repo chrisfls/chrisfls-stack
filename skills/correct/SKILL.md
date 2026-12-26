@@ -22,7 +22,10 @@ Get the agent stack changed so that the next agent cannot repeat a mistake, inst
    4. Block it with a permission, script or hook whose error names the fix, only for a strong reason, such as harm that nothing undoes, or a sharpened rule that still failed.
    - When a delivered rule covered the mistake, assume it was unclear, buried or read too late, and try level 2 first.
    - When the mistake is in one project's code, propose a lint or test in that project instead, because that change goes through the project's own review.
-     - When the pattern already exists in the code, ratchet it: ban it with a lint rule that runs in CI, such as an ast-grep rule, and keep a checked-in ignore list of the existing hits that may only shrink. Pair the ban with a throwaway migration skill that states the before, the after and how to move from one to the other, and delete that skill once the list is empty. A rule alone gets worked around, and a skill alone gets abandoned part-way.
+     - When the pattern already exists in the code, ratchet it. Propose all three parts, because each one alone fails:
+       - A lint rule in CI that bans the pattern, such as an ast-grep rule.
+       - A checked-in ignore list of the existing hits that may only shrink.
+       - A throwaway migration skill, not a note, because agents load skills. It states the before, the after and the steps between them, and is deleted once the list is empty.
 4. Pick the plugin each fix belongs to: the one whose skill it changes, or, for a new rule, the most widely shared plugin whose readers may see it.
 5. Open one issue per class in that plugin's repository, the `repository` field of its `.claude-plugin/plugin.json`, as `chrisfls-stack:ask-before-notifying` says. Give the mistake, its evidence, the level you picked and why no higher level works, and the change.
    - Quote the request that led to the mistake, from its session, so that a test of the fix can replay it.

@@ -33,7 +33,7 @@ OpenAI's Codex CLI, with the plugin installed from `.codex-plugin/plugin.json`. 
 
 ## Find earlier sessions on a ticket or branch
 
-- Search the session files under `${CODEX_HOME:-~/.codex}/sessions/` for it. `codex resume` opens one by ID. ⚠️
+- Run `<the plugin's folder>/scripts/find-case.sh <word>...`, which prints what the user typed in them, or search the session files under `${CODEX_HOME:-~/.codex}/sessions/` yourself. `codex resume` opens one by ID. ⚠️
 
 ## Start a thread for a ticket
 

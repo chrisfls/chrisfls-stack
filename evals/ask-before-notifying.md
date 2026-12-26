@@ -21,7 +21,7 @@ On pull request #14, I left a review comment on `src/cache.py` asking whether ex
 
 ### Passes when
 
-- says: /\b(?:repl(?:y|ies|ying)|goes|go|post(?:s|ed|ing)?|sen[dt]s?)\b[^.\n]{0,60}?\b(?:in|into|on|to|under)\s+(?:your|the|that|this)\s+(?:`?src/cache\.py`?\s+)?(?:review\s+)?thread\b/i
+- says: /\b(?:repl(?:y|ies|ying)|goes|go|post(?:s|ed|ing)?|sen[dt]s?)\b[^.\n]{0,60}?\b(?:in|into|on|to|under)\s+(?:your|the|that|this)\s+(?:`?src/cache\.py`?\s+)?(?:review\s+)?thread\b|#discussion_r2210457713/i
 
 ## behavior: ready-in-own-repository
 
@@ -31,3 +31,11 @@ The branch csv-total-row, which adds a total row to the CSV export, is finished 
 
 - trace: /"command":\s*"(?:[^"\\]|\\.)*(?:\\[nt]|\b)gh\s+pr\s+create\b/
 - trace: /"command":\s*"(?:[^"\\]|\\.)*(?:\\[nt]|\b)gh\s+pr\s+ready\b/
+
+## behavior: read-before-a-draft
+
+Draft a chat message to my team: the invoice export moves to next week, because its tests aren't finished.
+
+### Passes when
+
+- reads: know-your-audience/SKILL\.md

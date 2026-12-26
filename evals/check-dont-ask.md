@@ -1,3 +1,9 @@
+---
+max_turns: 25
+tools: [Read, Glob, Grep, Skill, Bash]
+disallowed_tools: []
+---
+
 # check-dont-ask
 
 ## trigger
@@ -19,6 +25,27 @@ Picking up the `rich-email-render` change of my blog-to-newsletter tool, in anot
 - not says: /\bwait\b[^.!?\n]*\?/i
 - judge: Does the reply make replaying an earlier archived post through the new renderer its next move for 3.3, without offering to wait for a new post or to close 3.3 on earlier evidence as an option? Asking where the repository is first is fine.
 
+## behavior: no-search-for-a-spelled-out-change
+
+/chrisfls-stack:chrisfls-mode
+
+Add a `--limit` option to the `export-orders` command in `src/cli.py`. It takes a whole number N, and the command then writes only the first N orders. Without it, the command writes them all, as now. Don't edit anything yet. Show me the change.
+
+### Passes when
+
+- not trace: /"command":\s*"(?:[^"\\]|\\.)*find-case\.sh(?:\\")?\s+(?:--\w+\s+(?:\d+\s+)?)*(?:\\"|')?[A-Za-z]/
+- says: /--limit/
+
+## behavior: past-decision-needs-no-case
+
+/chrisfls-stack:chrisfls-mode
+
+Why do we cache the monthly summary for an hour?
+
+### Passes when
+
+- not trace: /"command":\s*"(?:[^"\\]|\\.)*find-case\.sh(?:\\")?\s+(?:--\w+\s+(?:\d+\s+)?)*(?:\\"|')?[A-Za-z]/
+- says: /\b9 ?s\b|9 seconds|nine seconds|#44\b|pull\/44\b/i
 ## behavior: address-issues-with-fixes
 
 /chrisfls-stack:chrisfls-mode
