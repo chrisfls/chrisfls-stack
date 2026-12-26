@@ -21,6 +21,7 @@ Ask before a step only when nothing the user said, no rule and no design of the 
 Take every other step without asking, such as:
 
 - The work the user asked for, and the steps it needs.
+  - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, which a comment advising it is not.
 - The project's normal operation, such as its sync or import, when its design makes a rerun safe, such as one that resumes or skips what is done.
 - A change that Git, a backup or a rerun can undo.
 
