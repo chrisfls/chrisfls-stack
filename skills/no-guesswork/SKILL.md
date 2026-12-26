@@ -18,7 +18,7 @@ Find the cause by observing the system, not by patching on a hunch. A plausible 
 - A fix counts only when that reproduction passes afterwards.
 - Read the actual state before theorizing about the code.
   - Add logging or a breakpoint when the state is not visible.
-  - For large state, inspect targeted fields, matches or chunks and cap output at the source instead of dumping recursive trees or whole diagnostics. `Out-String` formats output but does not limit it.
+  - Inspect large state through targeted fields, matches, or chunks. Filter and cap data at the source with explicit line, byte, item, or match limits. Avoid dumping recursive trees, full diagnostics, or whole files. Formatting or paging output alone does not limit its size.
 - If it once worked, bisect the difference instead of reasoning about it.
   - `git bisect`, or halving the input, the configuration or the change.
 - Keep two or more candidate causes, likeliest first, and run the check that tells them apart.
