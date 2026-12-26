@@ -17,6 +17,7 @@ Treat every unpushed change as already lost.
 - Write each commit message as [[skill:know-your-audience]] says.
 - End every turn with all changes committed and pushed, even when the work waits on the user's answer to a question. Say in your reply what waits on that answer.
 - After you or a subagent push to a branch with an open pull request, reread its title and body, such as with `gh pr view --json title,body,author`. Correct what the push made untrue in the same turn, as [[skill:know-your-audience]] says. Only when its author is not the login that `gh api user --jq .login` prints, tell the user what is untrue instead.
+- Close a final reply about work with an open pull request with a line for each such pull request, such as `https://github.com/org/repo/pull/7: conflicts with main; merge it after the fix`: its full URL, never only its number, whether it can merge now, and what waits on the user, or that nothing does.
 - Commit and push before any risky operation.
   - Risky operations: a rebase, a reset, a large refactor.
 - Commit on the current branch. On the default branch, or a branch that deploys when pushed, create a branch from the default branch first, unless the project's instructions say to work there.
