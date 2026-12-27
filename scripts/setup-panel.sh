@@ -162,7 +162,8 @@ ips() { # address: the IPs of this computer that it stands for
 
 # The panel answers only to the name localhost. This web server, which macOS brings, takes the address and
 # passes each request on under that name. It refuses every other name, so that a page of another site can't
-# point its own name here, and leaves the origin of other sites as it is, which the panel refuses.
+# point its own name here, and leaves the origin of other sites as it is, which the panel refuses. It also refuses
+# /mcp, where any program could act as an agent without a key and attach this computer's files.
 write_proxy() { # name, address, port
   local ip conf="$root/proxy/$1.conf"
   mkdir -p "$root/proxy"
@@ -184,6 +185,9 @@ LoadModule proxy_http_module libexec/apache2/mod_proxy_http.so
 LoadModule proxy_wstunnel_module libexec/apache2/mod_proxy_wstunnel.so
 <Location "/">
   Require expr "%{HTTP_HOST} == '$2:$3'"
+</Location>
+<Location "/mcp">
+  Require all denied
 </Location>
 RequestHeader set Origin "http://localhost:$3" "expr=%{HTTP:Origin} == 'http://$2:$3'"
 RequestHeader unset Referer

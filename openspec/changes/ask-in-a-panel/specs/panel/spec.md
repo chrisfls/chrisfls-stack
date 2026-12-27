@@ -25,13 +25,19 @@ A place beside the chat where an agent asks questions without stopping, sums up 
 
 ### Requirement: Open a panel from another device
 
-A panel MUST open only on its own computer, unless the user installs it with an address of that computer. Then it SHALL open at that address too, and every link that agents get SHALL use it. It MUST refuse a request under any other name, and a change that a page of another site sends.
+A panel MUST open only on its own computer, unless the user installs it with an address of that computer. Then it SHALL open at that address too, and every link that agents get SHALL use it. It MUST refuse a request under any other name, a change that a page of another site sends, and the route where agents need no key.
 
 #### Scenario: A laptop on the same private network
 
 - GIVEN a panel installed with the computer's name on a private network
 - WHEN the user opens the link of a question on another device of that network
 - THEN the question opens there, and its answer reaches the agent
+
+#### Scenario: An agent on another computer
+
+- GIVEN a panel installed with an address
+- WHEN a program on another device calls the panel's `/mcp` at that address
+- THEN the panel refuses it
 
 #### Scenario: An address of another computer
 
