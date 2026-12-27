@@ -10,10 +10,11 @@
 
 ## 2. The rule
 
-- [x] 2.1 `skills/panel/SKILL.md`, hidden, turned on by `chrisfls-mode`
-- [x] 2.2 `tldr-digest` keeps its reply question and questions file only for a machine without a panel
+- [x] 2.1 `skills/panel/SKILL.md`, hidden, named by `session-context.sh` only in a project that has a panel
+- [x] 2.2 `chrisfls-mode` and `tldr-digest` stay as they were, so nothing mentions the panel where there is none
 - [x] 2.3 Catalog rows and setup in `README.md`
-- [x] 2.4 Change tests: `evals/panel/20261227T0230Z.md`, a question while work goes on; `evals/panel/20261227T0231Z.md`, a deletion that can't be undone; `evals/tldr-digest/20261227T0232Z.md`, no TL;DR or question in the reply; and `evals/chrisfls-mode/20261227T0233Z.md`, the mode reads the skill
+- [x] 2.4 Change tests: `evals/panel/20261227T0230Z.md`, a question while work goes on, with `chrisfls-mode` on; and `evals/panel/20261227T0231Z.md`, a deletion that can't be undone
+- [x] 2.5 Compare the session context with the one on the default branch: no panel, a panel for another project, and a panel for this one
 
 ## 3. The net
 

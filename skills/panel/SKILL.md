@@ -4,15 +4,13 @@ description: Use when you have a question for the user, or results, pictures or 
 disable-model-invocation: true
 user-invocable: false
 disable-slash-command: true
-metadata:
-  owner: chrisfls-mode
 ---
 
 # Panel
 
 The panel is a window beside the chat, where the user answers questions and reviews results while you work. Run its command, `<this skill's folder>/../../scripts/panel.sh`, called `panel.sh` below.
 
-Run `panel.sh where` before your first question or result. When it exits with 3, or you can't run commands, there is no panel: follow only [[skill:tldr-digest]].
+While you use the panel, skip [[skill:tldr-digest]], even when a mode turns it on. When `panel.sh` exits with 3, or you can't run commands, there is no panel: follow only that skill.
 
 ## Questions
 
