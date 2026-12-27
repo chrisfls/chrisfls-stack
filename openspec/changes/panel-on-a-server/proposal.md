@@ -6,7 +6,7 @@
 
 ## What changes
 
-- **Server:** `panel-server/compose.yaml` runs the panel in one container, for Docker Compose or a tool such as Dockge. It opens at one address only, and contacts nobody.
+- **Server:** `panel-server/Dockerfile` builds an image of the panel, and `compose.yaml` beside it runs one container, for Docker Compose or a tool such as Dockge. It opens at one address only, and contacts nobody.
 - **Computers with agents:** `setup-panel.sh connect <name>@<url>` makes a key for the computer and keeps it there. `panel.sh` then works as before, and sends files as data instead of paths.
 - **Answers:** a small job on each computer asks the server every few seconds, and puts each reply into the T3 Code thread that waits for it. The server never gets a way into the computers.
 

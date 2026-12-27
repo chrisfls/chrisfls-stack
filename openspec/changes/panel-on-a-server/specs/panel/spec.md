@@ -4,7 +4,7 @@
 
 ### Requirement: Run the panel on a server
 
-`panel-server/compose.yaml` SHALL run one fixed version of the panel on a server, and MUST NOT build it from a download whose hash differs from the one it holds. The panel SHALL open at one address, which the user sets, and MUST refuse requests under any other name, changes that a page of another site sends, and agents without a key. It MUST NOT send usage data or use its maker's relay.
+`panel-server/` SHALL hold an image with one fixed version of the panel and a compose file that runs it on a server. The image MUST NOT be built from a download whose hash differs from the one it holds. The panel SHALL open at one address, which the user sets, and MUST refuse requests under any other name, changes that a page of another site sends, and agents without a key. It MUST NOT send usage data or use its maker's relay.
 
 #### Scenario: Pasted into Dockge
 

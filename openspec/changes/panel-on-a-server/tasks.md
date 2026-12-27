@@ -2,7 +2,7 @@
 
 ## 1. The server
 
-- [x] 1.1 `panel-server/compose.yaml`, with the fixed version and its hashes
+- [x] 1.1 `panel-server/Dockerfile`, with the fixed version and its hashes, and `panel-server/compose.yaml`
 - [x] 1.2 Start it from Dockge's own image, on another computer than the agents': the page, a refused name, a refused site, a call without a key, a restart
 
 ## 2. The computers

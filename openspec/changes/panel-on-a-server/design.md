@@ -18,6 +18,10 @@ The job is `panel.sh watch`, run by launchd on macOS and by cron on Linux. It en
 
 The panel answers only to `localhost`. A web server in the same container passes requests on under that name. In a container of its own it lost the network whenever the panel restarted.
 
+## The Dockerfile stands beside the compose file
+
+The first version held it inside, 60 lines of it, so that one file was enough. A person who keeps many compose files expects a short one that names an image. Docker builds from the repository's address, so one file is still enough to paste.
+
 ## Provisional names
 
 - `panel-on-a-server`: this change folder and its branch.
