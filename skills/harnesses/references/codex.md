@@ -26,6 +26,10 @@ OpenAI's Codex CLI, with the plugin installed from `.codex-plugin/plugin.json`. 
 - `codex archive "$CODEX_THREAD_ID"`.
 - ⚠️ Unverified: that a session can archive itself while it runs.
 
+## Clean archived threads
+
+- `<app>` is `codex`. Deleting a session also deletes its subagents' sessions, as the preview shows.
+
 ## Lead child threads
 
 - Start each child with `spawn_agent`, then `wait_agent`, which returns when any child has news. Read what it says, and stop a child with `interrupt_agent`.
@@ -58,6 +62,10 @@ OpenAI's Codex CLI, with the plugin installed from `.codex-plugin/plugin.json`. 
 ## Run the app for the user to try
 
 - Start it on this machine, and give the user its local URL.
+
+## Show the user a page
+
+- Open the file in the user's browser, such as with `open <file>` on macOS or `xdg-open <file>` on Linux.
 
 ## Sign in to a page
 

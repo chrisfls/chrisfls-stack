@@ -38,6 +38,11 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 - `t3_thread_organize` with `action: "archive"` and no `threadId`, as the last call of the turn.
 - ⚠️ Unverified: that an archive, like a settle, waits for the turn to end.
 
+## Clean archived threads
+
+- `<app>` is `t3-code`. The server must run for a deletion.
+- T3 Code's own tools neither list nor delete archived threads.
+
 ## Lead child threads
 
 - Start a child with `delegate_task`, and follow the `next` it returns. Its completion wakes this thread with its result, so end the turn instead of polling.
@@ -79,6 +84,10 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 ## Run the app for the user to try
 
 - Start it on this machine, and give the user its local URL.
+
+## Show the user a page
+
+- Check it with `html_preview`, then show it in the thread with `html_render` and the `contentHeight` that the check returned. Both take the file's path.
 
 ## Sign in to a page
 

@@ -26,6 +26,10 @@ OpenCode 2, with the plugin loaded from the user's `opencode.jsonc`, which names
 
 - ⚠️ Unverified: a way to archive a session from inside it. `opencode session` can list, delete, export and import, but not archive, so end the turn instead. Never delete a session to get it out of the list.
 
+## Clean archived threads
+
+- `<app>` is `opencode`. It reads OpenCode 2's database. Deleting a session also deletes its subagents' sessions.
+
 ## Lead child threads
 
 - Start each child with `subagent`, and brief it to end its run with its question or blocker.
@@ -58,6 +62,10 @@ OpenCode 2, with the plugin loaded from the user's `opencode.jsonc`, which names
 ## Run the app for the user to try
 
 - Start it on this machine, and give the user its local URL.
+
+## Show the user a page
+
+- Open the file in the user's browser, such as with `open <file>` on macOS or `xdg-open <file>` on Linux.
 
 ## Sign in to a page
 
