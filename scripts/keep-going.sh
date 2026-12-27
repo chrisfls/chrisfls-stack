@@ -23,8 +23,8 @@
 # in English or Portuguese. In another language, only a question mark counts.
 #
 # Environment variables it reads:
-#   CHRISFLS_STACK_KEEP_GOING: the model's effort, low or medium. Unset or empty, the check is off, because
-#     it sends the end of a turn to a model.
+#   CHRISFLS_STACK_KEEP_GOING: the model's effort, low or medium. Unset, or with any other value,
+#     such as off, the check is off, because it sends the end of a turn to a model.
 #   CHRISFLS_STACK_KEEP_GOING_MODEL_CLAUDE, _CODEX, _ANTIGRAVITY, _AMP and _OPENCODE: the model that reads
 #     the turn in that harness, in place of the default: haiku, gpt-6-luna, gemini-4-hydrogen-<effort>, and
 #     Amp's small model, and the cheapest priced model of the default provider in OpenCode, where it is
@@ -34,7 +34,7 @@
 set -uo pipefail
 
 effort="${CHRISFLS_STACK_KEEP_GOING:-}"
-[[ -n "$effort" ]] && command -v jq >/dev/null || exit 0
+[[ "$effort" == low || "$effort" == medium ]] && command -v jq >/dev/null || exit 0
 
 decide() { # answer, go
   local answer="$1"

@@ -124,6 +124,8 @@ An agent often ends its turn with "Want me to open the pull request?" when it co
 
 For Codex, Antigravity, Amp or OpenCode, export it in the shell that starts them.
 
+It is off by default. To turn it off again, remove the variable or set it to `off`, then start a new session.
+
 Each harness asks a model through its own sign-in. To use another one, set the variable beside it:
 
 | Harness | Model | To use another |

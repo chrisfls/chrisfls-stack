@@ -30,7 +30,7 @@ The plugin SHALL ship a check that runs when a turn ends, and that is off until 
 
 #### Scenario: The check is off
 
-- GIVEN the user has not turned the check on
+- GIVEN the user has not turned the check on, or set it to a value such as `off`
 - WHEN a turn ends
 - THEN no model runs, and the turn ends
 
