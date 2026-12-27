@@ -22,6 +22,12 @@ The plugin SHALL ship a check that runs when a turn ends, and that is off until 
 - WHEN the agent ends its turn with "Want me to open the issue and merge the pull request?"
 - THEN the agent opens the issue, and asks again before the merge
 
+#### Scenario: A question for the panel
+
+- GIVEN the user turned the check on, in a project with a panel for questions
+- WHEN the agent ends its turn with a question that only the user can settle
+- THEN the check's note leaves where to ask it to the panel's rules, and the agent asks it once
+
 #### Scenario: Nothing is left to the user
 
 - GIVEN the user turned the check on

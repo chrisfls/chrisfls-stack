@@ -27,6 +27,7 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 
 - First, when the plugin has hidden skills, a line that defines `[[skill:<name>]]` for that harness. In Claude Code it points at `<plugin root>/skills/<name>/SKILL.md`. Never give a glob such as `skills/**/<name>/` instead, because a small model drops the `**/` and reads a path that does not exist. The line also says to read a hidden skill only where something names it, because otherwise a name in the list loads its skill without the index. Keep the rest of the line short, because it costs tokens in every session.
 - Then the plugin's `session-context.md`, when it exists. What belongs there: `stack-principles`.
+- Then, in a project that has a panel, one line that names the hidden `panel` skill. The script finds the project from the hook's folder, or in Antigravity from `workspacePaths` on stdin. The Amp adapter asks for this line alone, with `amp-panel <folder>`, because the rest of the context may already be in the user's `AGENTS.md`. OpenCode doesn't get the line yet.
 - The Amp adapter skips the context when Amp's user-level `~/.config/amp/AGENTS.md` already holds it. A runner thread's first turn can start before the plugins are ready, so no adapter runs for it, while that file reaches every turn.
 - Codex runs the Claude Code hook from `hooks/hooks.json`, and sets `CLAUDE_PLUGIN_ROOT` for it, so it gets the Claude Code text. It runs a plugin hook only after the user trusts it in `/hooks`.
 - OpenCode 2 runs no hook for it. The user's config lists `opencode/hidden-skills.md` and `session-context.md` under `"instructions"`, which OpenCode adds to the system prompt and re-reads when they change. A local server in place of the model showed both files in the request, and no hidden skill in the skills list.
@@ -63,7 +64,8 @@ The session note alone does not stop every call: an agent that calls a hidden sk
 - Antigravity: a `Stop` hook in the root `hooks.json`, which must answer `"decision": "continue"`. Its input holds no last message, so the script reads the transcript. The judge is `agy -p` with an agent that has no tools, and `CHRISFLS_STACK_KEEP_GOING=off`, because hooks run in `agy -p` too. The script deletes the conversation `agy` saves for the judge, by its id, and its log folder. A real call confirmed both.
 - Amp: the adapter's `agent.end` handler runs `keep-going.sh ask`, calls `ctx.ai.generate`, runs `keep-going.sh decide`, and returns `action: 'continue'` with the note. Real threads confirmed it. A `maxTokens` cap made Amp's classifier fail, so the call sets none.
 - OpenCode: `opencode/keep-going/`, a plugin that the user's config names, runs in the `experimental.idle` session hook, runs the same two commands around `ctx.experimental.generate.text`, and prompts the session, which `opencode run` waits for. It asks the cheapest priced model of the default model's provider. OpenCode 2.6.6 with stand-in models confirmed it.
-- Layer plugins: as for the reminder, only the plugin that holds the script runs it.
+- In a project with a panel, `scripts/question-to-panel.sh` runs beside it in Claude Code, Codex and Amp, and sends back a question left in the chat. On one question both may answer, so the note of `keep-going.sh` leaves where to ask to the panel's rules. Amp joins the two notes into one message.
+- Layer plugins: as for the reminder, only the plugin that holds a script runs it.
 
 ## Repository files
 

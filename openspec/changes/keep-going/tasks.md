@@ -24,3 +24,4 @@
 - [x] 6.4 Replay it on 440 turns, and in live sessions
 - [x] 7.1 Add the `keep-going` command, and keep the choice in one file for every harness: `evals/keep-going/20261227T0945Z.md` and `evals/keep-going/20261227T0946Z.md`
 - [x] 7.2 Confirm for each harness that the hook starts no model and prints nothing while it is off
+- [x] 7.3 Run beside the panel's check at the end of a turn, and leave where to ask to the panel's rules
