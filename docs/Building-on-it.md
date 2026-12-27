@@ -1,4 +1,4 @@
-<!-- covers: opencode/ scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
+<!-- covers: opencode/ scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/override-skills/references/skill-config.md scripts/skill-config.sh .agents/skills/harness-parity/references/vendoring.md -->
 # Building on chrisfls-stack
 
 A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-stack's skills, add its own, and override skills of chrisfls-stack.
@@ -12,6 +12,7 @@ A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-s
 | Load in Codex or Antigravity | [Manifests of your own](#codex-and-antigravity) |
 | Load in OpenCode | [Config entries](#opencode) |
 | Change what a skill of chrisfls-stack says | [An override](#override-a-skill) |
+| Give a skill your template, sources or addenda | [Config](#give-a-skill-config) |
 
 A layer plugin named `team-stack`, with the adapter and one skill, looks like this:
 
@@ -26,10 +27,11 @@ team-stack/
 │   └── hooks.json            copied
 ├── scripts/
 │   ├── session-context.sh    copied
+│   ├── skill-config.sh       copied
 │   ├── read-refused-skill.sh copied
 │   └── skills.sh             copied
 ├── skills/
-│   └── team-voice/
+│   └── team-checks/
 │       └── SKILL.md
 ├── vendor/
 │   └── chrisfls-stack/          the submodule
@@ -89,17 +91,17 @@ Amp has no dependencies. Install both plugins there, each as the [README's Amp s
 
 ## Install the adapter
 
-The adapter is the six files that load a plugin's skills in Claude Code and Amp. Without it, Claude Code still loads the layer plugin's listed skills, but its agent cannot load the hidden ones, and Amp has no `index.ts` to load the layer plugin from.
+The adapter is the seven files that load a plugin's skills, and their config, in Claude Code and Amp. Without it, Claude Code still loads the layer plugin's listed skills, but its agent cannot load the hidden ones, and Amp has no `index.ts` to load the layer plugin from.
 
 > [!WARNING]
-> Each run of `install-adapter.sh` overwrites the six files. Keep your own hooks in another file, and name it under `"hooks"` in `plugin.json`.
+> Each run of `install-adapter.sh` overwrites the seven files. Keep your own hooks in another file, and name it under `"hooks"` in `plugin.json`.
 
 1. Add chrisfls-stack as a submodule: `git submodule add https://github.com/chrisfls/chrisfls-stack.git vendor/chrisfls-stack`.
 2. Copy the adapter: `vendor/chrisfls-stack/scripts/install-adapter.sh .`.
-3. Commit the five files it copied.
+3. Commit the seven files it copied.
 4. After each update of the submodule, run step 2 again, and commit what changed.
 
-The script copies `index.ts`, `amp/index.ts`, `hooks/hooks.json`, `scripts/skills.sh`, `scripts/session-context.sh` and `scripts/read-refused-skill.sh`.
+The script copies `index.ts`, `amp/index.ts`, `hooks/hooks.json`, `scripts/skills.sh`, `scripts/session-context.sh`, `scripts/skill-config.sh` and `scripts/read-refused-skill.sh`.
 
 - The copies call nothing in the submodule, so someone who installs the layer plugin does not need it.
 - `install-adapter.sh --check .` changes nothing. It names each missing or stale copy and exits 1.
@@ -152,31 +154,183 @@ The agents that work on the layer plugin can follow chrisfls-stack's rules for d
 
 ## Override a skill
 
-An override is a skill of your layer plugin that an agent follows in place of a skill of chrisfls-stack. It names that skill, and lists what differs. Override a whole skill, never part of one.
+An override is a skill of your layer plugin that an agent follows in place of a skill of chrisfls-stack. It names that skill, and lists what differs. Override a whole skill, never part of one. When you only add to a skill that has openings, [give it config](#give-a-skill-config) instead.
 
 ```markdown
 ---
-name: team-voice
-description: Use when writing text that people other than the user will read, such as a commit message or a pull request.
+name: team-checks
+description: Use when committing or pushing in a Git repository, to run the project's checks first.
 metadata:
-  overrides: chrisfls-stack:know-your-audience
+  overrides: chrisfls-stack:pre-commit-checks
 ---
 
-# Team voice
+# Team checks
 
-Follow [[skill:know-your-audience]], with these differences.
+Follow [[skill:pre-commit-checks]], with these differences.
 
-- Write a commit subject as the ticket's id, a colon, then a summary.
+- Before each push, run `make verify`. Run no checks before a commit.
 ```
 
 > [!IMPORTANT]
-> Nothing redirects the name `chrisfls-stack:know-your-audience` to the override. An agent that loads that name gets the original.
+> Nothing redirects the name `chrisfls-stack:pre-commit-checks` to the override. An agent that loads that name gets the original.
 
 - The agent finds the override as it finds any skill. Give it a description that fits the same situation, or name it in a listed skill or in the [session context](#add-session-context).
 - Nothing picks between two layer plugins that override the same skill. The agent loads each one whose description fits.
 - Indent `overrides:` by two spaces under `metadata:`, and start a line of the body with "Follow [[skill:<skill>]], with" for a hidden skill, or "Follow `<plugin>:<skill>`, with" for a listed one. `check-overrides.sh` matches that text.
 - To change only one part of a skill, ask for that part to become a skill of its own in chrisfls-stack, owned by the skill it came from, then override the new skill.
-- Name an override for what it changes, such as `team-voice`. When no short name says what changes, use the overridden skill's name with a prefix of your own.
+- Name an override for what it changes, such as `team-checks`. When no short name says what changes, use the overridden skill's name with a prefix of your own.
+
+## Give a skill config
+
+Some skills leave openings for what differs by team or person, such as a template, a list of data sources or addenda. An opening is a place in the skill that config fills. A layer plugin or a user fills them with a config file. The file adds to the skill, and never replaces it or drops one of its steps. To change what a skill does, [override it](#override-a-skill).
+
+The agent never sees which plugin or file a value came from. The skill has it run one script, which looks in each place and prints the result:
+
+| Looked up in | An opening for one file or value, such as a template | A list, such as sources or addenda |
+| --- | --- | --- |
+| 1. Your own file, in `~/.config/chrisfls-stack/` | Used when it gives one | Its items are used |
+| 2. Each layer plugin's `config/`, the top layer first | Used when nothing above gives one | Their items are added |
+| 3. The skill itself, such as an example template | Used when nothing above gives one | Its own are always used |
+
+### Change how the agent writes
+
+`know-your-audience`, which shapes every text that people other than you will read, takes config. It has two openings:
+
+| Opening | What it holds | When several files fill it |
+| --- | --- | --- |
+| `Shape of <destination>` | One file or one value: how a kind of text is laid out, instead of the skill's own shape. The skill may have no shape of its own for it. | The nearest file wins |
+| `Addenda` | A list of more rules, for every text or for the kinds they name | They add up |
+
+For example, write this in `~/.config/chrisfls-stack/know-your-audience.md`:
+
+```markdown
+- Shape of a chat message: three short lines, with what changes, why, and what the reader must do
+- Addenda:
+  - Write each date as year, month and day, such as 2026-03-09.
+```
+
+The next chat message that the agent drafts for you has three short lines: what changes, why, and what the reader must do. Every text it writes for others has its dates written as year, month and day. A layer plugin can set the same rules for a whole team, in a file of the same name in its `config/` folder.
+
+### A skill with every kind of opening
+
+The examples below use a made-up `changelog-entry` skill of chrisfls-stack, which adds an entry to a project's changelog. Its `## Config` section names four openings:
+
+| Opening | What it holds | When several files fill it | Default |
+| --- | --- | --- | --- |
+| `Template` | One file, the shape of an entry | The nearest file wins | An example template in the skill |
+| `Readers` | One value, who reads the changelog | The nearest file wins | None, so the skill asks |
+| `Sources` | A list of places that say what changed | They add up | The commits of the branch, always |
+| `Addenda` | A list of what else goes in an entry | They add up | Nothing |
+
+### From a layer plugin
+
+A team's layer plugin, `team-stack`, brings its template, its readers and a file of data sources:
+
+```
+team-stack/
+└── config/
+    ├── changelog-entry.md
+    └── changelog-entry/
+        ├── sources.md
+        └── template.md
+```
+
+`config/changelog-entry.md` names them, each by its path from the `config/` folder:
+
+```markdown
+- Template: changelog-entry/template.md
+- Readers: people who send invoices with the app, not its developers
+- Sources: changelog-entry/sources.md
+```
+
+A person's own layer plugin, `my-stack`, depends on `team-stack`. It brings another template, which wins over the team's, and an addendum:
+
+```markdown
+- Template: changelog-entry/template.md
+- Addenda:
+  - End each entry with a line that names its branch, such as `Source branch: main`.
+```
+
+The agent then writes an entry in the shape of `my-stack`'s template. It words the entry for the team's readers, draws on the commits and the team's sources, and ends with the branch's name.
+
+- A layer plugin needs only the `config/` folder for this, and no skill. Its [adapter](#install-the-adapter) notes where the plugin is at the start of each session, in `~/.local/state/chrisfls-stack/plugins/`.
+- A layer wins over the plugins that its `plugin.json` depends on. When two layer plugins do not depend on each other and both give a template, name the one you want in your own file.
+- A plugin that you turn off, or turn on for one project only, still gives its config in every project. To stop it, delete its file in `~/.local/state/chrisfls-stack/plugins/`.
+
+### From the user's own file
+
+A user without a layer plugin writes the same file, `changelog-entry.md`, in `~/.config/chrisfls-stack/`:
+
+```markdown
+- Readers: people who send invoices with the app
+- Addenda:
+  - End each change with the short hash of its commit.
+```
+
+Every file is optional and needs none of the others. When an opening has no value and no default, the skill asks, and offers to save the answer in this file.
+
+### Where the files are
+
+Every config folder has the same layout, a layer plugin's `config/` and the user's own:
+
+| The skill is from | Its file in each config folder |
+| --- | --- |
+| chrisfls-stack | `<skill>.md` |
+| a layer plugin | `<layer>/<skill>.md`, where `<layer>` is the plugin's name, such as `team-stack/team-report.md` |
+
+The user's folder is `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/`. To move it, set the environment variable `CHRISFLS_STACK_CONFIG_ROOT` to the full path of another folder. In Claude Code, a layer plugin can set it for everyone who installs it, with a `SessionStart` hook that adds a line to the file that `CLAUDE_ENV_FILE` names.
+
+1. Put the hook in a file of its own, such as `hooks/config-root.json`, because `install-adapter.sh` writes `hooks/hooks.json`.
+2. Name that file in `.claude-plugin/plugin.json`: `"hooks": "./hooks/config-root.json"`.
+
+`hooks/config-root.json` looks like this:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'export CHRISFLS_STACK_CONFIG_ROOT=\"$HOME/.config/team-stack\"' >>\"$CLAUDE_ENV_FILE\""
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+In any other harness, set it in the environment that the harness starts in, such as the shell profile. For Amp, see below. The variable does not move the files already in the old folder.
+
+### Config in Amp
+
+In the CLI and on a runner, an agent finds your own folder and the config of every layer plugin. An orb differs, and so does the place where you set `CHRISFLS_STACK_CONFIG_ROOT`:
+
+- An orb has your plugins but none of the files on your computer, so it has no config folder of your own. What an agent saves there stays in that orb. Put config that you want in every orb in a layer plugin of your own, and publish it to your [personal plugins](https://ampcode.com/docs/customize/global-plugins-and-skills).
+- Set `CHRISFLS_STACK_CONFIG_ROOT` on Amp's [Environment Variables page](https://ampcode.com/settings/environment-variables), where a value may use `$HOME`. It reaches every orb of yours, and each runner that you start with `--amp-env`. Any other runner sees only the variables that it was started with.
+
+### Config in OpenCode
+
+OpenCode runs no hook, so nothing notes where a layer plugin is. Run `scripts/skill-config.sh --register` once in your clone of each layer plugin. An update of the clone needs no second run.
+
+### Make a skill take config
+
+Add a `## Config` section that names the skill's openings and has the agent run `scripts/skill-config.sh`. This is the section of `changelog-entry`:
+
+```markdown
+## Config
+
+First run `<this skill's folder>/../../scripts/skill-config.sh changelog-entry`, which prints what the user set for these:
+
+- `Template`: use the one it prints. If it prints none, use `references/example-template.md` in this skill's folder.
+- `Readers`: who reads the changelog. It has no default, so if it prints none, ask the user before you write, and offer to save the answer in the file it names. In an unattended run, stop instead, and say that it is missing.
+- `Sources`, a list: read the ones it prints, on top of the commits of the branch.
+- `Addenda`, a list: follow the ones it prints.
+```
+
+The script reads the names and kinds of the openings from this section, and tells the agent about any other item it finds in a config file. Never make a step of the skill an opening. `.agents/skills/override-skills/references/skill-config.md` has the rest of the rules.
 
 ## Add session context
 

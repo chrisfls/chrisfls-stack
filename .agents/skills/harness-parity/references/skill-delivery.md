@@ -32,6 +32,8 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 - OpenCode 2 runs no hook for it. The user's config lists `opencode/hidden-skills.md` and `session-context.md` under `"instructions"`, which OpenCode adds to the system prompt and re-reads when they change. A local server in place of the model showed both files in the request, and no hidden skill in the skills list.
 - Antigravity reads hooks only from the root `hooks.json`, which runs the script from the plugin root with the `antigravity` argument. That mode wraps the same text in the JSON that Antigravity reads from a SessionStart hook's output.
 
+The same hook, or the Amp adapter, also runs `scripts/skill-config.sh --register`, which prints nothing. It notes the plugin's folder for skill config, as `override-skills` says. OpenCode runs no hook, so its users run it once by hand. Never run it in a temporary copy of the plugin, whose folder is soon gone.
+
 ## After a refused skill
 
 The session note alone does not stop every call: an agent that calls a hidden skill anyway is told by Claude Code not to do its work by other means, and gives it up. `scripts/read-refused-skill.sh` then tells it the file to read.

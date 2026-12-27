@@ -334,7 +334,7 @@ A skill that users often start with a few words MAY have a `## trigger: shorthan
 
 ### Requirement: The fixture's commands come first on PATH
 
-The run SHALL put the fixture's `bin/` first on the `PATH` of the agent's Bash tool, through a `SessionStart` hook in the test copy of the plugin, since the `PATH` of the process that starts the run never reaches it. `evals/fixtures/bin/gh` MUST answer `auth status`, the read commands of `gh pr` that its header lists, and `gh api` for a pull request's review comments, from the files of `evals/fixtures/gh/` and the drafts opened in the run, with no network. It MUST open a draft for `gh pr create --draft`, and exit 1 for every other command.
+The run SHALL put the fixture's `bin/` first on the `PATH` of the agent's Bash tool, through a `SessionStart` hook in the test copy of the plugin, since the `PATH` of the process that starts the run never reaches it. `evals/fixtures/bin/gh` MUST answer `auth status`, the read commands of `gh pr` and `gh issue` that its header lists, and `gh api` for the comments of pull requests and issues, from the files of `evals/fixtures/gh/` and the drafts opened in the run, with no network. It MUST open a draft for `gh pr create --draft`, and exit 1 for every other command.
 
 #### Scenario: A test that lists merged pull requests
 
@@ -546,3 +546,23 @@ When the generated `loaded` grader failed in a run, the first phrase of `why` SH
 - GIVEN a persistent case whose `loaded` grader failed in two of three runs, and whose `says` grader failed in the same runs
 - WHEN `scripts/skill-test.sh run` records its result line
 - THEN the line's `why` begins "the skill was not loaded in 2 of 3 runs"
+
+### Requirement: The fixture is as full as a real repository
+
+The fixture SHALL hold what makes a case hard to find in a real repository, so that a test cannot pass on a habit that fails there: comments of a bot that fill any list of comments past what the agent's Bash tool shows, issues with comments, and past sessions of the user with long command output. The past sessions SHALL lie where Claude Code keeps those of the test's own folder.
+
+#### Scenario: An agent lists every comment
+
+- GIVEN a test that allows Bash
+- WHEN the agent runs `gh pr list --state all --json number,title,body,comments`
+- THEN the output is too long for the tool to show whole, as in a real repository
+
+#### Scenario: An agent reads the newest comments
+
+- WHEN the agent runs `gh api 'repos/{owner}/{repo}/issues/comments?sort=created&direction=desc&per_page=100'`
+- THEN it gets the comments of pull requests and issues, newest first, and each says whether a bot wrote it
+
+#### Scenario: An agent looks for past sessions
+
+- WHEN the agent searches the transcripts under `~/.claude/projects/`
+- THEN it finds the ten past sessions of the fixture's repository
