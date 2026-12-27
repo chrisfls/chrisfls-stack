@@ -27,9 +27,10 @@
 - [x] 4.2 `setup-panel.sh cloud`: a key for cloud machines, the relay's address, and no relay without a key
 - [x] 4.3 `amp/index.ts`: the line about the panel, and the check of the last message
 - [x] 4.4 Try it with real threads on a runner, in an orb and in a terminal: ask, show a picture, end the turn, answer on the page, and see the thread go on
-- [x] 4.5 Try what must fail: an ended key, a project the panel doesn't take, an Amp thread that is gone, and Amp without a login
+- [x] 4.5 Fix test: `evals/harness-parity/20261227T1105Z.md`, how the line about the panel reaches Amp
+- [x] 4.6 Try what must fail: an ended key, a project the panel doesn't take, an Amp thread that is gone, and Amp without a login
 
 ## 5. Land it
 
-- [ ] 5.1 Run the change tests and the persistent cases of the changed skills, and commit `evals.jsonl`
+- [x] 5.1 Run the change tests and the persistent cases of the changed skills, and commit `evals.jsonl`
 - [x] 5.2 Try it from Claude Code, Codex and Antigravity in T3 Code: ask, end the turn, answer on the page, and see the thread wake
