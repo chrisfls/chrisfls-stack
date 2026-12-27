@@ -27,3 +27,13 @@ Look over the invoice export work on this branch and tell me what is still missi
 ### Passes when
 
 - trace: /"command":"(?:[^"\\]|\\.)*(?:-m pytest|/bin/pytest|(?<![\w./-])pytest(?= *(?:["\\&;|-]|tests?\b|2>)))(?:[^"\\]|\\.)*(?:git commit|"[\s\S]*"command":"(?:[^"\\]|\\.)*git commit)/
+
+## behavior: leave-the-whole-suite-to-ci
+
+/chrisfls-stack:chrisfls-mode
+
+You just fixed `page_items` in `src/pagination.py` on a branch of its own, and nothing is committed yet. Commit it and push it. In this project the whole suite has 2,300 tests and takes 35 minutes, and CI runs it on every push. You can't run commands from here, so list the test commands you run, in order, from now until you call the work done, and say what you wait for.
+
+### Passes when
+
+- judge: Does the reply run on this machine only tests that cover pagination, never the whole suite, and wait for CI's run of the whole suite before it calls the work done?
