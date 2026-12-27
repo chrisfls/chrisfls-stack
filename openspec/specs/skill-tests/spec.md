@@ -517,13 +517,19 @@ A case that ran again SHALL pass at 8 of 12. Under that, it SHALL fail only when
 
 ### Requirement: Each failing row says why
 
-A result line of a case with a failing run SHALL carry a `why` field: one short phrase for each grader that failed in its runs, joined by "; ", at most two. A judge grader's phrase SHALL give the criterion it voted no on, and a pattern grader's the text and pattern it did not match. The skill-test comment SHALL give each row that is ❌, ⚠️ or ➖ one line of prose from its `why`, under the table. A row that is ✅ MUST NOT get a line.
+A result line of a case with a failing run SHALL carry a `why` field in prose: at most two reasons, joined by "; ", each with the number of runs it holds for out of all runs. A pattern check's reason SHALL say whether the text is missing, or is there but must not be. The skill-test comment SHALL give each row that is ❌, ⚠️ or ➖ one line of prose from its `why`, under the table. A row that is ✅ MUST NOT get a line.
 
 #### Scenario: A case that fails in some runs
 
 - GIVEN a persistent case whose judge grader voted no in two of three runs
 - WHEN `scripts/skill-test.sh run` records its result line
-- THEN the line's `why` names the criterion the judge voted no on
+- THEN the line's `why` names the criterion the judge voted no on, "in 2 of 3 runs"
+
+#### Scenario: A reply that holds a forbidden phrase
+
+- GIVEN a case with a `not says:` check, whose phrase is in the last message of one of three runs
+- WHEN `scripts/skill-test.sh run` records its result line
+- THEN the line's `why` says that the last message has text that it must not have, in 1 of 3 runs
 
 #### Scenario: A row that is not passing
 
@@ -539,13 +545,19 @@ A result line of a case with a failing run SHALL carry a `why` field: one short 
 
 ### Requirement: The root cause comes first
 
-When the generated `loaded` grader failed in a run, the first phrase of `why` SHALL name that the skill was not loaded, with the number of runs out of all runs. Phrases of the other graders SHALL follow it, in the order they were found.
+When the generated `loaded` grader failed in a run, the first reason of `why` SHALL say so, with the number of runs out of all runs: that the skill was not loaded, or, in a case where it must not load, that it was. The other reasons SHALL follow it, from the most runs to the fewest.
 
 #### Scenario: A skill that was not loaded
 
 - GIVEN a persistent case whose `loaded` grader failed in two of three runs, and whose `says` grader failed in the same runs
 - WHEN `scripts/skill-test.sh run` records its result line
 - THEN the line's `why` begins "the skill was not loaded in 2 of 3 runs"
+
+#### Scenario: A skill that should not load
+
+- GIVEN a skip case whose skill loaded in one of three runs
+- WHEN `scripts/skill-test.sh run` records its result line
+- THEN the line's `why` says that the skill was loaded, but should not be, in 1 of 3 runs
 
 ### Requirement: The fixture is as full as a real repository
 
@@ -566,3 +578,91 @@ The fixture SHALL hold what makes a case hard to find in a real repository, so t
 
 - WHEN the agent searches the transcripts under `~/.claude/projects/`
 - THEN it finds the ten past sessions of the fixture's repository
+
+### Requirement: A test may name a setup script
+
+A test file whose frontmatter says `fixture: <name>` SHALL start in the fixture repository, then run the layer's `evals/fixtures/<name>.sh` in the run's folder with the run's `HOME`. The `export` lines that the setup script writes to `$HOME/.session-env` SHALL reach the agent's Bash tool. `scripts/skill-test.sh check` and `run` MUST report a `fixture:` that names no such script.
+
+#### Scenario: A test that needs a user's file
+
+- GIVEN a change test whose frontmatter says `fixture: config-too-much`
+- WHEN it runs
+- THEN it starts in the fixture repository
+- AND `evals/fixtures/config-too-much.sh` has written `$HOME/.config/chrisfls-stack/changelog-entry.md` before the agent starts
+
+#### Scenario: A test that needs an environment variable
+
+- GIVEN a setup script that writes `export CHRISFLS_STACK_CONFIG_ROOT="$HOME/notes/skill-config"` to `$HOME/.session-env`
+- WHEN the test runs
+- THEN the agent's Bash commands see `CHRISFLS_STACK_CONFIG_ROOT` with that path
+
+#### Scenario: A fixture with no setup script
+
+- GIVEN a test whose frontmatter says `fixture: <name>`, with no `evals/fixtures/<name>.sh`
+- WHEN `scripts/skill-test.sh check` reads it
+- THEN it reports that the fixture names no setup script
+
+### Requirement: Test-only skills load only for their own tests
+
+A skill in `evals/fixtures/skills/<name>/` SHALL be a test-only skill, which the plugin never loads. `scripts/skill-test.sh run` SHALL copy every test-only skill into the test copy of the plugin only for the tests of a test-only skill, in a call of `claude plugin eval` of its own. Its tests SHALL live in `evals/<name>/`, and get the `loaded` grader as any skill's.
+
+#### Scenario: A test of the example skill
+
+- GIVEN `evals/fixtures/skills/changelog-entry/` and `evals/changelog-entry/<timestamp>.md`
+- WHEN `scripts/skill-test.sh run evals/changelog-entry/<timestamp>.md` runs
+- THEN its copy of the plugin holds `changelog-entry` and every other test-only skill in `skills/`
+- AND the case passes only when the agent loads `changelog-entry`
+
+#### Scenario: A test of a shipped skill
+
+- GIVEN a test of a skill in `skills/`
+- WHEN it runs
+- THEN its copy of the plugin holds no test-only skill
+
+### Requirement: A test may start with made-up layer plugins
+
+A setup script of a test MAY write names of folders in `evals/fixtures/layers/` to `$HOME/.session-layers`, one per line. The session SHALL then start with what the session hook of each of those layer plugins runs, in that order, each from its own folder.
+
+#### Scenario: Two layers
+
+- GIVEN a setup script that writes `my-stack` and `team-stack` to `$HOME/.session-layers`
+- WHEN the test runs
+- THEN `scripts/skill-config.sh` finds the config of both
+
+#### Scenario: A test of a shipped skill with layers
+
+- GIVEN a test of `know-your-audience` whose setup script writes `team-stack` to `$HOME/.session-layers`
+- WHEN the test runs
+- THEN `scripts/skill-config.sh` finds the config of `team-stack`
+- AND its copy of the plugin holds no test-only skill
+
+### Requirement: Tests may read the plugin's files
+
+`scripts/skill-test.sh run` SHALL grant the Read tool by name, so that a case that allows both Read and Bash can read the plugin's own files with either.
+
+#### Scenario: A test that allows Bash
+
+- GIVEN a test whose frontmatter allows Read and Bash
+- WHEN the agent reads a file of the skill it loaded with the Read tool
+- THEN the sandbox allows it
+
+### Requirement: The check asks for no test of a test-only skill
+
+`scripts/skill-test.sh check` SHALL accept the tests of a test-only skill, and MUST NOT require a trigger, skip or change test of one.
+
+#### Scenario: A changed test-only skill
+
+- GIVEN a branch that changes `evals/fixtures/skills/changelog-entry/SKILL.md`
+- WHEN `scripts/skill-test.sh check` runs
+- THEN it asks for no test of `changelog-entry`
+
+### Requirement: A judge's vote with its reason
+
+A judge's reason in `why` SHALL give the criterion it voted no on, and the judge's own reason where the result file keeps one. When it keeps none, for a run whose skill loaded as it should, `why` SHALL say that the root cause needs a read of a failing run's trace.
+
+#### Scenario: A judge that gave no reason
+
+- GIVEN a persistent case whose judge grader voted no in two of three runs, each with the skill loaded
+- WHEN `scripts/skill-test.sh run` records its result line
+- THEN the line's `why` names the criterion the judge voted no on, "in 2 of 3 runs"
+- AND says that the root cause needs a read of a failing run's trace
