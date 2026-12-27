@@ -116,6 +116,15 @@ def iso(seconds):
     return datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc).isoformat()
 
 
+def moment(date):
+    return datetime.datetime.fromisoformat(date.replace("Z", "+00:00"))
+
+
+def day(date):
+    """The local day of an ISO date, as the page shows it."""
+    return moment(date).astimezone().strftime("%Y-%m-%d") if date else "?"
+
+
 def file_bytes(*paths):
     files = [f for p in paths for f in (p.rglob("*") if p.is_dir() else [p])]
     return sum(f.stat().st_size for f in files if f.is_file())
@@ -725,8 +734,7 @@ def load(app, measure=True, only=None):
     stars, now = load_stars(), datetime.datetime.now(datetime.timezone.utc)
     threads = app.threads(measure, only)
     for t in threads:
-        since = datetime.datetime.fromisoformat((t["archived"] or t["active"]).replace("Z", "+00:00"))
-        t["age"] = (now - since).total_seconds() / 86400
+        t["age"] = (now - moment(t["archived"] or t["active"])).total_seconds() / 86400
         t["starred"] = t["id"] in stars
         t["held"] = ["starred"] * t["starred"] + t["held"] + [
             f"it would take {c} with it, which is starred" for c in t["takes"] if c in stars]
@@ -784,8 +792,8 @@ def show(app, threads):
     print(f"   SIZE        AGE       CREATED     {'ARCHIVED  ' if app.dated else 'LAST USED '}  ID  TITLE")
     for t in threads:
         print(f"{'⭐' if t['starred'] else '  '} {human(t['size']):<11} {t['age']:<6.1f}d   "
-              f"{(t['created'] or '?')[:10]:<10}  "
-              f"{(t['archived'] or t['active'])[:10]}  {t['id']}  {plain(t['title'])}"
+              f"{day(t['created']):<10}  "
+              f"{day(t['archived'] or t['active'])}  {t['id']}  {plain(t['title'])}"
               + (f"  [{'; '.join(t['held'])}]" if t["held"] else ""))
 
 
