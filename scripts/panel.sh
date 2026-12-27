@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Ask the user a question without stopping, sum up results and show files, in the panel beside the chat that
-# setup-panel.sh installed here or connected to on a server. Agents of every harness run it from their shell. Each
-# agent thread gets one thread in the panel, and the user's answer comes back into the agent thread as a message.
-# On a cloud machine, such as an Amp orb, it reaches the panel on the user's computer through the relay of the
-# panel's maker, end-to-end encrypted.
+# setup-panel.sh installed here, or connected to on another computer. Agents of every harness run it from their
+# shell. Each agent thread gets one thread in the panel, and the user's answer comes back into the agent thread as a
+# message. On a cloud machine, such as an Amp orb, it reaches the panel on the user's computer through the relay of
+# the panel's maker, end-to-end encrypted.
 #
 # Usage: panel.sh ask <short-name> [--new] <question.md
 #   Asks once. The question is on the first line, then why it matters, then one "- [ ] <choice> — <what it
@@ -22,11 +22,11 @@
 #   Prints this project's panel and its address.
 # Usage: panel.sh watch
 #   Puts what the user replies in the panels of this computer into the Amp threads that asked, wherever they run, and
-#   what they reply in panels on a server into this computer's T3 Code and Amp threads, for ten minutes. The job that
-#   setup-panel.sh makes runs it over and over.
+#   what they reply in panels on other computers into this computer's T3 Code and Amp threads, for ten minutes. The
+#   job that setup-panel.sh makes runs it over and over.
 #
-# Exits 3 on a machine without a panel, or when "where" finds its server off, 4 when it posted nothing because the
-# question may be an old one, and 1 when the panel refuses. Needs jq, and curl for a panel on a server.
+# Exits 3 on a machine without a panel, or when "where" finds the panel's computer off, 4 when it posted nothing because
+# the question may be an old one, and 1 when the panel refuses. Needs jq, and curl for a panel on another computer.
 #
 # Environment variables it reads:
 #   CHRISFLS_STACK_CONFIG_ROOT, XDG_CONFIG_HOME and XDG_DATA_HOME: as in setup-panel.sh.
@@ -95,15 +95,18 @@ bring_replies() { # panel, port
   [[ -n "$failed" ]] || printf '%s' "$cursor" >"$data/watched"
 }
 
-# A panel on a server has no port in the list of panels. Its calls go through its door for agents elsewhere, with
-# this computer's key.
+# A panel on another computer has no port in the list of panels. Its calls go through its door for agents elsewhere,
+# with this computer's key.
 door() { # panel, address, action, file with the arguments as JSON; on failure, prints why
   local answer
   answer="$(jq -cn --arg tool "$3" --slurpfile arguments "$4" '{$tool, arguments: $arguments[0]}' |
     curl -sS -m 120 -H "@$config/panel-$1.key" -H 'Content-Type: application/json' --data-binary @- "$2/api/inbox/agent/call" 2>&1)" ||
-    { printf '%s' "$answer"; return 1; }
-  jq -ce '.result | select(. != null and .isError != true) | .structuredContent' <<<"$answer" 2>/dev/null ||
-    { jq -r '.error // .result.content[0].text' <<<"$answer" 2>/dev/null || head -c 300 <<<"$answer"; return 1; }
+    { printf '%s does not answer: %s' "$2" "$answer"; return 1; }
+  jq -ce '.result | select(. != null and .isError != true) | .structuredContent' <<<"$answer" 2>/dev/null && return
+  # The web server in front of a panel that is off answers with a page.
+  jq -r '"the panel refused: " + (.error // .result.content[0].text | tostring)' <<<"$answer" 2>/dev/null ||
+    printf '%s does not answer: %s' "$2" "$(sed 's/<[^>]*>//g' <<<"$answer" | tr -s '[:space:]' ' ' | head -c 150)"
+  return 1
 }
 
 take_file() { # panel, address, message, the attachment's id, target file
@@ -204,7 +207,7 @@ call() { # action, JSON
   local session=() out program
   if [[ -n "$server" ]]; then
     printf '%s' "$2" >"$folder/arguments.json"
-    out="$(door "$panel" "$server" "$1" "$folder/arguments.json")" || fail "the panel refused: ${out:-$server does not answer}"
+    out="$(door "$panel" "$server" "$1" "$folder/arguments.json")" || fail "$out"
     printf '%s' "$out"
     return
   fi
@@ -223,7 +226,7 @@ call() { # action, JSON
     fail "the panel refused: $(head -c 600 "$folder/error")"
   printf '%s' "$out"
 }
-send_file() { # file: puts it on the server, in pieces, and prints what a message attaches it with
+send_file() { # file: puts it on the panel's computer, in pieces, and prints what a message attaches it with
   local id pieces piece index=0
   [[ -s "$1" ]] || fail "$1 is empty"
   id="$(date +%s)-$$-$RANDOM$RANDOM"
@@ -261,10 +264,10 @@ post() { # body, attachments as JSON, subject
   if [[ "$(jq -r '.parts | length' "$state")" == 0 ]]; then begin "Work"; fi
   write_summary
   [[ -n "$(jq -r '.thread // ""' "$state")" ]] || first=1
-  # For a panel on a server, the job of this computer knows the thread, below.
+  # For a panel on another computer, the job of this computer knows the thread, below.
   [[ -z "$first" || -n "$server" || ! "$thread" =~ ^T-[0-9a-f-]{36}$ ]] || body+=$'\n\n'"$from_amp$thread)."
-  # The panel's own computer reads the summary again as it changes, and names the project. A server or a cloud machine
-  # gets or sends a copy with each message, and the panel files the threads of a computer together.
+  # The panel's own computer reads the summary again as it changes, and names the project. Another computer or a cloud
+  # machine sends a copy with each message, and the panel files the threads of a computer together.
   if [[ -n "$server" ]]; then
     project="$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"): "
     files="$(jq -r '.[]' <<<"$2" | { cat; jq -r --arg summary "$summary" '.parts[-1] | select(.outcome or .log != []) | $summary' "$state"; } |
@@ -291,7 +294,7 @@ post() { # body, attachments as JSON, subject
 link() { jq -r --arg at "$url" '.url // $at' "$state"; }
 questions() { # the thread's questions with their answers, one per line of JSON
   local full='{}'
-  [[ -z "$(jq -r '.thread // ""' "$state")" ]] || full="$(call read_thread "$(jq -c '{thread_id: .thread, format: "full"}' "$state")")"
+  [[ -z "$(jq -r '.thread // ""' "$state")" ]] || full="$(call read_thread "$(jq -c '{thread_id: .thread, format: "full"}' "$state")")" || return 1
   jq -c --argjson full "$full" '
     ([$full.thread.messages[]?.questions[]? | {key, value: .}] | from_entries) as $live
     | .asked | to_entries[] | .value + {name: .key, now: $live[.value.key]}' "$state"

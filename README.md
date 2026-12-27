@@ -254,15 +254,15 @@ scripts/setup-panel.sh cloud work amp secrets set --user --secret --data-file - 
 
 Your panels' names, addresses and patterns stay in `~/.config/chrisfls-stack/`. To set up the same ones on several computers, keep the commands in your own dotfiles or [layer plugin](https://github.com/chrisfls/chrisfls-stack/wiki/Building-on-it).
 
-### On a server
+### From several computers
 
-One panel on a server can take the questions of agents on several computers, macOS or Linux. Run [`panel-server/compose.yaml`](panel-server/compose.yaml) there with Docker Compose, or paste it into a tool such as Dockge. Set `PANEL_URL` to the address you will open, on a private network, because it asks for no password. Then connect each computer:
+Agents on your other computers, macOS or Linux, can use a panel that runs on your Mac. Install it with an address, as above. Then run this on each of the others, with the address that `install` printed:
 
 ```sh
-scripts/setup-panel.sh connect personal@https://panel.example.com
+scripts/setup-panel.sh connect 'work@http://mac.vpn.example:47201=github.com[:/]acme/'
 ```
 
-Each computer gets a key of its own, and brings its answers back itself, so the server never gets a way into your computers.
+Each computer gets a key of its own, and brings its answers back itself, so the Mac never gets a way into it. A Plannotator Inbox that you run in your own way, at an address on a private network, works too.
 
 > [!NOTE]
 > An answer comes back by itself in Amp, and in Claude Code, Codex and Antigravity inside T3 Code. An Amp thread from a terminal that you closed goes on when you open it again. In other places, write "answered" in the chat, and the agent reads it from the panel.

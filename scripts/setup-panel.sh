@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install, on a Mac, the panel where agents ask questions and report results: Plannotator Inbox
 # (https://github.com/backnotprop/plannotator), in one fixed version. Or connect this computer, a Mac or Linux, to
-# one that panel-server/compose.yaml runs on a server. scripts/panel.sh talks to both.
+# a panel that runs on another computer. scripts/panel.sh talks to both.
 #
 # Usage: setup-panel.sh install <name>[@<address>][=<pattern>]...
 #   Makes each panel, with its own data and address, and keeps it running. A project belongs to the first
@@ -11,9 +11,10 @@
 #   such as a VPN, it opens there too, without a password: whoever reaches the address can read and answer.
 #   Example: setup-panel.sh install 'work@mac.vpn.example=github.com[:/]acme/' personal
 # Usage: setup-panel.sh connect <name>@<URL>[=<pattern>]...
-#   Uses the panel that runs on a server, with a key of this computer's own, and keeps a small job running that
-#   brings your replies into the T3 Code and Amp threads here. Patterns work as above.
-#   Example: setup-panel.sh connect personal@https://panel.example.com
+#   Uses a panel that runs on another computer, such as a Mac where it was installed with an address. This computer
+#   gets a key of its own, and a small job that brings your replies into its T3 Code and Amp threads. Patterns work as
+#   above.
+#   Example: setup-panel.sh connect 'work@http://mac.vpn.example:47201=github.com[:/]acme/'
 # Usage: setup-panel.sh cloud <name> [--relay <address>] <command>...
 #   Lets agents on cloud machines, such as Amp orbs, reach the panel through a relay, end-to-end encrypted: that of
 #   its maker, or the one at <address>, which starts with https://. It makes a key, and gives <command> one line on
@@ -24,8 +25,8 @@
 #   Ends the key, and keeps the panel off the relay again.
 # Usage: setup-panel.sh status
 # Usage: setup-panel.sh remove [<name>]...
-#   Stops and removes these panels, or every panel, and leaves their data, whose folder it prints. One on a server
-#   goes on, without this computer's key.
+#   Stops and removes these panels, or every panel, and leaves their data, whose folder it prints. One on another
+#   computer goes on, without this computer's key.
 #
 # The panel's normal first start edits the settings of other agent programs and contacts its maker. The "run"
 # file that this script writes switches all of that off, gives the panel a home folder of its own, and is the
@@ -62,7 +63,7 @@ domain="gui/$(id -u)"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 watch=chrisfls-stack.panel-watch
 
-usage() { sed -n '6,28s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
+usage() { sed -n '6,29s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
 fail() { echo "setup-panel: $*" >&2; exit 1; }
 label() { printf 'chrisfls-stack.panel.%s' "${1:?a panel name}"; }
 url() { [[ "$1" == - ]] && printf 'http://localhost:%s/' "$2" || printf 'http://%s:%s/' "$1" "$2"; } # address, port
@@ -79,7 +80,7 @@ forget() { # name
   stop_job "$(label "$1")"
   stop_job "$(label "$1").address"
 }
-on_server() { awk -F '\t' -v name="$1" '$1 == name && $2 == "-" { print $3 }' "$panels" 2>/dev/null || true; } # name: its URL
+elsewhere() { awk -F '\t' -v name="$1" '$1 == name && $2 == "-" { print $3 }' "$panels" 2>/dev/null || true; } # name: its URL
 
 download() {
   local program="$root/bin/plannotator-$version" folder archive
@@ -144,7 +145,7 @@ free_port() {
 
 # A line per panel: name, port, address or "-", pattern. The one without a pattern goes last, because it takes
 # the rest.
-write_panel() { # name, address, pattern, port or "-" for one on a server
+write_panel() { # name, address, pattern, port or "-" for one on another computer
   local port="${4:-}" rest=""
   [[ ! -f "$panels" ]] || rest="$(awk -F '\t' -v name="$1" '$1 != name' "$panels")"
   if [[ -z "$3" && -n "$rest" ]] && awk -F '\t' '$4 == "" { found = 1 } END { exit !found }' <<<"$rest"; then
@@ -296,7 +297,7 @@ end_key() { # name
 }
 
 # The job that brings replies here: into Amp threads from the panels on this Mac, and into T3 Code and Amp threads from
-# those on a server.
+# those on other computers.
 watch_replies() {
   local path="" tool
   if [[ "$(uname)" == Darwin ]]; then stop_job "$watch"
@@ -335,7 +336,7 @@ case "$command" in
     command -v jq >/dev/null || fail "panel.sh needs jq"
     for panel in "$@"; do
       read_panel "$panel"
-      [[ -z "$(on_server "$name")" ]] || fail "$name is on a server. Remove it first"
+      [[ -z "$(elsewhere "$name")" ]] || fail "$name runs on another computer. Remove it here first"
       [[ "$address" != - ]] || continue
       [[ "$address" =~ ^[A-Za-z0-9.-]+$ ]] || fail "\"$address\" is not a name or an IPv4 address"
       [[ -n "$(ips "$address")" ]] || fail "$address is not an address of this computer on a network"
@@ -343,7 +344,7 @@ case "$command" in
     download
     write_run
     for panel in "$@"; do read_panel "$panel"; write_panel "$name" "$address" "$pattern"; done
-    for name in $(names); do [[ -n "$(on_server "$name")" ]] || start "$name"; done
+    for name in $(names); do [[ -n "$(elsewhere "$name")" ]] || start "$name"; done
     watch_replies
     ;;
   connect)
@@ -354,7 +355,7 @@ case "$command" in
       read_panel "$panel"
       address="${address%/}"
       [[ "$address" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || fail "\"$address\" is not an address such as https://panel.example.com"
-      ! grep -qxF -- "$name" <<<"$(names)" || [[ "$(on_server "$name")" == "$address" ]] || fail "$name is another panel. Remove it first"
+      ! grep -qxF -- "$name" <<<"$(names)" || [[ "$(elsewhere "$name")" == "$address" ]] || fail "$name is another panel. Remove it first"
       curl -fsS -m 10 -o /dev/null "$address/" || fail "no panel answers at $address"
     done
     for panel in "$@"; do
@@ -374,7 +375,7 @@ case "$command" in
     name="${1:-}" relay=https://relay.plannotator.ai
     (($# > 1)) || usage
     grep -qxF -- "$name" <<<"$(names)" || fail "no panel is named $name"
-    [[ -z "$(on_server "$name")" ]] || fail "$name is on a server, and cloud machines reach only a panel on a Mac for now"
+    [[ -z "$(elsewhere "$name")" ]] || fail "$name runs on another computer, and only a panel on this Mac can take cloud machines"
     shift
     if [[ "$1" == --relay ]]; then
       relay="${2:-}"
@@ -424,7 +425,7 @@ case "$command" in
   remove)
     for name in "$@"; do grep -qxF -- "$name" <<<"$(names)" || fail "no panel is named $name"; done
     for name in ${@:-$(names)}; do
-      address="$(on_server "$name")"
+      address="$(elsewhere "$name")"
       if [[ -n "$address" ]]; then drop_key "$name" "$address"; else end_key "$name"; forget "$name"; fi
       awk -F '\t' -v name="$name" '$1 != name' "$panels" >"$panels.new" && mv -f "$panels.new" "$panels"
     done
