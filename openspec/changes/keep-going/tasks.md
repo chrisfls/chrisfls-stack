@@ -13,3 +13,6 @@
 - [x] 3.2 Ask each harness's own model, with a variable per harness to replace it
 - [x] 3.3 Add the OpenCode plugin, and confirm it with a stand-in model
 - [x] 3.4 Confirm the judge with one real call in Codex and in Antigravity, and the whole loop in Amp threads
+- [x] 4.1 In OpenCode, ask the cheapest priced model of the default provider
+- [x] 4.2 Run the whole loop in Claude Code, Codex, Antigravity and OpenCode
+- [x] 4.3 Try an `asked` field against the steps the user skips, and drop it

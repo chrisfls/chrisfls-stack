@@ -31,7 +31,7 @@ The plugin SHALL ship a check that runs when a turn ends, and that is off until 
 
 ### Requirement: The check in every harness
 
-The check SHALL run in Claude Code, Codex, Antigravity, Amp and OpenCode. It SHALL ask a model through the harness it runs in, and the user SHALL be able to replace that model per harness.
+The check SHALL run in Claude Code, Codex, Antigravity, Amp and OpenCode. It SHALL ask a model through the harness it runs in, and the user SHALL be able to replace that model per harness. In OpenCode, where no harness model is named for this, the default SHALL be the cheapest priced model of the default model's provider.
 
 #### Scenario: Codex with no Claude Code
 

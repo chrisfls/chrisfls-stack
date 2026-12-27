@@ -131,7 +131,7 @@ Each harness asks a model through its own sign-in. To use another one, set the v
 | Codex | `gpt-6-luna` | `CHRISFLS_STACK_KEEP_GOING_MODEL_CODEX` |
 | Antigravity | `gemini-4-hydrogen` at the effort you set | `CHRISFLS_STACK_KEEP_GOING_MODEL_ANTIGRAVITY` |
 | Amp | Amp's fast classifier | `CHRISFLS_STACK_KEEP_GOING_MODEL_AMP`, as `<provider>/<model>` |
-| OpenCode | your default model | `CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE`, as `<provider>/<model>`, so name a small one |
+| OpenCode | the cheapest model of your default model's provider | `CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE`, as `<provider>/<model>` |
 
 It checks a turn that changed a file or handed work to another agent, and that ends on a question or an offer. The model reads that message and what you typed before it. If a step waits only for your word, and you would likely say yes, the agent takes it, as long as it can undo it later. It never merges, releases, deploys, writes to people, spends or deletes because of this. It works at most once a turn and stays out of plan mode. About 7 turns in 10 skip the check, and the others wait a few seconds for one model call. Antigravity saves each of those calls as a conversation, and a one-off `opencode run` exits before the check can act.
 

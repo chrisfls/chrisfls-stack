@@ -21,7 +21,7 @@ Sonnet at medium effort did no better on the two "No" rows: 97% against 93%, and
 - A new script, `scripts/keep-going.sh`, runs when a turn ends. A small model reads what the user typed and the last message, quotes the step that waits for the user, if any, sorts it, and says how likely the user is to answer only "yes". When the agent could take the step alone and undo it later, the work stands still without it, and a yes is likely enough, the script sends the agent back once.
 - It starts no model when the end of the message holds no question and no phrase that hands the user a step. On the same turns that skips 4 in 10, and keeps 117 of the 123 wanted steps that Haiku found in two runs.
 - It runs in Claude Code and Codex from `hooks/hooks.json`, in Antigravity from the root `hooks.json`, in Amp from the adapter's `agent.end` handler, and in OpenCode from a plugin in `opencode/keep-going/` that the user's config names.
-- Each harness asks its own model: `haiku`, `gpt-6-luna`, `gemini-4-hydrogen`, Amp's fast classifier, or OpenCode's default. `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces it.
+- Each harness asks its own model: `haiku`, `gpt-6-luna`, `gemini-4-hydrogen`, Amp's fast classifier, or in OpenCode the cheapest priced model of the default model's provider. `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces it.
 - It skips a turn that changed no file and handed work to no agent.
 - It is off until the user sets `CHRISFLS_STACK_KEEP_GOING` to an effort. The README recommends `medium`.
 - It checks only this one problem, because no model could tell a wrong claim from a right one, or an unclear message from a clear one, at the end of a turn.
@@ -36,6 +36,23 @@ A replay of 440 recent turns with the real script, Haiku at medium effort and a 
 | Only a turn that changed something | 37 | 21 | 13 | 3 |
 
 The maintainer chose the second: a lost step costs a "yes", and an unasked one costs a review. The gap was wide in one half of the sample and narrow in the other. The figures below are from before this rule.
+
+## Tried and dropped
+
+- Sending only a step that finishes what the user asked for, with an `asked` field in the judge's answer. On the 38 steps the skip rule still sends, it kept 1 of the 17 wanted ones.
+
+## Overlap with skills
+
+`check-dont-ask` tells the agent not to end on such a question, and this check catches the turns where the agent did anyway. The skill keeps its rule, because the check is off by default and its judge loads no plugin. The note repeats the steps that still need the user, so that the bound does not depend on the agent loading a skill.
+
+## End to end
+
+On 2026-12-26, on the branch with `master` merged:
+
+- Claude Code, live: it sent the agent back and the fix was committed in 9 of 11 turns that ended on "Want me to commit it?". In the other 2 Haiku called the commit an outside step. It left alone "Want me to deploy it?" 2 of 2 times, a turn that changed nothing, and a session without the variable.
+- Codex 0.180, with a stand-in model and judge: the hook ran, the note reached the model, and the second stop did not judge.
+- Antigravity, live: the note reached the agent, which tried the commit. Print mode refused the command.
+- OpenCode 2.6.6, with stand-in models: the loop ran, the judge got the cheapest of three priced models, and the variable replaced it.
 
 ## Impact
 

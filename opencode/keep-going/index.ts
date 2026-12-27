@@ -2,7 +2,7 @@
 // ends, it runs scripts/keep-going.sh, as Claude Code's Stop hook does, with the server's text generation
 // in place of a CLI, and prompts the session with the note the script prints. It does nothing unless the
 // user set CHRISFLS_STACK_KEEP_GOING. The model is the one CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE names,
-// as <provider>/<model>, or OpenCode's default.
+// as <provider>/<model>, or else the cheapest priced model of the default model's provider.
 //
 // The types below hold only what this file uses, because package.json takes no runtime dependency.
 import { execFile } from 'node:child_process'
@@ -11,12 +11,24 @@ import { fileURLToPath } from 'node:url'
 type Part = { type: string; text?: string; name?: string; state?: { input?: Record<string, unknown> } }
 type Message = { type: string; text?: string; agent?: string; content?: Part[]; snapshot?: { files?: string[] } }
 type Event = { type: string; data: { sessionID: string } }
+type Model = {
+	id: string
+	providerID: string
+	status: string
+	enabled: boolean
+	capabilities: { output: string[] }
+	cost: { tier?: unknown; input: number; output: number }[]
+}
 type Context = {
 	event: { subscribe(options: { signal: AbortSignal }): AsyncIterable<Event> }
 	session: {
 		get(input: { sessionID: string }): Promise<{ parentID?: string }>
 		context(input: { sessionID: string }): Promise<Message[]>
 		prompt(input: { sessionID: string; text: string }): Promise<unknown>
+	}
+	model: {
+		list(): Promise<{ data: Model[] }>
+		default(): Promise<{ data: Model | null }>
 	}
 	experimental: {
 		generate: { text(input: { prompt: string; model?: { providerID: string; id: string } }): Promise<{ text: string }> }
@@ -30,6 +42,22 @@ const run = (...args: string[]) =>
 	new Promise<string>((done) => {
 		execFile(script, args, { timeout: 30000 }, (error, stdout) => done(error ? '' : stdout.trim()))
 	})
+
+// The cheapest model, by its price per token before any long-context tier, that the default model's provider
+// offers, or none when that provider lists no price, which leaves OpenCode's default.
+const cheapest = async (ctx: Context) => {
+	const chosen = (await ctx.model.default()).data
+	if (!chosen) return
+	const price = (model: Model) => {
+		const base = model.cost.find((cost) => !cost.tier)
+		return base ? base.input + base.output : Number.POSITIVE_INFINITY
+	}
+	const [model] = (await ctx.model.list()).data
+		.filter((model) => model.providerID === chosen.providerID && model.enabled && model.status === 'active')
+		.filter((model) => model.capabilities.output.some((kind) => kind.startsWith('text')) && Number.isFinite(price(model)))
+		.sort((a, b) => price(a) - price(b))
+	return model && { providerID: model.providerID, id: model.id }
+}
 
 export default {
 	id: 'chrisfls-stack.keep-going',
@@ -68,9 +96,11 @@ export default {
 			if (!question) return
 			const { system, prompt, model } = JSON.parse(question) as { system: string; prompt: string; model: string }
 			const [providerID, ...id] = model.split('/')
+			const named = id.length ? { providerID: providerID!, id: id.join('/') } : undefined
+			const small = named ?? (await cheapest(ctx))
 			const answer = await ctx.experimental.generate.text({
 				prompt: `${system}\n\n${prompt}`,
-				...(id.length ? { model: { providerID: providerID!, id: id.join('/') } } : {}),
+				...(small ? { model: small } : {}),
 			})
 			const decided = await run('decide', answer.text)
 			if (!decided) return

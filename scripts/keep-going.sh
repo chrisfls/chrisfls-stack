@@ -29,7 +29,8 @@
 #     it sends the end of a turn to a model.
 #   CHRISFLS_STACK_KEEP_GOING_MODEL_CLAUDE, _CODEX, _ANTIGRAVITY, _AMP and _OPENCODE: the model that reads
 #     the turn in that harness, in place of the default: haiku, gpt-6-luna, gemini-4-hydrogen-<effort>, and
-#     the harness's own small model in Amp and OpenCode. In OpenCode, write it as <provider>/<model>.
+#     Amp's small model, and the cheapest priced model of the default provider in OpenCode, where it is
+#     written <provider>/<model>.
 # Needs jq, and the CLI of the harness it runs in. It always exits 0, and prints nothing when anything
 # fails, so it never holds up a turn.
 set -uo pipefail
