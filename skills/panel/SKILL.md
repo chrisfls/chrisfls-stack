@@ -18,7 +18,7 @@ Run `panel.sh where` before your first question or result. When it exits with 3,
 
 - Ask in the panel as soon as a question comes up while other work can go on, such as a subagent, a command or another step. Then go on with that work.
 - Ask with your built-in tool for questions when nothing else can go on without the answer. Without such a tool, use the panel.
-- Never ask in the panel for approval of a step that can't be undone or that other people see, because any program on the computer can answer there. Use the built-in tool, or else the reply.
+- Never ask in the panel for approval of a step that can't be undone or that other people see, because any program on the computer can answer there. Use the built-in tool, or else end the reply with it, under `### ⚠️ Your approval: <the step>`.
 - Leave a question that is still open when the other work ends in the panel. Never ask it a second time, in any words.
 - A subagent reports its question to you, and you ask it.
 
@@ -50,4 +50,4 @@ Recommended: <Choice>
 ## The reply
 
 - Answer the user first, in a few lines, and leave the list of results to the panel, with no TL;DR.
-- End with how many questions wait in the panel, and the link that `panel.sh` printed. Never write out a question that the panel holds.
+- Never write any other question in the reply, not even as a `❓ Question` section. Ask it first, as above, then end with how many questions wait in the panel, and the link that `panel.sh` printed.

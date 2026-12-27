@@ -56,7 +56,7 @@ The user SHALL be able to have several panels, each with its own data and addres
 
 ### Requirement: Send forgotten questions to the panel
 
-When a turn ends with a question in the agent's last message, on a machine with a panel, the Stop hook SHALL send the agent back once, with the command that asks it in the panel.
+When a turn ends with a question in the agent's last message, on a machine with a panel, the Stop hook SHALL send the agent back once, with the command that asks it in the panel. It SHALL leave alone a message with a `⚠️ Your approval` heading.
 
 #### Scenario: A question at the end of a reply
 

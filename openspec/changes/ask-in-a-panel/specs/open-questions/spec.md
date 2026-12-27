@@ -4,7 +4,7 @@
 
 ### Requirement: Questions on a machine with a panel
 
-On a machine with a panel, the `panel` skill SHALL tell the agent to ask with the harness's own question tool when nothing else can go on without the answer, and otherwise in the panel while the work goes on. The reply SHALL say only how many questions wait in the panel, with the thread's link, and SHALL NOT repeat a question that was asked there. The agent MUST NOT take an answer in the panel as approval for a step that can't be undone or that other people see.
+On a machine with a panel, the `panel` skill SHALL tell the agent to ask with the harness's own question tool when nothing else can go on without the answer, and otherwise in the panel while the work goes on. The reply SHALL say only how many questions wait in the panel, with the thread's link, and SHALL NOT repeat one.
 
 #### Scenario: A question while a subagent works
 
@@ -18,6 +18,17 @@ On a machine with a panel, the `panel` skill SHALL tell the agent to ask with th
 - GIVEN a harness with a question tool, and no work that can go on without the answer
 - WHEN the agent asks the question
 - THEN it uses the harness's own question tool
+
+### Requirement: No approval of a lasting step in the panel
+
+The agent MUST NOT take an answer in the panel as approval for a step that can't be undone or that other people see. It SHALL ask for that with the harness's question tool, or else at the end of the reply under a `### ⚠️ Your approval: <the step>` heading.
+
+#### Scenario: A deletion without a backup
+
+- GIVEN a machine with a panel, a harness without a question tool, and a deletion that nothing can bring back
+- WHEN the agent needs the user's approval for it
+- THEN the reply ends with the question under `### ⚠️ Your approval:`
+- AND the panel does not get it
 
 ## MODIFIED Requirements
 

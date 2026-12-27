@@ -20,7 +20,7 @@ Five blind designs for the same problem each built a panel, a store and encrypti
 | Nothing else can go on without the answer | The harness's own question tool. Without one, the panel |
 | Other work can go on | The panel, and the work goes on |
 | The other work ends, and the question is still open | It stays in the panel. Asking again would be the repeat this change is meant to end |
-| It approves a step that can't be undone, or that other people see | The harness's own tool or the chat, never the panel |
+| It approves a step that can't be undone, or that other people see | The harness's own tool, or else the end of the reply, under `### ⚠️ Your approval: <the step>`. Never the panel |
 
 ## Summary
 
@@ -29,6 +29,10 @@ The first result after the user writes starts a new part, under the user's reque
 ## The net and `keep-going`
 
 [#139](https://github.com/chrisfls/chrisfls-stack/pull/139) adds another Stop hook, which sends the agent back to take a step instead of asking. Hooks of one event run at the same time, so both could answer one message. Whichever change merges second makes one hook command of the two: `keep-going` first, and the panel only when it lets the turn end.
+
+## The net leaves approvals alone
+
+In the first test runs, agents rightly kept an approval in the reply, were sent back by the hook, and then ended with "the question is in my previous reply", which the user does not read. So an approval has a heading of its own, and the hook skips a message that holds one.
 
 ## Provisional names
 
