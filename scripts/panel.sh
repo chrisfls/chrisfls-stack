@@ -155,6 +155,7 @@ send_file() { # file: puts it on the server, in pieces, and prints what a messag
   local id pieces piece index=0
   [[ -s "$1" ]] || fail "$1 is empty"
   id="$(date +%s)-$$-$RANDOM$RANDOM"
+  rm -rf "${folder:?}"/pieces.* # what a call that failed left
   pieces="$(mktemp -d "$folder/pieces.XXXXXX")"
   split -b 8388608 -a 4 "$1" "$pieces/"
   for piece in "$pieces"/*; do
