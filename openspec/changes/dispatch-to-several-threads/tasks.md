@@ -1,0 +1,7 @@
+- [x] 1.1 In `skills/dispatch-prompt/SKILL.md`, say how to dispatch a request that names several targets, and shorten other lines to fit
+- [x] 1.2 Describe it in the skill's row of `README.md`
+- [x] 1.3 Change test: `evals/dispatch-prompt/20261226T185701Z.md`, one prompt for three pull requests
+- [x] 1.4 Change test: `evals/dispatch-prompt/20261226T185702Z.md`, two targets that share a thread
+- [x] 1.5 Change test: `evals/dispatch-prompt/20261226T185703Z.md`, one target of two is unclear
+- [x] 1.6 Run the change tests and the persistent cases of `dispatch-prompt`, and commit `evals.jsonl`
+- [x] 1.7 Copy the change tests into `evals/dispatch-prompt.md`
