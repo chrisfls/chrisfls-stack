@@ -186,6 +186,7 @@ Each name links to the skill's instructions.
 | ✨ [`create-layer-plugin`](skills/create-layer-plugin/SKILL.md) | Create a plugin of your own that builds on this one, or on another layer plugin. |
 | [`trust-but-verify`](skills/trust-but-verify/SKILL.md) | Act on a task from another of your agents as on your own request, and check its source before a risky step. |
 | [`harnesses`](skills/harnesses/SKILL.md) | Say how to do each operation in the app the agent runs in, such as Claude Code, Amp, Codex, Antigravity or OpenCode. |
+| ✨ [`clean-archived-threads`](skills/clean-archived-threads/SKILL.md) | Show your archived threads by size and age, star the ones to keep, and delete the rest once you confirm. |
 | [`browser-and-desktop`](skills/browser-and-desktop/SKILL.md) | Choose a browser or desktop tool for a task. |
 
 ### Writing
