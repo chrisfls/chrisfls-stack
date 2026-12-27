@@ -8,7 +8,7 @@ A place beside the chat where an agent asks questions without stopping, sums up 
 
 ### Requirement: Set up a panel
 
-`scripts/setup-panel.sh` SHALL install one fixed version of the panel, and MUST refuse a download whose hash differs from the one it holds. It SHALL keep each panel running after a restart of the computer, on this computer's own address only. It MUST NOT let the panel change the settings or instructions of any agent program, update itself, or send usage data.
+`scripts/setup-panel.sh` SHALL install one fixed version of the panel, and MUST refuse a download whose hash differs from the one it holds. It SHALL keep each panel running after a restart of the computer, on this computer's own address only. It MUST NOT let the panel change the settings or instructions of any agent program, update itself, send usage data, or get a key or token from the environment.
 
 #### Scenario: A first install
 

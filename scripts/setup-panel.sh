@@ -89,6 +89,8 @@ port="\$(awk -F '\t' -v panel="\$panel" '\$1 == panel { print \$2 }' '$panels')"
 export PLANNOTATOR_DATA_DIR="\$root/data/\$panel" PLANNOTATOR_INBOX_PORT="\$port"
 export T3CODE_HOME="\${T3CODE_HOME:-$HOME/.t3}" CODEX_HOME="\${CODEX_HOME:-$HOME/.codex}" HOME="\$root/home"
 export PATH="$path\$PATH"
+# The panel needs no key or token, and starts the installed agents to list their models.
+for name in \$(env | awk -F= '/^[A-Za-z_][A-Za-z0-9_]*(TOKEN|KEY|SECRET|PASSWORD)[A-Za-z0-9_]*=/ { print \$1 }'); do unset "\$name"; done
 # Change no other program, add no instructions to agents, contact nobody, stay on this computer.
 export PLANNOTATOR_INBOX_CONNECT=0 PLANNOTATOR_INBOX_NOTES=0 PLANNOTATOR_INBOX_TAILSCALE=0
 export NO_ANON_PING=1 PLANNOTATOR_LAUNCH_URL=off PLANNOTATOR_UPDATE_CHECK=0 PLANNOTATOR_AUTO_UPDATE=0
