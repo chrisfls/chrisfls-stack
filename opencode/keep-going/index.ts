@@ -1,7 +1,7 @@
 // OpenCode 2 plugin of chrisfls-stack, which the user's config names under "plugins". When a session is about
 // to go idle, it runs scripts/keep-going.sh, as Claude Code's Stop hook does, with the server's text generation
-// in place of a CLI, and prompts the session with the note the script prints. It does nothing unless the
-// user set CHRISFLS_STACK_KEEP_GOING. The model is the one CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE names,
+// in place of a CLI, and prompts the session with the note the script prints. It asks no
+// model until the user turns the check on. The model is the one CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE names,
 // as <provider>/<model>, or else the cheapest priced model of the default model's provider.
 //
 // The types below hold only what this file uses, because package.json takes no runtime dependency.
@@ -63,7 +63,6 @@ const cheapest = async (ctx: Context) => {
 export default {
 	id: 'chrisfls-stack.keep-going',
 	async setup(ctx: Context) {
-		if (!process.env.CHRISFLS_STACK_KEEP_GOING) return
 		// The notes this plugin sent, so that a turn that one started is not checked again.
 		const sent = new Set<string>()
 

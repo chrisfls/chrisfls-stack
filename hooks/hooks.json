@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/scripts/keep-going.sh\"; [ -z \"$CHRISFLS_STACK_KEEP_GOING\" ] || [ ! -x \"$f\" ] || exec \"$f\"",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/scripts/keep-going.sh\"; [ ! -x \"$f\" ] || exec \"$f\"",
             "timeout": 30
           }
         ]

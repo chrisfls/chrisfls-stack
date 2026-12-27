@@ -30,9 +30,31 @@ The plugin SHALL ship a check that runs when a turn ends, and that is off until 
 
 #### Scenario: The check is off
 
-- GIVEN the user has not turned the check on, or set it to a value such as `off`
+- GIVEN the user has not turned the check on, or turned it off
 - WHEN a turn ends
-- THEN no model runs, and the turn ends
+- THEN no model runs, nothing joins the conversation, and the turn ends
+
+### Requirement: One command to turn the check on or off
+
+The plugin SHALL ship a `keep-going` command that turns the check on or off in every harness on the machine, from the next turn, with no file to edit and no restart. The choice SHALL last until the user changes it. The command SHALL stay out of the agent's skill list. An environment variable SHALL replace the choice where it is set, such as for one project.
+
+#### Scenario: Opting in
+
+- GIVEN the check is off, and a session is open
+- WHEN the user runs `keep-going on` in it
+- THEN the check runs at the end of the next turn, in that session and in every other harness on the machine
+
+#### Scenario: Opting out
+
+- GIVEN the check is on
+- WHEN the user runs `keep-going off`
+- THEN the check is off everywhere on the machine, and the agent says so
+
+#### Scenario: Off in one project
+
+- GIVEN the check is on, and a project sets `CHRISFLS_STACK_KEEP_GOING` to `off`
+- WHEN a turn ends in that project
+- THEN no model runs
 
 ### Requirement: The check in every harness
 

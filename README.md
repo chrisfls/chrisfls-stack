@@ -116,15 +116,15 @@ Start a command with `/chrisfls-stack:<name>` in Claude Code, `$chrisfls-stack:<
 
 ### Keep going
 
-An agent often ends its turn with "Want me to open the pull request?" when it could have opened it. To make it sort such a step by its own rules instead of asking, set `CHRISFLS_STACK_KEEP_GOING` to `medium`, for example in the `env` of your Claude Code `settings.json`:
+An agent often ends its turn with "Want me to open the pull request?" when it could have opened it. Keep going makes it sort such a step by its own rules instead of asking. It is off until you turn it on, and while it is off it starts no model and spends no tokens.
 
-```json
-{ "env": { "CHRISFLS_STACK_KEEP_GOING": "medium" } }
-```
+| To | Run |
+| --- | --- |
+| Turn it on | `keep-going on` |
+| Turn it off | `keep-going off` |
+| Switch it | `keep-going` |
 
-For Codex, Antigravity, Amp or OpenCode, export it in the shell that starts them.
-
-It is off by default. To turn it off again, remove the variable or set it to `off`, then start a new session.
+One command covers every harness on the machine, from the next turn, with no restart. For one session or project, set the environment variable `CHRISFLS_STACK_KEEP_GOING` to `medium` or `off`, which wins over the command.
 
 Each harness asks a model through its own sign-in. To use another one, set the variable beside it:
 
@@ -169,6 +169,7 @@ Each name links to the skill's instructions.
 | 🌐 [`stay-in-your-lane`](skills/stay-in-your-lane/SKILL.md) | Keep each ticket's work in its own thread, or group of threads, and leave other threads' checkouts alone. |
 | 🌐 [`safe-delete`](skills/safe-delete/SKILL.md) | Ask before deleting work that no Git remote holds and that cannot be rebuilt. |
 | 🌐 [`check-dont-ask`](skills/check-dont-ask/SKILL.md) | Look for the case behind a request, and run checks and act, instead of asking you. |
+| ✨ [`keep-going`](skills/keep-going/SKILL.md) | Turn on or off the hook that sends the agent back when it [left a step waiting for you](#keep-going) that it could take. |
 | 🌐 [`ask-before-notifying`](skills/ask-before-notifying/SKILL.md) | Draft a message, or any action that notifies people, and check it with you before it goes out. |
 | ✨ [`ship-task`](skills/ship-task/SKILL.md) | Ship a ticket, or a change without one, through every branch it needs. |
 | ✨ [`ship-slice`](skills/ship-slice/SKILL.md) | Take one branch from the request to a pushed branch, or to a pull request with the `pr` flag. |

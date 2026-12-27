@@ -15,7 +15,8 @@ The maintainer set the line: go on with a step that moves the work forward, sett
 - The script starts no model when the end of the message holds no question and no phrase that hands the user a step, and holds a message whose only open step is a merge, a release, a deploy or a purchase.
 - It runs in Claude Code and Codex from `hooks/hooks.json`, in Antigravity from the root `hooks.json`, in Amp from the adapter's `agent.end` handler, and in OpenCode from a plugin in `opencode/keep-going/` that the user's config names.
 - Each harness asks its own model: `haiku`, `gpt-6-luna`, `gemini-4-hydrogen`, Amp's fast classifier, or in OpenCode the cheapest priced model of the default model's provider. `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces it.
-- It is off until the user sets `CHRISFLS_STACK_KEEP_GOING` to an effort, `low` or `medium`. Any other value, such as `off`, leaves it off. The README recommends `medium`.
+- It is off until the user runs `keep-going on`, and off again with `keep-going off`. The choice is one file that every harness's hook reads, so it takes effect from the next turn, with no restart. While it is off, the script exits before it reads the turn.
+- `CHRISFLS_STACK_KEEP_GOING` replaces the choice where it is set, such as `off` for one project.
 
 ## Measured
 
@@ -47,4 +48,4 @@ The harness side, on 2026-12-26, with an earlier text of the note:
 ## Impact
 
 - About half of the turns wait some 4 seconds for a small model, and 4 in 10 go back to the agent once.
-- To undo it, unset the variable, or revert the commits.
+- To undo it, run `keep-going off`, or revert the commits.

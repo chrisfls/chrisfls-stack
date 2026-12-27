@@ -7,7 +7,7 @@
 // it, while Amp reads that file for every thread: a user can put the context there to reach that turn.
 // When a turn ends, scripts/remind-provisional-names.sh checks the files it changed, as Claude Code's
 // PostToolUse hook does after each write, and scripts/keep-going.sh reads the last message, as its Stop hook
-// does, when the user set CHRISFLS_STACK_KEEP_GOING, with Amp's own small model in place of a CLI. A layer
+// does, when the user turned it on, with Amp's own small model in place of a CLI. A layer
 // plugin's copy of this adapter has neither script, so it skips both checks, and each note comes once.
 import type { PluginAIModel, PluginAPI, ThreadMessage } from '@ampcode/plugin'
 import { constants } from 'node:fs'
@@ -54,11 +54,12 @@ export default async function (amp: PluginAPI) {
 	const remind = `${root}scripts/remind-provisional-names.sh`
 	const canRemind = await executable(remind)
 	const keepGoing = `${root}scripts/keep-going.sh`
-	const canKeepGoing = Boolean(process.env.CHRISFLS_STACK_KEEP_GOING) && (await executable(keepGoing))
+	const canKeepGoing = await executable(keepGoing)
 	const textOf = (message: ThreadMessage | undefined) =>
 		(message?.content ?? []).flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n')
 	const sent = new Set<string>()
-	// scripts/keep-going.sh says what to ask and turns the answer into the note, or neither.
+	// scripts/keep-going.sh says what to ask, which is nothing while the check is off, and turns the answer
+	// into the note, or nothing.
 	const judge = async (input: string, ctx: { ai: PluginAPI['ai'] }) => {
 		const asked = (await amp.$`${keepGoing} ask ${input}`).stdout.trim()
 		if (!asked) return ''

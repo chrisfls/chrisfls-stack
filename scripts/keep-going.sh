@@ -5,6 +5,11 @@
 # skill: it takes the step, drops it, or asks again. The note says that it comes from a hook, so that the agent
 # does not take it for the user's approval.
 #
+# Usage: keep-going.sh on [low|medium] | off | status
+#   Turns the check on or off in every harness on this machine, from the next turn that ends, or says which it
+#   is. It starts off. The choice is the model's effort, medium unless given, in
+#   $HOME/.local/state/chrisfls-stack/keep-going, and off removes the file. While it is off, the usages below
+#   print nothing and start no model.
 # Usage: keep-going.sh [JSON]
 #   A harness runs it when a turn ends, and passes its JSON as the argument or on stdin:
 #   - Claude Code and Codex, from the Stop hook in hooks/hooks.json.
@@ -23,18 +28,41 @@
 # in English or Portuguese. In another language, only a question mark counts.
 #
 # Environment variables it reads:
-#   CHRISFLS_STACK_KEEP_GOING: the model's effort, low or medium. Unset, or with any other value,
-#     such as off, the check is off, because it sends the end of a turn to a model.
+#   HOME: where the choice is kept.
+#   CHRISFLS_STACK_KEEP_GOING: low, medium or off, in place of that choice, such as for one session or project.
 #   CHRISFLS_STACK_KEEP_GOING_MODEL_CLAUDE, _CODEX, _ANTIGRAVITY, _AMP and _OPENCODE: the model that reads
 #     the turn in that harness, in place of the default: haiku, gpt-6-luna, gemini-4-hydrogen-<effort>, and
 #     Amp's small model, and the cheapest priced model of the default provider in OpenCode, where it is
 #     written <provider>/<model>.
-# Needs jq, and the CLI of the harness it runs in. It always exits 0, and prints nothing when anything
-# fails, so it never holds up a turn.
+# Needs jq, and the CLI of the harness it runs in. As a hook it always exits 0, and prints nothing when
+# anything fails, so it never holds up a turn.
 set -uo pipefail
 
-effort="${CHRISFLS_STACK_KEEP_GOING:-}"
-[[ "$effort" == low || "$effort" == medium ]] && command -v jq >/dev/null || exit 0
+choice="${HOME:-}/.local/state/chrisfls-stack/keep-going"
+case "${1:-}" in
+  on)
+    [[ "${2:-medium}" == low || "${2:-medium}" == medium ]] || { echo "usage: keep-going.sh on [low|medium]" >&2; exit 2; }
+    command -v jq >/dev/null || { echo "Keep going needs jq, which is not installed." >&2; exit 1; }
+    mkdir -p "${choice%/*}" && printf '%s\n' "${2:-medium}" >"$choice" || exit 1
+    ;;
+  off) rm -f "$choice" || exit 1 ;;
+esac
+effort="${CHRISFLS_STACK_KEEP_GOING:-$(cat "$choice" 2>/dev/null)}"
+on=''
+[[ "$effort" != low && "$effort" != medium ]] || on=1
+case "${1:-}" in
+  on | off | status)
+    if [[ -n "$on" ]]; then
+      echo "Keep going is on, at $effort effort."
+    else
+      echo "Keep going is off. It starts no model and spends no tokens."
+    fi
+    [[ -z "${CHRISFLS_STACK_KEEP_GOING:-}" ]] ||
+      echo "CHRISFLS_STACK_KEEP_GOING=$CHRISFLS_STACK_KEEP_GOING sets that here, whatever on and off say. Unset it to use them."
+    exit 0
+    ;;
+esac
+[[ -n "$on" ]] && command -v jq >/dev/null || exit 0
 
 decide() { # answer, go
   local answer="$1"
@@ -121,9 +149,9 @@ if [[ "$mode" == ask ]]; then
   exit 0
 fi
 
-# Each call below loads no plugin or hook of its own, and gets the variable empty, so that the model's own
-# session cannot start the check again.
-export CHRISFLS_STACK_KEEP_GOING=''
+# Each call below loads no plugin or hook of its own, and gets the check turned off, so that the model's own
+# session cannot start it again.
+export CHRISFLS_STACK_KEEP_GOING=off
 folder="$(mktemp -d)" || exit 0
 trap 'rm -rf "$folder"' EXIT
 case "$harness" in

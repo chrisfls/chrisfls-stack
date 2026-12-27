@@ -4,7 +4,6 @@
 - [x] 1.2 Write `scripts/keep-going.sh` and its Stop hook
 - [x] 1.3 Test the note that sends the agent back, on the same turns and in live sessions
 - [x] 1.4 Update the README, `docs/`, `writing-scripts` and the `harness-parity` reference
-- [x] 1.5 Change tests: none, because no skill of the plugin changes, and an eval run does not pass the variable on
 - [x] 2.1 Compare prompts and efforts, twice each, with the user's earlier messages and how likely a yes is
 - [x] 2.2 Measure whether Haiku or Sonnet at medium effort can catch a wrong claim or an unclear message
 - [x] 2.3 Skip the model for a message that leaves no step to the user
@@ -23,3 +22,5 @@
 - [x] 6.2 Put cost, merges and pointless steps in `check-dont-ask`: `evals/check-dont-ask/20261227T0332Z.md` and `evals/check-dont-ask/20261227T0424Z.md`
 - [x] 6.3 Let a message that reaches only the user go out in `ask-before-notifying`: `evals/ask-before-notifying/20261227T0424Z.md`
 - [x] 6.4 Replay it on 440 turns, and in live sessions
+- [x] 7.1 Add the `keep-going` command, and keep the choice in one file for every harness: `evals/keep-going/20261227T0945Z.md` and `evals/keep-going/20261227T0946Z.md`
+- [x] 7.2 Confirm for each harness that the hook starts no model and prints nothing while it is off
