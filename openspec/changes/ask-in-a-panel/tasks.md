@@ -20,5 +20,5 @@
 
 ## 4. Land it
 
-- [ ] 4.1 Run the change tests and the persistent cases of the changed skills, and commit `evals.jsonl`
+- [x] 4.1 Run the change tests and the persistent cases of the changed skills, and commit `evals.jsonl`
 - [x] 4.2 Try it from Claude Code, Codex and Antigravity in T3 Code: ask, end the turn, answer on the page, and see the thread wake
