@@ -1,6 +1,6 @@
 ---
 name: engineering
-description: Use when measuring or reporting performance; checking what a change could break; reviewing code or review findings; writing or changing code; a test fails or code misbehaves; a stacked branch changes; resuming or continuing earlier work, such as a bare continue; shipping a ticket or a change; the same kind of fix or change failed twice; writing, changing or keeping a test; or asked why code or a design is as it is, or what led to a past decision and who made it.
+description: Use when measuring or reporting performance; checking what a change could break; asked to review, star or delete threads or sessions that are already archived; reviewing code or review findings; writing or changing code; a test fails or code misbehaves; a stacked branch changes; resuming or continuing earlier work, such as a bare continue; shipping a ticket or a change; the same kind of fix or change failed twice; writing, changing or keeping a test; or asked why code or a design is as it is, or what led to a past decision and who made it.
 user-invocable: false
 disable-slash-command: true
 ---
@@ -13,6 +13,7 @@ This is only an index: the rules are in the files it names. Before your next ste
 
 - [[skill:benchmarking]]: Use when measuring performance, or before reporting a speedup or a regression.
 - [[skill:blast-radius]]: Use when checking what a change could break outside its diff, such as before shipping a risky change or reviewing a small diff you don't trust.
+- [[skill:clean-archived-threads]]: Use when asked which archived threads, sessions or conversations take space or are old, to star or protect one, or to delete them by hand or automatically. Never for a request to archive threads.
 - [[skill:no-false-alarms]]: Use when reviewing code, a diff, a design or a pull request, when judging someone else's review finding, or when stating that a review found nothing.
 - [[skill:no-gold-plating]]: Use when writing or changing code.
 - [[skill:no-guesswork]]: Use when a test fails, a bug is reported, or code behaves unexpectedly.
