@@ -8,7 +8,7 @@ A place beside the chat where an agent asks questions without stopping, sums up 
 
 ### Requirement: Set up a panel
 
-`scripts/setup-panel.sh` SHALL install one fixed version of the panel, and MUST refuse a download whose hash differs from the one it holds. It SHALL keep each panel running after a restart of the computer, on this computer's own address only. It MUST NOT let the panel change the settings or instructions of any agent program, update itself, send usage data, or get a key or token from the environment.
+`scripts/setup-panel.sh` SHALL install one fixed version of the panel, and MUST refuse a download whose hash differs from the one it holds. It SHALL keep each panel running after a restart of the computer. It MUST NOT let the panel change the settings or instructions of any agent program, update itself, send usage data, or get a key or token from the environment.
 
 #### Scenario: A first install
 
@@ -22,6 +22,22 @@ A place beside the chat where an agent asks questions without stopping, sums up 
 - GIVEN a download whose hash differs from the script's
 - WHEN the script installs it
 - THEN it stops with an error and starts nothing
+
+### Requirement: Open a panel from another device
+
+A panel MUST open only on its own computer, unless the user installs it with an address of that computer. Then it SHALL open at that address too, and every link that agents get SHALL use it. It MUST refuse a request under any other name, and a change that a page of another site sends.
+
+#### Scenario: A laptop on the same private network
+
+- GIVEN a panel installed with the computer's name on a private network
+- WHEN the user opens the link of a question on another device of that network
+- THEN the question opens there, and its answer reaches the agent
+
+#### Scenario: An address of another computer
+
+- GIVEN a name that belongs to another computer
+- WHEN the user installs a panel with it
+- THEN the script stops with an error and changes no panel
 
 ### Requirement: A panel per kind of work
 

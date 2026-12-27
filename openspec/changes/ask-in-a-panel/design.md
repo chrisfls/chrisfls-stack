@@ -11,7 +11,11 @@ Five blind designs for the same problem each built a panel, a store and encrypti
 
 ## Which panel
 
-`~/.config/chrisfls-stack/panels` has one line per panel: a name, a port and, except for the last, a pattern. A project belongs to the first panel whose pattern matches one of its Git remotes. Remotes hold for every worktree of a repository, and folders don't.
+`~/.config/chrisfls-stack/panels` has one line per panel: a name, a port, an address or `-`, and, except for the last, a pattern. A project belongs to the first panel whose pattern matches one of its Git remotes. Remotes hold for every worktree of a repository, and folders don't.
+
+## Opening it from another device
+
+The panel answers only to `localhost`, or to a Tailscale name. For any other private network, the web server that macOS brings listens at the address the user names, and passes requests on as `localhost`. It asks for no password, so the network decides who can answer. Over plain HTTP, browsers show no notifications from the panel.
 
 ## Where a question goes
 

@@ -6,6 +6,8 @@
 - [x] 1.2 `scripts/panel.sh`: ask, open, request, did, outcome and show
 - [x] 1.3 Try both in a sandbox: a temporary `HOME`, two panels, a changed download, a repeated and a reworded question, a summary over two requests, and a picture and a video
 
+- [x] 1.4 An address on a private network: open and answer there, from other computers too, and refuse other names, other sites and an address of another computer
+
 ## 2. The rule
 
 - [x] 2.1 `skills/panel/SKILL.md`, hidden, turned on by `chrisfls-mode`

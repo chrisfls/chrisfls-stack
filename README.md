@@ -231,7 +231,13 @@ scripts/setup-panel.sh install personal
 scripts/setup-panel.sh install 'work=github.com[:/]acme/' personal
 ```
 
-It prints each panel's address to open in your browser. The agents use the panel while `chrisfls-mode` is on. `scripts/setup-panel.sh remove` takes it away, and keeps your data.
+To open a panel from your other devices too, add a name that this computer has on a private network, such as a VPN. The panel asks for no password there, so use only a network where you trust every device:
+
+```sh
+scripts/setup-panel.sh install 'work@mac.vpn.example=github.com[:/]acme/' personal
+```
+
+It prints each panel's address to open in your browser. The agents use the panel while `chrisfls-mode` is on. `scripts/setup-panel.sh remove` takes them away, or only those you name, and keeps your data.
 
 > [!NOTE]
 > An answer comes back by itself in Claude Code, Codex and Antigravity inside T3 Code. In other places, write "answered" in the chat, and the agent reads it from the panel.

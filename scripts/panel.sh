@@ -38,15 +38,15 @@ fail() { echo "panel: $*" >&2; exit 1; }
 command -v jq >/dev/null || fail "jq is missing"
 
 remotes="$(git remote -v 2>/dev/null || true)"
-panel="" port=""
-while IFS=$'\t' read -r name at pattern; do
-  if [[ -z "$pattern" ]] || grep -qE -- "$pattern" <<<"$remotes"; then panel="$name" port="$at"; break; fi
+panel="" url=""
+while IFS=$'\t' read -r name at address pattern; do
+  if [[ -z "$pattern" ]] || grep -qE -- "$pattern" <<<"$remotes"; then panel="$name" url="http://${address/#-/localhost}:$at/"; break; fi
 done <"$panels"
 [[ -n "$panel" ]] || { echo "panel: no panel takes this project" >&2; exit 3; }
 
 command="${1:-}"
 [[ $# -eq 0 ]] || shift
-if [[ "$command" == where ]]; then echo "$panel: http://localhost:$port/"; exit 0; fi
+if [[ "$command" == where ]]; then echo "$panel: $url"; exit 0; fi
 
 thread="${T3CODE_THREAD_ID:-${AMP_CURRENT_THREAD_ID:-${AGENT_THREAD_ID:-${CODEX_THREAD_ID:-${OPENCODE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-$PWD}}}}}}"
 folder="$root/data/$panel/threads/$(printf %s "$thread" | shasum | cut -c1-16)"
@@ -95,7 +95,7 @@ post() { # body, attachments as JSON, subject
   change --argjson sent "$sent" '.thread //= $sent.thread_id | .url //= $sent.url'
   printf '%s' "$sent"
 }
-link() { jq -r --arg at "http://localhost:$port/" '.url // $at' "$state"; }
+link() { jq -r --arg at "$url" '.url // $at' "$state"; }
 questions() { # the thread's questions with their answers, one per line of JSON
   local full
   [[ "$(jq -r '.thread // ""' "$state")" ]] || return 0
