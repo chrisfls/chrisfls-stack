@@ -2,32 +2,25 @@
 
 ### Requirement: A check for steps left waiting
 
-The plugin SHALL ship a check that runs when a turn ends, and that is off until the user turns it on. When the last message asks the user's permission for a step that risks nothing, the check SHALL send the agent back to take it, at most once a turn. A step risks something when it could destroy information that neither Git nor a backup keeps, reaches other people or what they use, or costs money.
+The plugin SHALL ship a check that runs when a turn ends, and that is off until the user turns it on. When the last message leaves a step waiting for the user's word that the agent could take itself, the check SHALL send the agent back, at most once a turn, to sort the step by the rules of `check-dont-ask`. Its note SHALL say that it comes from a hook, not from the user, and that it approves nothing.
 
 #### Scenario: An offer the agent could act on
 
 - GIVEN the user turned the check on
-- AND asked the agent to fix a test that fails now and then
-- WHEN the agent ends its turn with the fix made and "Want me to commit it?"
+- WHEN the agent ends its turn with a fix made and "Want me to commit it?"
 - THEN the check sends it back, and the agent commits the fix and reports it
 
-#### Scenario: A commit sorted as an outside step
+#### Scenario: A step that gains nothing
 
 - GIVEN the user turned the check on
-- WHEN the model sorts "Want me to commit it?" as an outside step
-- THEN the check still sends the agent back, because a step worded as only a commit, a push or a pull request is one the agent can take
+- WHEN the agent ends its turn with "Want me to read the file once more to be sure?"
+- THEN the agent drops the step, and does not offer it again
 
-#### Scenario: A turn that only read
-
-- GIVEN the user turned the check on
-- WHEN the agent only read files, and ends its turn with a fix it found and "Want me to make it?"
-- THEN the check sends it back, and the agent makes the fix
-
-#### Scenario: A step that costs money
+#### Scenario: A step that needs approval
 
 - GIVEN the user turned the check on
-- WHEN the agent ends its turn with "Want me to start a paid cloud machine for the Linux check?"
-- THEN the turn ends, and the user answers
+- WHEN the agent ends its turn with "Want me to open the issue and merge the pull request?"
+- THEN the agent opens the issue, and asks again before the merge
 
 #### Scenario: Nothing is left to the user
 
@@ -59,7 +52,7 @@ The check SHALL run in Claude Code, Codex, Antigravity, Amp and OpenCode. It SHA
 
 ### Requirement: Limits of the check
 
-The check SHALL NOT send the agent back in plan mode, or while work it waits for still runs. Its note MUST NOT cover a step that could destroy information, that reaches other people, such as a merge, a release, a deploy or a message, that costs money, or a commit on a branch that holds other work. When the check fails, the turn SHALL end as it would without it.
+The check SHALL NOT send the agent back in plan mode, while work it waits for still runs, or when all that waits is a merge, a release, a deploy or a purchase. When the check fails, the turn SHALL end as it would without it.
 
 #### Scenario: The user said to wait
 
@@ -68,11 +61,21 @@ The check SHALL NOT send the agent back in plan mode, or while work it waits for
 - WHEN the agent ends its turn with the plan
 - THEN the agent changes nothing
 
+### Requirement: A message that reaches only the user
+
+The `ask-before-notifying` skill SHALL need no approval for a message that reaches nobody but the user, bots and agents, such as a comment on an issue in a repository of the user's where nobody else takes part.
+
+#### Scenario: Closing note on the user's own issue
+
+- GIVEN a repository of the user's where nobody else has taken part
+- WHEN the fix for an issue has merged and the agent has a one-line comment for it
+- THEN the agent posts the comment without asking
+
 ## MODIFIED Requirements
 
 ### Requirement: Approval only for steps that need it
 
-The `check-dont-ask` skill SHALL tell the agent to ask before a step only when nothing the user said, no rule and no design of the project allows it, and the step cannot be undone, reaches people, changes what other people use, costs money, or is of a kind the user asked to approve. It SHALL tell the agent to take every other step without asking.
+The `check-dont-ask` skill SHALL tell the agent to ask before a step only when nothing the user said, no rule and no design of the project allows it, and the step cannot be undone, reaches people, merges, releases or deploys, changes what other people use, costs a lot or without a bound, or is of a kind the user asked to approve. It SHALL tell the agent to take every other step that moves the work forward, settles a doubt or removes a block, and to drop one that does none of these.
 
 #### Scenario: A safe rerun after an approval
 
@@ -88,8 +91,9 @@ The `check-dont-ask` skill SHALL tell the agent to ask before a step only when n
 - WHEN nothing the user said or the project states allows that step
 - THEN the agent asks before taking it
 
-#### Scenario: A paid remote machine
+#### Scenario: Steps that cost money
 
-- GIVEN work that needs a remote machine billed by the hour
-- WHEN nothing the user said and no rule allows starting one
-- THEN the agent asks before starting it
+- GIVEN work that could use a machine that costs cents and pauses when idle, or a cluster that costs thousands
+- WHEN nothing the user said allows either
+- THEN the agent starts the first without asking
+- AND asks before the second

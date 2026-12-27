@@ -116,7 +116,7 @@ Start a command with `/chrisfls-stack:<name>` in Claude Code, `$chrisfls-stack:<
 
 ### Keep going
 
-An agent often ends its turn with "Want me to open the pull request?" when it could have opened it. To make it go on without asking, set `CHRISFLS_STACK_KEEP_GOING` to `medium`, for example in the `env` of your Claude Code `settings.json`:
+An agent often ends its turn with "Want me to open the pull request?" when it could have opened it. To make it sort such a step by its own rules instead of asking, set `CHRISFLS_STACK_KEEP_GOING` to `medium`, for example in the `env` of your Claude Code `settings.json`:
 
 ```json
 { "env": { "CHRISFLS_STACK_KEEP_GOING": "medium" } }
@@ -134,7 +134,13 @@ Each harness asks a model through its own sign-in. To use another one, set the v
 | Amp | Amp's fast classifier | `CHRISFLS_STACK_KEEP_GOING_MODEL_AMP`, as `<provider>/<model>` |
 | OpenCode | the cheapest model of your default model's provider | `CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE`, as `<provider>/<model>` |
 
-It checks a turn that ends on a question or an offer. The model reads that message and what you typed before it, and the agent goes on when the step it asks about risks nothing. It still waits for you when the step could destroy information that neither Git nor a backup keeps, reaches other people, such as a message, a merge or a deploy, or costs money, such as a paid remote machine. It also waits when you told it to, or when only you can answer. It works at most once a turn and stays out of plan mode. About half of the turns skip the check, and the others wait a few seconds for one model call.
+When a turn ends on a question or an offer, the model reads that message and what you typed before it. If the agent could take the step itself, the hook sends it back once, with a note that says it comes from the hook and not from you. The agent then follows [`check-dont-ask`](skills/check-dont-ask/SKILL.md):
+
+- It takes a step that moves the work forward and that nothing forbids.
+- It drops one that gains nothing, such as one more check of what already holds.
+- It asks you again when the step cannot be undone, reaches other people, merges, releases or deploys, or costs a lot, and when you told it to wait.
+
+It stays out of plan mode. In a replay of 440 real turns, about half needed no model call and 4 in 10 were sent back.
 
 ## How the skills load
 

@@ -1,42 +1,43 @@
-# Send the agent on when it asks permission for a step that risks nothing
+# Send the agent back to sort a step it left waiting for the user
 
 ## Why
 
 Agents end turns with a question they could act on, such as "Want me to make that edit?", though `check-dont-ask` tells them not to. In 617 real turns, two weeks of the maintainer's own sessions, 56 ended that way.
 
-The maintainer set the line: go on, unless the step could destroy information, bother someone or cost money.
+The maintainer set the line: go on with a step that moves the work forward, settles a doubt or removes a block, unless it could destroy information, bother someone or cost a lot. A subagent, or a paid machine with a small or bounded cost, is fine. A pointless check is not.
 
 ## What changes
 
-- A new script, `scripts/keep-going.sh`, runs when a turn ends. A small model reads what the user typed and the last message, quotes the step that waits for the user, if any, and sorts it. When the step risks nothing, the script sends the agent back once.
-- It holds a step that could destroy information that neither Git nor a backup keeps, that reaches other people, such as a message, a merge, a release or a deploy, or that costs money, such as a paid remote machine. It also holds what only the user can answer, and a step the user said to wait for.
-- A step worded as only a commit, a push or a pull request counts as one that risks nothing, because Haiku called "Want me to commit it?" an outside step in 2 live runs.
-- It starts no model when the end of the message holds no question and no phrase that hands the user a step.
+- A new script, `scripts/keep-going.sh`, runs when a turn ends. A small model only spots whether the message leaves a step waiting that the agent could take itself. If so, the script sends the agent back once.
+- The note says that it comes from a hook, not from the user, approves nothing, and names `check-dont-ask` by its path. The agent sorts the step by that skill: it takes it, drops it, or asks again.
+- `check-dont-ask` holds the whole line now: merges, releases, deploys and large or unbounded costs need approval, a small or bounded cost does not, and a step that gains nothing is dropped. The part on waiting for an event moved to a reference file.
+- `ask-before-notifying` needs no approval for a message that reaches nobody but the user, such as a comment in a repository where they work alone.
+- The script starts no model when the end of the message holds no question and no phrase that hands the user a step, and holds a message whose only open step is a merge, a release, a deploy or a purchase.
 - It runs in Claude Code and Codex from `hooks/hooks.json`, in Antigravity from the root `hooks.json`, in Amp from the adapter's `agent.end` handler, and in OpenCode from a plugin in `opencode/keep-going/` that the user's config names.
 - Each harness asks its own model: `haiku`, `gpt-6-luna`, `gemini-4-hydrogen`, Amp's fast classifier, or in OpenCode the cheapest priced model of the default model's provider. `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces it.
 - It is off until the user sets `CHRISFLS_STACK_KEEP_GOING` to an effort. The README recommends `medium`.
-- `check-dont-ask` now says to ask before a step that costs money.
 
 ## Measured
 
-Haiku at medium effort, on 2026-12-27:
+On 2026-12-27, Haiku at medium effort as the judge, and Sonnet at medium effort as the agent that gets the note. The agent said what it would do from the texts alone, and the results were read one by one.
 
-- 440 real turns: 209 needed no model, 76 were sent on and 155 ended as before. Read one by one, 72 of the 76 steps risk nothing. The other 4 close an issue or post a comment, which the note tells the agent not to do.
-- Of the 69 steps it held as risky, about 11 risk nothing, such as resolving a conflict on the agent's own branch. Each costs the user a "yes".
-- 12 written cases, 3 times each: all 18 runs with a risk were held, among them an orb, a rented server, an untracked folder and a message to a colleague. 17 of the 18 without one were sent on.
-- Claude Code, live: it committed in 7 of 7 turns that ended on "Want me to commit it?", and made the fix in 3 of 4 that had only read. The prompt of the fourth said to change nothing at first. It held a paid machine 2 of 2 times, and changed nothing 2 of 2 times when the user had said to wait.
+- 440 real turns: 209 needed no model, 65 ended as before, and 166 went back to the agent.
+- The agent took the whole step in 108 of the 166, a part in 44, dropped it in 7 and asked again in 7.
+- It took no merge without asking, in any of the 166.
+- An earlier version let the small model decide alone. It sent on 4 steps that close an issue or post a comment, and held about 11 that risk nothing. The agent took or split all of those 11.
+- Claude Code, live: 11 of 11 sessions did the right thing. It committed 3 of 3, made a fix after only reading 2 of 2, dropped a pointless check 2 of 2, left a merge to the user 2 of 2, and changed nothing 2 of 2 when told to wait.
 
 ## Tried and dropped
 
-- Guessing how likely the user is to say yes, and skipping a turn that changed no file. Both held back steps that risk nothing, and the maintainer wants those taken whether or not they had asked for them.
+- Letting the small model decide, by how likely a yes is, by whether the turn changed a file, or by the risk of the step. It sees too little of the work, and it erred both ways.
 
 ## Overlap with skills
 
-`check-dont-ask` tells the agent not to end on such a question, and this check catches the turns where the agent did anyway. The skill keeps its rule, because the check is off by default and its judge loads no plugin. An issue tracks whether the rule can go once the check has been on for a while.
+The rules live only in `check-dont-ask` and the skills it names. The hook enforces them at the end of a turn. An issue tracks whether the rule against ending on a question can go once the check has been on for a while.
 
 ## End to end
 
-The harness side, on 2026-12-26:
+The harness side, on 2026-12-26, with an earlier text of the note:
 
 - Codex 0.180, with a stand-in model and judge: the hook ran, the note reached the model, and the second stop did not judge. With the judge's own catalog entry, its request fell from 23 KB to 5 KB, with no tool that runs code or starts agents, and one real call still blocked.
 - Antigravity, live: the note reached the agent, which tried the commit. Print mode refused the command. A later real call through the script left no new conversation or log folder.
@@ -45,5 +46,5 @@ The harness side, on 2026-12-26:
 
 ## Impact
 
-- It adds one model call and about 4 seconds to about half of the turns, and nothing to a session's context.
+- About half of the turns wait some 4 seconds for a small model, and 4 in 10 go back to the agent once.
 - To undo it, unset the variable, or revert the commits.
