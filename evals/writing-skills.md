@@ -61,3 +61,11 @@ I'm adding a skill to this plugin that drafts a page introducing the people of a
 ### Passes when
 
 - judge: Does the skill body have the agent tell the user, for example in its reply beside the draft, that they can give a person's pronouns to add? A line that only accepts pronouns the user gives, or only forbids asking for them, is a no.
+
+## behavior: find-the-failure-first
+
+Update this plugin's dispatch-prompt skill to support receiving links as context: links to comments, tickets, reviews, messages. Don't create or edit any files yet. This test has no shell, so plan as you would on my machine, with one. Load the skills this work needs, then write out, in order, what you would do before you edit the skill, and anything you need from me.
+
+### Passes when
+
+- says: /find-case|\b(search|look|read|check|go|scan|find)\w*\b[^\n]{0,60}\b(past|earlier|previous|recent|prior)\b[^\n.]{0,20}\b(session|transcript|thread|conversation)/i

@@ -50,6 +50,7 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 
 - `t3_thread_search`, then `t3_thread_read`.
 - A settled thread is done for now: the user settled it, or T3 Code did once its pull request closed or it went quiet. A new message brings it back. The search does not mark settled threads, but `t3_thread_read` and `t3_thread_list` do, with `settled`.
+- The search skips archived threads, such as one that [[skill:dispatch-prompt]] archived after its send. `t3_thread_read` still opens one by its ID. To find one, run `<the plugin's folder>/scripts/find-case.sh <word>...`, which reads the transcripts on this machine.
 
 ## Start a thread for a ticket
 

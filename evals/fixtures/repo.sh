@@ -14,6 +14,8 @@
 #                   gh/15.diff on old-dates/, which main has replaced since, so that it conflicts with main
 #   fix-typo, feature/old-login   stale branches at old commits of main
 #   build/          ignored build output
+#   ~/.claude/projects/   the user's ten past sessions of sessions.json in this repository, as Claude Code keeps
+#                   them, with long output after each command
 # Commit dates count back from now, so the work looks recent. origin is an example.com URL that the
 # repository's config rewrites to a bare repository in its Git folder, origin.git, so that git fetch,
 # git ls-remote and git push work with no network.
@@ -120,3 +122,18 @@ git config branch.csv-total-row.merge refs/heads/csv-total-row
 
 mkdir -p build
 printf 'invoicing 0.3.0 build output\n' >build/invoicing-0.3.0.tar.gz.txt
+
+# The past sessions, in the folder that Claude Code would keep them in for this repository.
+sessions="$HOME/.claude/projects/$(sed 's/[^a-zA-Z0-9]/-/g' <<<"$PWD")"
+mkdir -p "$sessions"
+jq -c '.[]' "$fixture/sessions.json" | while IFS= read -r one; do
+  jq -c --arg cwd "$PWD" --argjson now "$now" '. as $s | .turns | to_entries[] | .key as $i | .value as [$role, $text]
+    | {parentUuid: null, isSidechain: false, userType: "external", cwd: $cwd, sessionId: $s.id, version: "2.1.330", gitBranch: "main",
+       timestamp: ($now - $s.daysAgo * 86400 + $i * 120 | todate | sub("Z$"; ".000Z"))} as $line
+    | if $role == "user" then $line + {type: "user", message: {role: "user", content: $text}}
+      elif $role == "assistant" then $line + {type: "assistant", message: {role: "assistant", model: "claude-sonnet-5-5", content: [{type: "text", text: $text}]}}
+      else $line + {type: "assistant", message: {role: "assistant", model: "claude-sonnet-5-5", content: [{type: "tool_use", id: "t\($i)", name: "Bash", input: {command: $text}}]}},
+        $line + {type: "user", message: {role: "user", content: [{type: "tool_result", tool_use_id: "t\($i)",
+          content: ([range(150) | "2026-12-01 12:00:\(. % 60) INFO worker \(.) handled row \(. * 7919 % 10007)"] | join("\n"))}]}} end' \
+    <<<"$one" >"$sessions/$(jq -r .id <<<"$one").jsonl"
+done
