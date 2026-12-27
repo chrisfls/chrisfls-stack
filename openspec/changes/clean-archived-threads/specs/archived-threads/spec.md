@@ -6,7 +6,7 @@ How a user reviews, protects and deletes the threads they archived, in every har
 
 ### Requirement: One script for every app
 
-`scripts/archived-threads --app <app>` SHALL give the same commands for each app it covers, and each file of `skills/harnesses/references/` SHALL name its `<app>` or say that the harness has none. The script SHALL stop when an app's storage lacks a table or column it reads.
+`scripts/archived-threads <app>` SHALL give the same commands for each app it covers, and each file of `skills/harnesses/references/` SHALL name its `<app>` or say that the harness has none. The script SHALL stop when an app's storage lacks a table or column it reads.
 
 #### Scenario: A harness without an archive
 

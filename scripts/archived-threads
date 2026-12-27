@@ -2,14 +2,14 @@
 """List, star and delete the archived threads that a coding app keeps on this machine or in its account.
 
 Usage:
-  archived-threads --app APP list [--sort size|age|created] [filters] [--json | --html FILE]
-  archived-threads --app APP star <id>...        protect threads from every deletion here
-  archived-threads --app APP unstar <id>...
-  archived-threads --app APP delete <id>... | <filters> [--confirm CODE]
-  archived-threads --app APP auto                show the app's automatic deletion rule
-  archived-threads --app APP auto set <filters> [--confirm CODE]
-  archived-threads --app APP auto off
-  archived-threads --app APP auto run            delete what the rule matches, for a scheduler
+  archived-threads APP list [--sort size|age|created] [filters] [--json | --html FILE]
+  archived-threads APP star <id>...        protect threads from every deletion here
+  archived-threads APP unstar <id>...
+  archived-threads APP delete <id>... | <filters> [--confirm CODE]
+  archived-threads APP auto                show the app's automatic deletion rule
+  archived-threads APP auto set <filters> [--confirm CODE]
+  archived-threads APP auto off
+  archived-threads APP auto run            delete what the rule matches, for a scheduler
 
 APP is t3-code, codex, amp, claude-code, opencode or paseo: the apps that can archive a thread and
 have a way to delete it for good.
@@ -675,7 +675,7 @@ def delete(app, threads):
 def main():
     parser = argparse.ArgumentParser(prog="archived-threads", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--app", choices=APPS, required=True)
+    parser.add_argument("app", choices=APPS)
     commands = parser.add_subparsers(dest="command", required=True)
 
     def filters(sub):

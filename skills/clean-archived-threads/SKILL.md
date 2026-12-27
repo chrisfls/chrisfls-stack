@@ -12,7 +12,7 @@ metadata:
 
 Show the user their archived threads, and delete only what they confirm. Archiving a thread is never consent to delete it.
 
-Run `<this skill's folder>/../../scripts/archived-threads --app <app>`, whose `--help` lists every option. "Clean archived threads" in [[skill:harnesses]] gives `<app>`, or says that your harness has none. When the user names another app, use the entry of that one.
+Run `<this skill's folder>/../../scripts/archived-threads <app> <command>`, with the commands below. Its `--help` lists every option. "Clean archived threads" in [[skill:harnesses]] gives `<app>`, or says that your harness has none. When the user names another app, use the entry of that one.
 
 It covers the threads the app keeps on this machine, or in its account.
 
@@ -30,7 +30,7 @@ It covers the threads the app keeps on this machine, or in its account.
 
 ## Delete
 
-1. Run `delete <id>...`, or `delete` with filters. It changes nothing, and prints a preview and a code.
+1. Run `delete <id>...`, or `delete` with filters, such as `delete --older-than 30`. It changes nothing, and prints a preview and a code.
 2. Show the user the whole preview: each thread, the total, what is kept and why, and each line that starts with `!`. Say that the deletion is permanent and keeps no copy. Then ask them to confirm.
    - A request to clean up, made before they saw the preview, is not the confirmation.
 3. After they confirm that preview, run the same command with `--confirm <code>`. When it says the threads changed, start again from step 1.
