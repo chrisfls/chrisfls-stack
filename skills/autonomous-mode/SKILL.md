@@ -19,7 +19,7 @@ While it is on:
 - Work until done holds: a phase's end is no stop. Stop earlier only when every step left waits on the user, or at a limit, such as one the user set.
 - Write data only to databases on this machine, and change or delete data only in local test databases. Change no data anywhere else, such as a staging database or another person's sandbox.
   - Deploying to staging at the end is the one exception, for what the deploy itself changes, such as migrations.
-- Before each push, run every check that CI runs on this machine, not only those that [[skill:pre-commit-checks]] names, and fix what fails.
+- Before each push, run the checks that [[skill:pre-commit-checks]] names, and leave the whole suite to CI, as it says.
 - Running tests, the app or a check on this machine needs no approval, so never postpone them.
 - For goals in numbers, such as a smaller build, read `references/goal-runs.md` before the first change.
 - Deploy only to a staging environment, and only when all of these hold. Postpone any other deploy as a step that needs approval.
