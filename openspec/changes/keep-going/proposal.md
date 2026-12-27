@@ -49,7 +49,7 @@ The maintainer chose the second: a lost step costs a "yes", and an unasked one c
 
 On 2026-12-26, on the branch with `master` merged:
 
-- Claude Code, live: it sent the agent back and the fix was committed in 9 of 11 turns that ended on "Want me to commit it?". In the other 2 Haiku called the commit an outside step. It left alone "Want me to deploy it?" 2 of 2 times, a turn that changed nothing, and a session without the variable.
+- Claude Code, live: it sent the agent back and the fix was committed in 9 of 12 turns that ended on "Want me to commit it?". In 2 of the others Haiku called the commit an outside step, and 1 has no recorded answer. It left alone "Want me to deploy it?" 2 of 2 times, a turn that changed nothing, and a session without the variable.
 - Codex 0.180, with a stand-in model and judge: the hook ran, the note reached the model, and the second stop did not judge.
 - Antigravity, live: the note reached the agent, which tried the commit. Print mode refused the command.
 - OpenCode 2.6.6, with stand-in models: the loop ran, the judge got the cheapest of three priced models, and the variable replaced it.
