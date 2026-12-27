@@ -1,0 +1,103 @@
+# The panel for agents' questions (https://github.com/backnotprop/plannotator) on a server, for agents on your
+# other computers. Start it with Docker Compose, or paste it into a tool such as Dockge. Then run
+# "scripts/setup-panel.sh connect" on each computer where agents run.
+#
+# It asks for no password: whoever reaches PANEL_URL can read and answer. Serve it only on a private network.
+#
+# Set two variables, in the .env file beside this one:
+#   PANEL_URL: the address you open, such as https://panel.example.com or http://server.vpn.example:47201.
+#     Every other name is refused.
+#   PANEL_LISTEN: the server's address and port that lead here, for you or for the server's own web server.
+#     Default 127.0.0.1:47201.
+#
+# The panel answers only to the name localhost, on its own computer. So a web server beside it, in the same
+# container, takes PANEL_URL and passes each request on under that name. It refuses other names, so that a page
+# of another site can't point its own name here, and /mcp, which would let anyone act as an agent without a key.
+#
+# To update the panel: read what changed, then change the version and both hashes, those of the release's
+# plannotator-linux-*.sha256 files.
+services:
+  panel:
+    # Without it, a changed version below would keep running the image built before.
+    pull_policy: build
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM caddy:2.10-alpine AS caddy
+
+        FROM debian:13-slim
+        ARG VERSION=0.29.57
+        ARG X64=37bfa4817ad16262825a56f64e38c128b5ed42b5e3f9be9c64b67ebc298c7720
+        ARG ARM64=7d97b47491d37ef8d710b3bfa56a4f4576d25c2107a93bccb0a9a8814117df6b
+        RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl
+        RUN case "$$(uname -m)" in aarch64) build=arm64 hash=$$ARM64 ;; *) build=x64 hash=$$X64 ;; esac \
+          && curl -fsSL -o /usr/local/bin/plannotator "https://github.com/backnotprop/plannotator/releases/download/v$$VERSION/plannotator-linux-$$build" \
+          && echo "$$hash  /usr/local/bin/plannotator" | sha256sum -c - \
+          && chmod 755 /usr/local/bin/plannotator
+        # Read through a mount, because a copy keeps the right to open low ports, which this container drops.
+        RUN --mount=from=caddy,source=/usr/bin/caddy,target=/tmp/caddy cp /tmp/caddy /usr/local/bin/caddy
+        COPY <<"FILE" /etc/Caddyfile
+        {
+          admin off
+          auto_https off
+          persist_config off
+          log {
+            level ERROR
+          }
+        }
+        http://:8080 {
+          @other not header Host {$$PANEL_HOST}
+          respond @other "This panel opens only at its own address." 403
+          @agents path /mcp /mcp/*
+          respond @agents "Agents use a key, from setup-panel.sh connect." 403
+          @own header Origin {$$PANEL_ORIGIN}
+          request_header @own Origin http://localhost:47201
+          request_header -Referer
+          reverse_proxy 127.0.0.1:47201 {
+            header_up Host localhost:47201
+            header_up -X-Forwarded-For
+            header_up -X-Forwarded-Host
+            header_up -X-Forwarded-Proto
+            header_up -Forwarded
+          }
+        }
+        FILE
+        COPY <<"FILE" /start.sh
+        export PANEL_ORIGIN="$${PANEL_URL%/}"
+        export PANEL_HOST="$${PANEL_ORIGIN#*://}"
+        export PLANNOTATOR_INBOX_PUBLIC_URL="$$PANEL_ORIGIN/"
+        plannotator inbox --no-open &
+        caddy run --config /etc/Caddyfile --adapter caddyfile &
+        # When one of them ends, the container ends, and Docker starts both again.
+        wait -n
+        exit 1
+        FILE
+        RUN useradd --uid 1000 --create-home panel && install -d -o panel -m 700 /data
+        USER panel
+        WORKDIR /data
+        CMD ["bash", "/start.sh"]
+        HEALTHCHECK --interval=30s --start-period=30s CMD curl -fs -o /dev/null -H "Host: $$(echo "$$PANEL_URL" | cut -d/ -f3)" http://127.0.0.1:8080/
+    environment:
+      PANEL_URL: ${PANEL_URL:?the address you open the panel at}
+      PLANNOTATOR_DATA_DIR: /data
+      PLANNOTATOR_INBOX_PORT: "47201"
+      # Contact nobody, and add nothing to any agent. The relay is the maker's, and this address has none.
+      PLANNOTATOR_RELAY_URL: http://127.0.0.1:9
+      PLANNOTATOR_INBOX_CONNECT: "0"
+      PLANNOTATOR_INBOX_NOTES: "0"
+      PLANNOTATOR_INBOX_TAILSCALE: "0"
+      PLANNOTATOR_LAUNCH_URL: "off"
+      PLANNOTATOR_UPDATE_CHECK: "0"
+      PLANNOTATOR_AUTO_UPDATE: "0"
+      NO_ANON_PING: "1"
+    volumes:
+      - data:/data
+    ports:
+      - ${PANEL_LISTEN:-127.0.0.1:47201}:8080
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  data:

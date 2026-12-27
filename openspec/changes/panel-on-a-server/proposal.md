@@ -1,0 +1,19 @@
+# Use a panel that runs on a server
+
+## Why
+
+[#151](https://github.com/chrisfls/chrisfls-stack/pull/151) runs each panel on the computer where the agents run. The maintainer wants one panel on a home server instead, for agents on several computers, so that no computer has to stay on for it, and every question waits in one place.
+
+## What changes
+
+- **Server:** `panel-server/compose.yaml` runs the panel in one container, for Docker Compose or a tool such as Dockge. It opens at one address only, and contacts nobody.
+- **Computers with agents:** `setup-panel.sh connect <name>@<url>` makes a key for the computer and keeps it there. `panel.sh` then works as before, and sends files as data instead of paths.
+- **Answers:** a small job on each computer asks the server every few seconds, and puts each reply into the T3 Code thread that waits for it. The server never gets a way into the computers.
+
+## Impact
+
+- Builds on `ask-in-a-panel`, and merges after it.
+- `connect` works on macOS and Linux. Agents on Windows keep the questions file for now.
+- Only agents in T3 Code wake by themselves. Others read the answer with `panel.sh open`.
+- Whoever reaches the server's address can read and answer, and can make a key, as with a panel at a network address. It belongs on a private network.
+- To undo it: `setup-panel.sh remove <name>` on each computer, `docker compose down` on the server, then revert the merge commit.

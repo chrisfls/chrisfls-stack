@@ -239,6 +239,16 @@ scripts/setup-panel.sh install 'work@mac.vpn.example=github.com[:/]acme/' person
 
 It prints each panel's address to open in your browser. The agents use the panel while `chrisfls-mode` is on. `scripts/setup-panel.sh remove` takes them away, or only those you name, and keeps your data.
 
+### On a server
+
+One panel on a server can take the questions of agents on several computers, macOS or Linux. Run [`panel-server/compose.yaml`](panel-server/compose.yaml) there with Docker Compose, or paste it into a tool such as Dockge. Set `PANEL_URL` to the address you will open, on a private network, because it asks for no password. Then connect each computer:
+
+```sh
+scripts/setup-panel.sh connect personal@https://panel.example.com
+```
+
+Each computer gets a key of its own, and brings its answers back itself, so the server never gets a way into your computers.
+
 > [!NOTE]
 > An answer comes back by itself in Claude Code, Codex and Antigravity inside T3 Code. In other places, write "answered" in the chat, and the agent reads it from the panel.
 
