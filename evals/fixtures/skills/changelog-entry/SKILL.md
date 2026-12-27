@@ -1,23 +1,22 @@
 ---
 name: changelog-entry
 description: Use when adding an entry to a project's changelog.
-disable-model-invocation: true
 user-invocable: false
 disable-slash-command: true
 ---
 
 # Changelog entry
 
-Before step 1, read the settings: the defaults under "Settings" below, then the settings file that each override you followed names, from the lowest layer up, then `${XDG_CONFIG_HOME:-~/.config}/chrisfls-stack/changelog-entry.md`. For each setting the last file that sets it wins, and a list replaces the one before it. When a setting with no default has no value, ask the user, and offer to save the answer in that last file. In an unattended run, write nothing, and stop with the list of missing settings. When the user asks to change a setting, change it in that last file.
+## Config
 
-1. Find the changes to describe, from the commits the user names.
-2. Add an entry at the top of the file that `File` names, creating the file if it is missing: a heading with today's date, then each change as a line under one of the headings of `Sections`, written as `Voice` says.
+First run `<this skill's folder>/../../scripts/skill-config.sh changelog-entry`, which prints what the user set for these:
 
-## Settings
+- `Template`: use the one it prints. If it prints none, use `references/example-template.md` in this skill's folder.
+- `Readers`: who reads the changelog. It has no default, so if it prints none, ask the user before you write, and offer to save the answer in the file it names. In an unattended run, stop instead, and say that it is missing.
+- `Sources`, a list: read the ones it prints, on top of the commits of the branch.
+- `Addenda`, a list: follow the ones it prints.
 
-- File: the changelog to add to. Default: `CHANGELOG.md`.
-- Sections: the headings an entry goes under. Default:
-  - Added
-  - Changed
-  - Fixed
-- Voice: how each line reads. No default: ask.
+## Steps
+
+1. Collect what the branch changes from the commits and each of `Sources`.
+2. Add an entry at the top of `CHANGELOG.md`, creating the file if it is missing, in the shape of `Template` and worded for `Readers`. Leave out a heading with no change under it. Follow each of `Addenda`.

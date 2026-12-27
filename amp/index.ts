@@ -20,6 +20,10 @@ const plugin = basename(root)
 const userGuidance = join(homedir(), '.config', 'amp', 'AGENTS.md')
 
 export default async function (amp: PluginAPI) {
+	// As the other harnesses' session hook does, so that a skill's config is found in the version that runs.
+	const register = await amp.$`${root}scripts/skill-config.sh --register`
+	if (register.exitCode !== 0) amp.logger.log(`${plugin}: cannot note its folder: ${register.stderr}`)
+
 	const result = await amp.$`${root}scripts/skills.sh`
 	if (result.stderr) amp.logger.log(result.stderr)
 	for (const line of result.stdout.split('\n')) {

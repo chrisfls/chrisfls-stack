@@ -42,12 +42,14 @@
 #   builds a made-up app with a Git history in the run's folder, as its header says. A test whose frontmatter
 #   says fixture: none, such as one about this plugin itself, starts in an empty folder instead. One that says
 #   fixture: <name> starts in the fixture repository, then runs evals/fixtures/<name>.sh of the layer in the
-#   run's folder, with the plugin's name as its argument and the run's HOME, such as to write a user's file
-#   under $HOME/.config.
-#   A test-only skill lives in evals/fixtures/skills/<name>/ of the layer, such as one that shows a convention
-#   that no shipped skill uses yet, and its tests in evals/<name>/ as any skill's. The plugin never loads it:
-#   its tests run in a copy that also holds every skill of evals/fixtures/skills/ in skills/, and no other
-#   test sees them. check needs no trigger, skip or change test of a test-only skill.
+#   run's folder with the run's HOME, such as to write a user's file under $HOME/.config. The export lines it
+#   writes to $HOME/.session-env reach the agent's Bash tool, as those of a plugin's SessionStart hook do. It
+#   may also write names of evals/fixtures/layers/ to $HOME/.session-layers, one per line. Each is a made-up
+#   layer plugin, whose session hook then runs at the start of the session.
+#   A test-only skill lives in evals/fixtures/skills/<name>/ of the layer, such as one that shows a whole
+#   convention of which shipped skills use only parts, and its tests in evals/<name>/ as any skill's. The
+#   plugin never loads it: its tests run in a copy that also holds every skill of evals/fixtures/skills/ in
+#   skills/, and no other test sees them. check needs no trigger, skip or change test of a test-only skill.
 #   The fixture's bin/ goes first on the PATH of the agent's Bash tool in every run, through a SessionStart
 #   hook that the script adds to the test copy of the plugin, since the PATH of this process never reaches
 #   the sandbox. So a test may allow Bash and still find a made-up world: bin/gh answers from
@@ -832,34 +834,52 @@ else
 fi
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/skill-test.XXXXXX")"
+# The sandbox grants reads by resolved path, and on a Mac the temporary folder is behind a symlink.
+work="$(cd "$work" && pwd -P)"
 if [[ "$keep" == true ]]; then echo "skill-test: keeping $work" >&2; else trap 'rm -rf "$work"' EXIT; fi
 
-# The layer alone, from the working tree or from the folder of a third argument: no vendored plugin and no
-# dependencies. With a second argument of repo, its repository skills sit beside its own skills, for the tests of a repository skill; in real use they are never plugin
-# skills, and one such as propose-changes would take over the prompts of every other test. With fixture,
-# the test-only skills of evals/fixtures/skills/ sit there instead, for their own tests.
+# The layer alone, from the working tree or another folder that holds it: no vendored plugin and no
+# dependencies. With a second argument of repo, its repository skills sit beside its own skills, for the tests
+# of a repository skill; in real use they are never plugin skills, and one such as propose-changes would take
+# over the prompts of every other test. With fixture, the test-only skills of evals/fixtures/skills/ sit there
+# instead, for their own tests.
 build_copy() { # dest [repo|fixture|public] [source]
-  local d n from="${3:-$root}"
+  local d n from="${3:-$root}" added
   rsync -a --exclude .git --exclude node_modules --exclude /vendor --exclude /evals --exclude "/$results" "$from/" "$1/"
   jq 'del(.dependencies)' "$1/.claude-plugin/plugin.json" >"$1/manifest.json"
   mv "$1/manifest.json" "$1/.claude-plugin/plugin.json"
   # The fixture's bin/ goes first on the PATH of the agent's Bash tool. The PATH of this process never reaches
   # it, so a SessionStart hook of the copy, which may write to CLAUDE_ENV_FILE, puts it there. The agent did
-  # not find a bin/ outside the copy, so bin/ and the data of its gh are copied into it.
+  # not find a bin/ outside the copy, so bin/ and the data of its gh are copied into it. The hook also passes on
+  # the variables that a test's setup script wrote to $HOME/.session-env.
   mkdir -p "$1/hooks" "$1/fixture-bin"
   rsync -a "$work/fixture/bin" "$work/fixture/gh" "$1/fixture-bin/"
   [[ -f "$1/hooks/hooks.json" ]] || echo '{"hooks":{}}' >"$1/hooks/hooks.json"
-  jq --arg c "printf 'export PATH=\"%s:\$PATH\"\\n' '$1/fixture-bin/bin' >>\"\$CLAUDE_ENV_FILE\"" \
+  jq --arg c "{ printf 'export PATH=\"%s:\$PATH\"\\n' '$1/fixture-bin/bin'; [ ! -f \"\$HOME/.session-env\" ] || cat \"\$HOME/.session-env\"; } >>\"\$CLAUDE_ENV_FILE\"" \
     '.hooks.SessionStart = [{hooks: [{type: "command", command: $c}]}] + (.hooks.SessionStart // [])' \
     "$1/hooks/hooks.json" >"$1/hooks.new"
   mv "$1/hooks.new" "$1/hooks/hooks.json"
-  [[ "${2:-}" == repo || "${2:-}" == fixture ]] || return 0
-  local skills="$from/.agents/skills"
-  [[ "$2" != fixture ]] || skills="$from/evals/fixtures/skills"
-  for d in "$skills"/*/; do
+  # claude plugin eval loads one plugin, so a hook runs what the session hook of the made-up layer plugins that
+  # a test's setup script names would run, each from its own folder. A source from before skill config has none.
+  for d in "$from"/evals/fixtures/layers/*/; do
+    [[ -d "$d" ]] || continue
+    n="$1/fixture-layers/$(basename "$d")"
+    mkdir -p "$n/scripts"
+    rsync -a "$d" "$n/"
+    cp "$1/scripts/session-context.sh" "$1/scripts/skills.sh" "$1/scripts/skill-config.sh" "$n/scripts/"
+  done
+  if [[ -d "$1/fixture-layers" ]]; then
+    jq --arg c "[ ! -f \"\$HOME/.session-layers\" ] || while read -r n; do \"$1/fixture-layers/\$n/scripts/session-context.sh\"; \"$1/fixture-layers/\$n/scripts/skill-config.sh\" --register; done <\"\$HOME/.session-layers\"" \
+      '.hooks.SessionStart += [{hooks: [{type: "command", command: $c}]}]' "$1/hooks/hooks.json" >"$1/hooks.new"
+    mv "$1/hooks.new" "$1/hooks/hooks.json"
+  fi
+  [[ -n "${2:-}" && "$2" != public ]] || return 0
+  added="$from/.agents/skills"
+  [[ "$2" != fixture ]] || added="$from/evals/fixtures/skills"
+  for d in "$added"/*/; do
     [[ -f "$d/SKILL.md" ]] || continue
     n="$(basename "$d")"
-    [[ -z "$(find "$1/skills" -path "*/$n/SKILL.md" 2>/dev/null | head -1)" ]] || die "the plugin already has a skill named $n, like ${d#"$root"/}"
+    [[ -z "$(find "$1/skills" -path "*/$n/SKILL.md" 2>/dev/null | head -1)" ]] || die "the plugin already has a skill named $n, like ${d#"$from"/}"
     mkdir -p "$1/skills"
     rsync -a "$d" "$1/skills/$n/"
   done
@@ -912,7 +932,7 @@ write_scaffold() { # case-dir name [setup]: a case.yaml whose scaffold builds th
   printf 'schema_version: "1.1"\nname: %s\ncontext:\n  scaffold_script: scaffold.sh\n' "$2" >"$1/case.yaml"
   {
     printf '#!/usr/bin/env bash\nset -e\nbash %q %q\n' "$work/fixture/repo.sh" "$work/fixture"
-    [[ -z "${3:-}" ]] || printf 'exec bash %q %q\n' "$work/setup/$3.sh" "$plugin"
+    [[ -z "${3:-}" ]] || printf 'exec bash %q\n' "$work/setup/$3.sh"
   } >"$1/scaffold.sh"
   chmod +x "$1/scaffold.sh"
 }
@@ -973,6 +993,8 @@ done
 cat "$work"/cases-* >"$work/cases"
 [[ -s "$work/cases" ]] || die "no case to run${kind:+ of kind $kind}"
 
+# Read is granted by name, because the sandbox otherwise denied most reads of the plugin's own files in a case
+# that allows Bash. A case still gets only the tools that its frontmatter allows.
 claude_eval() { # plugin-dir [runs] -> prints the result folder
   local res
   mkdir -p "$root/evals/results"
@@ -982,7 +1004,7 @@ claude_eval() { # plugin-dir [runs] -> prints the result folder
   [[ "$keep" == false ]] || extra+=(--keep-temp)
   CLAUDE_CODE_EFFORT_LEVEL="$effort" claude plugin eval "$1" \
     --model "$model" --runs "${2:-$runs}" --concurrency "$jobs" --ablation none --no-publish --trust-plugin --threshold 0 --scaffold \
-    --judge-model sonnet --allow-tools Bash Edit Write --disallow-tools Agent Task WebFetch WebSearch \
+    --judge-model sonnet --allow-tools Read Bash Edit Write --disallow-tools Agent Task WebFetch WebSearch \
     --output-dir "$res/raw" --report "$res/report.html" --json "$res/result.json" ${extra[@]+"${extra[@]}"} >&2 || true
   [[ -f "$res/result.json" ]] || die "claude plugin eval wrote no result; see above"
   printf '%s\n' "$res"

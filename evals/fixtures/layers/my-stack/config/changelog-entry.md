@@ -1,0 +1,3 @@
+- Template: changelog-entry/template.md
+- Addenda:
+  - End each entry with a line that names its branch, such as `Source branch: main`.

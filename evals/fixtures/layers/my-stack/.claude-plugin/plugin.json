@@ -1,0 +1,6 @@
+{
+  "name": "my-stack",
+  "version": "0.1.0",
+  "description": "A made-up person's layer plugin on top of team-stack, for the tests of skill config.",
+  "dependencies": ["team-stack@team-stack"]
+}
