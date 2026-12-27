@@ -53,7 +53,10 @@ decide() { # answer, go
   answer="${answer%\}*}}"
   # The user set the variable, so the note may speak for them. A note that said it approved nothing made Opus
   # end the turn again at 55 of 63 steps that the user then asked for.
-  jq -c --arg go "$2" 'select(.step == "own" and .main == true and .yes >= 30) | {decision: $go, reason: (
+  # Haiku sometimes sorts a bare commit as an outside step, such as "Want me to commit it?". A quote that asks
+  # for nothing but a commit, a push or a pull request is the agent's own step, whatever the model said.
+  jq -c --arg go "$2" 'def bare: (.quote // "" | type == "string" and test("^(want me to |should i |shall i |quer que eu (faça o )?)?(commit and push|commit|push|open (a|the) (pr|pull request))( (it|this|that|these|them|the changes?))?\\?$"; "i"));
+    select((.step == "own" or (.step == "outside" and bare)) and .main == true and .yes >= 30) | {decision: $go, reason: (
     "You ended the turn on a step that waits for the user: \"\(.quote)\". The user turned this check on so that you take such steps without asking: it is their standing go-ahead for any step you can undo later, and they review the result.\n"
     + "- Take the step now, with the option you recommend, then report the result.\n"
     + "- End the turn again, in one short sentence, only when the user told you to wait for them, asked only for an answer or for options, or must supply something you cannot find.\n"

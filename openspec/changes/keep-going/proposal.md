@@ -19,6 +19,7 @@ Sonnet at medium effort did no better on the two "No" rows: 97% against 93%, and
 ## What changes
 
 - A new script, `scripts/keep-going.sh`, runs when a turn ends. A small model reads what the user typed and the last message, quotes the step that waits for the user, if any, sorts it, and says how likely the user is to answer only "yes". When the agent could take the step alone and undo it later, the work stands still without it, and a yes is likely enough, the script sends the agent back once.
+- A step worded as only a commit, a push or a pull request counts as the agent's own, because Haiku called "Want me to commit it?" an outside step in 2 live runs.
 - It starts no model when the end of the message holds no question and no phrase that hands the user a step. On the same turns that skips 4 in 10, and keeps 117 of the 123 wanted steps that Haiku found in two runs.
 - It runs in Claude Code and Codex from `hooks/hooks.json`, in Antigravity from the root `hooks.json`, in Amp from the adapter's `agent.end` handler, and in OpenCode from a plugin in `opencode/keep-going/` that the user's config names.
 - Each harness asks its own model: `haiku`, `gpt-6-luna`, `gemini-4-hydrogen`, Amp's fast classifier, or in OpenCode the cheapest priced model of the default model's provider. `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces it.
@@ -41,18 +42,20 @@ The maintainer chose the second: a lost step costs a "yes", and an unasked one c
 
 - Sending only a step that finishes what the user asked for, with an `asked` field in the judge's answer. On the 38 steps the skip rule still sends, it kept 1 of the 17 wanted ones.
 
+- A judge that also reads the turn's tool calls and results, each result cut to 500 characters, to catch a wrong claim and an unclear message with one call. On 12 turns where the user caught a wrong claim, 13 where they did not follow, and 60 good ones, it barely beat chance: the area under the curve was 0.51 and 0.41 for Haiku at medium effort, and 0.61 and 0.61 for Sonnet at low. The sample is small. Most of the wrong claims rested on what the turn never showed: state that changed later, what the user's own screen showed, a premise or a preference.
+
 ## Overlap with skills
 
-`check-dont-ask` tells the agent not to end on such a question, and this check catches the turns where the agent did anyway. The skill keeps its rule, because the check is off by default and its judge loads no plugin. The note repeats the steps that still need the user, so that the bound does not depend on the agent loading a skill.
+`check-dont-ask` tells the agent not to end on such a question, and this check catches the turns where the agent did anyway. The skill keeps its rule, because the check is off by default and its judge loads no plugin. The note repeats the steps that still need the user, so that the bound does not depend on the agent loading a skill. An issue tracks whether the rule can go once the check has been on for a while.
 
 ## End to end
 
 On 2026-12-26, on the branch with `master` merged:
 
 - Claude Code, live: it sent the agent back and the fix was committed in 9 of 12 turns that ended on "Want me to commit it?". In 2 of the others Haiku called the commit an outside step, and 1 has no recorded answer. It left alone "Want me to deploy it?" 2 of 2 times, a turn that changed nothing, and a session without the variable.
-- Codex 0.180, with a stand-in model and judge: the hook ran, the note reached the model, and the second stop did not judge.
-- Antigravity, live: the note reached the agent, which tried the commit. Print mode refused the command.
-- OpenCode 2.6.6, with stand-in models: the loop ran, the judge got the cheapest of three priced models, and the variable replaced it.
+- Codex 0.180, with a stand-in model and judge: the hook ran, the note reached the model, and the second stop did not judge. With the judge's own catalog entry, its request fell from 23 KB to 5 KB, with no tool that runs code or starts agents, and one real call still blocked.
+- Antigravity, live: the note reached the agent, which tried the commit. Print mode refused the command. A later real call through the script left no new conversation or log folder.
+- OpenCode 2.6.6, with stand-in models: the loop ran, the judge got the cheapest of three priced models, and the variable replaced it. After the move to the `experimental.idle` hook, `opencode run` without a server showed the reply to the note in the same run.
 
 ## Impact
 

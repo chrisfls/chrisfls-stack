@@ -2,7 +2,7 @@
 
 ### Requirement: A check for steps left waiting
 
-The plugin SHALL ship a check that runs when a turn ends, and that is off until the user turns it on. When a turn changed a file or handed work to another agent, the last message leaves waiting for the user a step that the agent can take alone and undo later, and the user's own messages make a yes likely, the check SHALL send the agent back to take it, at most once a turn.
+The plugin SHALL ship a check that runs when a turn ends, and that is off until the user turns it on. When a turn changed a file or handed work to another agent, the last message leaves waiting for the user a step that the agent can take alone and undo later, and the user's own messages make a yes likely, the check SHALL send the agent back to take it, at most once a turn. A step that the message words as only a commit, a push or a pull request is one the agent can take, whatever the model sorted it as.
 
 #### Scenario: An offer the agent could act on
 
@@ -10,6 +10,12 @@ The plugin SHALL ship a check that runs when a turn ends, and that is off until 
 - AND asked the agent to fix a test that fails now and then
 - WHEN the agent ends its turn with the fix made and "Want me to commit it?"
 - THEN the check sends it back, and the agent commits the fix and reports it
+
+#### Scenario: A commit sorted as an outside step
+
+- GIVEN the user turned the check on
+- WHEN the model sorts "Want me to commit it?" as an outside step
+- THEN the check still sends the agent back
 
 #### Scenario: A turn that changed nothing
 
@@ -32,6 +38,12 @@ The plugin SHALL ship a check that runs when a turn ends, and that is off until 
 ### Requirement: The check in every harness
 
 The check SHALL run in Claude Code, Codex, Antigravity, Amp and OpenCode. It SHALL ask a model through the harness it runs in, and the user SHALL be able to replace that model per harness. In OpenCode, where no harness model is named for this, the default SHALL be the cheapest priced model of the default model's provider.
+
+#### Scenario: The judge leaves no conversation
+
+- GIVEN the user turned the check on, in Antigravity
+- WHEN the judge has answered
+- THEN its conversation is deleted, and no other
 
 #### Scenario: Codex with no Claude Code
 

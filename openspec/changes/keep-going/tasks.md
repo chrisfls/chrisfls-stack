@@ -16,3 +16,6 @@
 - [x] 4.1 In OpenCode, ask the cheapest priced model of the default provider
 - [x] 4.2 Run the whole loop in Claude Code, Codex, Antigravity and OpenCode
 - [x] 4.3 Try an `asked` field against the steps the user skips, and drop it
+- [x] 5.1 Count a step worded as only a commit, a push or a pull request as the agent's own
+- [x] 5.2 Measure whether a judge that reads the tool results catches a wrong claim or an unclear message
+- [x] 5.3 Delete the conversation Antigravity saves for the judge, drop the judge's tools in Codex, and check one-off runs in OpenCode
