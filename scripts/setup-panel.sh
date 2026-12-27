@@ -9,6 +9,14 @@
 #   A panel opens only on this computer. With an address, a name or IP of this computer on a private network
 #   such as a VPN, it opens there too, without a password: whoever reaches the address can read and answer.
 #   Example: setup-panel.sh install 'work@mac.vpn.example=github.com[:/]acme/' personal
+# Usage: setup-panel.sh cloud <name> [--relay <address>] <command>...
+#   Lets agents on cloud machines, such as Amp orbs, reach the panel through a relay, end-to-end encrypted: that of
+#   its maker, or the one at <address>, which starts with https://. It makes a key, and gives <command> one line on
+#   stdin: the value of the secret CHRISFLS_STACK_PANEL for those machines. Whoever has it can read and write in the
+#   whole panel. Run it again for a new key or another relay, which ends the old key.
+#   Example: setup-panel.sh cloud work amp secrets set --user --secret --data-file - CHRISFLS_STACK_PANEL
+# Usage: setup-panel.sh cloud <name> off
+#   Ends the key, and keeps the panel off the relay again.
 # Usage: setup-panel.sh status
 # Usage: setup-panel.sh remove [<name>]...
 #   Stops and removes these panels, or every panel, and leaves their data, whose folder it prints.
@@ -17,8 +25,13 @@
 # file that this script writes switches all of that off, gives the panel a home folder of its own, and is the
 # only way the panel starts, so the switches hold for every call.
 #
-# To update the panel: read what changed, then change the version and both hashes below. The hashes are those
-# of the release's plannotator-darwin-*.tar.xz files.
+# To update the panel: read what changed, then change the version and the hashes below. The hashes are those
+# of the release's plannotator-darwin-*.tar.xz and plannotator-linux-* files.
+#
+# panel.sh runs "setup-panel.sh program" on a cloud machine: it downloads the program once, and prints its path.
+#
+# On a Mac with Amp, a job runs "panel.sh watch", from a copy that stays when the plugin's folder changes, so that a
+# reply in a panel wakes the Amp thread that asked.
 #
 # Environment variables it reads:
 #   CHRISFLS_STACK_CONFIG_ROOT, or else XDG_CONFIG_HOME: where the "panels" file is, in chrisfls-stack/ under
@@ -28,9 +41,11 @@
 set -euo pipefail
 
 version=0.29.57
-case "$(uname -m)" in
-  arm64) build=arm64 hash=4e464e53efb84f9ad825914d364757df7fd66e1ebfc711dae11f1c2160cc5e4e ;;
-  *) build=x64 hash=49f4433b1c7cd500c2a0dabb358dabf50f02c2b1374c95842c1a9d21d1980096 ;;
+case "$(uname)-$(uname -m)" in
+  Darwin-arm64) file=plannotator-darwin-arm64.tar.xz hash=4e464e53efb84f9ad825914d364757df7fd66e1ebfc711dae11f1c2160cc5e4e ;;
+  Darwin-*) file=plannotator-darwin-x64.tar.xz hash=49f4433b1c7cd500c2a0dabb358dabf50f02c2b1374c95842c1a9d21d1980096 ;;
+  *-aarch64) file=plannotator-linux-arm64 hash=7d97b47491d37ef8d710b3bfa56a4f4576d25c2107a93bccb0a9a8814117df6b ;;
+  *) file=plannotator-linux-x64 hash=37bfa4817ad16262825a56f64e38c128b5ed42b5e3f9be9c64b67ebc298c7720 ;;
 esac
 
 root="${XDG_DATA_HOME:-$HOME/.local/share}/chrisfls-stack/panel"
@@ -38,25 +53,25 @@ config="${CHRISFLS_STACK_CONFIG_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}/chrisfls
 panels="$config/panels"
 agents="$HOME/Library/LaunchAgents"
 domain="gui/$(id -u)"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+watch=chrisfls-stack.panel-watch
 
-usage() { sed -n '5,14s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
+usage() { sed -n '5,22s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
 fail() { echo "setup-panel: $*" >&2; exit 1; }
 label() { printf 'chrisfls-stack.panel.%s' "${1:?a panel name}"; }
 url() { [[ "$1" == - ]] && printf 'http://localhost:%s/' "$2" || printf 'http://%s:%s/' "$1" "$2"; } # address, port
 answers() { curl -fs -m 2 -o /dev/null "http://127.0.0.1:$1/"; }
 
-stop() { # name
-  local job
-  for job in "$(label "$1")" "$(label "$1").address"; do
-    launchctl bootout "$domain/${job:?}" 2>/dev/null || true
-    # bootout returns before the job is gone, and a bootstrap in between fails.
-    for _ in $(seq 50); do launchctl print "$domain/${job:?}" >/dev/null 2>&1 || continue 2; sleep 0.2; done
-    fail "$1 does not stop"
-  done
+stop_job() { # label
+  launchctl bootout "$domain/${1:?}" 2>/dev/null || true
+  # bootout returns before the job is gone, and a bootstrap in between fails.
+  for _ in $(seq 50); do launchctl print "$domain/${1:?}" >/dev/null 2>&1 || break; sleep 0.2; done
+  ! launchctl print "$domain/${1:?}" >/dev/null 2>&1 || fail "$1 does not stop"
+  rm -f "$agents/${1:?}.plist"
 }
 forget() { # name
-  stop "$1"
-  rm -f "$agents/$(label "$1").plist" "$agents/$(label "$1").address.plist"
+  stop_job "$(label "$1")"
+  stop_job "$(label "$1").address"
 }
 
 download() {
@@ -65,16 +80,17 @@ download() {
   folder="$(mktemp -d)"
   archive="${CHRISFLS_STACK_PANEL_ARCHIVE:-$folder/panel.tar.xz}"
   [[ -f "$archive" ]] || curl -fsSL -o "$archive" \
-    "https://github.com/backnotprop/plannotator/releases/download/v$version/plannotator-darwin-$build.tar.xz"
+    "https://github.com/backnotprop/plannotator/releases/download/v$version/$file"
   if [[ "$(shasum -a 256 "$archive" | cut -d' ' -f1)" != "$hash" ]]; then
     rm -rf "$folder"
     fail "the download is not the version this script was checked with, so nothing was installed"
   fi
   mkdir "$folder/out"
-  tar -xf "$archive" -C "$folder/out"
+  if [[ "$file" == *.tar.xz ]]; then tar -xf "$archive" -C "$folder/out"; else cp "$archive" "$folder/out/plannotator"; fi
   mkdir -p "$root/bin"
-  mv "$(find "$folder/out" -type f -name 'plannotator*' -size +10M | head -n 1)" "$program"
-  chmod 755 "$program"
+  chmod 755 "$(find "$folder/out" -type f -name 'plannotator*' -size +10M | head -n 1)"
+  # In one step, because two agents on a cloud machine may both download it.
+  mv -f "$(find "$folder/out" -type f -name 'plannotator*' -size +10M | head -n 1)" "$program"
   rm -rf "$folder"
 }
 
@@ -101,7 +117,9 @@ export T3CODE_HOME="\${T3CODE_HOME:-$HOME/.t3}" CODEX_HOME="\${CODEX_HOME:-$HOME
 export PATH="$path\$PATH"
 # The panel needs no key or token, and starts the installed agents to list their models.
 for name in \$(env | awk -F= '/^[A-Za-z_][A-Za-z0-9_]*(TOKEN|KEY|SECRET|PASSWORD)[A-Za-z0-9_]*=/ { print \$1 }'); do unset "\$name"; done
-# Change no other program, add no instructions to agents, contact nobody, stay on this computer.
+# Change no other program, add no instructions to agents, contact nobody, stay on this computer. Only a panel with a key
+# for cloud machines uses a relay.
+export PLANNOTATOR_RELAY_URL="\$(cut -f1 "\$root/data/\$panel/cloud" 2>/dev/null || echo off)"
 export PLANNOTATOR_INBOX_CONNECT=0 PLANNOTATOR_INBOX_NOTES=0 PLANNOTATOR_INBOX_TAILSCALE=0
 export NO_ANON_PING=1 PLANNOTATOR_LAUNCH_URL=off PLANNOTATOR_UPDATE_CHECK=0 PLANNOTATOR_AUTO_UPDATE=0
 exec '$root/bin/plannotator-$version' "\$@"
@@ -222,6 +240,40 @@ start() { # name
 
 names() { [[ ! -f "$panels" ]] || cut -f1 "$panels"; }
 
+panel_api() { # port, path, JSON
+  curl -fsS -m 30 -H 'Content-Type: application/json' -H "Origin: http://localhost:$1" --data-binary @- "http://localhost:$1/api/inbox/$2" <<<"$3"
+}
+
+# "$root/data/<panel>/cloud" holds the relay's address and the id of the key, and is there only while a key is.
+end_key() { # name
+  local port session cloud="$root/data/$1/cloud"
+  [[ -e "$cloud" ]] || return 0
+  port="$(awk -F '\t' -v name="$1" '$1 == name { print $2 }' "$panels")"
+  session="$(cut -f2 "$cloud")"
+  [[ -z "$session" ]] || panel_api "$port" "cloud-agents/$(jq -rn --arg id "$session" '$id | @uri')/remove" '{}' >/dev/null ||
+    fail "$1 did not end its key, so nothing changed. See: setup-panel.sh status"
+  forget "$1"
+  # The panel keeps its mailbox at the relay in this file, and would stay at that relay.
+  rm -f "$cloud" "$root/data/$1/inbox/relay.json"
+}
+
+watch_amp() {
+  stop_job "$watch"
+  rm -f "$root/watch" "$root/panel.sh"
+  [[ -n "$(names)" ]] && command -v amp >/dev/null || return 0
+  mkdir -p "$root/logs"
+  cp "$here/panel.sh" "$root/panel.sh"
+  cat >"$root/watch" <<WATCH
+#!/bin/sh
+# Written by setup-panel.sh.
+export PATH="$(dirname "$(command -v amp)"):$(dirname "$(command -v jq)"):\$PATH" CHRISFLS_STACK_CONFIG_ROOT='$config' XDG_DATA_HOME='${root%/chrisfls-stack/panel}'
+exec bash '$root/panel.sh' watch
+WATCH
+  chmod 755 "$root/watch"
+  job_file "$watch" "$root/logs/watch.log" "$root/watch" >"$agents/$watch.plist"
+  launchctl bootstrap "$domain" "$agents/${watch:?}.plist"
+}
+
 command="${1:-}"
 [[ $# -eq 0 ]] || shift
 case "$command" in
@@ -249,6 +301,44 @@ case "$command" in
       write_panel "${left%%@*}" "$address" "$pattern"
     done
     for name in $(names); do start "$name"; done
+    watch_amp
+    ;;
+  program)
+    download
+    echo "$root/bin/plannotator-$version"
+    ;;
+  cloud)
+    name="${1:-}" relay=https://relay.plannotator.ai
+    (($# > 1)) || usage
+    grep -qxF -- "$name" <<<"$(names)" || fail "no panel is named $name"
+    shift
+    if [[ "$1" == --relay ]]; then
+      relay="${2:-}"
+      relay="${relay%/}"
+      [[ "$relay" =~ ^(https://[A-Za-z0-9.-]+|http://localhost)(:[0-9]+)?$ ]] || fail "give the relay's address as https://<name>, with nothing after the name"
+      shift 2
+    fi
+    (($#)) || usage
+    end_key "$name"
+    if [[ "$*" == off ]]; then
+      start "$name"
+      echo "No cloud machine can reach it now. Delete the secret CHRISFLS_STACK_PANEL there too."
+      exit 0
+    fi
+    command -v "$1" >/dev/null || fail "there is no command $1"
+    undo() { end_key "$name" && start "$name" >/dev/null; fail "$1"; }
+    printf '%s\t\n' "$relay" >"$root/data/$name/cloud"
+    start "$name"
+    IFS=$'\t' read -r port address pattern < <(awk -F '\t' -v name="$name" '$1 == name { print $2 "\t" $3 "\t" $4 }' "$panels")
+    made="$(panel_api "$port" cloud-agents '{"name": "Cloud machines", "preset": "other"}')" || undo "the panel made no key"
+    printf '%s\t%s\n' "$relay" "$(jq -r .agent.session <<<"$made")" >"$root/data/$name/cloud"
+    pairing="$(jq -r '.pairing // .setup.pairing // ""' <<<"$made")"
+    # A key made while the relay does not answer never works, so try it the way a cloud machine will.
+    HOME="$root/home" PLANNOTATOR_DATA_DIR="$root/home" PLANNOTATOR_PAIRING="$pairing" "$root/bin/plannotator-$version" \
+      inbox call read_thread - <<<'{"limit": 1}' >/dev/null || undo "the key does not work through $relay, so it was ended"
+    jq -cn --arg name "$name" --arg url "$(url "$address" "$port")" --arg pattern "$pattern" --arg pairing "$pairing" '$ARGS.named' |
+      "$@" || undo "$1 did not take the key, so it was ended"
+    echo "Cloud machines with that secret reach $name through $relay."
     ;;
   status)
     [[ -n "$(names)" ]] || { echo "No panel is set up."; exit 1; }
@@ -257,15 +347,19 @@ case "$command" in
       answers "$port" || state="not running, see $root/logs/$name.log"
       [[ "$address" == - ]] || curl -fs -m 2 -o /dev/null "$(url "$address" "$port")" || state="not reached at its address, see $root/logs/$name.log"
       echo "$name: $(url "$address" "$port"), $state, for ${pattern:-every other project}"
+      ! ls "$root/data/$name/brought/"*.first >/dev/null 2>&1 || echo "  An Amp thread did not take a reply yet, see $root/logs/watch.log"
+      [[ ! -e "$root/data/$name/cloud" ]] || echo "  Cloud machines with its key reach it through $(cut -f1 "$root/data/$name/cloud")."
     done <"$panels"
     ;;
   remove)
     for name in "$@"; do grep -qxF -- "$name" <<<"$(names)" || fail "no panel is named $name"; done
     for name in ${@:-$(names)}; do
+      end_key "$name"
       forget "$name"
       awk -F '\t' -v name="$name" '$1 != name' "$panels" >"$panels.new" && mv -f "$panels.new" "$panels"
     done
-    if [[ -z "$(names)" ]]; then rm -rf "${root:?}/bin" "${root:?}/run" "${root:?}/home" "${root:?}/logs" "${root:?}/proxy" "$panels"; fi
+    watch_amp
+    if [[ -z "$(names)" ]]; then rm -rf "${root:?}/bin" "${root:?}/run" "${root:?}/home" "${root:?}/logs" "${root:?}/proxy" "${root:?}/quiet" "$panels"; fi
     echo "Removed. The questions and files of each panel are still in $root/data."
     ;;
   *) usage ;;

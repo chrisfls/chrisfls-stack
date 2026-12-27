@@ -4,7 +4,7 @@
 
 ### Requirement: Questions on a machine with a panel
 
-On a machine with a panel, the `panel` skill SHALL tell the agent to ask with the harness's own question tool when nothing else can go on without the answer, and otherwise in the panel while the work goes on. The reply SHALL say only how many questions wait in the panel, with the thread's link, and SHALL NOT repeat one.
+On a machine with a panel, the `panel` skill SHALL tell the agent to ask with the harness's own question tool when nothing else can go on without the answer. It SHALL tell an agent whose harness has no such tool to ask that question in the panel, never in the chat. While other work can go on, every agent SHALL ask in the panel, with or without such a tool. The reply SHALL say only how many questions wait in the panel, with the thread's link, and SHALL NOT repeat one.
 
 #### Scenario: A question while a subagent works
 
@@ -13,11 +13,46 @@ On a machine with a panel, the `panel` skill SHALL tell the agent to ask with th
 - THEN it asks in the panel and goes on with its work
 - AND the reply says that one question waits in the panel
 
-#### Scenario: Nothing else to do
+#### Scenario: Nothing else to do, with a question tool
 
 - GIVEN a harness with a question tool, and no work that can go on without the answer
 - WHEN the agent asks the question
 - THEN it uses the harness's own question tool
+- AND the panel does not get the question
+
+#### Scenario: Nothing else to do, without a question tool
+
+- GIVEN a harness without a question tool, and no work that can go on without the answer
+- WHEN the agent asks the question
+- THEN it asks in the panel and ends its turn
+- AND the reply says that one question waits in the panel
+
+### Requirement: Amp threads ask in the panel
+
+In a project with a panel, the Amp adapter SHALL add the line that names the `panel` skill to the first message it sees of a thread. A reply in the panel SHALL come into the Amp thread that asked, on a runner, in an orb or in a terminal, with no action of the user in Amp. A reply that Amp does not take SHALL stay in the panel, and SHALL go again.
+
+#### Scenario: An answer to a thread on a runner
+
+- GIVEN a panel on the user's Mac, and an Amp thread on its runner that asked in the panel and ended its turn
+- WHEN the user answers in the panel
+- THEN the answer comes into that thread as a message, and the thread goes on
+
+### Requirement: Cloud machines reach the panel only with a key
+
+A panel SHALL contact no relay until the user makes a key for cloud machines. With the key, an agent on a cloud machine SHALL ask, report and show files in the panel on the user's computer, end-to-end encrypted, with no private network between them, and only for projects that the panel takes. The user SHALL be able to choose the relay's address. The key MUST NOT be printed. Once the user ends the key, it SHALL be refused.
+
+#### Scenario: A question from an orb
+
+- GIVEN a panel on the user's Mac, and its key as a secret of the user's orbs
+- WHEN an agent in an orb asks in the panel, shows a picture, and ends its turn
+- THEN the user sees the question and the picture in the panel on the Mac
+- AND the answer comes into the orb's thread
+
+#### Scenario: A panel without a key
+
+- GIVEN a panel that no key was made for
+- WHEN it starts
+- THEN it connects to no relay
 
 ### Requirement: No approval of a lasting step in the panel
 

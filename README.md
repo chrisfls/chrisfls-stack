@@ -240,12 +240,22 @@ To open a panel from your other devices too, add a name that this computer has o
 scripts/setup-panel.sh install 'work@mac.vpn.example=github.com[:/]acme/' personal
 ```
 
-It prints each panel's address to open in your browser. New sessions in Claude Code, Codex and Antigravity then use the panel. `scripts/setup-panel.sh remove` takes the panels away, or only those you name, and keeps your data.
+It prints each panel's address to open in your browser. New sessions in Claude Code, Codex, Antigravity and Amp then use the panel. `scripts/setup-panel.sh remove` takes the panels away, or only those you name, and keeps your data.
+
+Agents in Amp orbs can use the panel on your Mac too, with no VPN. Give your orbs the key to one panel:
+
+```sh
+scripts/setup-panel.sh cloud work amp secrets set --user --secret --data-file - CHRISFLS_STACK_PANEL
+```
+
+- Their messages go through the relay of the panel's maker, encrypted from the orb to your Mac. The relay sees when messages are sent and how large they are, never what they say. To use a relay of your own, put `--relay https://<its address>` after the panel's name.
+- Whoever has the key can read and answer everything in that panel, so store it as a secret for your own orbs, as above, not for a whole workspace.
+- Without a key, the panel contacts no relay. `scripts/setup-panel.sh cloud work off` ends the key.
 
 Your panels' names, addresses and patterns stay in `~/.config/chrisfls-stack/`. To set up the same ones on several computers, keep the commands in your own dotfiles or [layer plugin](https://github.com/chrisfls/chrisfls-stack/wiki/Building-on-it).
 
 > [!NOTE]
-> An answer comes back by itself in Claude Code, Codex and Antigravity inside T3 Code. In other places, write "answered" in the chat, and the agent reads it from the panel.
+> An answer comes back by itself in Amp, and in Claude Code, Codex and Antigravity inside T3 Code. An Amp thread from a terminal that you closed goes on when you open it again. In other places, write "answered" in the chat, and the agent reads it from the panel.
 
 ## Building on it
 
