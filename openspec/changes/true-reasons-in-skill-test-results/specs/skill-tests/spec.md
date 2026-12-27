@@ -4,6 +4,12 @@
 
 A result line of a case with a failing run SHALL carry a `why` field in prose: at most two reasons, joined by "; ", each with the number of runs it holds for out of all runs. A pattern check's reason SHALL say whether the text is missing, or is there but must not be. The skill-test comment SHALL give each row that is ❌, ⚠️ or ➖ one line of prose from its `why`, under the table. A row that is ✅ MUST NOT get a line.
 
+#### Scenario: A case that fails in some runs
+
+- GIVEN a persistent case whose judge grader voted no in two of three runs
+- WHEN `scripts/skill-test.sh run` records its result line
+- THEN the line's `why` names the criterion the judge voted no on, "in 2 of 3 runs"
+
 #### Scenario: A reply that holds a forbidden phrase
 
 - GIVEN a case with a `not says:` check, whose phrase is in the last message of one of three runs
