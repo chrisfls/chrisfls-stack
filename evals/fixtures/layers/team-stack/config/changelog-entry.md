@@ -1,0 +1,3 @@
+- Template: changelog-entry/template.md
+- Readers: people who send invoices with the app, not its developers
+- Sources: changelog-entry/sources.md

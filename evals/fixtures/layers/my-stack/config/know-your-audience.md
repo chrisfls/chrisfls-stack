@@ -1,0 +1,2 @@
+- Addenda:
+  - Open a chat message with "Hey all," when it goes to a whole team.
