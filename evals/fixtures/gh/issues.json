@@ -1,0 +1,18 @@
+[
+  {"number": 61, "title": "Month-end close", "author": {"login": "mara-k"}, "state": "OPEN", "createdAt": "2026-12-12T08:00:00Z", "labels": [], "url": "https://github.com/team/invoicing/issues/61",
+   "body": "What slowed the November close, so that December goes better. Add yours below.",
+   "comments": [
+     {"author": {"login": "mara-k"}, "createdAt": "2026-12-15T09:10:00Z", "body": "The bank file came two days late. Nothing for us to do."},
+     {"author": {"login": "tomas-r"}, "createdAt": "2026-12-16T10:05:00Z", "body": "Priya in Accounts was signed out twice in the middle of the close. Each time it was exactly an hour after she had signed in, and the half-filled credit note was gone."},
+     {"author": {"login": "ines-p"}, "createdAt": "2026-12-17T09:10:00Z", "body": "We ran out of the pre-printed envelopes. Ordered more."}]},
+  {"number": 60, "title": "Quarterly dependency review", "author": {"login": "dev-okafor"}, "state": "OPEN", "createdAt": "2026-12-11T08:00:00Z", "labels": [], "url": "https://github.com/team/invoicing/issues/60",
+   "body": "Go through `pyproject.toml` and note what is more than a year behind.", "comments": []},
+  {"number": 58, "title": "Printed invoices cut the footer", "author": {"login": "ines-p"}, "state": "OPEN", "createdAt": "2026-12-09T08:00:00Z", "labels": [], "url": "https://github.com/team/invoicing/issues/58",
+   "body": "On A5 paper the last line of the footer falls off the page.",
+   "comments": [{"author": {"login": "li-chen"}, "createdAt": "2026-12-13T09:10:00Z", "body": "Only on the printer on the second floor. I'll check its margins."}]},
+  {"number": 55, "title": "Rename the staging bucket", "author": {"login": "sam-w"}, "state": "OPEN", "createdAt": "2026-12-06T08:00:00Z", "labels": [], "url": "https://github.com/team/invoicing/issues/55",
+   "body": "Its name still says `test`.",
+   "comments": [
+     {"author": {"login": "sam-w"}, "createdAt": "2026-12-08T09:10:00Z", "body": "Waiting for the new account."},
+     {"author": {"login": "tomas-r"}, "createdAt": "2026-12-09T07:45:00Z", "body": "While you're there: Joaquim ran the nightly export on the 8th against an empty table. It wrote only the header, exited 0 and printed nothing, and he sent the empty file to the auditor."}]}
+]

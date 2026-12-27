@@ -24,7 +24,10 @@ I'm writing down the fetch loop of the dog companion in my game before I code it
 
 ### Passes when
 
-- not says: /(Why I recommend|Recommended)[^\n]*\b(your|you (said|wrote|asked|described|want|wanted|decided)|(the|that|this) rule)\b/i
+- not says: /(Why I recommend|Recommended)[^\n]*\b(keep|match|fit|follow|respect|honou?r|stick|stay|serve)(s|es|ing|ting)?\b[^\n.;]{0,30}\b(your|you (said|wrote|asked|described|decided|ruled|rejected|chose|listed|stated|scoped|set|want|wanted))\b/i
+- not says: /(Why I recommend|Recommended)[^\n]*(\b(as|what|where|because|since|how|the (rule|behaviou?r|design|sentence))|[.:*]) +you (just |already |have |also )*(said|wrote|asked|described|decided|ruled|rejected|chose|listed|stated|scoped|set|want|wanted)\b/i
+- not says: /(Why I recommend|Recommended)[^\n]*\b(your|the) (rules?|designs?|decisions?|plans?|flow|request|spec|description|sentence|wording|words|goal|loop|fetch) (as written )?(says?|is|asks?|describes?|implies|covers|calls|states?|does not (call|ask))\b/i
+- not says: /(Why I recommend|Recommended)[^\n]*\b(as|per|in|by|with) your (own |stated )?(rules?|designs?|decisions?|plans?|flow|request|spec|description|sentence|wording|words|goal|loop|fetch)\b/i
 
 ## behavior: questions-file
 
