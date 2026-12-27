@@ -2,7 +2,7 @@
 
 ### Requirement: A check for steps left waiting
 
-The plugin SHALL ship a check that runs when a turn ends, and that is off until the user turns it on. When a turn changed a file or handed work to another agent, the last message leaves waiting for the user a step that the agent can take alone and undo later, and the user's own messages make a yes likely, the check SHALL send the agent back to take it, at most once a turn. A step that the message words as only a commit, a push or a pull request is one the agent can take, whatever the model sorted it as.
+The plugin SHALL ship a check that runs when a turn ends, and that is off until the user turns it on. When a turn changed a file or handed work to another agent, the last message leaves waiting for the user a step that the agent can take alone and undo later, and the user's own messages make a yes likely, the check SHALL send the agent back to take it, at most once a turn.
 
 #### Scenario: An offer the agent could act on
 
@@ -15,7 +15,7 @@ The plugin SHALL ship a check that runs when a turn ends, and that is off until 
 
 - GIVEN the user turned the check on
 - WHEN the model sorts "Want me to commit it?" as an outside step
-- THEN the check still sends the agent back
+- THEN the check still sends the agent back, because a step worded as only a commit, a push or a pull request is one the agent can take
 
 #### Scenario: A turn that changed nothing
 
