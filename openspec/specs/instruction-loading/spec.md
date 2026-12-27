@@ -26,19 +26,3 @@ The `harnesses` skill SHALL describe a canary check that a user runs in each har
 
 - WHEN the prompt runs in a harness whose agent can read files
 - THEN the prompt tells the agent to answer from its context only, so that reading the file cannot hide a file the harness did not load
-
-### Requirement: Canary check for maintainers
-
-The `harness-parity` repository skill SHALL require the canary check after a change to an adapter, a manifest, a hook, the session context or the loading of `AGENTS.md`. The maintainer SHALL run it in every supported harness that the machine has, except Amp, on a temporary project outside any session scratchpad folder, and never on the user's own instruction files.
-
-#### Scenario: A hook changes
-
-- GIVEN a change to `hooks/hooks.json`
-- WHEN the maintainer finishes the change
-- THEN the maintainer has run the canary prompt in each local harness except Amp, and reports which harnesses were not tested
-
-#### Scenario: A harness is missing from the machine
-
-- GIVEN a machine without Codex
-- WHEN the maintainer runs the check
-- THEN the check skips Codex, and the report names it as untested

@@ -32,5 +32,5 @@
 
 ## 4. After the merge
 
-- [ ] 4.1 Archive this change on `master`, then publish the wiki
-- [ ] 4.2 Rerun `install-adapter.sh` in each layer plugin that should have config
+- [x] 4.1 Archive this change on `master`, then publish the wiki
+- [x] 4.2 Rerun `install-adapter.sh` in each layer plugin that should have config
