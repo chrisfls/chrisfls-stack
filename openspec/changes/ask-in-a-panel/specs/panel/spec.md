@@ -1,0 +1,71 @@
+# panel Specification
+
+## Purpose
+
+A place beside the chat where an agent asks questions without stopping, sums up its results and shows what there is to review, whichever harness it runs in.
+
+## ADDED Requirements
+
+### Requirement: Set up a panel
+
+`scripts/setup-panel.sh` SHALL install one fixed version of the panel, and MUST refuse a download whose hash differs from the one it holds. It SHALL keep each panel running after a restart of the computer, on this computer's own address only. It MUST NOT let the panel change the settings or instructions of any agent program, update itself, or send usage data.
+
+#### Scenario: A first install
+
+- GIVEN a Mac without a panel
+- WHEN the user runs `setup-panel.sh install personal`
+- THEN the panel answers on this computer's own address, and still does after a restart
+- AND no settings file of an agent program has changed
+
+#### Scenario: A changed download
+
+- GIVEN a download whose hash differs from the script's
+- WHEN the script installs it
+- THEN it stops with an error and starts nothing
+
+### Requirement: A panel per kind of work
+
+The user SHALL be able to have several panels, each with its own data and address. `scripts/panel.sh` SHALL use the first one whose pattern matches a Git remote of the project, and otherwise the one without a pattern.
+
+#### Scenario: A worktree of a work repository
+
+- GIVEN a panel `work` for remotes that match `github.com[:/]acme/`, and a panel `personal` without a pattern
+- WHEN an agent asks a question in a worktree of `acme/app`
+- THEN the question appears in `work` and not in `personal`
+
+### Requirement: Ask a question once
+
+`panel.sh ask <name>` SHALL post a question and return at once. For a name the thread already used, it SHALL post nothing and print the open question or its answer. Before a new name in a thread that has asked before, it SHALL first print the earlier questions with their answers and post nothing, until the agent confirms that the question is new.
+
+#### Scenario: Asking again after a subagent reports
+
+- GIVEN a thread with the open question `retries`
+- WHEN the agent runs `panel.sh ask retry-count` after a subagent's report
+- THEN the panel gets no second question
+- AND the agent reads that `retries` is open
+
+### Requirement: One summary per thread
+
+`panel.sh` SHALL keep one summary per thread, which shows the results since the user last wrote first: the outcome, then what changed, was found, failed and comes next. It SHALL show pictures, videos and pages that the agent names, in the same thread of the panel.
+
+#### Scenario: A long turn
+
+- GIVEN a user who asked for a fix, and an agent that recorded two changes, a failure and an outcome
+- WHEN the user opens the thread in the panel
+- THEN the summary shows the outcome first, then the changes and the failure under the user's request
+
+### Requirement: Send forgotten questions to the panel
+
+When a turn ends with a question in the agent's last message, on a machine with a panel, the Stop hook SHALL send the agent back once, with the command that asks it in the panel.
+
+#### Scenario: A question at the end of a reply
+
+- GIVEN a machine with a panel, and a last message that ends with "Which colour should it be?"
+- WHEN the turn ends
+- THEN the agent is sent back once, and its next last message ends the turn whatever it holds
+
+#### Scenario: No panel
+
+- GIVEN a machine without a panel
+- WHEN a turn ends with a question
+- THEN the hook does nothing
