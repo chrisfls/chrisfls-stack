@@ -30,6 +30,10 @@ Orca is a desktop app that runs terminal agents, such as Claude Code, in paralle
 
 - ⚠️ Unverified: an Orca command that archives an agent. End the turn instead.
 
+## Clean archived threads
+
+- None: Orca's command-line tool cannot list or delete archived workspaces. ⚠️ For the sessions inside them, use the entry of the agent that ran there, such as `claude-code.md`.
+
 ## Lead child threads
 
 - Start a child that reports back as an Orca worker, as the `orchestration` guide says, and give it this agent's `ORCA_TERMINAL_HANDLE`. Then end the turn: Orca wakes this agent with the result.
@@ -64,6 +68,10 @@ Orca is a desktop app that runs terminal agents, such as Claude Code, in paralle
 ## Run the app for the user to try
 
 - Start it on this machine, and give the user its local URL. `orca ports --json` gives a dev server's port and the URL it printed.
+
+## Show the user a page
+
+- Open the file in the user's browser, such as with `open <file>` on macOS or `xdg-open <file>` on Linux.
 
 ## Sign in to a page
 

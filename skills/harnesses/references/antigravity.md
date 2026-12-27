@@ -22,6 +22,10 @@ Google Antigravity, with the plugin installed from `.antigravity-plugin/plugin.j
 
 - ⚠️ Unverified: a way to archive a conversation. End the turn instead.
 
+## Clean archived threads
+
+- None: Antigravity has no archive. `agy conversations clean --dry-run` with `--older-than` or `--min-size` previews a deletion of conversations, archived or not. ⚠️
+
 ## Lead child threads
 
 - Start each child with `invoke_subagent`, or ask the user to start a swarm with `/swarm`, and brief each child to end its run with its question or blocker. ⚠️
@@ -53,6 +57,10 @@ Google Antigravity, with the plugin installed from `.antigravity-plugin/plugin.j
 ## Run the app for the user to try
 
 - Start it on this machine, and give the user its local URL. The browser subagent can open it to check the page first. ⚠️
+
+## Show the user a page
+
+- Open the file in the user's browser, such as with `open <file>` on macOS or `xdg-open <file>` on Linux. ⚠️
 
 ## Sign in to a page
 

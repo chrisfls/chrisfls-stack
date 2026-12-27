@@ -1,0 +1,8 @@
+# Tasks
+
+- [x] 1.1 Add `scripts/archived-threads`, with real deletions of made-up threads in T3 Code, Codex, Claude Code and OpenCode, on separate servers and homes
+- [x] 1.2 Test Amp's delete command on one empty thread, and Paseo against a stand-in for its command
+- [x] 1.3 Add the page, checked in both themes, at phone width, without sizes and with no threads
+- [x] 1.4 Add the skill, its entry in the `engineering` index, and the two operations in every file of `harnesses`
+- [ ] 1.5 Change tests `evals/clean-archived-threads/20261227T0310Z.md`, `20261227T0311Z.md` and `20261227T0312Z.md`, and the trigger and skip cases
+- [ ] 1.6 Change tests `evals/harnesses/20261227T0313Z.md` and `evals/engineering/20261227T0314Z.md`

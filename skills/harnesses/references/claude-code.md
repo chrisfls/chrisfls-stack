@@ -24,6 +24,11 @@ Claude Code's terminal or desktop app, on its own.
 
 - No tool archives a session. End the turn.
 
+## Clean archived threads
+
+- `<app>` is `claude-code`. It finds the sessions archived in the `/resume` picker or through the Agent SDK.
+- ⚠️ Unverified: that it finds sessions archived in the desktop app.
+
 ## Lead child threads
 
 - Start a child with the Agent tool and `run_in_background: true`. Its final report arrives on its own when it ends, so end the turn instead of polling.
@@ -57,6 +62,10 @@ Claude Code's terminal or desktop app, on its own.
 ## Run the app for the user to try
 
 - Start it on this machine, and give the user its local URL.
+
+## Show the user a page
+
+- Open the file in the user's browser, such as with `open <file>` on macOS or `xdg-open <file>` on Linux.
 
 ## Sign in to a page
 
