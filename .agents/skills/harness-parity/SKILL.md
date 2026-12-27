@@ -13,7 +13,7 @@ Read the file in this skill's `references/` folder that the change needs:
 
 - An adapter, a manifest, a hook, the session context, hidden skills (`disable-model-invocation`, or Codex's `agents/openai.yaml`), where skills register, `AGENTS.md` or repository skills: `references/skill-delivery.md`.
 - A repository that vendors this one, or a change to what it copies or links: `references/vendoring.md`.
-- An adapter, a manifest, a hook, the session context or the loading of `AGENTS.md`, once it is made, to confirm it reaches each harness: `references/canary-check.md`.
+- An adapter, a manifest, a hook, the session context or the loading of `AGENTS.md`, once it is made, to confirm it reaches each harness, and to add a check of a harness: `references/harness-test.md`.
 
 ## Skills
 
@@ -30,7 +30,7 @@ Read the file in this skill's `references/` folder that the change needs:
 
 ## Checking a change
 
-- Test behavior, such as whether a skill triggers or changes the outcome, only in Claude Code, as the `skill-tests` repository skill says. Never run tests or evals in another harness.
-- In Amp, Codex, Antigravity and OpenCode, check only that the plugin installs, its skills register, and the session context arrives. `codex debug prompt-input` prints the skills list Codex gives the model, `agy plugin validate` the skills and hooks Antigravity finds, and, in OpenCode, a local server in place of the model shows what the model receives, as `skills/harnesses/references/opencode.md` says. Install into a temporary `CODEX_HOME` or `HOME`, so that the user's own setup stays as it was.
-- Where a stand-in model, such as a local server in place of the model, can answer the question, prefer it to a real one, and report its pass with no ⚠️ for using it.
-- Run every check that starts a model in an isolated environment, such as an orb or the eval sandbox, not directly on the host. An orb sees only what is in Git or in Amp's hosted repositories, which also shows whether the change reaches it.
+- Test what the model decides, such as whether a skill triggers or changes the outcome, only in Claude Code, as the `skill-tests` repository skill says. Never run such a test with a real model in another harness.
+- Test what the plugin and the harness do, such as the skills list, the session context and the hooks, with `scripts/harness-test.sh`. It may start Claude Code, Codex, Antigravity and OpenCode on the host, because a stand-in answers in place of the model, at no cost. In Amp, check only that the plugin installs and its skills register.
+- Where a stand-in model can answer the question, prefer it to a real one, and report its pass with no ⚠️ for using it.
+- Run every check that starts a real model in an isolated environment, such as an orb or the eval sandbox, not directly on the host. An orb sees only what is in Git or in Amp's hosted repositories, which also shows whether the change reaches it.
