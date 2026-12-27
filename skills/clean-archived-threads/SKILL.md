@@ -14,8 +14,6 @@ Show the user their archived threads, and delete only what they confirm. Archivi
 
 Run `<this skill's folder>/../../scripts/archived-threads <app> <command>`, with the commands below. Its `--help` lists every option. "Clean archived threads" in [[skill:harnesses]] gives `<app>`, or says that your harness has none. When the user names another app, use the entry of that one.
 
-It covers the threads the app keeps on this machine, or in its account.
-
 Where the entry names `--all`, `list`, `star` and `delete` take it to cover threads that are not archived too, but none in use. Use it at once when the user asks for those or says they archived none. Offer it when the list is empty. Say that it lists threads they never archived.
 
 ## Review
@@ -47,6 +45,6 @@ It is off by default. Set it up only when the user asks for it.
 
 1. Run `auto set --older-than <days>`, `--larger-than <size>`, or both, which must then both hold. It saves nothing yet.
 2. Show the rule and its preview, and say that each later run deletes what matches without asking. Save it with `--confirm <code>` only after the user confirms.
-3. The rule runs only when something calls `auto run`. Offer a daily scheduled job with the script's full path, and add it only when they agree.
+3. The rule runs only when something runs the command that saving it printed. Offer a daily job with that exact command, and add it only when they agree.
 
 `auto` shows the rule and what it matches now. `auto off` stops it.

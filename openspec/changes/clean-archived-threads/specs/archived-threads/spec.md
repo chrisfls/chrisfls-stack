@@ -66,7 +66,7 @@ The script SHALL delete threads by hand only with the code of a preview of those
 
 ### Requirement: Automatic deletion is opt-in
 
-Automatic deletion SHALL be off for each app until the user confirms a rule by age, size or both, with a preview of what it matches. The script SHALL NOT schedule itself.
+Automatic deletion SHALL be off for each app until the user confirms a rule by age, size or both, with a preview of what it matches. The script SHALL NOT schedule itself. It SHALL print the command to schedule, which works without the user's shell settings and after an update moves the script.
 
 #### Scenario: No rule was confirmed
 

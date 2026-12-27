@@ -11,6 +11,9 @@ Usage:
   archived-threads APP auto off
   archived-threads APP auto run            delete what the rule matches, for a scheduler
 
+Confirming a rule also copies this script beside it, and prints the command to schedule. The copy
+stays when an update moves this script. Confirm the rule again to refresh it.
+
 APP is t3-code, codex, amp, claude-code, opencode, paseo or antigravity: the apps that can archive a
 thread and have a way to delete it for good. It is also orca, which cannot archive a workspace yet
 (1.4.323), so it needs --all.
@@ -33,8 +36,9 @@ covers the exact threads shown, so when they change before the confirmation, the
 
 Never deleted: a thread that is not archived, starred here, pinned in the app, or still running where
 the app says so, and a thread that would take one of those with it. In Orca, a workspace with an open
-terminal or agent counts as running, and Orca refuses one with uncommitted changes. In T3 Code, a thread that a
-scheduled task uses is kept too, and `auto run` skips one whose worktree T3 Code is set to remove.
+terminal or agent counts as running, and Orca refuses one with uncommitted changes. In T3 Code, a
+thread that a scheduled task uses is kept too, and `auto run` skips one whose worktree T3 Code is set
+to remove.
 
 A deletion is permanent and keeps no copy: a thread may hold data that no backup may keep. It goes
 through the app's own server or command. Only for Claude Code, which has no command for it, does this
@@ -52,7 +56,7 @@ CLAUDE_CONFIG_DIR (~/.claude), XDG_DATA_HOME (~/.local/share) and OPENCODE_DB (o
 in XDG_DATA_HOME). Needs Python 3.9 or later, with no packages, and the app's own command to delete.
 """
 import argparse, base64, concurrent.futures, datetime, fcntl, hashlib, json, os, re, shutil, socket, sqlite3
-import struct, subprocess, sys, tempfile, time, urllib.parse, urllib.request, uuid
+import shlex, struct, subprocess, sys, tempfile, time, urllib.parse, urllib.request, uuid
 from pathlib import Path
 
 
@@ -152,6 +156,7 @@ class App:
         raise NotImplementedError
 
     def remove(self, thread):
+        """Delete the thread. Returns the app's warning about it, if it gives one."""
         raise NotImplementedError
 
     def gone(self, thread):
@@ -436,8 +441,20 @@ class Amp(App):
 class ClaudeCode(App):
     label, size_is = "Claude Code", "the session's transcript and its folder of subagents and tool results"
 
+    def running(self):
+        """The sessions that a live Claude Code process has open."""
+        found = set()
+        for f in CLAUDE.glob("sessions/*.json"):
+            try:
+                process = json.loads(f.read_text())
+                os.kill(process["pid"], 0)
+                found.add(process["sessionId"])
+            except (ValueError, KeyError, FileNotFoundError, ProcessLookupError):
+                continue
+        return found
+
     def threads(self, measure=True, only=None):
-        result = []
+        result, running = [], self.running()
         for mark in CLAUDE.glob(f"projects/*/{only or '*'}/archived.json"):
             transcript = mark.parent.with_suffix(".jsonl")
             try:
@@ -464,7 +481,8 @@ class ClaudeCode(App):
                             (c["text"] for c in content or [] if c.get("type") == "text"), None))
             result.append({"id": mark.parent.name, "title": title or "Untitled", "created": created or archived["at"],
                            "archived": archived["at"], "size": file_bytes(transcript, mark.parent), "stays": 0,
-                           "held": [], "takes": [], "notes": [], "path": str(transcript)})
+                           "held": ["still running"] * (mark.parent.name in running), "takes": [], "notes": [],
+                           "path": str(transcript)})
         return result
 
     def remove(self, thread):
@@ -653,6 +671,7 @@ class Orca(App):
             die(f"orca worktree rm failed: {(done.stderr or done.stdout).strip()[-300:]}")
         if not answer.get("ok"):
             raise Refused(plain((answer.get("error") or {}).get("message") or "Orca gave no reason", 300))
+        return answer["result"].get("warning")
 
 
 APPS = {"t3-code": T3Code, "codex": Codex, "amp": Amp, "claude-code": ClaudeCode, "opencode": OpenCode,
@@ -688,6 +707,17 @@ def save(name, value):
     temporary = CONFIG / f".{name}.{os.getpid()}"
     temporary.write_text(json.dumps(value, indent=2) + "\n")
     temporary.replace(CONFIG / name)
+
+
+def job(app):
+    """Copy this script beside the rule, and give the command for a scheduler, which has no shell settings."""
+    copy = CONFIG / "archived-threads"
+    if Path(__file__).resolve() != copy.resolve():
+        shutil.copy(__file__, copy)
+    names = ("PATH", "XDG_CONFIG_HOME", "T3CODE_HOME", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "XDG_DATA_HOME",
+             "OPENCODE_DB")
+    settings = [f"{n}={os.environ[n]}" for n in names if os.environ.get(n)]
+    return shlex.join(["env", *settings, str(copy), app, "auto", "run"])
 
 
 def load(app, measure=True, only=None):
@@ -817,7 +847,7 @@ def delete(app, threads):
                 print(f"kept, it changed since the preview: {t['id']}")
                 continue
             try:
-                app.remove(current)
+                warning = app.remove(current)
             except Refused as reason:
                 refused += 1
                 print(f"NOT DELETED: {t['id']}  {plain(t['title'])}: {reason}")
@@ -826,6 +856,8 @@ def delete(app, threads):
                 if app.gone(t):
                     taken.update(t["takes"])
                     print(f"deleted: {t['id']}  {plain(t['title'])}", flush=True)
+                    if warning:
+                        print(f"  ! {plain(warning, 500)}")
                     break
                 time.sleep(0.5)
             else:
@@ -951,7 +983,7 @@ def main():
             die("the rule or its threads are not the ones this code confirms. Nothing was saved.")
         else:
             save(rule_file, {"older_than_days": days, "larger_than_bytes": size})
-            print("Automatic deletion is on. It deletes only when something runs `auto run`.")
+            print(f"Automatic deletion is on. It deletes only when something runs this command:\n{job(args.app)}")
     else:
         print(f"Rule: delete each archived {app.label} thread {describe(app, days, size)}.")
         chosen = matches(threads, days, size)
