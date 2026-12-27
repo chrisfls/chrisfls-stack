@@ -7,7 +7,9 @@
 // it, while Amp reads that file for every thread: a user can put the context there to reach that turn.
 // When a turn ends, scripts/remind-provisional-names.sh checks the files it changed, as Claude Code's
 // PostToolUse hook does after each write. A layer plugin's copy of this adapter has no such script,
-// so it skips the check, and the reminder comes once.
+// so it skips the check, and the reminder comes once. In a project with a panel, that scripts/panel.sh finds, the
+// first message of each thread also gets the line about it, and scripts/question-to-panel.sh checks the last message
+// of each turn for a question left in the chat, as Claude Code's Stop hook does. Both print nothing without a panel.
 import type { PluginAPI } from '@ampcode/plugin'
 import { constants } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
@@ -41,15 +43,18 @@ export default async function (amp: PluginAPI) {
 		)
 	}
 
+	const project = amp.system.workspaceRoot ? amp.helpers.filePathFromURI(amp.system.workspaceRoot) : '/'
+
 	// Claude Code's PostToolUse hook reminds the agent after each write to a design document that
 	// lacks a list of provisional names. Amp's adapter checks the files of a turn when it ends,
-	// and sends the reminder once as a follow-up message.
+	// and sends the reminder once as a follow-up message, with the one about a question left in the chat.
 	const remind = `${root}scripts/remind-provisional-names.sh`
-	const canRemind = await access(remind, constants.X_OK).then(
+	const askInPanel = `${root}scripts/question-to-panel.sh`
+	const canRun = (path: string) => access(path, constants.X_OK).then(
 		() => true,
 		() => false,
 	)
-	if (canRemind) amp.on('agent.end', async (event) => {
+	if (await canRun(remind) && await canRun(askInPanel)) amp.on('agent.end', async (event) => {
 		if (event.status !== 'done') return
 		const paths = new Set<string>()
 		for (const { call, result } of amp.helpers.toolCallsInMessages(event.messages)) {
@@ -63,18 +68,23 @@ export default async function (amp: PluginAPI) {
 			const text = (await amp.$`${remind} ${path}`).stdout.trim()
 			if (text) reminders.push(text)
 		}
+		const last = event.messages.filter((message) => message.role === 'assistant').at(-1)
+		const said = last?.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n')
+		const turn = JSON.stringify({ cwd: project, last_assistant_message: said ?? '' })
+		const left = (await amp.$`${askInPanel} ${turn}`).stdout.trim()
+		if (left) reminders.push(JSON.parse(left).reason)
 		if (!reminders.length) return
 		return { action: 'continue', userMessage: reminders.join('\n'), maxContinuations: 1 }
 	})
 
 	const context = (await amp.$`${root}scripts/session-context.sh amp`).stdout.trim()
-	if (!context) return
 	const started = new Set<string>()
 	amp.on('agent.start', async (event) => {
 		if (started.has(event.thread.id)) return {}
 		started.add(event.thread.id)
 		const guidance = await readFile(userGuidance, 'utf8').catch(() => '')
-		if (guidance.includes(context)) return {}
-		return { message: { content: context } }
+		const panel = (await amp.$`${root}scripts/session-context.sh amp-panel ${project}`).stdout.trim()
+		const content = [guidance.includes(context) ? '' : context, panel].filter(Boolean).join('\n')
+		return content ? { message: { content } } : {}
 	})
 }

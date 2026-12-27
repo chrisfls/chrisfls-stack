@@ -2,6 +2,8 @@
 # Ask the user a question without stopping, sum up results and show files, in the panel beside the chat that
 # setup-panel.sh installed here or connected to on a server. Agents of every harness run it from their shell. Each
 # agent thread gets one thread in the panel, and the user's answer comes back into the agent thread as a message.
+# On a cloud machine, such as an Amp orb, it reaches the panel on the user's computer through the relay of the
+# panel's maker, end-to-end encrypted.
 #
 # Usage: panel.sh ask <short-name> [--new] <question.md
 #   Asks once. The question is on the first line, then why it matters, then one "- [ ] <choice> — <what it
@@ -19,14 +21,17 @@
 # Usage: panel.sh where
 #   Prints this project's panel and its address.
 # Usage: panel.sh watch
-#   Puts what the user replies in panels on a server into this computer's T3 Code threads, for ten minutes.
-#   The job that setup-panel.sh connect makes runs it over and over.
+#   Puts what the user replies in the panels of this computer into the Amp threads that asked, wherever they run, and
+#   what they reply in panels on a server into this computer's T3 Code and Amp threads, for ten minutes. The job that
+#   setup-panel.sh makes runs it over and over.
 #
 # Exits 3 on a machine without a panel, or when "where" finds its server off, 4 when it posted nothing because the
 # question may be an old one, and 1 when the panel refuses. Needs jq, and curl for a panel on a server.
 #
 # Environment variables it reads:
 #   CHRISFLS_STACK_CONFIG_ROOT, XDG_CONFIG_HOME and XDG_DATA_HOME: as in setup-panel.sh.
+#   CHRISFLS_STACK_PANEL: on a cloud machine, the secret that "setup-panel.sh cloud" made: a panel's name, address,
+#     pattern and key, as JSON.
 #   T3CODE_THREAD_ID, AMP_CURRENT_THREAD_ID, AGENT_THREAD_ID, CODEX_THREAD_ID, OPENCODE_SESSION_ID and
 #     CLAUDE_CODE_SESSION_ID: the agent thread, the first one that is set.
 set -euo pipefail
@@ -35,11 +40,60 @@ root="${XDG_DATA_HOME:-$HOME/.local/share}/chrisfls-stack/panel"
 config="${CHRISFLS_STACK_CONFIG_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}/chrisfls-stack}"
 panels="$config/panels"
 
-usage() { sed -n '6,23s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
+usage() { sed -n '8,26s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
 fail() { echo "panel: $*" >&2; exit 1; }
 
-[[ -s "$panels" ]] || { echo "panel: this machine has no panel" >&2; exit 3; }
+cloud=""
+[[ -s "$panels" || -z "${CHRISFLS_STACK_PANEL:-}" ]] || cloud=1
+[[ -n "$cloud" || -s "$panels" ]] || { echo "panel: this machine has no panel" >&2; exit 3; }
 command -v jq >/dev/null || fail "jq is missing"
+
+# The first message of an Amp thread ends with this line, which tells the user and "watch" where it came from.
+from_amp='Asked from [this Amp thread](https://ampcode.com/threads/'
+
+send_to_amp() { # Amp thread, text, file for what goes wrong
+  # Without a login, Amp opens the browser each time it starts, so it finds a stand-in for that first. A thread open
+  # in a terminal, or in one that closed, takes the reply too, and goes on once it is open.
+  mkdir -p "$root/quiet"
+  [[ -x "$root/quiet/open" ]] || { printf '#!/bin/sh\n' >"$root/quiet/open"; cp "$root/quiet/open" "$root/quiet/xdg-open"; chmod 755 "$root/quiet/"*; }
+  (cd "$root" && PATH="$root/quiet:$PATH" exec perl -e 'alarm 60; exec @ARGV' amp threads continue "$1" -ox "$2") </dev/null >"$3" 2>&1
+}
+
+bring_replies() { # panel, port
+  local at="http://localhost:$2/api/inbox/threads" data="$root/data/$1" open archived cursor thread moved seen last said amp failed=""
+  open="$(curl -fs -m 10 "$at")" || return 0
+  cursor="$(jq -r .cursor <<<"$open")"
+  [[ "$(cat "$data/watched" 2>/dev/null)" != "$cursor" ]] || return 0
+  archived="$(curl -fs -m 10 "$at/archived")" || return 0
+  mkdir -p "$data/brought"
+  while IFS=$'\t' read -r thread moved; do
+    # What this thread's file holds: when the thread last moved, and the last reply brought from it.
+    seen="" last=""
+    [[ ! -e "$data/brought/$thread" ]] || IFS=$'\t' read -r seen last <"$data/brought/$thread" || true
+    [[ "$seen" != "$moved" ]] || continue
+    # A reply that Amp did not take goes again each minute, for a day. It stays in the panel anyway.
+    [[ -z "$(find "$data/brought/$thread.tried" -mmin -2 2>/dev/null)" ]] || { failed=1; continue; }
+    said="$(curl -fs -m 10 "$at/$thread" | jq -c --arg last "$last" --arg from "$from_amp" '
+      .thread as $thread | ($thread.messages | map(.id) | index($last) // -1) as $at
+      | [$thread.messages[$at + 1:][] | select(.author.kind == "person")] as $new
+      | {amp: ([$thread.messages[0].body | split("\n")[] | select(startswith($from)) | .[($from | length):] | capture("^(?<id>T-[0-9a-f-]{36})\\)\\.$").id][0] // ""),
+         last: ($new[-1].id // $last), new: ($new | length),
+         text: ("The user replied in the panel, in \"\($thread.subject // "")\":" + ([$new[]
+           | "\n\n" + .body + ([.attachments[]? | "\n\nThe user attached \(.name), which is only in the panel."] | join(""))] | join("")))}')" || { failed=1; continue; }
+    amp="$(jq -r 'select(.new > 0) | .amp' <<<"$said")"
+    if [[ -n "$amp" ]]; then
+      touch "$data/brought/$thread.tried"
+      if ! send_to_amp "$amp" "$(jq -r .text <<<"$said")" "$data/brought/$thread.error"; then
+        echo "$(date '+%F %T') $1: Amp thread $amp did not take a reply: $(head -c 300 "$data/brought/$thread.error")" >&2
+        [[ -e "$data/brought/$thread.first" ]] || touch "$data/brought/$thread.first"
+        [[ -n "$(find "$data/brought/$thread.first" -mmin +1440 2>/dev/null)" ]] || { failed=1; continue; }
+      fi
+    fi
+    printf '%s\t%s\n' "$moved" "$(jq -r .last <<<"$said")" >"$data/brought/$thread"
+    rm -f "$data/brought/$thread".{tried,error,first}
+  done < <(jq -r '(.sections[]?.threads[]?, .threads[]?) | [.thread_id, .last_at] | @tsv' <<<"$open$archived" | sort -u)
+  [[ -n "$failed" ]] || printf '%s' "$cursor" >"$data/watched"
+}
 
 # A panel on a server has no port in the list of panels. Its calls go through its door for agents elsewhere, with
 # this computer's key.
@@ -63,15 +117,15 @@ take_file() { # panel, address, message, the attachment's id, target file
   mv -f "$5.part" "$5"
 }
 
-# Each thread that waits has a file, $root/data/<panel>/wake/<the panel's thread>, with the T3 Code thread's id.
-bring_replies() { # panel, address
+# Each thread that waits has a file, $root/data/<panel>/wake/<the panel's thread>, with the T3 Code or Amp thread's id.
+bring_server_replies() { # panel, address
   local list thread newest wake replies text file id message name
   list="$(door "$1" "$2" read_thread <(echo '{"limit": 50}'))" || return 0
   while IFS=$'\t' read -r thread newest; do
     wake="$root/data/$1/wake/$thread"
     [[ -s "$wake" && "$(cat "$wake.brought" 2>/dev/null)" != "$newest" ]] || continue
     # A thread that could not take its reply gets it later.
-    [[ -z "$(find "$wake.error" -mmin -1 2>/dev/null)" ]] || continue
+    [[ -z "$(find "$wake.error" -mmin -2 2>/dev/null)" ]] || continue
     replies="$(door "$1" "$2" read_thread <(jq -cn --arg id "$thread" '{thread_id: $id, format: "full"}') |
       jq -c --arg last "$(cat "$wake.brought" 2>/dev/null)" '
         .thread as $thread | ($thread.messages | map(.id) | index($last) // -1) as $at
@@ -85,7 +139,9 @@ bring_replies() { # panel, address
       if [[ -s "$file" ]] || take_file "$1" "$2" "$message" "$id" "$file"; then text+=$'\n\n'"The user attached: $file"
       else text+=$'\n\n'"The user attached $name, which is only in the panel: $2/#thread=$thread"; fi
     done < <(jq -r '.new[] | .id as $message | .attachments[]? | [$message, .id, .name] | @tsv' <<<"$replies")
-    if t3 thread send "$(cat "$wake")" - --json <<<"$text" >/dev/null 2>"$wake.error" || grep -qiE 'was not found|archived' "$wake.error"; then
+    if if [[ "$(cat "$wake")" == T-* ]]; then send_to_amp "$(cat "$wake")" "$text" "$wake.error"
+      else t3 thread send "$(cat "$wake")" - --json <<<"$text" >/dev/null 2>"$wake.error"; fi ||
+      grep -qiE 'was not found|archived|does not exist' "$wake.error"; then
       # A thread that is gone never gets it. The reply stays in the panel.
       printf '%s' "$newest" >"$wake.brought"
       rm -f "$wake.error"
@@ -95,9 +151,9 @@ bring_replies() { # panel, address
 
 if [[ "${1:-}" == watch ]]; then
   while ((SECONDS < 600)); do
+    # One panel that fails must not stop the others.
     while IFS=$'\t' read -r name at address _; do
-      # One panel that fails must not stop the others.
-      [[ "$at" != - ]] || bring_replies "$name" "$address" </dev/null || true
+      if [[ "$at" == - ]]; then bring_server_replies "$name" "$address"; else bring_replies "$name" "$at"; fi </dev/null || true
     done <"$panels"
     sleep 4
   done
@@ -106,13 +162,19 @@ fi
 
 remotes="$(git remote -v 2>/dev/null || true)"
 panel="" url=""
-while IFS=$'\t' read -r name at address pattern; do
-  if [[ -z "$pattern" ]] || grep -qE -- "$pattern" <<<"$remotes"; then panel="$name"; break; fi
-done <"$panels"
-[[ -n "$panel" ]] || { echo "panel: no panel takes this project" >&2; exit 3; }
 server=""
-if [[ "$at" == - ]]; then server="$address" url="$address/"; else url="http://${address/#-/localhost}:$at/"; fi
-[[ -n "$server" || -x "$root/run" ]] || { echo "panel: this machine has no panel" >&2; exit 3; }
+if [[ -n "$cloud" ]]; then
+  given() { jq -r ".$1" <<<"$CHRISFLS_STACK_PANEL" 2>/dev/null || fail "CHRISFLS_STACK_PANEL is not what setup-panel.sh cloud made"; }
+  pattern="$(given pattern)"
+  if [[ -z "$pattern" ]] || grep -qE -- "$pattern" <<<"$remotes"; then panel="$(given name)" url="$(given url)"; fi
+else
+  while IFS=$'\t' read -r name at address pattern; do
+    if [[ -z "$pattern" ]] || grep -qE -- "$pattern" <<<"$remotes"; then panel="$name"; break; fi
+  done <"$panels"
+  if [[ "$at" == - ]]; then server="$address" url="$address/"; else url="http://${address/#-/localhost}:$at/"; fi
+fi
+[[ -n "$panel" ]] || { echo "panel: no panel takes this project" >&2; exit 3; }
+[[ -n "$cloud$server" || -x "$root/run" ]] || { echo "panel: this machine has no panel" >&2; exit 3; }
 
 command="${1:-}"
 [[ $# -eq 0 ]] || shift
@@ -139,10 +201,19 @@ change() { # jq arguments
   jq "$@" "$state" >"$state.new" && mv -f "$state.new" "$state"
 }
 call() { # action, JSON
-  local session=() out
+  local session=() out program
   if [[ -n "$server" ]]; then
     printf '%s' "$2" >"$folder/arguments.json"
     out="$(door "$panel" "$server" "$1" "$folder/arguments.json")" || fail "the panel refused: ${out:-$server does not answer}"
+    printf '%s' "$out"
+    return
+  fi
+  if [[ -n "$cloud" ]]; then
+    program="$("$(dirname "${BASH_SOURCE[0]}")/setup-panel.sh" program)" || exit 1
+    mkdir -p "$root/home"
+    out="$(HOME="$root/home" PLANNOTATOR_DATA_DIR="$root/home" PLANNOTATOR_PAIRING="$(given pairing)" NO_ANON_PING=1 PLANNOTATOR_UPDATE_CHECK=0 \
+      PLANNOTATOR_AUTO_UPDATE=0 PLANNOTATOR_INBOX_CONNECT=0 "$program" inbox call "$1" - <<<"$2" 2>"$folder/error")" ||
+      fail "the panel refused: $(head -c 600 "$folder/error")"
     printf '%s' "$out"
     return
   fi
@@ -186,34 +257,41 @@ begin() { # request
   change --arg request "$1" --arg at "$(date '+%Y-%m-%d %H:%M')" '.parts += [{$request, $at, outcome: null, log: []}]'
 }
 post() { # body, attachments as JSON, subject
-  local arguments sent project="" files="$2"
+  local arguments sent body="$1" project="" files="$2" first=""
   if [[ "$(jq -r '.parts | length' "$state")" == 0 ]]; then begin "Work"; fi
   write_summary
-  # The panel on this computer reads the summary again as it changes, and names the project. A server gets a copy
-  # with each message, and files the threads of a computer together.
+  [[ -n "$(jq -r '.thread // ""' "$state")" ]] || first=1
+  # For a panel on a server, the job of this computer knows the thread, below.
+  [[ -z "$first" || -n "$server" || ! "$thread" =~ ^T-[0-9a-f-]{36}$ ]] || body+=$'\n\n'"$from_amp$thread)."
+  # The panel's own computer reads the summary again as it changes, and names the project. A server or a cloud machine
+  # gets or sends a copy with each message, and the panel files the threads of a computer together.
   if [[ -n "$server" ]]; then
     project="$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"): "
     files="$(jq -r '.[]' <<<"$2" | { cat; jq -r --arg summary "$summary" '.parts[-1] | select(.outcome or .log != []) | $summary' "$state"; } |
       while IFS= read -r file; do send_file "$file" || exit 1; done | jq -cs .)" || exit 1
-  elif [[ "$(jq -r '.thread // ""' "$state")" == "" ]]; then
-    files="$(jq -c --arg summary "$summary" '. + [$summary]' <<<"$2")"
+  elif [[ -n "$cloud" ]]; then
+    project="$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"): "
+    [[ "$(jq '.parts[-1] | .outcome != null or .log != []' "$state")" == false ]] || files="$(jq -c --arg summary "$summary" '. + [$summary]' <<<"$files")"
+  elif [[ -n "$first" ]]; then
+    files="$(jq -c --arg summary "$summary" '. + [$summary]' <<<"$files")"
   fi
-  arguments="$(jq -c --arg body "$1" --argjson files "$files" --arg subject "$3" --arg project "$project" '
+  arguments="$(jq -c --arg body "$body" --argjson files "$files" --arg subject "$3" --arg project "$project" '
     if .thread then {$body, reply_to: .thread, attachments: $files}
     else {$body, subject: ($project + ((.parts[-1].request | select(. != "Work")) // $subject)), attachments: $files} end' "$state")"
   sent="$(call send_message "$arguments")" || exit 1 # set -e does not reach in here from "$(post ...)"
+  [[ "$(jq -r '.queued // false' <<<"$sent")" != true ]] ||
+    echo "panel: the computer with the panel is asleep or offline, or it ended this key. This waits at the relay, and shows in the panel once the computer is back. Never send it again." >&2
   change --argjson sent "$sent" '.thread //= $sent.thread_id | .url //= $sent.url'
-  if [[ -n "$server" && -n "${T3CODE_THREAD_ID:-}" ]]; then
+  if [[ -n "$server" ]] && [[ -n "${T3CODE_THREAD_ID:-}" || "$thread" =~ ^T-[0-9a-f-]{36}$ ]]; then
     mkdir -p "$root/data/$panel/wake"
-    printf '%s' "$T3CODE_THREAD_ID" >"$root/data/$panel/wake/$(jq -r .thread "$state")"
+    printf '%s' "$thread" >"$root/data/$panel/wake/$(jq -r .thread "$state")"
   fi
   printf '%s' "$sent"
 }
 link() { jq -r --arg at "$url" '.url // $at' "$state"; }
 questions() { # the thread's questions with their answers, one per line of JSON
-  local full
-  [[ "$(jq -r '.thread // ""' "$state")" ]] || return 0
-  full="$(call read_thread "$(jq -c '{thread_id: .thread, format: "full"}' "$state")")"
+  local full='{}'
+  [[ -z "$(jq -r '.thread // ""' "$state")" ]] || full="$(call read_thread "$(jq -c '{thread_id: .thread, format: "full"}' "$state")")"
   jq -c --argjson full "$full" '
     ([$full.thread.messages[]?.questions[]? | {key, value: .}] | from_entries) as $live
     | .asked | to_entries[] | .value + {name: .key, now: $live[.value.key]}' "$state"
@@ -224,6 +302,7 @@ tell() { # questions on stdin, as the agent reads them
       | if . == "" then "skipped, so decide it yourself" else . end;
     "- \(.name): \(.prompt)\n    " + (
       if .now.answer then "Answered: \(.now.answer | words)" + (.now.answer.note // "" | if . == "" then "" else ". Note: \(.)" end)
+      elif .key == "" then "Sent while the computer with the panel was away, so its state is not known here. The answer comes in as a message. Never ask it again, here or in the chat."
       elif .now.state == "closed" or .now.state == "superseded" then "Closed without an answer."
       else "Open. It waits in the panel, so never ask it again, here or in the chat." end)'
 }
@@ -250,7 +329,8 @@ case "$command" in
     [[ "$text" == *":::question"* ]] || text=$':::question\n'"$text"$'\n:::'
     title="$(tr '-' ' ' <<<"$name")"
     sent="$(post "$text" '[]' "$(tr '[:lower:]' '[:upper:]' <<<"${title:0:1}")${title:1}")"
-    question="$(jq -c '.questions[0] // empty | {key, prompt}' <<<"$sent")"
+    question="$(jq -c --arg text "$text" 'if .queued then {key: "", prompt: ($text | split("\n") | map(select(test("[^\\s]") and (startswith(":::") | not)))[0])}
+      else .questions[0] // empty | {key, prompt} end' <<<"$sent")"
     [[ -n "$question" ]] || fail "the panel found no question in the text: put it on the first line"
     change --arg name "$name" --argjson question "$question" '.asked[$name] = $question'
     echo "Asked in the panel: $(link)"

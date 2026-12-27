@@ -37,7 +37,7 @@
 
 ### Requirement: Bring answers back to each computer
 
-Each connected computer SHALL ask the server for the user's replies, and put each reply once into the T3 Code thread that waits for it, with the files the user attached. The server MUST NOT hold anything that lets it into the computers. A reply that comes while the computer is off SHALL arrive once it runs again.
+Each connected computer SHALL ask the server for the user's replies, and put each reply once into the T3 Code or Amp thread that waits for it, with the files the user attached. The server MUST NOT hold anything that lets it into the computers. A reply that comes while the computer is off SHALL arrive once it runs again.
 
 #### Scenario: An answer to an idle thread
 
