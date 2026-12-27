@@ -32,6 +32,15 @@ For which visibility to give a skill, and where it lives, load `writing-skills`.
 - OpenCode 2 runs no hook for it. The user's config lists `opencode/hidden-skills.md` and `session-context.md` under `"instructions"`, which OpenCode adds to the system prompt and re-reads when they change. A local server in place of the model showed both files in the request, and no hidden skill in the skills list.
 - Antigravity reads hooks only from the root `hooks.json`, which runs the script from the plugin root with the `antigravity` argument. That mode wraps the same text in the JSON that Antigravity reads from a SessionStart hook's output.
 
+## After a refused skill
+
+The session note alone does not stop every call: an agent that calls a hidden skill anyway is told by Claude Code not to do its work by other means, and gives it up. `scripts/read-refused-skill.sh` then tells it the file to read.
+
+- Claude Code: a PostToolBatch hook in `hooks/hooks.json` adds that as `additionalContext`. Neither PreToolUse nor PostToolUseFailure fires for the refusal.
+- Codex, Amp and OpenCode need nothing: Codex and OpenCode never refuse the read or the load described above, and Amp's skill tool loads a hidden skill. Codex ignores the PostToolBatch entry and still runs the other hooks.
+- Antigravity: none, because no source showed that its skill tool refuses hidden skills. ⚠️
+- Layer plugins: `scripts/install-adapter.sh` copies the script with the hook, and each copy answers only for its own plugin's skills.
+
 ## Reminders after a write
 
 `scripts/remind-provisional-names.sh` reminds the agent to end a design document it wrote with a list of provisional names. It prints nothing for any other file, so it costs no context until it fires.

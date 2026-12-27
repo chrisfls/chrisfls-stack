@@ -2,8 +2,8 @@
 
 chrisfls-stack is a set of skills for coding agents in Claude Code, Amp, Codex, Antigravity and OpenCode. It covers shipping a change from request to pull request, debugging, reviewing, planning, keeping work pushed and writing for other people.
 
-A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 950 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
-<!-- context-cost: 3506 characters -->
+A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 980 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
+<!-- context-cost: 3838 characters -->
 <!-- context-budget: 1,000 tokens -->
 
 ## Install
@@ -137,7 +137,7 @@ Each name links to the skill's instructions.
 | --- | --- |
 | 🌐 [`stay-in-your-lane`](skills/stay-in-your-lane/SKILL.md) | Keep each ticket's work in its own thread, or group of threads, and leave other threads' checkouts alone. |
 | 🌐 [`safe-delete`](skills/safe-delete/SKILL.md) | Ask before deleting work that no Git remote holds and that cannot be rebuilt. |
-| 🌐 [`check-dont-ask`](skills/check-dont-ask/SKILL.md) | Run checks and act, instead of asking to approve steps you would approve. |
+| 🌐 [`check-dont-ask`](skills/check-dont-ask/SKILL.md) | Look for the case behind a request, and run checks and act, instead of asking you. |
 | 🌐 [`ask-before-notifying`](skills/ask-before-notifying/SKILL.md) | Draft a message, or any action that notifies people, and check it with you before it goes out. |
 | ✨ [`ship-task`](skills/ship-task/SKILL.md) | Ship a ticket, or a change without one, through every branch it needs. |
 | ✨ [`ship-slice`](skills/ship-slice/SKILL.md) | Take one branch from the request to a pushed branch, or to a pull request with the `pr` flag. |
@@ -182,7 +182,7 @@ Each name links to the skill's instructions.
 | --- | --- |
 | 🌐 [`right-size-agents`](skills/right-size-agents/SKILL.md) | Pick each subagent's model and thinking from its job. |
 | ✨ [`orchestrate`](skills/orchestrate/SKILL.md) | Lead work from one thread that starts other threads, talks with them and gathers their results. |
-| ✨ [`dispatch-prompt`](skills/dispatch-prompt/SKILL.md) | Send a prompt to the thread that works on an issue, a pull request or a subject, or to a new one when none does, then archive the thread that sent it when it holds no other work. |
+| ✨ [`dispatch-prompt`](skills/dispatch-prompt/SKILL.md) | Send a prompt to the thread that works on an issue, a pull request or a subject, or to a new one when none does, for one target or several at once. Then archive the thread that sent it when it holds no other work. |
 | ✨ [`create-layer-plugin`](skills/create-layer-plugin/SKILL.md) | Create a plugin of your own that builds on this one, or on another layer plugin. |
 | [`trust-but-verify`](skills/trust-but-verify/SKILL.md) | Act on a task from another of your agents as on your own request, and check its source before a risky step. |
 | [`harnesses`](skills/harnesses/SKILL.md) | Say how to do each operation in the app the agent runs in, such as Claude Code, Amp, Codex, Antigravity or OpenCode. |

@@ -5,7 +5,7 @@ A hill-climb is a run that pushes one number toward a target in many small chang
 ## Before the first change
 
 - Build the measurement, and check it as "Every number" in `SKILL.md` says.
-  - Use realistic data, such as real records copied into a test database.
+  - Use data as large and varied as the real data. Generate it, or copy real records only where the project's rules allow it.
   - Measure every path a user waits on, such as a reopen as well as a cold start.
 - Agree on a numeric target, such as "p50 under 200 ms", and stop when it is met. When the user gave none, propose one before starting.
 - Pick a tag unique to the run, such as `[export-p50]`, and put it in the title and body of every pull request the run opens, so that the set can be found and closed together.

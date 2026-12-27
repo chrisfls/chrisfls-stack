@@ -10,6 +10,8 @@ metadata:
 
 # No gold plating
 
+If the change adds any text that a program shows its users, such as a button, tooltip, status or help, read `references/interface-text.md` of [[skill:know-your-audience]] now, before the code.
+
 Follow the Pareto principle: about 20% of the effort reaches 80% of the results.
 
 - Build the smallest change that solves the problem.
@@ -17,14 +19,13 @@ Follow the Pareto principle: about 20% of the effort reaches 80% of the results.
 - Remove what your change leaves unused.
 - Mention other dead code you notice without removing it.
 - Write code comments and docstrings as [[skill:know-your-audience]] says.
-- Before you write text that a program shows its users, such as a tooltip, status or help, read `references/interface-text.md` of [[skill:know-your-audience]].
+- Tell users about each feature you add where they would look for it, such as a hint on the page for a shortcut, or the README for a setting.
 - When a simpler approach than the one asked for exists, say so before building.
 - Do not propose again an approach the user rejected, unless they bring it back.
 - Ask before changing behavior that the request does not set. Silence or "I don't know" is not approval.
   - When no one can answer, as in an unattended run, keep the current behavior and report the open decision, unless [[skill:autonomous-mode]] is on.
 - When a request can be read more than one way, name each reading and ask which one is meant.
 - State the assumptions your work rests on.
-- When the scope grows, build the smallest version of each addition too.
 - Minimal never means sloppy. Never use an anti-pattern, or break the project's coding standards, to save effort.
   - Anti-patterns: swallowed errors, hard-coded values that belong in configuration, skipped tests.
   - Standards: the project's conventions, style guides, linters, type checks and review rules.

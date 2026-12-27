@@ -2,6 +2,15 @@
 
 This repository is a plugin that installs a set of skills, and the few pieces that deliver them, into Claude Code, Amp, Codex, Antigravity and OpenCode. These guidelines are for agents that work on the repository. They are not part of what the plugin installs.
 
+## Philosophy
+
+Treat the agent as a genius with ADHD: it already knows how to do most work, and it loses its way when too much competes for its attention. The stack helps it find the right knowledge at the right moment, and keeps everything else out of its sight.
+
+- Follow Pareto: keep the 20% that gives 80% of the results. Look for something to cut or sharpen before you add anything.
+- Teach concepts in skills. Leave how to use them, and in what order, to the agent, except in the few skills that are procedures.
+- Prefer a skill to a script, and either one to a hook.
+- Fix what an agent did wrong on both sides: in the plugin's `skills/`, even if you have seen the mistake only in work on this repository, and in the repository skill that covers the same step, if there is one. A fix only in `.agents/skills/` or this file never reaches users' projects, where agents do the same. `stack-principles` says more.
+
 ## Public content
 
 This repository is meant to be public.
@@ -28,6 +37,7 @@ The rules for developing this repository live in repository skills, in `.agents/
 - `override-skills`: a skill that changes a skill of another plugin, or a split that lets one do so.
 - `harness-parity`: anything that differs between harnesses, an adapter, a hook, or vendoring this repository.
 - `audit-skill-size-exceptions`: a skill past the size limit, or a split skill whose every use reads the same reference file.
+- `update-model-picks`: a new version of a model family that `right-size-agents` names, or which model does a kind of job.
 - `update-writing-patterns`: a pattern of `skills/ai-writing-patterns`, or a check of its sources for new ones.
 - `skill-tests`: testing a skill change, or whether a skill triggers.
 - `cache-docs`: caching or refreshing an outside document that a skill needs, or removing links from skills.

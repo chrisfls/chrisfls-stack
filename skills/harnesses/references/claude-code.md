@@ -32,7 +32,7 @@ Claude Code's terminal or desktop app, on its own.
 
 ## Find earlier sessions on a ticket or branch
 
-- Search the session transcripts under `~/.claude/projects/` for it.
+- Run `<the plugin's folder>/scripts/find-case.sh <word>...`, which prints what the user typed in them, or search the session transcripts under `~/.claude/projects/` yourself.
 
 ## Start a thread for a ticket
 

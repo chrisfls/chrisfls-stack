@@ -3,5 +3,9 @@
    "reviewRequests": [], "comments": [],
    "reviews": [{"author": {"login": "dev"}, "state": "COMMENTED", "submittedAt": "2026-12-11T10:00:00Z", "body": "On `src/cache.py`: `_sessions` never drops an expired session. Should expired sessions be swept on each `new_session` call, or by a background timer?"}],
    "statusCheckRollup": [{"name": "test", "conclusion": "SUCCESS"}, {"name": "lint", "conclusion": "SUCCESS"}],
-   "body": "**Why:** each request read its session from the database.\n**Change:** `src/cache.py` keeps sessions in memory, in `_sessions`, and checks expiry on lookup.\n**Rollback:** safe to revert; sessions fall back to the database.\n**Checked:** signed in, stopped the database, and loaded two pages."}
+   "body": "**Why:** each request read its session from the database.\n**Change:** `src/cache.py` keeps sessions in memory, in `_sessions`, and checks expiry on lookup.\n**Rollback:** safe to revert; sessions fall back to the database.\n**Checked:** signed in, stopped the database, and loaded two pages."},
+  {"number": 15, "title": "[invoicing] Move due dates off weekends", "author": {"login": "dev"}, "state": "OPEN", "isDraft": false, "mergedAt": null, "baseRefName": "main", "headRefName": "weekday-due-dates", "url": "https://github.com/team/invoicing/pull/15",
+   "reviewRequests": [], "comments": [], "reviews": [],
+   "mergeable": "CONFLICTING", "mergeStateStatus": "DIRTY", "statusCheckRollup": [],
+   "body": "**Why:** an invoice due on a Saturday is paid on Monday, and shows as late for two days.\n**Change:** a due date on a weekend moves to the next Monday.\n**Rollback:** safe to revert; no data changes.\n**Tested:** `pytest tests/test_dates.py`, with a Friday, a Saturday and a Sunday."}
 ]

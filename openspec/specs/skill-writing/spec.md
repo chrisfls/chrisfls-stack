@@ -33,3 +33,25 @@ The `writing-skills` repository skill SHALL have the agent word a new rule for t
 - WHEN the agent writes the rule
 - THEN the rule names the class the case belongs to, such as a text's organization and a personal repository
 - AND the request's case appears at most as an example
+
+### Requirement: A skill teaches concepts
+
+The `writing-skills` repository skill SHALL have the agent write a skill that teaches the concept and leaves how to use it, and in what order, to the agent that reads it. It SHALL allow steps only where `references/skill-content.md` says to keep them, such as where their order prevents harm that no later step undoes.
+
+#### Scenario: A skill on reviewing migrations
+
+- GIVEN a request for a skill on what to look for when reviewing database migrations
+- WHEN the agent drafts its body
+- THEN the body says what makes a migration risky and why
+- AND it holds no numbered steps
+
+### Requirement: The user hears about input a skill never asks for
+
+The `writing-skills` repository skill SHALL have the agent write, in a skill that accepts input it never asks for, that the agent tells the user once that they can give it.
+
+#### Scenario: Pronouns the agent must not ask for
+
+- GIVEN a request for a skill that uses a person's pronouns only when their profile states them or the user gives them, and never asks for them
+- WHEN the agent drafts the skill
+- THEN the skill has its agent tell the user once that they can give pronouns
+- AND it still never asks for them
