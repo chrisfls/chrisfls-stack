@@ -14,9 +14,9 @@ While you use the panel, skip [[skill:tldr-digest]], even when a mode turns it o
 
 ## Questions
 
-- When nothing else can go on without the answer, ask with your built-in tool for questions. It always comes before the panel here. Only without such a tool, ask in the panel and end your turn.
-- While other work can go on, such as a subagent, a command or another step, ask in the panel as soon as the question comes up, even with such a tool, because it would stop that work. Then go on.
-- Never ask in the panel for approval of a step that can't be undone or that other people see, because any program on the computer can answer there. Use the built-in tool, or else end the reply with it, under `### ⚠️ Your approval: <the step>`.
+- **Approval of a step that can't be undone or that other people see:** never in the panel, where any program on the computer can answer. Use your built-in tool for questions, or else end your last reply with it, under `### ⚠️ Your approval: <the step>`.
+- **Nothing else can go on without the answer:** use the built-in tool. Only without one, ask in the panel and end your turn.
+- **Other work can go on**, such as a subagent, a command or another step: ask in the panel as soon as the question comes up, even with a built-in tool, because it would stop that work. Then go on.
 - Leave a question that is still open when the other work ends in the panel. Never ask it a second time, in any words.
 - A subagent reports its question to you, and you ask it.
 
