@@ -8,11 +8,21 @@ How a user reviews, protects and deletes the threads they archived, in every har
 
 `scripts/archived-threads <app>` SHALL give the same commands for each app it covers, and each file of `skills/harnesses/references/` SHALL name its `<app>` or say that the harness has none. The script SHALL stop when an app's storage lacks a table or column it reads.
 
-#### Scenario: A harness without an archive
+#### Scenario: An app without an archive
 
-- GIVEN an agent in a harness that cannot archive a thread
-- WHEN the user asks to clean up their archived threads
-- THEN the agent says that the harness has no archive, and deletes nothing
+- GIVEN an app that cannot archive a thread
+- WHEN the script lists its archived threads
+- THEN it says that the app has no archive, and names `--all`
+
+### Requirement: Audit threads that are not archived
+
+For an app whose class allows it, `--all` SHALL make `list`, `star` and `delete` cover every thread, archived or not, with its age since the last use. A thread in use SHALL be listed with that reason and never deleted. The automatic rule SHALL NOT cover a thread that is not archived.
+
+#### Scenario: Nothing is archived
+
+- GIVEN an app with `--all` and no archived thread
+- WHEN the user asks which old threads they could delete
+- THEN the agent offers the list with `--all`, and says that the user never archived those threads
 
 ### Requirement: Review archived threads
 

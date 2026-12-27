@@ -43,7 +43,7 @@ th button{border:0;padding:2px;color:inherit}th[aria-sort] button{color:var(--fo
 const D=/*DATA*/null,R=D.threads,$=i=>document.getElementById(i),on=new Set(),left=R.some(t=>t.stays),since=D.dated?"Archived":"Last used";
 const nf=n=>n.toLocaleString("en",{maximumFractionDigits:1}),many=n=>nf(n)+(n===1?" thread":" threads");
 const size=b=>b<1e3?nf(b)+" B":b<1e6?nf(b/1e3)+" KB":b<1e9?nf(b/1e6)+" MB":nf(b/1e9)+" GB";
-const day=s=>new Date(s).toLocaleDateString("en",{day:"numeric",month:"short",year:"numeric"}),age=t=>nf(Math.floor(t.age))+" d";
+const day=s=>!s?"?":new Date(s).toLocaleDateString("en",{day:"numeric",month:"short",year:"numeric"}),age=t=>nf(Math.floor(t.age))+" d";
 const sum=(l,k)=>l.reduce((s,t)=>s+(t[k]||0),0),mark=t=>t.starred?"★ ":t.kept?"🔒 ":"";
 const el=(tag,c,x)=>{const e=document.createElement(tag);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const COLS=[["size","Size",t=>size(t.size),"",D.sized],["age","Age",age,"",true],["created","Created",t=>day(t.created),"wide",true],["since",since,t=>day(t.since),"wide",true],["stays","Stays on disk",t=>size(t.stays),"wide",left]].filter(c=>c[4]);
@@ -76,13 +76,13 @@ $("del").disabled=$("star").disabled=!l.length;$("say").hidden=true}
 function ask(b,text){const s=$("say"),old=b.textContent;s.value=text+"\n"+[...on].join(" ");s.hidden=false;s.focus();s.select();
 const done=ok=>{b.textContent=ok?"Copied, paste it in the chat":"Copy the text below";setTimeout(()=>b.textContent=old,2500)};
 const slow=()=>{let ok=false;try{ok=document.execCommand("copy")}catch{}done(ok)};navigator.clipboard?navigator.clipboard.writeText(s.value).then(()=>done(true),slow):slow()}
-$("sum").append(el("b","",nf(R.length)+" archived in "+D.app+(D.sized?" · "+size(sum(R,"size")):"")),el("span","soft",left?" · another "+size(sum(R,"stays"))+" in agent sessions, which stay":""));
+$("sum").append(el("b","",nf(R.length)+" "+D.what+(D.sized?" · "+size(sum(R,"size")):"")),el("span","soft",left?" · another "+size(sum(R,"stays"))+" in files that stay":""));
 $("area").textContent=(D.sized?"Area is size. ":"")+(D.dated?"Color is age:":"Color is time since the last use:");
 $("heads").append(el("th"),el("th","","Thread"),...COLS.map(([k,name,,c])=>{const h=el("th",c),b=el("button","",name);h.dataset.k=k;b.onclick=()=>{key=k;table();paint()};h.append(b);return h}));
 for(const n of [7,30,90]){const l=R.filter(t=>!t.kept&&t.age>=n),b=el("button","",n+" days ("+l.length+")");b.disabled=!l.length;b.onclick=()=>{on.clear();l.forEach(t=>on.add(t.id));paint()};$("quick").append(b)}
 {const b=el("button","","Clear");b.onclick=()=>{on.clear();paint()};$("quick").append(b)}
-$("del").onclick=e=>ask(e.currentTarget,"Show me the preview to delete these archived "+D.app+" threads:");$("star").onclick=e=>ask(e.currentTarget,"Star these archived "+D.app+" threads:");
+$("del").onclick=e=>ask(e.currentTarget,"Show me the preview to delete these "+D.what+D.flag+":");$("star").onclick=e=>ask(e.currentTarget,"Star these "+D.what+D.flag+":");
 $("more").onclick=()=>{all=true;table();paint()};
 let width=0;const fit=()=>{if($("map").clientWidth!==width){width=$("map").clientWidth;map();paint()}};
-if(R.length){table();fit();addEventListener("resize",fit)}else{for(const i of ["map","pick","quick"])$(i).hidden=true;document.querySelector(".key").hidden=document.querySelector(".wrap").hidden=true;$("sum").textContent="No archived "+D.app+" threads match."}
+if(R.length){table();fit();addEventListener("resize",fit)}else{for(const i of ["map","pick","quick"])$(i).hidden=true;document.querySelector(".key").hidden=document.querySelector(".wrap").hidden=true;$("sum").textContent="No "+D.what+" match."}
 </script></body></html>

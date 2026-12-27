@@ -32,7 +32,7 @@ Orca is a desktop app that runs terminal agents, such as Claude Code, in paralle
 
 ## Clean archived threads
 
-- None: Orca's command-line tool cannot list or delete archived workspaces. ⚠️ For the sessions inside them, use the entry of the agent that ran there, such as `claude-code.md`.
+- `<app>` is `orca`, only with `--all`: Orca cannot archive a workspace yet (1.4.323). A deletion removes the workspace's worktree and keeps its branch. Orca refuses one with uncommitted changes, so never add `--force` for it. For the sessions of its agents, use the entry of the agent that ran there, such as `claude-code.md`.
 
 ## Lead child threads
 

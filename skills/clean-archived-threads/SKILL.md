@@ -16,6 +16,8 @@ Run `<this skill's folder>/../../scripts/archived-threads <app> <command>`, with
 
 It covers the threads the app keeps on this machine, or in its account.
 
+Where the entry names `--all`, `list`, `star` and `delete` take it to cover threads that are not archived too, but none in use. Use it only when the user asks for those, or offer it when nothing is archived. Say then that the list holds threads they never archived.
+
 ## Review
 
 - Run `list --sort size`, or `--sort age`, with `--older-than 30` or `--larger-than 20MB` to narrow it, and `--html <temporary file>.html` for a page where the user picks threads.

@@ -24,7 +24,7 @@ Google Antigravity, with the plugin installed from `.antigravity-plugin/plugin.j
 
 ## Clean archived threads
 
-- None: Antigravity has no archive. `agy conversations clean --dry-run` with `--older-than` or `--min-size` previews a deletion of conversations, archived or not. ⚠️
+- `<app>` is `antigravity`, for the conversations of `agy`, the app and the IDE. It also takes `--all`. A deletion takes a conversation's subagents, and leaves the files it made, in its `brain` folder. ⚠️ That `agy`'s own Agent View marks an archived conversation as the app does is not tested.
 
 ## Lead child threads
 

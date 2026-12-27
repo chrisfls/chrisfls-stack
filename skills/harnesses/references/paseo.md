@@ -31,7 +31,7 @@ Paseo is a daemon on the user's machine that runs coding agents, which the user 
 
 ## Clean archived threads
 
-- `<app>` is `paseo`. It gives no sizes, and the provider's own session files stay after a deletion. ⚠️ Only tested against a stand-in for the `paseo` command.
+- `<app>` is `paseo`. It gives no sizes, and the provider's own session files stay after a deletion.
 
 ## Lead child threads
 

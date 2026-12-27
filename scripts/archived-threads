@@ -2,17 +2,21 @@
 """List, star and delete the archived threads that a coding app keeps on this machine or in its account.
 
 Usage:
-  archived-threads APP list [--sort size|age|created] [filters] [--json | --html FILE]
-  archived-threads APP star <id>...        protect threads from every deletion here
+  archived-threads APP list [--all] [--sort size|age|created] [filters] [--json | --html FILE]
+  archived-threads APP star [--all] <id>...    protect threads from every deletion here
   archived-threads APP unstar <id>...
-  archived-threads APP delete <id>... | <filters> [--confirm CODE]
+  archived-threads APP delete [--all] <id>... | <filters> [--confirm CODE]
   archived-threads APP auto                show the app's automatic deletion rule
   archived-threads APP auto set <filters> [--confirm CODE]
   archived-threads APP auto off
   archived-threads APP auto run            delete what the rule matches, for a scheduler
 
-APP is t3-code, codex, amp, claude-code, opencode or paseo: the apps that can archive a thread and
-have a way to delete it for good.
+APP is t3-code, codex, amp, claude-code, opencode, paseo or antigravity: the apps that can archive a
+thread and have a way to delete it for good. It is also orca, which cannot archive a workspace yet
+(1.4.323), so it needs --all.
+
+--all covers every thread, archived or not, and never deletes one in use. Only for antigravity and
+orca. AGE then counts from the last use. The automatic rule never covers a thread that is not archived.
 
 --html writes the list as a page with a treemap to pick threads in. It needs no other file.
 
@@ -28,16 +32,18 @@ covers the exact threads shown, so when they change before the confirmation, the
 `auto run` asks nothing: confirming the rule is what allows it. It does nothing while the rule is off.
 
 Never deleted: a thread that is not archived, starred here, pinned in the app, or still running where
-the app says so, and a thread that would take one of those with it. In T3 Code, a thread that a
+the app says so, and a thread that would take one of those with it. In Orca, a workspace with an open
+terminal or agent counts as running, and Orca refuses one with uncommitted changes. In T3 Code, a thread that a
 scheduled task uses is kept too, and `auto run` skips one whose worktree T3 Code is set to remove.
 
 A deletion is permanent and keeps no copy: a thread may hold data that no backup may keep. It goes
 through the app's own server or command. Only for Claude Code, which has no command for it, does this
 script remove the files itself: the transcript and its folder, as its SDK's deleteSession does.
-Databases are opened read-only.
+Databases are opened read-only. Antigravity's covers the threads of its command-line tool, app and IDE,
+and needs `agy` for all three.
 
 SIZE is measured, not estimated, but it is not the exact disk space that a deletion frees. `list`
-says what it holds for the app. Paseo gives none.
+says what it holds for the app. Paseo and Orca give none.
 
 Stars and rules are kept in archived-threads/ under XDG_CONFIG_HOME, for this machine only.
 
@@ -45,8 +51,8 @@ Reads HOME, XDG_CONFIG_HOME (default ~/.config), T3CODE_HOME (~/.t3), CODEX_HOME
 CLAUDE_CONFIG_DIR (~/.claude), XDG_DATA_HOME (~/.local/share) and OPENCODE_DB (opencode/opencode.db
 in XDG_DATA_HOME). Needs Python 3.9 or later, with no packages, and the app's own command to delete.
 """
-import argparse, base64, concurrent.futures, datetime, hashlib, json, os, re, shutil, socket, sqlite3
-import struct, subprocess, sys, time, urllib.parse, urllib.request, uuid
+import argparse, base64, concurrent.futures, datetime, fcntl, hashlib, json, os, re, shutil, socket, sqlite3
+import struct, subprocess, sys, tempfile, time, urllib.parse, urllib.request, uuid
 from pathlib import Path
 
 
@@ -63,14 +69,19 @@ def die(message):
     sys.exit(f"archived-threads: {message}")
 
 
-def run(*command, timeout=60):
+class Refused(Exception):
+    """The app does not delete this one thread. The others go on."""
+
+
+def run(*command, timeout=60, env=None):
     if not shutil.which(command[0]):
         die(f"cannot find the {Path(command[0]).name} command")
-    return subprocess.run(command, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL)
+    return subprocess.run(command, capture_output=True, text=True, timeout=timeout,
+                          stdin=subprocess.DEVNULL, env=env)
 
 
-def must(*command):
-    done = run(*command)
+def must(*command, env=None):
+    done = run(*command, env=env)
     if done.returncode:
         die(f"{' '.join(command[:3])} failed: {(done.stderr or done.stdout).strip()[-300:]}")
     return done.stdout
@@ -117,7 +128,7 @@ def descendants(children, thread_id):
 
 
 class App:
-    """What each app must say. `threads` returns one dict per archived thread:
+    """What each app must say. `threads` returns one dict per archived thread, or with `every` per thread:
 
     id, title, created and archived (ISO dates; archived is None where the app keeps no date), active
     (the date of the last activity, needed only then), size and stays (bytes, or None), held (reasons
@@ -126,6 +137,16 @@ class App:
     dated = True    # whether the app says when a thread was archived
     sized = True
     stays = ""      # what a deletion leaves in place
+    noun = "threads"
+    archives = True     # whether the app can archive a thread
+    audits = False      # whether --all works
+    every = False       # whether --all was given
+
+    @property
+    def what(self):
+        if not self.archives:
+            return f"{self.label} {self.noun}"
+        return f"{self.label} {self.noun}, archived or not" if self.every else f"archived {self.label} {self.noun}"
 
     def threads(self, measure=True, only=None):
         raise NotImplementedError
@@ -498,8 +519,144 @@ class Paseo(App):
         must("paseo", "delete", thread["id"])
 
 
+class Antigravity(App):
+    label, audits = "Antigravity", True
+    size_is = "the conversation's own file, with those of its subagents"
+    stays = "The files that a conversation made, in its `brain` folder, stay."
+
+    def __init__(self):
+        base = Path.home() / ".gemini"
+        self.roots = [r for r in (base / "antigravity-cli", base / "antigravity", base / "antigravity-ide")
+                      if (r / "conversations").is_dir()]
+        if not self.roots:
+            die(f"no Antigravity conversations in {base}")
+
+    def threads(self, measure=True, only=None):
+        return [t for root in self.roots for t in self.stored(root, measure, only)]
+
+    def stored(self, root, measure, only):
+        files, facts, children = {}, {}, {}
+        for f in (root / "conversations").iterdir():
+            if f.suffix in (".db", ".pb"):
+                files[f.stem] = f
+        if (root / "conversation_summaries.db").is_file():
+            db = database(root / "conversation_summaries.db", {"conversation_summaries":
+                          "conversation_id title preview last_modified_time status not_fully_idle"
+                          " parent_conversation_id"})
+            facts = {r["conversation_id"]: dict(r) for r in db.execute("select * from conversation_summaries")
+                     if r["conversation_id"] in files}
+        for i, row in facts.items():
+            if row["parent_conversation_id"] in files:
+                children.setdefault(row["parent_conversation_id"], []).append(i)
+        inner = {c for group in children.values() for c in group}
+
+        def marks(i):
+            """The marks of a conversation, such as archived:true, and its title."""
+            try:
+                text = (root / "annotations" / f"{i}.pbtxt").read_text(errors="replace")
+            except FileNotFoundError:
+                return "", ""
+            title = re.search(r'\btitle:\s*("(?:\\.|[^"\\])*")', text)
+            try:
+                title = json.loads(title[1]) if title else ""
+            except ValueError:      # an escape that JSON lacks
+                title = title[1].strip('"')
+            return re.sub(r'"(?:\\.|[^"\\])*"', "", text), title
+
+        def held(i):
+            text, row = marks(i)[0], facts.get(i, {})
+            busy = row.get("not_fully_idle") or row.get("status", "").endswith(("_RUNNING", "_BUSY", "_CANCELING"))
+            checks = [(busy or self.open(root, i), "still running or open"),
+                      (row.get("pinned") or re.search(r"\bpinned:\s*true", text), "pinned"),
+                      (re.search(r"\bstarred:\s*true", text), "starred in Antigravity")]
+            return [reason for true, reason in checks if true]
+
+        result = []
+        for i, path in files.items():
+            text, title = marks(i)
+            archived = re.search(r"\barchived:\s*true", text)
+            if only not in (None, i) or not (self.every and i not in inner or archived):
+                continue
+            row, takes = facts.get(i, {}), descendants(children, i)    # `agy` deletes these too
+            since = re.search(r"\barchival_status_timestamp:\s*\{\s*seconds:\s*(\d+)", text)
+            used = re.match(r"([1-9]\d{3}-\d\d-\d\d) (\d\d:\d\d:\d\d)(?:\.\d+)?([+-]\d\d:\d\d)$",
+                            row.get("last_modified_time") or "")
+            used = f"{used[1]}T{used[2]}{used[3]}" if used else iso(path.stat().st_mtime)
+            born = [getattr(p.stat(), "st_birthtime", None) for p in (path, root / "brain" / i) if p.exists()]
+            result.append({"id": i, "title": row.get("title") or title or row.get("preview") or "Untitled",
+                           "created": iso(min(born)) if all(born) else None, "active": used,
+                           "archived": iso(int(since[1])) if since and not self.every else None,
+                           "size": sum(file_bytes(*path.parent.glob(f"{c}.*")) for c in [i, *takes]) if measure else 0,
+                           "stays": file_bytes(root / "brain" / i) if measure else 0, "takes": takes, "notes": [],
+                           "held": held(i) + [f"its subagent {c} is {r}" for c in takes for r in held(c)],
+                           "root": str(root)})
+        return result
+
+    def open(self, root, i):
+        """Whether a process holds the lock that Antigravity takes on a conversation it has open."""
+        try:
+            with (root / "presence" / f"{i}.lock").open() as lock:
+                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except FileNotFoundError:
+            return False
+        except BlockingIOError:
+            return True
+        return False
+
+    def remove(self, thread):
+        root = Path(thread["root"])
+        with tempfile.TemporaryDirectory() as home:
+            env = dict(os.environ)
+            if root.name != "antigravity-cli":
+                # `agy` only knows its own folder, so give it a home where that is the app's.
+                (Path(home) / ".gemini").mkdir()
+                (Path(home) / ".gemini/antigravity-cli").symlink_to(root)
+                env["HOME"] = home
+            clean = ["agy", "conversations", "clean"]
+            found = set(re.findall(r"\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b",
+                                   must(*clean, "--dry-run", thread["id"], env=env)))
+            if found != {thread["id"], *thread["takes"]}:
+                raise Refused("Antigravity has it open, or would delete other conversations with it")
+            must(*clean, "--yes", thread["id"], env=env)
+
+
+class Orca(App):
+    label, noun, sized, archives, audits = "Orca", "workspaces", False, False, True
+    stays = ("The branch and the agents' own session files stay. The worktree's folder goes, with the files that Git"
+             " ignores.")
+
+    def __init__(self):
+        self.command = next((c for c in ("orca-ide", "orca") if shutil.which(c)), "orca")
+
+    def threads(self, measure=True, only=None):
+        page = json.loads(must(self.command, "worktree", "ps", "--limit", "10000", "--json"))["result"]
+        if page["truncated"]:
+            die("Orca did not list every workspace")
+        result = []
+        for w in page["worktrees"]:
+            i = w.get("worktreeInstanceId") or w["worktreeId"]
+            if w["isMainWorktree"] or only not in (None, i):
+                continue
+            busy = w["status"] != "inactive" or w["liveTerminalCount"] or w["unverifiableTerminalCount"] or w["agents"]
+            result.append({"id": i, "title": f"{w['repo']}: {w['displayName']}", "archived": None,
+                           "created": iso(w["createdAt"] / 1000) if w.get("createdAt") else None,
+                           "active": iso(max(w.get("lastActivityAt") or 0, w.get("lastOutputAt") or 0) / 1000),
+                           "size": None, "stays": 0, "takes": [], "notes": [], "selector": f"id:{w['worktreeId']}",
+                           "held": ["pinned"] * bool(w["isPinned"]) + ["an open terminal or agent"] * bool(busy)})
+        return result
+
+    def remove(self, thread):
+        done = run(self.command, "worktree", "rm", "--worktree", thread["selector"], "--json")
+        try:
+            answer = json.loads(done.stdout)
+        except ValueError:
+            die(f"orca worktree rm failed: {(done.stderr or done.stdout).strip()[-300:]}")
+        if not answer.get("ok"):
+            raise Refused(plain((answer.get("error") or {}).get("message") or "Orca gave no reason", 300))
+
+
 APPS = {"t3-code": T3Code, "codex": Codex, "amp": Amp, "claude-code": ClaudeCode, "opencode": OpenCode,
-        "paseo": Paseo}
+        "paseo": Paseo, "antigravity": Antigravity, "orca": Orca}
 
 
 def load_stars():
@@ -583,7 +740,7 @@ def pick(threads, prefixes):
         found = [t for t in threads if t["id"] == prefix] or [
             t for t in threads if len(prefix) >= 6 and t["id"].startswith(prefix)]
         if len(found) != 1:
-            die(f"{prefix!r} matches {len(found)} archived threads. Give a longer ID from `list`.")
+            die(f"{prefix!r} matches {len(found)} threads. Give a longer ID from `list`.")
         chosen[found[0]["id"]] = found[0]
     return list(chosen.values())
 
@@ -596,15 +753,18 @@ def plain(text, limit=100):
 def show(app, threads):
     print(f"   SIZE        AGE       CREATED     {'ARCHIVED  ' if app.dated else 'LAST USED '}  ID  TITLE")
     for t in threads:
-        print(f"{'⭐' if t['starred'] else '  '} {human(t['size']):<11} {t['age']:<6.1f}d   {t['created'][:10]}  "
-              f"{(t['archived'] or t['active'])[:10]}  {t['id']}  {plain(t['title'])}")
+        print(f"{'⭐' if t['starred'] else '  '} {human(t['size']):<11} {t['age']:<6.1f}d   "
+              f"{(t['created'] or '?')[:10]:<10}  "
+              f"{(t['archived'] or t['active'])[:10]}  {t['id']}  {plain(t['title'])}"
+              + (f"  [{'; '.join(t['held'])}]" if t["held"] else ""))
 
 
 def write_page(app, threads, sort, path):
     rows = [{**{f: t[f] for f in ("id", "created", "age", "size", "stays", "starred")},
              "title": plain(t["title"], 200), "since": t["archived"] or t["active"], "kept": "; ".join(t["held"])}
             for t in threads]
-    facts = {"app": app.label, "dated": app.dated, "sized": app.sized, "sort": sort, "threads": rows}
+    facts = {"what": app.what, "flag": " (--all)" * app.every, "dated": app.dated, "sized": app.sized,
+             "sort": sort, "threads": rows}
     # "<" is escaped so that no title can end the page's script.
     data = json.dumps(facts).replace("<", "\\u003c")
     Path(path).write_text(PAGE.read_text().replace("/*DATA*/null", data, 1))
@@ -620,7 +780,7 @@ def describe(app, days, size):
 def preview(app, threads):
     """Print what a deletion takes and skips. Returns the threads it takes."""
     doomed = [t for t in threads if not t["held"]]
-    print(f"Would delete {len(doomed)} archived {app.label} threads"
+    print(f"Would delete {len(doomed)} {app.what}"
           + (f", {human(total(doomed))}:" if app.sized else ":"))
     show(app, doomed)
     ids = {t["id"] for t in doomed}
@@ -644,7 +804,7 @@ def code_for(threads, *extra):
 
 
 def delete(app, threads):
-    failed, taken = 0, set()
+    failed, refused, taken = 0, 0, set()
     try:
         for t in threads:
             if t["id"] in taken:
@@ -656,7 +816,12 @@ def delete(app, threads):
                     current.get(f) != t.get(f) for f in ("archived", "active", "takes")):
                 print(f"kept, it changed since the preview: {t['id']}")
                 continue
-            app.remove(current)
+            try:
+                app.remove(current)
+            except Refused as reason:
+                refused += 1
+                print(f"NOT DELETED: {t['id']}  {plain(t['title'])}: {reason}")
+                continue
             for _ in range(60):
                 if app.gone(t):
                     taken.update(t["takes"])
@@ -668,8 +833,8 @@ def delete(app, threads):
                 print(f"NOT CONFIRMED after 30 seconds: {t['id']}  {plain(t['title'])}")
     finally:
         app.close()
-    if failed:
-        die(f"{failed} deletions are not confirmed. Run `list` again later.")
+    if failed or refused:
+        die(f"{refused} refused by the app, {failed} not confirmed. Run `list` again later.")
 
 
 def main():
@@ -682,17 +847,24 @@ def main():
         sub.add_argument("--older-than", type=parse_days, metavar="DAYS")
         sub.add_argument("--larger-than", type=parse_size, metavar="SIZE")
 
+    def everything(sub):
+        sub.add_argument("--all", action="store_true", help="not only the archived ones: antigravity, orca")
+
     listing = commands.add_parser("list")
     filters(listing)
+    everything(listing)
     listing.add_argument("--sort", choices=("size", "age", "created"))
     output = listing.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true")
     output.add_argument("--html", metavar="FILE")
     for name in ("star", "unstar"):
-        commands.add_parser(name).add_argument("ids", nargs="+")
+        starring = commands.add_parser(name)
+        starring.add_argument("ids", nargs="+")
+        everything(starring)
     deletion = commands.add_parser("delete")
     deletion.add_argument("ids", nargs="*")
     filters(deletion)
+    everything(deletion)
     deletion.add_argument("--confirm", metavar="CODE")
     auto = commands.add_parser("auto").add_subparsers(dest="action")
     setting = auto.add_parser("set")
@@ -721,7 +893,15 @@ def main():
     if args.command == "auto" and args.action in (None, "run") and rule is None:
         print("Automatic deletion is off.")
         return
-    app = APPS[args.app]()
+    app = APPS[args.app]
+    if getattr(args, "all", False):
+        if not app.audits:
+            die(f"--all does not work for {args.app}")
+        app.every, app.dated = True, False
+    elif not app.archives:
+        die(f"{app.label} cannot archive {app.noun} yet, so there are none to clean and no automatic rule."
+            f" `list --all` shows every one, and says which are in use.")
+    app = app()
     days, size = rule or (getattr(args, "older_than", None), getattr(args, "larger_than", None))
     if size is not None and not app.sized:
         die(f"{app.label} gives no size to filter by")
@@ -729,7 +909,7 @@ def main():
 
     if args.command == "list":
         sort = args.sort or ("size" if app.sized else "age")
-        key = {"size": lambda t: -(t["size"] or 0), "age": lambda t: -t["age"], "created": lambda t: t["created"]}
+        key = {"size": lambda t: -(t["size"] or 0), "age": lambda t: -t["age"], "created": lambda t: t["created"] or ""}
         shown = sorted(matches(threads, days, size), key=key[sort])
         if args.json:
             print(json.dumps(shown, indent=2, ensure_ascii=False))
@@ -737,9 +917,9 @@ def main():
         if args.html:
             write_page(app, shown, sort, args.html)
         show(app, shown)
-        print(f"{len(shown)} of {len(threads)} archived {app.label} threads"
+        print(f"{len(shown)} of {len(threads)} {app.what}"
               + (f", {human(total(shown))}. SIZE is {app.size_is}, not exact disk space." if app.sized else ".")
-              + (f" AGE counts from the last use: {app.label} keeps no archive date." if not app.dated else "")
+              + (" AGE counts from the last use." if not app.dated else "")
               + (f" {app.stays}" if app.stays else ""))
     elif args.command == "star":
         stars = load_stars() | {t["id"] for t in pick(threads, args.ids)}
