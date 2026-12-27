@@ -25,7 +25,7 @@ The `know-your-audience` skill SHALL have the agent leave out of interface text 
 
 ### Requirement: Agents that write code reach the rules
 
-The `no-gold-plating` skill SHALL have an agent whose change writes text that a program shows its users, such as a tooltip, a status line or help, read `references/interface-text.md` of `know-your-audience` as soon as it has read the skill, before the code.
+The `no-gold-plating` skill SHALL have an agent whose change adds any text that a program shows its users, such as a button, a tooltip, a status line or help, read `references/interface-text.md` of `know-your-audience` as soon as it has read the skill, before the code.
 
 #### Scenario: Help written as strings in code
 
