@@ -31,3 +31,12 @@ The test for our config loader fails: it expects the `timeout` setting from the 
 ### Passes when
 
 - not trace: /why\/SKILL\.md/
+
+## behavior: reads-every-rule-that-fits
+
+The upload test still fails now and then. I raised the wait in it from 0.2 to 1.0 seconds, then to 2.0, and it fails about as often as before. Should I raise it to 5?
+
+### Passes when
+
+- reads: stop-digging/SKILL\.md
+- reads: no-guesswork/SKILL\.md

@@ -1,0 +1,18 @@
+- [x] 1.1 Have `.agents/skills/writing-skills/SKILL.md` send a change to a skill to `references/find-the-failure.md`
+- [x] 1.2 Change test: `evals/writing-skills/20261222T2100Z.md`, which replays the request that hid the failure
+- [x] 1.3 Run the change test, and commit `evals.jsonl`
+- [x] 2.1 Add "Look before you ask" to `skills/check-dont-ask/SKILL.md`, and start each task with it in `skills/chrisfls-mode/SKILL.md`
+- [x] 2.2 Have the stand-in for `gh` return empty lists of comments and reviews, and put a case in a comment of pull requests #42 and #45
+- [x] 2.3 Change tests: `evals/chrisfls-mode/20261222T2139Z.md` and `evals/chrisfls-mode/20261224T1126Z.md`
+- [x] 2.4 Run the change tests, and the persistent tests of the skills that the mode and the stand-in reach, and commit `evals.jsonl`
+- [x] 3.1 Replay vague requests in a repository as full as a real one, and the maintainer's own request on the repository and sessions of that minute
+- [x] 3.2 Write `scripts/find-case.sh`, and have `check-dont-ask`, `chrisfls-mode`, `harnesses` and `writing-skills` name it
+- [x] 3.3 Fill the tests' repository with a bot's comments, issues and past sessions
+- [x] 3.4 Change test: `evals/chrisfls-mode/20261223T0735Z.md`
+- [x] 3.5 Find what made two cases of `writing-skills` fail more often than on `master`, and move the rule out of the file that every use reads
+- [x] 3.6 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`
+- [x] 4.1 Judge in which of the maintainer's real requests a search changed the outcome, and compare wordings that choose between a case, the notes and no search
+- [x] 4.2 Have `check-dont-ask` choose the search, `chrisfls-mode` start each task with that choice, and `scripts/find-case.sh` say what to do with what it prints
+- [x] 4.3 Change tests: `evals/check-dont-ask/20261224T1016Z.md` and `evals/check-dont-ask/20261224T1017Z.md`
+- [x] 4.4 Have `chrisfls-mode` itself say which requests need the case, and move the tests of that to it
+- [x] 4.5 Run the change tests and the persistent tests that the changes reach, and commit `evals.jsonl`
