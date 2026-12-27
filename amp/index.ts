@@ -91,19 +91,10 @@ export default async function (amp: PluginAPI) {
 				.filter((message) => message.role === 'user')
 				.map(textOf)
 				.filter((text) => text.trim() && !sent.has(text.trim()))
-			// The script tells from the turn's tools whether anything changed.
-			const tools = [...amp.helpers.toolCallsInMessages(event.messages)].flatMap(({ call }) => {
-				const files = amp.helpers.filesModifiedByToolCall(call) ?? []
-				return [
-					{ name: call.tool, command: amp.helpers.shellCommandFromToolCall(call)?.command },
-					...files.map((uri) => ({ name: 'FileChange', path: amp.helpers.filePathFromURI(uri) })),
-				]
-			})
 			const input = JSON.stringify({
 				harness: 'amp',
 				last_assistant_message: textOf(event.messages.filter((message) => message.role === 'assistant').at(-1)),
 				user_messages: typed.length ? typed : [event.message],
-				tool_calls: tools,
 			})
 			const note = await judge(input, ctx).catch((error) => {
 				amp.logger.log(`keep-going: ${error}`)

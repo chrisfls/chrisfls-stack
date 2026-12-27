@@ -8,8 +8,8 @@
 import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-type Part = { type: string; text?: string; name?: string; state?: { input?: Record<string, unknown> } }
-type Message = { type: string; text?: string; agent?: string; content?: Part[]; snapshot?: { files?: string[] } }
+type Part = { type: string; text?: string }
+type Message = { type: string; text?: string; agent?: string; content?: Part[] }
 type Idle = { sessionID: string; background: unknown[] }
 type Model = {
 	id: string
@@ -73,17 +73,8 @@ export default {
 			const messages = await ctx.session.context({ sessionID })
 			const asked = messages.findLastIndex((message) => message.type === 'user')
 			if (asked < 0 || sent.has(messages[asked]!.text ?? '')) return
-			const replies = messages.slice(asked + 1).filter((message) => message.type === 'assistant')
-			const last = replies.at(-1)
+			const last = messages.slice(asked + 1).findLast((message) => message.type === 'assistant')
 			if (!last) return
-			const tools = replies.flatMap((reply) => [
-				...(reply.content ?? []).flatMap((part) => {
-					if (part.type !== 'tool') return []
-					const { command, filePath, path } = part.state?.input ?? {}
-					return [{ name: part.name, command, path: filePath ?? path }]
-				}),
-				...(reply.snapshot?.files ?? []).map((path) => ({ name: 'FileChange', path })),
-			])
 			const input = JSON.stringify({
 				harness: 'opencode',
 				permission_mode: last.agent === 'plan' ? 'plan' : 'default',
@@ -91,7 +82,6 @@ export default {
 				user_messages: messages.flatMap((message) =>
 					message.type === 'user' && message.text && !sent.has(message.text) ? [message.text] : [],
 				),
-				tool_calls: tools,
 			})
 			const question = await run('ask', input)
 			if (!question) return

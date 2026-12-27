@@ -56,7 +56,7 @@ The session note alone does not stop every call: an agent that calls a hidden sk
 
 ## At the end of a turn
 
-`scripts/keep-going.sh` sends the agent back, once a turn, when it stops on a step it could take alone and undo later. It is off until the user sets `CHRISFLS_STACK_KEEP_GOING`, so it costs nothing until then. It skips a turn that changed no file and handed work to no agent. It asks a small model through the harness's own sign-in, which `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces, and reads each harness's own input and transcript.
+`scripts/keep-going.sh` sends the agent back, once a turn, when it asks permission for a step that destroys nothing, reaches nobody and costs no money. It is off until the user sets `CHRISFLS_STACK_KEEP_GOING`, so it costs nothing until then. It asks a small model through the harness's own sign-in, which `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces, and reads each harness's own input and transcript.
 
 - Claude Code: a Stop hook in `hooks/hooks.json` returns `"decision": "block"` with the step, after `claude -p --safe-mode`. Live sessions confirmed it.
 - Codex runs the same hook. Its input holds a `turn_id`, which Claude Code's does not, and that selects `codex exec` with hooks and plugins off. A real call confirmed the judge, and a run with a stand-in model confirmed the loop. The judge gets a model catalog entry with no tool that runs code or starts agents, and a read-only sandbox.

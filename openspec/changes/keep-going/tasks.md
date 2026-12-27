@@ -19,3 +19,6 @@
 - [x] 5.1 Count a step worded as only a commit, a push or a pull request as the agent's own
 - [x] 5.2 Measure whether a judge that reads the tool results catches a wrong claim or an unclear message
 - [x] 5.3 Delete the conversation Antigravity saves for the judge, drop the judge's tools in Codex, and check one-off runs in OpenCode
+- [x] 6.1 Sort a step by whether it risks information, people or money, in place of how likely a yes is and whether the turn changed a file
+- [x] 6.2 Replay it on 440 turns, on written cases and in live sessions
+- [x] 6.3 Ask before a step that costs money in `check-dont-ask`: `evals/check-dont-ask/20261227T0332Z.md`

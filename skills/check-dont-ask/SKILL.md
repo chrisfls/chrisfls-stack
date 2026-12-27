@@ -7,7 +7,7 @@ disable-slash-command: true
 
 # Check, don't ask
 
-Asking what a check can settle costs the user a turn. Check, then take the step.
+Asking what a check can settle costs the user a turn.
 
 ## Look before you ask
 
@@ -26,13 +26,14 @@ Ask before a step only when nothing the user said, no rule and no project design
 - Nothing can undo it. For deletions, follow [[skill:safe-delete]].
 - It reaches people, as `chrisfls-stack:ask-before-notifying` says.
 - It changes what other people use, such as shared data, a deploy or someone else's branch.
+- It costs money, such as a paid remote machine.
 - The user said to ask before it.
 
 Take every other step without asking, such as:
 
 - What the user asked for, and the steps it needs.
   - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, which a comment advising it is not.
-- The project's normal operation, such as a sync that skips what is done.
+- The project's normal operation, such as a sync.
 - A change that Git, a backup or a rerun can undo.
 
 ## What counts as approval
