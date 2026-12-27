@@ -32,4 +32,5 @@ Read the file in this skill's `references/` folder that the change needs:
 
 - Test behavior, such as whether a skill triggers or changes the outcome, only in Claude Code, as the `skill-tests` repository skill says. Never run tests or evals in another harness.
 - In Amp, Codex, Antigravity and OpenCode, check only that the plugin installs, its skills register, and the session context arrives. `codex debug prompt-input` prints the skills list Codex gives the model, `agy plugin validate` the skills and hooks Antigravity finds, and, in OpenCode, a local server in place of the model shows what the model receives, as `skills/harnesses/references/opencode.md` says. Install into a temporary `CODEX_HOME` or `HOME`, so that the user's own setup stays as it was.
+- Where a stand-in model, such as a local server in place of the model, can answer the question, prefer it to a real one, and report its pass with no ⚠️ for using it.
 - Run every check that starts a model in an isolated environment, such as an orb or the eval sandbox, not directly on the host. An orb sees only what is in Git or in Amp's hosted repositories, which also shows whether the change reaches it.
