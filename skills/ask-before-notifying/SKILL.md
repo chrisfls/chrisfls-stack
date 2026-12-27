@@ -12,7 +12,7 @@ Before any draft, even a short one, read and follow [[skill:know-your-audience]]
 ## Whether to write
 
 - Before drafting or suggesting a message, check that it was not already sent. Read what was sent since the request, in this conversation and in the destination. If it was, draft nothing and treat the request as done.
-  - A request to message a third person, such as "can you ping Z": look in the chat with Z too, not only in the thread where they asked.
+  - Asked to message a third person, such as "can you ping Z": look in the chat with Z too.
 - When no tool can read the destination, ask the user whether it was sent, instead of drafting.
 - When someone asked for a small action that is now done, write nothing, and suggest a ✅ reaction on their message instead. Write a reply only when it carries more than "done": an outcome that differs from the request, a question, a link they cannot find otherwise, or a decision.
   - Small actions: "can you also request a review from X", "can you ping Z".
@@ -31,11 +31,12 @@ Before any draft, even a short one, read and follow [[skill:know-your-audience]]
 - Refine the draft with the user, showing the full text after each change.
 - Send only after the user approves that text, recipients and destination.
 - One approval covers one message. Any change after approval makes it a draft again.
-- Skip approval when every recipient is a bot or an agent.
-  - Bots and agents: subagents, other agents' threads, bot accounts.
+- Skip approval when it reaches nobody but the user, bots and agents.
+  - The user: an issue or comment in their repository, where nobody else takes part.
+  - Bots and agents: subagents, bot accounts.
 - When you cannot tell whether a recipient is a person, treat it as one.
-- When no tool can add a reaction, tell the user in one line to add it in the app, with the link to the message.
-- React on GitHub with 👍, because it has no ✅ reaction.
+- When no tool can add a reaction, ask the user in one line to add it, with a link to the message.
+- React on GitHub with 👍, as it has no ✅.
   - `gh api -X POST repos/<owner>/<repo>/issues/comments/<id>/reactions -f content='+1'`, or `pulls/comments/<id>/reactions` for a review comment.
 - Open a pull request as a draft and mark it ready unasked once only the user's review or decisions remain, even at once, if the user owns the repository and the pull request has no other code owner, reviewer or commenter.
 - Take any other action that notifies people only when the user asks.

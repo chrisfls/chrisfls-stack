@@ -55,9 +55,21 @@ The session note alone does not stop every call: an agent that calls a hidden sk
 - OpenCode: none, because the plugin has no OpenCode code to run one. The rule in the skill covers it alone.
 - Layer plugins: `scripts/install-adapter.sh` copies the hook and the adapter but not the script, so each runs the script only when its plugin has it. Copying the script too would remind the agent once for each installed plugin.
 
+## At the end of a turn
+
+`scripts/keep-going.sh` sends the agent back, once a turn, when it leaves a step waiting for the user that it could take itself. The note says that a hook sent it, not the user, and names the `check-dont-ask` skill by its path, whose rules the agent then follows. It is off until the user runs the `keep-going` command, which writes the choice to one file that the script reads each time, in every harness. While it is off, the script exits first, so it starts no model and adds nothing to the conversation. An adapter never checks the choice itself. It asks a small model through the harness's own sign-in, which `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces, and reads each harness's own input and transcript.
+
+- Claude Code: a Stop hook in `hooks/hooks.json` returns `"decision": "block"` with the step, after `claude -p --safe-mode`. Live sessions confirmed it.
+- Codex runs the same hook. Its input holds a `turn_id`, which Claude Code's does not, and that selects `codex exec` with hooks and plugins off. A real call confirmed the judge, and a run with a stand-in model confirmed the loop. The judge gets a model catalog entry with no tool that runs code or starts agents, and a read-only sandbox.
+- Antigravity: a `Stop` hook in the root `hooks.json`, which must answer `"decision": "continue"`. Its input holds no last message, so the script reads the transcript. The judge is `agy -p` with an agent that has no tools, and `CHRISFLS_STACK_KEEP_GOING=off`, because hooks run in `agy -p` too. The script deletes the conversation `agy` saves for the judge, by its id, and its log folder. A real call confirmed both.
+- Amp: the adapter's `agent.end` handler runs `keep-going.sh ask`, calls `ctx.ai.generate`, runs `keep-going.sh decide`, and returns `action: 'continue'` with the note. Real threads confirmed it. A `maxTokens` cap made Amp's classifier fail, so the call sets none.
+- OpenCode: `opencode/keep-going/`, a plugin that the user's config names, runs in the `experimental.idle` session hook, runs the same two commands around `ctx.experimental.generate.text`, and prompts the session, which `opencode run` waits for. It asks the cheapest priced model of the default model's provider. OpenCode 2.6.6 with stand-in models confirmed it.
+- In a project with a panel, `scripts/question-to-panel.sh` runs beside it in Claude Code, Codex and Amp, and sends back a question left in the chat. On one question both may answer, so the note of `keep-going.sh` leaves where to ask to the panel's rules. Amp joins the two notes into one message.
+- Layer plugins: as for the reminder, only the plugin that holds a script runs it.
+
 ## Repository files
 
 - Keep repository rules in `AGENTS.md`, which Amp reads. Claude Code reads `CLAUDE.md` instead, so keep `CLAUDE.md` as the single line `@AGENTS.md`.
 - Keep repository skills in `.agents/skills/`, which Amp reads. Claude Code reads only `.claude/skills/`, so that folder holds a link to each of them and nothing else, made by `scripts/link-repository-skills.sh`. Amp lists a skill that it finds in both folders once, from `.agents/skills/`.
-- Keep logic in `scripts/`. The harness adapters only call it: `.claude-plugin/` and `hooks/` for Claude Code, `amp/` for Amp, `.codex-plugin/` for Codex, `.antigravity-plugin/` and `hooks.json` for Antigravity, and `opencode/` for OpenCode, which holds only a note that the user's config names.
+- Keep logic in `scripts/`. The harness adapters only call it: `.claude-plugin/` and `hooks/` for Claude Code, `amp/` for Amp, `.codex-plugin/` for Codex, `.antigravity-plugin/` and `hooks.json` for Antigravity, and `opencode/` for OpenCode, which holds a note and the Keep going plugin, both named by the user's config.
 - Codex reads `AGENTS.md` in a repository, the global `${CODEX_HOME:-~/.codex}/AGENTS.md`, and repository skills in `.agents/skills/`. Antigravity reads `AGENTS.md` in a repository. `codex debug prompt-input` and an `agy -p` run confirmed each.

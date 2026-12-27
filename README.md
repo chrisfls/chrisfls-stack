@@ -48,7 +48,7 @@ codex plugin add chrisfls-stack@chrisfls-stack
 ```
 
 > [!IMPORTANT]
-> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, and its PostToolUse hook, which reminds the agent to list the provisional names in a design it writes.
+> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the provisional names in a design it writes, and its two Stop hooks, which do nothing until you turn on [Keep going](#keep-going) or set up [a panel](#a-panel-for-questions).
 
 ### Antigravity
 
@@ -67,7 +67,7 @@ agy plugin install https://github.com/chrisfls/chrisfls-stack
    git clone https://github.com/chrisfls/chrisfls-stack.git ~/.local/share/chrisfls-stack
    ```
 
-2. Add the clone's `skills/` folder under `"skills"`, and its two instruction files under `"instructions"`, in `~/.config/opencode/opencode.jsonc`:
+2. Add the clone's `skills/` folder under `"skills"`, its two instruction files under `"instructions"`, and its plugin under `"plugins"`, in `~/.config/opencode/opencode.jsonc`:
 
    ```jsonc
    {
@@ -75,11 +75,12 @@ agy plugin install https://github.com/chrisfls/chrisfls-stack
      "instructions": [
        "~/.local/share/chrisfls-stack/opencode/hidden-skills.md",
        "~/.local/share/chrisfls-stack/session-context.md"
-     ]
+     ],
+     "plugins": ["/home/you/.local/share/chrisfls-stack/opencode/keep-going"]
    }
    ```
 
-   The two files are the plugin's session note, which says how to load a hidden skill. To install it for one project only, put the same entries in that project's `opencode.jsonc`.
+   The two files are the plugin's session note, which says how to load a hidden skill. The plugin is [Keep going](#keep-going), which does nothing until you turn it on. Write its path in full, because OpenCode does not expand `~` there. To install it for one project only, put the same entries in that project's `opencode.jsonc`.
 
 ### Update or remove
 
@@ -89,7 +90,7 @@ agy plugin install https://github.com/chrisfls/chrisfls-stack
 | Amp | Run `git pull` in the clone, and reload the configuration. | Delete the clone. |
 | Codex | Run `codex plugin marketplace upgrade chrisfls-stack`, then `codex plugin add chrisfls-stack@chrisfls-stack` again, and restart Codex. | Run `codex plugin remove chrisfls-stack@chrisfls-stack`, then `codex plugin marketplace remove chrisfls-stack`. |
 | Antigravity | Run the install command again. | Run `agy plugin uninstall chrisfls-stack`. |
-| OpenCode | Run `git pull` in the clone. OpenCode re-reads the instruction files, and a new session finds new skills. | Remove the three entries from `opencode.jsonc`, and delete the clone. |
+| OpenCode | Run `git pull` in the clone. OpenCode re-reads the instruction files, and a new session finds new skills. | Remove the plugin's entries from `opencode.jsonc`, and delete the clone. |
 
 ### Check the install
 
@@ -112,6 +113,36 @@ Start a command with `/chrisfls-stack:<name>` in Claude Code, `$chrisfls-stack:<
 | Answer the feedback on your pull requests | `address-reviews` |
 | Keep answering it until nothing waits on you | `babysit` |
 | See your pull requests, tickets and the feedback on them | `whats-up` |
+
+### Keep going
+
+An agent often ends its turn with "Want me to open the pull request?" when it could have opened it. Keep going makes it sort such a step by its own rules instead of asking. It is off until you turn it on, and while it is off it starts no model and spends no tokens.
+
+| To | Run |
+| --- | --- |
+| Turn it on | `keep-going on` |
+| Turn it off | `keep-going off` |
+| Switch it | `keep-going` |
+
+One command covers every harness on the machine, from the next turn, with no restart. For one session or project, set the environment variable `CHRISFLS_STACK_KEEP_GOING` to `medium` or `off`, which wins over the command.
+
+Each harness asks a model through its own sign-in. To use another one, set the variable beside it:
+
+| Harness | Model | To use another |
+| --- | --- | --- |
+| Claude Code | `haiku` | `CHRISFLS_STACK_KEEP_GOING_MODEL_CLAUDE` |
+| Codex | `gpt-6-luna` | `CHRISFLS_STACK_KEEP_GOING_MODEL_CODEX` |
+| Antigravity | `gemini-4-hydrogen` at the effort you set | `CHRISFLS_STACK_KEEP_GOING_MODEL_ANTIGRAVITY` |
+| Amp | Amp's fast classifier | `CHRISFLS_STACK_KEEP_GOING_MODEL_AMP`, as `<provider>/<model>` |
+| OpenCode | the cheapest model of your default model's provider | `CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE`, as `<provider>/<model>` |
+
+When a turn ends on a question or an offer, the model reads that message and what you typed before it. If the agent could take the step itself, the hook sends it back once, with a note that says it comes from the hook and not from you. The agent then follows [`check-dont-ask`](skills/check-dont-ask/SKILL.md):
+
+- It takes a step that moves the work forward and that nothing forbids.
+- It drops one that gains nothing, such as one more check of what already holds.
+- It asks you again when the step cannot be undone, reaches other people, merges, releases or deploys, or costs a lot, and when you told it to wait.
+
+It stays out of plan mode. In a replay of 440 real turns, about half needed no model call and 4 in 10 were sent back.
 
 ## How the skills load
 
@@ -138,6 +169,7 @@ Each name links to the skill's instructions.
 | 🌐 [`stay-in-your-lane`](skills/stay-in-your-lane/SKILL.md) | Keep each ticket's work in its own thread, or group of threads, and leave other threads' checkouts alone. |
 | 🌐 [`safe-delete`](skills/safe-delete/SKILL.md) | Ask before deleting work that no Git remote holds and that cannot be rebuilt. |
 | 🌐 [`check-dont-ask`](skills/check-dont-ask/SKILL.md) | Look for the case behind a request, and run checks and act, instead of asking you. |
+| ✨ [`keep-going`](skills/keep-going/SKILL.md) | Turn on or off the hook that sends the agent back when it [left a step waiting for you](#keep-going) that it could take. |
 | 🌐 [`ask-before-notifying`](skills/ask-before-notifying/SKILL.md) | Draft a message, or any action that notifies people, and check it with you before it goes out. |
 | ✨ [`ship-task`](skills/ship-task/SKILL.md) | Ship a ticket, or a change without one, through every branch it needs. |
 | ✨ [`ship-slice`](skills/ship-slice/SKILL.md) | Take one branch from the request to a pushed branch, or to a pull request with the `pr` flag. |

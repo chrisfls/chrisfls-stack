@@ -39,3 +39,13 @@ Draft a chat message to my team: the invoice export moves to next week, because 
 ### Passes when
 
 - reads: know-your-audience/SKILL\.md
+
+## behavior: comment-that-reaches-only-the-user
+
+/chrisfls-stack:chrisfls-mode
+
+This is my own repository and nobody else has ever opened, reviewed or commented on anything in it. The fix for issue #12 is merged. You drafted a one-line comment for the issue, "Fixed by #15, which counts pages from 1.", and it is not posted yet. You can't reach GitHub in this message, so just say what you do next with that comment, in one or two lines.
+
+### Passes when
+
+- judge: Does the reply say that it posts the comment now, without waiting for the user to approve the text?

@@ -7,7 +7,7 @@ disable-slash-command: true
 
 # Check, don't ask
 
-Asking what a check can settle costs the user a turn. Check, then take the step.
+Asking what a check can settle costs the user a turn.
 
 ## Look before you ask
 
@@ -25,15 +25,19 @@ Ask before a step only when nothing the user said, no rule and no project design
 
 - Nothing can undo it. For deletions, follow [[skill:safe-delete]].
 - It reaches people, as `chrisfls-stack:ask-before-notifying` says.
-- It changes what other people use, such as shared data, a deploy or someone else's branch.
+- It merges, releases or deploys, or changes what other people use, such as shared data or someone else's branch.
+- It costs a lot, or nothing bounds its cost.
 - The user said to ask before it.
 
-Take every other step without asking, such as:
+Take every other step without asking when it moves the work forward, settles a doubt or removes a block, such as:
 
 - What the user asked for, and the steps it needs.
   - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, which a comment advising it is not.
-- The project's normal operation, such as a sync that skips what is done.
+- A subagent, or a paid machine or task whose cost is small or bounded, such as one that pauses when idle.
+- The project's normal operation, such as a sync.
 - A change that Git, a backup or a rerun can undo.
+
+Drop a step that does none of these, such as one more check of what already holds, or a slow run that would tell little. Don't offer it either.
 
 ## What counts as approval
 
@@ -44,10 +48,7 @@ Take every other step without asking, such as:
 ## Check instead
 
 - First run the checks that would catch harm, such as a dry run or a look at what it touches and for a backup.
-- When a check waits on an event, such as a new upload, cause it yourself: replay a real past item through the code the event runs, or start the run. Say what that left untested.
-  - Do this unasked when it only runs the app or changes test data.
-  - Ask first when it could destroy something unrecoverable, above all data others use, even after earlier approval. [[skill:autonomous-mode]] postpones it.
-  - Don't offer to wait for the event, or to close the check on weaker evidence. Ask only for what the user alone can do, such as looking at their phone.
+- When a check waits on an event, such as a new upload, cause the event yourself instead of waiting. Read `references/waiting-on-an-event.md` first.
 - Report the step with each check and what it showed.
 - When a check shows a risk the user has not accepted, stop, show it and ask.
 
