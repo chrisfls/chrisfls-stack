@@ -1,5 +1,5 @@
-// OpenCode 2 plugin of chrisfls-stack, which the user's config names under "plugins". When a session's turn
-// ends, it runs scripts/keep-going.sh, as Claude Code's Stop hook does, with the server's text generation
+// OpenCode 2 plugin of chrisfls-stack, which the user's config names under "plugins". When a session is about
+// to go idle, it runs scripts/keep-going.sh, as Claude Code's Stop hook does, with the server's text generation
 // in place of a CLI, and prompts the session with the note the script prints. It does nothing unless the
 // user set CHRISFLS_STACK_KEEP_GOING. The model is the one CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE names,
 // as <provider>/<model>, or else the cheapest priced model of the default model's provider.
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 
 type Part = { type: string; text?: string; name?: string; state?: { input?: Record<string, unknown> } }
 type Message = { type: string; text?: string; agent?: string; content?: Part[]; snapshot?: { files?: string[] } }
-type Event = { type: string; data: { sessionID: string } }
+type Idle = { sessionID: string; background: unknown[] }
 type Model = {
 	id: string
 	providerID: string
@@ -20,8 +20,9 @@ type Model = {
 	cost: { tier?: unknown; input: number; output: number }[]
 }
 type Context = {
-	event: { subscribe(options: { signal: AbortSignal }): AsyncIterable<Event> }
 	session: {
+		// OpenCode waits for the hook, and runs its prompt in the same execution, so "opencode run" waits too.
+		hook(name: 'experimental.idle', callback: (event: Idle) => Promise<void>): Promise<unknown>
 		get(input: { sessionID: string }): Promise<{ parentID?: string }>
 		context(input: { sessionID: string }): Promise<Message[]>
 		prompt(input: { sessionID: string; text: string }): Promise<unknown>
@@ -109,13 +110,10 @@ export default {
 			await ctx.session.prompt({ sessionID, text: note })
 		}
 
-		const stop = new AbortController()
-		void (async () => {
-			for await (const event of ctx.event.subscribe({ signal: stop.signal })) {
-				if (event.type !== 'session.execution.succeeded') continue
-				await check(event.data.sessionID).catch((error) => console.error(`keep-going: ${error}`))
-			}
-		})().catch((error) => console.error(`keep-going: ${error}`))
-		return () => stop.abort()
+		await ctx.session.hook('experimental.idle', async ({ sessionID, background }) => {
+			// Work that still runs wakes the session again, so the turn has not ended yet.
+			if (background.length) return
+			await check(sessionID).catch((error) => console.error(`keep-going: ${error}`))
+		})
 	},
 }

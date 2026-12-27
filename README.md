@@ -67,7 +67,7 @@ agy plugin install https://github.com/chrisfls/chrisfls-stack
    git clone https://github.com/chrisfls/chrisfls-stack.git ~/.local/share/chrisfls-stack
    ```
 
-2. Add the clone's `skills/` folder under `"skills"`, and its two instruction files under `"instructions"`, in `~/.config/opencode/opencode.jsonc`:
+2. Add the clone's `skills/` folder under `"skills"`, its two instruction files under `"instructions"`, and its plugin under `"plugins"`, in `~/.config/opencode/opencode.jsonc`:
 
    ```jsonc
    {
@@ -75,11 +75,12 @@ agy plugin install https://github.com/chrisfls/chrisfls-stack
      "instructions": [
        "~/.local/share/chrisfls-stack/opencode/hidden-skills.md",
        "~/.local/share/chrisfls-stack/session-context.md"
-     ]
+     ],
+     "plugins": ["/home/you/.local/share/chrisfls-stack/opencode/keep-going"]
    }
    ```
 
-   The two files are the plugin's session note, which says how to load a hidden skill. To install it for one project only, put the same entries in that project's `opencode.jsonc`.
+   The two files are the plugin's session note, which says how to load a hidden skill. The plugin is [Keep going](#keep-going), which does nothing until you turn it on. Write its path in full, because OpenCode does not expand `~` there. To install it for one project only, put the same entries in that project's `opencode.jsonc`.
 
 ### Update or remove
 
@@ -121,7 +122,7 @@ An agent often ends its turn with "Want me to open the pull request?" when it co
 { "env": { "CHRISFLS_STACK_KEEP_GOING": "medium" } }
 ```
 
-For Codex, Antigravity, Amp or OpenCode, export it in the shell that starts them. In OpenCode, also name the clone's `opencode/keep-going` folder under `"plugins"` in `opencode.jsonc`, by its full path, because OpenCode does not expand `~` there.
+For Codex, Antigravity, Amp or OpenCode, export it in the shell that starts them.
 
 Each harness asks a model through its own sign-in. To use another one, set the variable beside it:
 
@@ -133,7 +134,7 @@ Each harness asks a model through its own sign-in. To use another one, set the v
 | Amp | Amp's fast classifier | `CHRISFLS_STACK_KEEP_GOING_MODEL_AMP`, as `<provider>/<model>` |
 | OpenCode | the cheapest model of your default model's provider | `CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE`, as `<provider>/<model>` |
 
-It checks a turn that changed a file or handed work to another agent, and that ends on a question or an offer. The model reads that message and what you typed before it. If a step waits only for your word, and you would likely say yes, the agent takes it, as long as it can undo it later. It never merges, releases, deploys, writes to people, spends or deletes because of this. It works at most once a turn and stays out of plan mode. About 7 turns in 10 skip the check, and the others wait a few seconds for one model call. Antigravity saves each of those calls as a conversation, and a one-off `opencode run` exits before the check can act.
+It checks a turn that changed a file or handed work to another agent, and that ends on a question or an offer. The model reads that message and what you typed before it. If a step waits only for your word, and you would likely say yes, the agent takes it, as long as it can undo it later. It never merges, releases, deploys, writes to people, spends or deletes because of this. It works at most once a turn and stays out of plan mode. About 7 turns in 10 skip the check, and the others wait a few seconds for one model call.
 
 > [!WARNING]
 > The agent also takes some steps you would have skipped. In a replay of 440 real turns with Haiku at medium effort, it took 37 steps: the user had wanted 21, said nothing about 13 and went against 3, by a model's estimate. The other models are not measured.

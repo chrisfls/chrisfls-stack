@@ -169,11 +169,21 @@ case "$harness" in
   codex)
     command -v codex >/dev/null || exit 0
     printf '%s\n' "$system" >"$folder/instructions.md"
+    # Codex's model catalog decides which tools a model gets, so hand it an entry of the judge's model with
+    # none that runs code or starts agents. Without the entry, the judge keeps them, in a read-only sandbox.
+    catalog=()
+    if codex debug models 2>/dev/null | jq -e --arg model "${model:-gpt-6-luna}" '{models: [.models[] | select(.slug == $model)
+        | .shell_type = "disabled" | .tool_mode = null | .multi_agent_version = null | .apply_patch_tool_type = null
+        | .experimental_supported_tools = [] | .supports_search_tool = false | .input_modalities = ["text"]]}
+        | select(.models != [])' >"$folder/models.json" 2>/dev/null; then
+      catalog=(-c "model_catalog_json=\"$folder/models.json\"")
+    fi
     codex exec --ignore-user-config --ignore-rules --ephemeral --skip-git-repo-check -s read-only -C "$folder" \
       -m "${model:-gpt-6-luna}" -c "model_reasoning_effort=$effort" -c 'approval_policy="never"' \
       -c "model_instructions_file=\"$folder/instructions.md\"" -c project_doc_max_bytes=0 \
       -c skills.include_instructions=false -c 'web_search="disabled"' --disable hooks --disable plugins \
-      --disable apps --disable shell_tool --disable unified_exec \
+      --disable apps --disable shell_tool --disable unified_exec --disable multi_agent --disable code_mode_host \
+      --disable goals ${catalog[@]+"${catalog[@]}"} \
       -o "$folder/answer" - <<<"$texts" >/dev/null 2>&1
     answer="$(cat "$folder/answer" 2>/dev/null)"
     ;;
