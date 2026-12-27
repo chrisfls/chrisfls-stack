@@ -56,7 +56,8 @@ cost_text() {
     awk 'NR == 1 { next } /^---$/ { exit } /^metadata:/ { m = 1; next } m && /^[^ ]/ { m = 0 } !m' "$root/$folder/SKILL.md"
   done <<<"$skills"
   if [[ -x "$root/scripts/session-context.sh" ]]; then
-    LC_ALL=C "$root/scripts/session-context.sh" | sed "s|$root|<root>|g"
+    # Without the panel that this machine may have, which adds a line only here.
+    CHRISFLS_STACK_CONFIG_ROOT=/nonexistent LC_ALL=C "$root/scripts/session-context.sh" | sed "s|$root|<root>|g"
   fi
   if [[ -f "$root/hooks/hooks.json" ]]; then
     jq -c '.hooks.SessionStart // empty' "$root/hooks/hooks.json" || return 1
