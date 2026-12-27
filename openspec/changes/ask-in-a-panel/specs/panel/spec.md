@@ -55,6 +55,22 @@ The user SHALL be able to have several panels, each with its own data and addres
 - WHEN an agent asks a question in a worktree of `acme/app`
 - THEN the question appears in `work` and not in `personal`
 
+### Requirement: Optional, and free without a panel
+
+The plugin MUST NOT add any text about the panel to a session, unless a panel takes the session's project. Then the session context SHALL name the `panel` skill in one line. No skill that an agent loads without a panel SHALL mention the panel.
+
+#### Scenario: No panel
+
+- GIVEN a computer without a panel, or a project that no panel takes
+- WHEN a session starts, with or without `chrisfls-mode`
+- THEN its context is the same as before this change
+
+#### Scenario: A project with a panel
+
+- GIVEN a panel that takes the project
+- WHEN a session starts there in Claude Code, Codex or Antigravity
+- THEN one line of its context names the panel's address and the `panel` skill
+
 ### Requirement: Ask a question once
 
 `panel.sh ask <name>` SHALL post a question and return at once. For a name the thread already used, it SHALL post nothing and print the open question or its answer. Before a new name in a thread that has asked before, it SHALL first print the earlier questions with their answers and post nothing, until the agent confirms that the question is new.

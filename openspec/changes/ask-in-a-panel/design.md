@@ -9,6 +9,14 @@ Five blind designs for the same problem each built a panel, a store and encrypti
 - Agents never call the panel's program or its own tools. The script sets the switches on each call, passes the thread's identity, and keeps the output to a line or two, where the panel's own guide for agents is 100 KB.
 - No plugin or MCP server is added to any harness, because not every harness takes one.
 
+## No cost without a panel
+
+The first version had `chrisfls-mode` name the `panel` skill, so every session of that mode read the whole skill to learn that there was no panel. Now `session-context.sh` runs `panel.sh where` in the project's folder, and prints one line that names the skill only when a panel takes the project. No skill that agents load without a panel mentions it. Setting up a panel is the only switch, and `setup-panel.sh remove` turns it off.
+
+## Settings stay with the user
+
+The names, addresses and patterns of a user's panels are arguments of `setup-panel.sh`, kept in `~/.config/chrisfls-stack/panels`. This repository holds none. A user with several computers keeps the commands in their own dotfiles or layer plugin.
+
 ## Which panel
 
 `~/.config/chrisfls-stack/panels` has one line per panel: a name, a port, an address or `-`, and, except for the last, a pattern. A project belongs to the first panel whose pattern matches one of its Git remotes. Remotes hold for every worktree of a repository, and folders don't.

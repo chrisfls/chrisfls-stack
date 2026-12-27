@@ -28,6 +28,8 @@ flowchart LR
 
 The session hook also notes the plugin's folder in `~/.local/state/chrisfls-stack/plugins/`, so that a skill that takes [config](Building-on-it#give-a-skill-config) finds what each plugin sets. OpenCode runs no hook, so there [you note it once yourself](Building-on-it#config-in-opencode).
 
+In a project that has [a panel for questions](https://github.com/chrisfls/chrisfls-stack#a-panel-for-questions), the session hook of Claude Code, Codex and Antigravity adds one line, which sends the agent to the hidden `panel` skill. Nothing else an agent gets mentions the panel.
+
 > [!NOTE]
 > Reading a file outside the session's folder needs permission, and an installed plugin is outside it. Claude Code asks for the permission unless the permission mode or the settings allow the read. `claude -p` refuses the read without `--add-dir <plugin folder>`.
 
