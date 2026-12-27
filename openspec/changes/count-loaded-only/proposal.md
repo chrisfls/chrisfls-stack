@@ -7,11 +7,11 @@
 ## What changes
 
 - The check counts the SessionStart entries of `hooks/hooks.json` in place of the whole file.
-- The pull request template leaves a conflict on the count out of "Merging it", and `AGENTS.md` says never to name one, but to merge and rerun the script. It is not a skill rule: `check-dont-ask` had no room for it, and its test model wrote the conflict into a pull request body with the rule or without.
+- `propose-changes` keeps a conflict on the count out of a pull request body, and `AGENTS.md` says never to name one, but to merge and rerun the script. The rule is not in `check-dont-ask`, which had no room for it, and whose test model wrote the conflict into a body with the rule or without.
 
 ## Impact
 
 - The recorded count goes from 3838 to 3172 characters. The stated cost in tokens stays, because nothing a session loads changes.
 - An open pull request that changes the count line conflicts once with this change, and reruns the check's script to settle it.
-- Two pull requests that both change listed skills or the session context still conflict on the line. The template and `AGENTS.md` cover that case.
+- Two pull requests that both change listed skills or the session context still conflict on the line. `propose-changes` and `AGENTS.md` cover that case.
 - To undo it, revert the commits.
