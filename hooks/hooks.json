@@ -34,6 +34,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/scripts/question-to-panel.sh\"; [ ! -x \"$f\" ] || exec \"$f\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

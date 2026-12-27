@@ -198,6 +198,7 @@ Each name links to the skill's instructions.
 | ✨ [`hard-unslop`](skills/hard-unslop/SKILL.md) | Run `unslop`, and also correct every pattern in `ai-writing-patterns`. |
 | [`straight-answers`](skills/straight-answers/SKILL.md) | Lead each reply with the answer, the outcome or the decision needed. |
 | [`tldr-digest`](skills/tldr-digest/SKILL.md) | End a long reply with a short digest, and ask open questions in a set format, in a file the user edits when more than one is open. |
+| [`panel`](skills/panel/SKILL.md) | Ask questions without stopping, and report results, in [a panel beside the chat](#a-panel-for-questions), on a machine that has one. |
 | [`know-your-audience`](skills/know-your-audience/SKILL.md) | Shape text for its reader and destination, such as a commit message, pull request or doc. [You can add rules and shapes of your own](https://github.com/chrisfls/chrisfls-stack/wiki/Building-on-it#give-a-skill-config). |
 | [`ai-writing-patterns`](skills/ai-writing-patterns/SKILL.md) | List the patterns that make text read as machine-written, and when each one is fine. |
 
@@ -210,7 +211,7 @@ Each name links to the skill's instructions.
 | --- | --- |
 | ✨ [`autonomous-mode`](skills/autonomous-mode/SKILL.md) | Let the agent finish a task without you. It asks an agent instead of you, sends no messages, and postpones each step that needs your approval to the end, where it asks you. |
 | ✨ [`hurry-mode`](skills/hurry-mode/SKILL.md) | Skip the slow checks that a later step still catches. |
-| ✨ [`chrisfls-mode`](skills/chrisfls-mode/SKILL.md) | The flagship mode: turn on the TL;DR digest, straight answers and keeping work pushed together, and write replies without AI writing patterns. |
+| ✨ [`chrisfls-mode`](skills/chrisfls-mode/SKILL.md) | The flagship mode: turn on the TL;DR digest, the panel, straight answers and keeping work pushed together, and write replies without AI writing patterns. |
 
 ### Lasting corrections and preferences
 
@@ -218,6 +219,22 @@ Each name links to the skill's instructions.
 | --- | --- |
 | 🌐 [`correct`](skills/correct/SKILL.md) | Open an issue for each class of mistake that agents repeat, with the fix that stops it. |
 | ✨ [`research-ai-trends`](skills/research-ai-trends/SKILL.md) | Research which ideas of an edition of the [AI trends newsletter](https://github.com/chrisfls/ai-trend-tracker/releases) your skills lack, and draft an issue to discuss each one. |
+
+## A panel for questions
+
+On a Mac, agents can ask you questions in a window beside the chat and go on working. Your answer goes back to the agent that asked. The same window shows a summary of each thread, and the screenshots and recordings to review.
+
+The panel is [Plannotator Inbox](https://github.com/backnotprop/plannotator), in a fixed version. From a clone of this repository, make one panel, or one per kind of work, each chosen by the Git remotes of the project:
+
+```sh
+scripts/setup-panel.sh install personal
+scripts/setup-panel.sh install 'work=github.com[:/]acme/' personal
+```
+
+It prints each panel's address to open in your browser. The agents use the panel while `chrisfls-mode` is on. `scripts/setup-panel.sh remove` takes it away, and keeps your data.
+
+> [!NOTE]
+> An answer comes back by itself in Claude Code, Codex and Antigravity inside T3 Code. In other places, write "answered" in the chat, and the agent reads it from the panel.
 
 ## Building on it
 

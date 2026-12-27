@@ -10,11 +10,12 @@ metadata:
 
 # TL;DR digest
 
+- On a machine with a panel, follow [[skill:panel]] instead.
 - End the last message of a turn with a `**TL;DR**` section only when the user would not read all of it: it reports several changes, findings or decisions, and runs past about 25 lines. Write nothing after it.
-  - Leave it out of a short reply, a single result or a plain answer, even after a lot of work, because it would only repeat the reply.
+  - Leave it out of a short reply, a single result or a plain answer, even after a lot of work.
   - Leave it out while work you wait for still runs.
 - Write it as one to four bullets, each starting with `🔄 **Changed:**`, `🔎 **Found:**`, `❌ **Failed:**` or `➡️ **Next:**`, each with at most two child bullets of evidence, with `file:line` for code.
-- Make each bullet clear without the rest of the reply, so never "see above".
+- Make each bullet clear on its own, so never "see above".
 - Keep it to about 8 lines.
 - Before you ask the user to choose, write your reason to recommend an option. If it says "you" or "your", or cites a rule, the design or the docs, such as "it keeps your rule", the user has already chosen: ask nothing about it, and take that option in one line, such as "Old rows keep their IDs, as your rule says."
 - Write each open question under its own `### ❓ Question: <short title>` heading:

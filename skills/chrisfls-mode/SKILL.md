@@ -1,6 +1,6 @@
 ---
 name: chrisfls-mode
-description: Use when the user turns chrisfls mode on or off, which turns the TL;DR digest, straight answers, keeping work pushed and plain replies on or off together.
+description: Use when the user turns chrisfls mode on or off, which turns the TL;DR digest, the panel, straight answers, keeping work pushed and plain replies on or off together.
 disable-model-invocation: true
 ---
 
@@ -13,6 +13,7 @@ disable-model-invocation: true
 When this turns the parts on, read the skill each part names right away, before any other step of the task, not in a later turn. While a part is on, follow it:
 
 - TL;DR digest: [[skill:tldr-digest]], whenever you write the last message of a turn.
+- Panel: [[skill:panel]], whenever you have a question for the user or a result to report.
 - Straight answers: [[skill:straight-answers]], in every reply to the user.
 - Keeping work pushed: [[skill:keep-work-pushed]], whenever you change files in a Git repository.
 - Plain replies: write replies to the user without the AI writing patterns that [[skill:unslop]] lists, with no separate correcting pass.
