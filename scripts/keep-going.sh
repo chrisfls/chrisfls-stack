@@ -193,8 +193,17 @@ case "$harness" in
     mkdir -p "$folder/.agents/agents"
     printf -- '---\nname: keep-going-judge\ndescription: Reads the end of a turn.\nexcludeDefaultComponents: true\ntools: []\n---\n%s\n' \
       "$system" >"$folder/.agents/agents/keep-going-judge.md"
-    answer="$(cd "$folder" && agy --no-server --agent keep-going-judge --model "${model:-gemini-4-hydrogen-$effort}" \
-      --disable-slash-commands --print-timeout 25s -p "$texts" </dev/null 2>/dev/null)"
+    reply="$(cd "$folder" && agy --no-server --agent keep-going-judge --model "${model:-gemini-4-hydrogen-$effort}" \
+      --disable-slash-commands --print-timeout 25s --output-format json -p "$texts" </dev/null 2>/dev/null)"
+    answer="$(jq -r '.response // empty' <<<"$reply" 2>/dev/null)"
+    # agy saves the judge's call as a conversation, so delete it. Only ever by its id, because clean without
+    # one takes every conversation.
+    id="$(jq -r '.conversation_id // empty' <<<"$reply" 2>/dev/null)"
+    if [[ "$id" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
+      agy conversations clean --yes "$id" >/dev/null 2>&1
+      # clean leaves the conversation's log folder.
+      rm -rf "${HOME:?}/.gemini/antigravity-cli/brain/$id"
+    fi
     ;;
   *) exit 0 ;;
 esac
