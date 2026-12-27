@@ -5,9 +5,9 @@ Hidden skills stay out of the agent's skill list, so you pay only for the listed
 
 | Part | Claude Code | Amp | Codex, Antigravity and OpenCode |
 | --- | --- | --- | --- |
-| Skill list | about 570 tokens | not measured | not measured |
-| Note and bootstrap from the SessionStart hook | about 400 tokens | not measured | not measured |
-| Total per session | about 980 tokens | not measured | not measured |
+| Skill list | about 580 tokens | not measured | not measured |
+| Note and bootstrap from the SessionStart hook | about 430 tokens | not measured | not measured |
+| Total per session | about 1,000 tokens | not measured | not measured |
 
 Codex and Antigravity get the same note as Claude Code, so expect a similar cost there. OpenCode lists the same eight skills, and its note is shorter.
 
@@ -35,10 +35,10 @@ These runs load only the plugin from your checkout, so they leave your other plu
 > [!TIP]
 > To measure the skill list without the note, add `--settings '{"disableAllHooks": true}'` to both runs.
 
-The figures above come from Claude Code 2.1.340 on 2026-12-26. The note names the plugin's folder, so a longer install path costs a few more tokens: the figures allow for the usual install path, about 70 characters long.
+The figures above come from Claude Code 2.1.358 on 2026-12-26. The note names the plugin's folder, so a longer install path costs a few more tokens: the figures allow for the usual install path, about 70 characters long.
 
 ## Keep it true
 
-`scripts/check-context-cost.sh` counts the characters of the listed skills' frontmatter, the session note and `hooks/hooks.json`, and `scripts/check-sync.sh` fails when that count moves by more than 100 from the one the README records next to its figure.
+`scripts/check-context-cost.sh` counts the characters of the listed skills' frontmatter, the session note and the SessionStart entries of `hooks/hooks.json`, and `scripts/check-sync.sh` fails when that count moves by more than 100 from the one the README records next to its figure.
 
 After measuring, run `scripts/check-context-cost.sh --approve <tokens>` to record the new figure in the README, so the check passes, and update this page's table, Claude Code version and date. It refuses a figure above the budget.
