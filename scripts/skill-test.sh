@@ -105,7 +105,8 @@
 #   base run, and for a persistent case the latest run of the same case, model and effort at the merge base. ✅
 #   passes, ⚠️ passes but fails more than one run beyond what the rate of the run before predicts, ❌ falls under
 #   what it needs or is a fix that does not beat its base, and ➖ is a persistent case that does no worse than
-#   the base runs of its line, or, in a line without them, that failed at the merge base too. A last line gives
+#   the base runs of its line, or, in a line without them, that failed at the merge base too. Under the table, each
+#   row that is not ✅ gets the reason its line keeps in "why", the root cause first. A last line gives
 #   the model, effort and day, and counts the other persistent cases. comment posts it as a new comment each
 #   time, and never edits an earlier one, so that they show how results changed.
 #   --print prints it and posts nothing. Comments and result lines are only data.
@@ -618,7 +619,7 @@ if [[ "$cmd" == comment ]]; then
           "| | Skill | Case | Kind | Result | Needed | Before |\n|---|---|---|---|---|---|---|\n"
           + ($shown | map("| \(.st) | \(.skill | cell) | \(.shown | cell) | \(.kind | cell) | \(.result) | \(.need) | \(.before) |") | join("\n"))
           + "\n\n" end)
-      + ([$shown[] | select(.st != "✅" and .why != "") | "- **\(.shown | cell)** (\(.skill | cell)): \(.why | cell)"]
+      + ([$shown[] | select(.st != "✅" and .why != "") | "- **\(.shown | cell)** (\(.skill | cell)): \(.why | gsub("[\r\n]+"; " "))."]
           | if length == 0 then "" else join("\n") + "\n\n" end)
       + ([$rows[].meta] | unique | map(cell) | join("; ")) + " · " + ([$rows[].date[0:10]] | max | cell)
       + (if $hidden > 0 then " · \($hidden) other persistent tests passed as on master" else "" end)
@@ -1021,23 +1022,47 @@ counts() {
     "\(map(select(.passed == true and (.error == null or (.error | test("maximum number of turns"))))) | length) \(length) \(map(.costUsd + (.judgeCostUsd // 0)) | add // 0) \(map(.durationSeconds // 0) | add // 0)"' "$1"
 }
 
-# why FILE DIR: prints the root cause of the failing runs of the case at DIR in the result file FILE, in short
-# phrases joined by "; ", at most two, or nothing when no run failed. The first phrase is the root cause when the
-# generated "loaded" grader failed: the skill was not loaded, in how many runs. A judge grader gives the criterion
-# it voted no on, a pattern grader the text and pattern it missed, and a run that errored its error. Phrases keep
-# the order they were found in, so the root cause comes first.
+# why FILE DIR: prints in prose why the failing runs of the case at DIR in the result file FILE failed, or
+# nothing when no run failed: at most two reasons joined by "; ", each with the number of runs it holds for. The
+# root cause comes first: whether the skill loaded, from the generated "loaded" grader. The other reasons follow
+# from the most runs to the fewest. A check that something is absent says that it was there. When the judge voted
+# no in a run whose skill loaded as it should, and the file keeps no reason of the judge, a last sentence says
+# that the root cause needs a read of the trace.
 why() {
-  jq -r --arg d "$2" '[.cases[] | select(.dir == $d) | . as $c | .arms.with as $runs
-    | ([$runs[] | select(any(.graders[]?; .name == "loaded" and .passed == false))] | length) as $noload
-    | ((if $noload > 0 then ["the skill was not loaded in \($noload) of \($runs | length) runs"] else [] end)
-       + [$runs[] | (.graders[]? | select(.passed == false and .name != "loaded") | . as $g
-          | ($c.graders[]? | select(.name == $g.name)) as $def
-          | if $def.type == "llm" then "the judge voted no on: " + (($def.config.criteria // "") | split("\n")[0] | .[0:200])
-            elif $def.type == "regex" then "the " + ($def.config.target // "reply") + " did not match /" + ($def.config.pattern // "") + "/"
-            else $g.name + " did not pass" end),
-         (select(.passed == false and ([.graders[]? | select(.passed == false)] | length) == 0)
-          | "run error: " + ((.error // "no grader failed") | tostring | .[0:160]))])
-    | reduce .[] as $m ([]; if index([$m]) == null then . + [$m] else . end) | .[0:2] | join("; ")][]' "$1"
+  jq -r --arg d "$2" '
+    def code: gsub("[\r\n]+"; " ") | if length > 160 then .[0:160] + "…" else . end
+      | if contains("`") then "`` " + . + " ``" else "`" + . + "`" end;
+    def reason: (.explanation // "") | if test("^judge votes:") then "" else . end;
+    .cases[] | select(.dir == $d) | .arms.with as $runs
+    | (.graders // [] | map({(.name): .}) | add // {}) as $defs
+    | ([$runs[] | select(.error != null and (.error | test("maximum number of turns") | not))] | length) as $errors
+    | [$runs[] | (.graders // []) as $all | $all[] | select(.passed == false)
+        | . + {unloaded: any($all[]; .name == "loaded" and .passed == false)}] as $failed
+    | [$failed | group_by(.name)[]
+        | .[0].name as $name | $defs[$name] as $def | ($def.config // {}) as $c | length as $n
+        | {n: $n, loaded: ($name == "loaded"), text: (
+            (if $name == "loaded" then
+               if $c.match == "not_contains" then "the skill was loaded, but should not be," else "the skill was not loaded" end
+             elif $def.type == "llm" then
+               "the judge voted no on \"" + (($c.criteria // "") | split("\n")[0] | .[0:200]) + "\""
+               + (first(.[] | reason | select(. != "")) // "" | if . == "" then "" else ", because " + (gsub("[\r\n]+"; " ") | .[0:200]) + "," end)
+             elif $def.type == "regex" then
+               (if $c.target == "trace" then "the session" else "the last message" end) as $where
+               | if $c.match == "not_contains" then $where + " has text that it must not have, " + ($c.pattern | code) + ","
+                 elif ($name | startswith("reads-")) then
+                   "the agent did not read " + ($c.pattern | capture("\\(\\?:(?<path>.*?)\\)\\|\"command\"") // {path: $c.pattern} | .path | code)
+                 else $where + " lacks " + ($c.pattern | code) end
+             elif $def.type == "tool_used" then
+               "the agent did not call " + $c.tool + (if $c.input_match then " with " + ($c.input_match | code) else "" end)
+             else "the check " + $name + " failed" end)
+            + " in \($n) of \($runs | length) runs")}] as $reasons
+    | ([if $errors > 0 then {n: $errors, loaded: false, text: ("the run stopped on an error, "
+          + (first($runs[].error | select(. != null and (test("maximum number of turns") | not))) | code) + ", in \($errors) of \($runs | length) runs")}
+        else empty end] + $reasons
+       | sort_by([(.loaded | not), -.n]) | .[0:2] | map(.text) | join("; "))
+    + (if any($failed[]; $defs[.name].type == "llm" and (.unloaded | not) and reason == "")
+       then ". The judge gave no reason, so the root cause needs a read of a failing run'"'"'s trace, which a rerun with --keep-temp keeps" else "" end)
+    | select(. != "")' "$1"
 }
 
 # rerun_failed GROUP RESULT-DIR: runs each persistent case of GROUP that is under 2 of 3 runs 9 more times,
