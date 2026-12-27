@@ -45,6 +45,6 @@ It is off by default. Set it up only when the user asks for it.
 
 1. Run `auto set --older-than <days>`, `--larger-than <size>`, or both, which must then both hold. It saves nothing yet.
 2. Show the rule and its preview, and say that each later run deletes what matches without asking. Save it with `--confirm <code>` only after the user confirms.
-3. The rule runs only when something runs the command that saving it printed. Offer a daily job with that exact command, and add it only when they agree.
+3. The rule runs only when something runs the `auto run` command, which step 2 printed in full. Offer a daily job with that exact line, and add it only when they agree.
 
 `auto` shows the rule and what it matches now. `auto off` stops it.
