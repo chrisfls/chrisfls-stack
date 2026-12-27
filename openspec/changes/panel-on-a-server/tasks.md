@@ -12,6 +12,8 @@
 - [x] 2.3 `panel.sh watch`, and its job on macOS and Linux
 - [x] 2.4 Try it from macOS and Linux: ask in T3 Code, end the turn, answer on the page with a picture, and see the thread wake; the server off for a while; a panel on this computer beside it
 
+- [x] 2.5 Compare the session context with the one on the default branch while the server is off, and out of reach
+
 ## 3. Land it
 
 - [x] 3.1 Setup in `README.md`

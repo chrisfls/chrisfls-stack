@@ -27,6 +27,7 @@
 - GIVEN a computer connected to a panel on a server that does not answer
 - WHEN an agent runs `panel.sh where`
 - THEN it exits with 3, and the agent goes on as on a machine without a panel
+- AND a session that starts then gets no text about the panel
 
 #### Scenario: A video for review
 

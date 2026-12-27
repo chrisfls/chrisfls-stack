@@ -2,7 +2,7 @@
 
 ## Why
 
-[#151](https://github.com/chrisfls/chrisfls-stack/pull/151) runs each panel on the computer where the agents run. The maintainer wants one panel on a home server instead, for agents on several computers, so that no computer has to stay on for it, and every question waits in one place.
+[#151](https://github.com/chrisfls/chrisfls-stack/pull/151) runs each panel on the computer where the agents run, so the panel is off when that computer is, and agents on another computer have a panel of their own. One on a server stays on, and gathers the questions from every computer.
 
 ## What changes
 

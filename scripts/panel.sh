@@ -117,7 +117,8 @@ if [[ "$at" == - ]]; then server="$address" url="$address/"; else url="http://${
 command="${1:-}"
 [[ $# -eq 0 ]] || shift
 if [[ "$command" == where ]]; then
-  [[ -z "$server" ]] || curl -fs -m 5 -o /dev/null "$url" || { echo "panel: $server does not answer, so go on without a panel" >&2; exit 3; }
+  # Each session starts with this call, so it gives up soon.
+  [[ -z "$server" ]] || curl -fs --connect-timeout 1 -m 3 -o /dev/null "$url" || { echo "panel: $server does not answer, so go on without a panel" >&2; exit 3; }
   echo "$panel: $url"
   exit 0
 fi

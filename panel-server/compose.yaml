@@ -8,7 +8,8 @@
 #   PANEL_URL: the address you open, such as https://panel.example.com or http://server.vpn.example:47201.
 #     Every other name is refused.
 #   PANEL_LISTEN: the server's address and port that lead here, for you or for the server's own web server.
-#     Default 127.0.0.1:47201.
+#     Default 127.0.0.1:47201. An address of a VPN that starts after Docker leaves the panel stopped after each
+#     restart of the server. Let the server's own web server lead here instead.
 #
 # The panel answers only to the name localhost, on its own computer. So a web server beside it, in the same
 # container, takes PANEL_URL and passes each request on under that name. It refuses other names, so that a page
