@@ -14,7 +14,7 @@ Show the user their archived threads, and delete only what they confirm. Archivi
 
 Run `<this skill's folder>/../../scripts/archived-threads <app> <command>`, with the commands below. Its `--help` lists every option. "Clean archived threads" in [[skill:harnesses]] gives `<app>`, or says that your harness has none. When the user names another app, use the entry of that one.
 
-Where the entry names `--all`, `list`, `star` and `delete` take it to cover threads that are not archived too, but none in use. Use it at once when the user asks for those or says they archived none. Offer it when the list is empty. Say that it lists threads they never archived.
+Where the entry names `--all`, `list`, `star` and `delete` take it to cover threads that are not archived too, but none in use. When the user asks for those, or says they archived none, make `list --all` your first command. Offer it when the list is empty. Say that it lists threads they never archived.
 
 ## Review
 
