@@ -22,6 +22,10 @@ Google Antigravity, with the plugin installed from `.antigravity-plugin/plugin.j
 
 - ⚠️ Unverified: a way to archive a conversation. End the turn instead.
 
+## Clean archived threads
+
+- `<app>` is `antigravity`, for the conversations of `agy`, the app and the IDE. It also takes `--all`. A deletion takes a conversation's subagents, and leaves the files it made, in its `brain` folder. ⚠️ That `agy`'s own Agent View marks an archived conversation as the app does is not tested.
+
 ## Lead child threads
 
 - Start each child with `invoke_subagent`, or ask the user to start a swarm with `/swarm`, and brief each child to end its run with its question or blocker. ⚠️
@@ -53,6 +57,10 @@ Google Antigravity, with the plugin installed from `.antigravity-plugin/plugin.j
 ## Run the app for the user to try
 
 - Start it on this machine, and give the user its local URL. The browser subagent can open it to check the page first. ⚠️
+
+## Show the user a page
+
+- Open the file in the user's browser, such as with `open <file>` on macOS or `xdg-open <file>` on Linux. ⚠️
 
 ## Sign in to a page
 

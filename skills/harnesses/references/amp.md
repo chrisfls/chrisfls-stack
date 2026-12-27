@@ -36,6 +36,11 @@ Each Amp thread runs in an orb or on a runner. Where the two differ, the entry s
 - `amp threads archive <this thread's ID>`.
 - ⚠️ Unverified: that a thread can archive itself while its turn runs, and that the `amp` command is signed in inside an orb.
 
+## Clean archived threads
+
+- `<app>` is `amp`. It covers the user's whole account, from any machine, and frees no space on this one.
+- In an orb: stars and the rule would vanish with the orb, so set them on the user's own machine.
+
 ## Lead child threads
 
 Inside a Space, keep to the Space's own way of starting and tracking threads.
@@ -85,6 +90,11 @@ Inside a Space, keep to the Space's own way of starting and tracking threads.
   - Give the user the URL that the command prints, never a localhost URL.
   - The orb pauses when idle, and the server starts again when someone opens the portal.
 - On a runner: start it on this machine, and give the user its local URL.
+
+## Show the user a page
+
+- On a runner: open the file in the user's browser, such as with `open <file>` on macOS or `xdg-open <file>` on Linux.
+- In an orb: serve the file's folder through a portal, as "Run the app for the user to try" says.
 
 ## Sign in to a page
 

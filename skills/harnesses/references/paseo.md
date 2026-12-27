@@ -29,6 +29,10 @@ Paseo is a daemon on the user's machine that runs coding agents, which the user 
 - `archive_agent` with this agent's ID, `PASEO_AGENT_ID`.
 - ⚠️ Unverified: that an agent can archive itself while it runs.
 
+## Clean archived threads
+
+- `<app>` is `paseo`. It gives no sizes, and the provider's own session files stay after a deletion.
+
 ## Lead child threads
 
 - Start a child with the Agent tool in the background, as in Claude Code, or with `create_agent` for another provider. Paseo tells this agent when a `create_agent` child finishes, so end the turn instead of polling.
@@ -66,6 +70,10 @@ Paseo is a daemon on the user's machine that runs coding agents, which the user 
 
 - When the repository declares scripts, which `list_workspace_scripts` lists: `start_workspace_script`, and give the user the proxy URL it reports, which also opens from Paseo's phone app.
 - Otherwise, start it on this machine, and give the user its local URL.
+
+## Show the user a page
+
+- Open the file in the user's browser, such as with `open <file>` on macOS or `xdg-open <file>` on Linux. ⚠️ When the user drives Paseo from their phone, that opens it on the machine instead, so also give a table.
 
 ## Sign in to a page
 

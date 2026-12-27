@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- Filled by scripts/archived-threads list --html. It uses the theme variables of the app that shows it, or its own. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Archived threads</title>
+<script>if(!getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim())document.documentElement.className="alone"</script>
+<style>
+.alone{color-scheme:light dark;--background:light-dark(#fff,#17181a);--foreground:light-dark(#1b1c1e,#ececee);--muted-foreground:light-dark(#62656b,#a0a3a9);--border:light-dark(#dcdee2,#33363b);--card:light-dark(#f6f7f8,#1f2124);--popover:light-dark(#fff,#26282c);--secondary:light-dark(#eceef0,#2b2e33);--ring:#3b7ddd;--chart-1:#2f6fd0;--radius:10px;--font-sans:system-ui,sans-serif;--font-mono:ui-monospace,monospace;background:var(--background)}
+.alone body{max-width:960px;margin:24px auto;padding:0 16px}
+:root{--a0:color-mix(in srgb,var(--chart-1) 18%,var(--background));--a1:color-mix(in srgb,var(--chart-1) 42%,var(--background));
+--a2:color-mix(in srgb,var(--chart-1) 80%,var(--background));--a3:var(--chart-1);--kept:color-mix(in srgb,var(--muted-foreground) 30%,var(--background))}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:var(--font-sans);color:var(--foreground);font-size:14px;font-variant-numeric:tabular-nums}
+.soft{color:var(--muted-foreground)}.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--foreground);cursor:pointer}
+button:hover{background:var(--secondary)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+#map{position:relative;height:340px;margin:12px 0 8px}
+.tile{position:absolute;overflow:hidden;border-radius:4px;border:0;padding:7px 9px;text-align:left;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:flex-start}
+.g0,.g0:hover{background:var(--a0)}.g1,.g1:hover{background:var(--a1)}.g2,.g2:hover{background:var(--a2)}.g3,.g3:hover{background:var(--a3)}.tile.g2,.tile.g3{color:#fff}.tile:hover{filter:brightness(1.12)}
+.kept,.kept:hover{background:repeating-linear-gradient(135deg,var(--kept) 0 6px,transparent 6px 9px)}.tile.kept{border:1px solid var(--border);cursor:default}
+.tile.on{box-shadow:inset 0 0 0 3px var(--foreground)}
+.tile b{font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.tile span{white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted-foreground)}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#pick{margin:14px 0;padding:14px 16px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border)}
+#pick strong{font-size:18px}#say{width:100%;margin-top:10px;font:12px var(--font-mono);padding:8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:inherit;resize:vertical}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{font-weight:500;color:var(--muted-foreground)}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal;min-width:130px;overflow-wrap:anywhere}
+th button{border:0;padding:2px;color:inherit}th[aria-sort] button{color:var(--foreground);font-weight:600}
+@media(max-width:480px){.wide{display:none}#map{height:300px}}
+#tip{position:fixed;pointer-events:none;max-width:260px;padding:8px 10px;border-radius:6px;background:var(--popover);border:1px solid var(--border);font-size:13px;z-index:9}
+</style></head><body>
+<div class="bar"><div id="sum"></div><div class="quick" id="quick"><span class="soft">Select older than</span></div></div>
+<div id="map" role="group" aria-label="Threads by size and age"></div>
+<div class="key"><span id="area"></span><span><i class="g0"></i>under 7 days</span><span><i class="g1"></i>7 to 30</span><span><i class="g2"></i>30 to 90</span><span><i class="g3"></i>over 90</span><span><i class="kept"></i>protected</span></div>
+<div id="pick"><div class="bar"><div><strong id="gain"></strong> <span class="soft" id="count"></span></div>
+<div class="quick"><button id="del">Copy a request to delete</button><button id="star">Copy a request to star</button></div></div>
+<textarea id="say" rows="3" readonly hidden aria-label="Request to paste in the chat"></textarea></div>
+<div class="wrap"><table><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table></div>
+<button id="more" style="margin-top:8px" hidden></button><div id="tip" hidden></div>
+<script>
+const D=/*DATA*/null,R=D.threads,$=i=>document.getElementById(i),on=new Set(),left=R.some(t=>t.stays),since=D.dated?"Archived":"Last used";
+const nf=n=>n.toLocaleString("en",{maximumFractionDigits:1}),many=n=>nf(n)+(n===1?" thread":" threads");
+const size=b=>b<1e3?nf(b)+" B":b<1e6?nf(b/1e3)+" KB":b<1e9?nf(b/1e6)+" MB":nf(b/1e9)+" GB";
+const day=s=>!s?"?":new Date(s).toLocaleDateString("en",{day:"numeric",month:"short",year:"numeric"}),age=t=>nf(Math.floor(t.age))+" d";
+const sum=(l,k)=>l.reduce((s,t)=>s+(t[k]||0),0),mark=t=>t.starred?"★ ":t.kept?"🔒 ":"";
+const el=(tag,c,x)=>{const e=document.createElement(tag);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const COLS=[["size","Size",t=>size(t.size),"",D.sized],["age","Age",age,"",true],["created","Created",t=>day(t.created),"wide",true],["since",since,t=>day(t.since),"wide",true],["stays","Stays on disk",t=>size(t.stays),"wide",left]].filter(c=>c[4]);
+let key=D.sort,all=false;
+// Squarified treemap: fill the shorter side, and close a row when one more tile would make it thinner.
+function squares(items,x,y,w,h){const out=[],total=sum(items,"v");if(!total)return out;let q=items.map(i=>({t:i.t,a:i.v*w*h/total}));
+const worst=(r,s)=>{const S=sum(r,"a");return Math.max(...r.map(i=>Math.max(s*s*i.a/(S*S),S*S/(s*s*i.a))))};
+while(q.length){const s=Math.min(w,h),r=[q[0]];let n=1;while(n<q.length&&worst([...r,q[n]],s)<=worst(r,s))r.push(q[n++]);
+const d=sum(r,"a")/s;let p=0;for(const i of r){const l=i.a/d;out.push(w>=h?{t:i.t,x,y:y+p,w:d,h:l}:{t:i.t,x:x+p,y,w:l,h:d});p+=l}
+if(w>=h){x+=d;w-=d}else{y+=d;h-=d}q=q.slice(n)}return out}
+function toggle(t){if(t.kept)return;on.has(t.id)?on.delete(t.id):on.add(t.id);paint()}
+const facts=t=>(D.sized?size(t.size)+" · ":"")+age(t);
+function tip(e,t){const p=$("tip");p.replaceChildren(el("b","",mark(t)+t.title),el("div","soft",facts(t)+" · "+since.toLowerCase()+" "+day(t.since)));
+if(t.stays)p.append(el("div","soft","Stays on disk: "+size(t.stays)));if(t.kept)p.append(el("div","soft","Protected: "+t.kept));p.hidden=false;const b=p.getBoundingClientRect();
+p.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-b.width-4))+"px";p.style.top=(e.clientY+14+b.height>innerHeight?Math.max(4,e.clientY-b.height-10):e.clientY+14)+"px"}
+function map(){const M=$("map"),l=[...R].sort((a,b)=>D.sized?b.size-a.size:b.age-a.age).map(t=>({t,v:D.sized?Math.max(1,t.size):1}));
+M.replaceChildren(...squares(l,0,0,M.clientWidth,M.clientHeight).map(({t,x,y,w,h})=>{const b=el("button","tile "+(t.kept?"kept":"g"+(t.age<7?0:t.age<30?1:t.age<90?2:3)));
+Object.assign(b.style,{left:x+"px",top:y+"px",width:Math.max(2,w-2)+"px",height:Math.max(2,h-2)+"px"});b.dataset.id=t.id;b.setAttribute("aria-label",t.title+", "+facts(t)+(t.kept?", protected":""));
+if(w>74&&h>42){const lines=Math.floor((h-34)/17),n=el("b","",mark(t)+t.title);if(lines>0){n.style.webkitLineClamp=Math.min(lines,4);b.append(n)}b.append(el("span","",D.sized&&w<=110?size(t.size):facts(t)))}else b.style.padding=0;
+b.onclick=()=>toggle(t);b.onpointermove=e=>tip(e,t);b.onpointerleave=()=>$("tip").hidden=true;return b}))}
+function table(){const l=[...R].sort((a,b)=>typeof a[key]==="string"?a[key].localeCompare(b[key]):b[key]-a[key]);
+$("rows").replaceChildren(...(all?l:l.slice(0,15)).map(t=>{const r=el("tr"),c=el("td"),i=el("input");i.type="checkbox";i.disabled=!!t.kept;i.dataset.id=t.id;i.setAttribute("aria-label","Select "+t.title);i.onchange=()=>toggle(t);c.append(i);
+r.append(c,el("td","",mark(t)+t.title),...COLS.map(([,,f,c])=>el("td",c,f(t))));return r}));
+for(const h of document.querySelectorAll("th[data-k]"))h.dataset.k===key?h.setAttribute("aria-sort",key==="created"||key==="since"?"ascending":"descending"):h.removeAttribute("aria-sort");
+$("more").hidden=all||l.length<=15;$("more").textContent="Show all "+l.length}
+function paint(){const l=R.filter(t=>on.has(t.id));document.querySelectorAll(".tile[data-id]").forEach(b=>{b.classList.toggle("on",on.has(b.dataset.id));b.setAttribute("aria-pressed",on.has(b.dataset.id))});
+document.querySelectorAll("input[data-id]").forEach(i=>i.checked=on.has(i.dataset.id));$("gain").textContent=!l.length?"Nothing selected":D.sized?size(sum(l,"size")):many(l.length);
+$("count").textContent=!l.length?"Click blocks to add them up.":D.sized?"in "+many(l.length)+", "+nf(100*sum(l,"size")/Math.max(1,sum(R,"size")))+"% of the total":"";
+$("del").disabled=$("star").disabled=!l.length;$("say").hidden=true}
+function ask(b,text){const s=$("say"),old=b.textContent;s.value=text+"\n"+[...on].join(" ");s.hidden=false;s.focus();s.select();
+const done=ok=>{b.textContent=ok?"Copied, paste it in the chat":"Copy the text below";setTimeout(()=>b.textContent=old,2500)};
+const slow=()=>{let ok=false;try{ok=document.execCommand("copy")}catch{}done(ok)};navigator.clipboard?navigator.clipboard.writeText(s.value).then(()=>done(true),slow):slow()}
+$("sum").append(el("b","",nf(R.length)+" "+D.what+(D.sized?" · "+size(sum(R,"size")):"")),el("span","soft",left?" · another "+size(sum(R,"stays"))+" in files that stay":""));
+$("area").textContent=(D.sized?"Area is size. ":"")+(D.dated?"Color is age:":"Color is time since the last use:");
+$("heads").append(el("th"),el("th","","Thread"),...COLS.map(([k,name,,c])=>{const h=el("th",c),b=el("button","",name);h.dataset.k=k;b.onclick=()=>{key=k;table();paint()};h.append(b);return h}));
+for(const n of [7,30,90]){const l=R.filter(t=>!t.kept&&t.age>=n),b=el("button","",n+" days ("+l.length+")");b.disabled=!l.length;b.onclick=()=>{on.clear();l.forEach(t=>on.add(t.id));paint()};$("quick").append(b)}
+{const b=el("button","","Clear");b.onclick=()=>{on.clear();paint()};$("quick").append(b)}
+$("del").onclick=e=>ask(e.currentTarget,"Show me the preview to delete these "+D.what+D.flag+":");$("star").onclick=e=>ask(e.currentTarget,"Star these "+D.what+D.flag+":");
+$("more").onclick=()=>{all=true;table();paint()};
+let width=0;const fit=()=>{if($("map").clientWidth!==width){width=$("map").clientWidth;map();paint()}};
+if(R.length){table();fit();addEventListener("resize",fit)}else{for(const i of ["map","pick","quick"])$(i).hidden=true;document.querySelector(".key").hidden=document.querySelector(".wrap").hidden=true;$("sum").textContent="No "+D.what+" match."}
+</script></body></html>
