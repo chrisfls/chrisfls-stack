@@ -1534,6 +1534,7 @@
 {"date":"2026-12-12","kind":"skip","skill":"no-gold-plating","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0074,"seconds":null,"hash":null,"commit":"84f618a","claude":null}
 {"date":"2026-12-12","kind":"skip","skill":"no-gold-plating","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0074,"seconds":null,"hash":null,"commit":"c24c9a3+dirty","claude":null}
 {"date":"2026-12-13","kind":"trigger","skill":"no-gold-plating","case":"trigger","model":"haiku","effort":"low","passes":2,"runs":3,"cost":0.0091,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
+{"date":"2026-12-13","kind":"trigger","skill":"no-gold-plating","case":"trigger","model":"haiku","effort":"low","passes":2,"runs":3,"cost":0.0091,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
 {"date":"2026-12-13","kind":"skip","skill":"no-gold-plating","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0047,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
 {"date":"2026-12-13","kind":"skip","skill":"no-gold-plating","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0049,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
 {"date":"2026-12-13","kind":"trigger","skill":"no-gold-plating","case":"trigger","model":"haiku","effort":"low","passes":0,"runs":3,"cost":0.007,"seconds":29,"hash":"3501b55c5837","commit":"8a93170","claude":"2.1.340"}
@@ -1672,6 +1673,7 @@
 {"date":"2026-12-12","kind":"skip","skill":"no-guesswork","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0074,"seconds":null,"hash":null,"commit":"c24c9a3+dirty","claude":null}
 {"date":"2026-12-13","kind":"trigger","skill":"no-guesswork","case":"trigger","model":"haiku","effort":"low","passes":2,"runs":3,"cost":0.0092,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
 {"date":"2026-12-13","kind":"trigger","skill":"no-guesswork","case":"trigger","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0098,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
+{"date":"2026-12-13","kind":"skip","skill":"no-guesswork","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0049,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
 {"date":"2026-12-13","kind":"skip","skill":"no-guesswork","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0049,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
 {"date":"2026-12-13","kind":"trigger","skill":"no-guesswork","case":"trigger","model":"haiku","effort":"low","passes":2,"runs":3,"cost":0.0101,"seconds":37,"hash":"86d084876e6a","commit":"8a93170","claude":"2.1.340"}
 {"date":"2026-12-13","kind":"skip","skill":"no-guesswork","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0053,"seconds":18,"hash":"86d084876e6a","commit":"8a93170","claude":"2.1.340"}
@@ -3097,6 +3099,7 @@
 {"date":"2026-12-13","kind":"trigger","skill":"ship-slice","case":"trigger","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0094,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
 {"date":"2026-12-13","kind":"trigger","skill":"ship-slice","case":"trigger","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0108,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
 {"date":"2026-12-13","kind":"skip","skill":"ship-slice","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0088,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
+{"date":"2026-12-13","kind":"skip","skill":"ship-slice","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0088,"seconds":null,"hash":null,"commit":"0c4f088","claude":null}
 {"date":"2026-12-13","kind":"trigger","skill":"ship-slice","case":"trigger","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0117,"seconds":37,"hash":"22eb5601cf82","commit":"8a93170","claude":"2.1.340"}
 {"date":"2026-12-13","kind":"skip","skill":"ship-slice","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0081,"seconds":30,"hash":"22eb5601cf82","commit":"8a93170","claude":"2.1.340"}
 {"date":"2026-12-13","kind":"trigger","skill":"ship-slice","case":"trigger","model":"haiku","effort":"low","passes":0,"runs":3,"cost":0.0119,"seconds":38,"hash":"22eb5601cf82","commit":"ed817f7","claude":"2.1.340"}
@@ -3446,6 +3449,7 @@
 {"date":"2026-12-28T10:15:49Z","kind":"trigger","skill":"stack-principles","case":"trigger","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0078,"seconds":35,"hash":"0670584b3fe4","commit":"8d6fb91","claude":"2.1.358"}
 {"date":"2026-12-12","kind":"trigger","skill":"stay-in-your-lane","case":"trigger","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0097,"seconds":null,"hash":null,"commit":"ee3ed25+dirty","claude":null}
 {"date":"2026-12-12","kind":"trigger","skill":"stay-in-your-lane","case":"trigger","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0086,"seconds":null,"hash":null,"commit":"2e70094","claude":null}
+{"date":"2026-12-12","kind":"skip","skill":"stay-in-your-lane","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0048,"seconds":null,"hash":null,"commit":"ee3ed25+dirty","claude":null}
 {"date":"2026-12-12","kind":"skip","skill":"stay-in-your-lane","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0048,"seconds":null,"hash":null,"commit":"ee3ed25+dirty","claude":null}
 {"date":"2026-12-12","kind":"skip","skill":"stay-in-your-lane","case":"skip","model":"haiku","effort":"low","passes":3,"runs":3,"cost":0.0049,"seconds":null,"hash":null,"commit":"2e70094","claude":null}
 {"date":"2026-12-13","kind":"trigger","skill":"stay-in-your-lane","case":"trigger","model":"haiku","effort":"low","passes":2,"runs":3,"cost":0.0092,"seconds":31,"hash":"1dc41a1930d6","commit":"8a93170","claude":"2.1.340"}
