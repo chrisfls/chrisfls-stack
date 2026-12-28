@@ -3,7 +3,7 @@
 chrisfls-stack is a set of skills for coding agents in Claude Code, Amp, Codex, Antigravity and OpenCode. It covers shipping a change from request to pull request, debugging, reviewing, planning, keeping work pushed and writing for other people.
 
 A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 1,000 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
-<!-- context-cost: 3342 characters -->
+<!-- context-cost: 3442 characters -->
 <!-- context-budget: 1,000 tokens -->
 
 ## Install
@@ -193,6 +193,7 @@ Each name links to the skill's instructions.
 | ✨ [`blast-radius`](skills/blast-radius/SKILL.md) | Find what a change could break outside its diff. |
 | [`no-gold-plating`](skills/no-gold-plating/SKILL.md) | Build the smallest change that solves the problem. |
 | [`no-guesswork`](skills/no-guesswork/SKILL.md) | Reproduce a failure and observe the system before fixing it. |
+| [`measure-twice`](skills/measure-twice/SKILL.md) | Before showing a design, look for a tool that already does the job, and check it against the user's own words. |
 | [`testing`](skills/testing/SKILL.md) | Test what users of a layer can observe through its public interface. |
 | [`no-false-alarms`](skills/no-false-alarms/SKILL.md) | Report only the review findings that evidence shows. |
 | [`benchmarking`](skills/benchmarking/SKILL.md) | Measure before reporting a speedup or a regression. |
