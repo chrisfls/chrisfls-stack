@@ -8,18 +8,18 @@ disable-slash-command: true
 
 # Panel
 
-The panel is a window beside the chat, for questions and results while you work. Run its command, `<this skill's folder>/../../scripts/panel.sh`, called `panel.sh` below.
+The panel is a window beside the chat, for questions and results. Run its command, `<this skill's folder>/../../scripts/panel.sh`, called `panel.sh` below.
 
 While you use the panel, skip [[skill:save-your-questions]], even when a mode turns it on. When `panel.sh` exits with 3, or you can't run commands, there is no panel: follow that skill instead.
 
 ## Questions
 
-- **Approval of a step that can't be undone or that other people see:** never in the panel, where any program on the computer can answer. Use your built-in tool for questions, or else end your last reply with it, under `### ⚠️ Your approval: <the step>`.
+- **Approval of a step that can't be undone or that other people see:** never in the panel, where any program on the computer can answer. Use your built-in tool, or else end your last reply with it, under `### ⚠️ Your approval: <the step>`.
 - **Nothing else can go on without the answer:** ask with the built-in tool, together with every question you hold. Only without one, ask in the panel and end your turn.
 - **The answer can change work under way, yours or a subagent's, and other work can go on:** ask in the panel at once, never with the built-in tool, which would stop all the work. Put off what the answer can change, so that nobody builds the wrong thing, and do the rest.
 - **The answer changes nothing under way**, such as when finished work ships: hold the question until nothing else can go on.
-- A question still open when the other work ends stays there. Never ask it twice, in any words.
-- A subagent reports its question to you, and you ask it.
+- A question still open when the other work ends stays there. Never ask it twice.
+- A subagent reports its question to you, and you ask it. Never settle a choice that the user calls theirs.
 
 Pipe the question into `panel.sh ask <short-name>`:
 
@@ -43,7 +43,7 @@ Recommended: <Choice>
 
 - Run `panel.sh request "<what the user asked, in a few words>"` after each message that the user wrote. A subagent's report is not one.
 - Run `panel.sh did changed|found|failed|next "<one result>"` for each result as it comes, with `file:line` for code.
-- Run `panel.sh show "<what to look at>" <file>...` for screenshots, recordings and pages to review. Put the address of a running app in the text.
+- Run `panel.sh show "<what to look at>" <file>...` for screenshots, recordings and pages to review. Put a running app's address in the text.
 - Run `panel.sh outcome "<one sentence>"` only before you end a turn that put something there to review, because it notifies the user, who reads the rest in the reply.
 
 ## The reply
