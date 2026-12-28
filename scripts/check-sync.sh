@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Check that a repository and all of its submodules are committed, pushed and up to date,
-# that their skill indexes are current (see skill-index.sh), that their skills live where their owners
+# Check that a repository and all of its submodules are committed, pushed and up to date. For this plugin
+# and each layer plugin among them, which has this plugin somewhere under it, also check that their skill
+# indexes are current (see skill-index.sh), that their skills live where their owners
 # put them (see check-placement.sh), that their overrides are declared (see check-overrides.sh), that
 # their skills are within the size limit (see check-skill-size.sh), that their skills' frontmatter
 # parses in Amp (see check-frontmatter.sh), that a README's skill catalog lists exactly their
@@ -11,7 +12,8 @@
 # check-subjects.sh), that a plugin's GitHub wiki holds the docs/ of its default branch (see publish-wiki.sh,
 # run with --check, and only with --fetch because it needs the network), and that each skill changed on the current branch has its test recorded (see
 # skill-test.sh check). That check covers the branch's commits since its merge base with origin's default
-# branch, pushed or not, or only the unpushed ones on the default branch itself.
+# branch, pushed or not, or only the unpushed ones on the default branch itself. Any other plugin has rules
+# of its own, so of these checks it gets only those of its skill index, Codex policy and subjects.
 #
 # Usage: check-sync.sh [--fetch] [path]
 #   --fetch  fetch each repository's upstream first, to catch upstream commits not pulled yet
@@ -41,6 +43,18 @@ report() {
   problems=$((problems + 1))
 }
 
+plugin_name() { sed -n 's/^[[:space:]]*"name":[[:space:]]*"\([^"]*\)".*/\1/p' "$1" | head -n 1; }
+this_plugin="$(plugin_name "$here/../.claude-plugin/plugin.json")"
+
+follows_our_rules() { # dir: this plugin, or a layer plugin, which has this plugin somewhere under it
+  local manifest
+  [[ -f "$1/.claude-plugin/plugin.json" ]] || return 1
+  while IFS= read -r manifest; do
+    [[ "$(plugin_name "$manifest")" == "$this_plugin" ]] && return 0
+  done < <(find "$1" -name node_modules -prune -o -path '*/.claude-plugin/plugin.json' -print 2>/dev/null)
+  return 1
+}
+
 default_branch() { # dir -> origin/<default branch>, or nothing
   local b
   if b="$(git -C "$1" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null)"; then printf '%s\n' "$b"; return; fi
@@ -66,30 +80,31 @@ skill_tests() { # path dir branch upstream-or-empty
 }
 
 check() {
-  local path="$1" dir="$root/$1" branch upstream counts ahead behind changes index placement overrides size frontmatter readme codex cost docs wiki rc subjects
+  local path="$1" dir="$root/$1" branch upstream counts ahead behind changes index placement overrides size frontmatter readme codex cost docs wiki rc subjects ours=0
   [[ "$path" == . ]] && dir="$root"
+  follows_our_rules "$dir" && ours=1
 
   if ! index="$("$here/skill-index.sh" --check "$dir" 2>&1)"; then
     report "$path" "$index"
   fi
 
-  if [[ -f "$dir/.claude-plugin/plugin.json" ]] && ! placement="$("$here/check-placement.sh" "$dir" 2>&1)"; then
+  if ((ours)) && ! placement="$("$here/check-placement.sh" "$dir" 2>&1)"; then
     report "$path" "$placement"
   fi
 
-  if [[ -f "$dir/.claude-plugin/plugin.json" ]] && ! overrides="$("$here/check-overrides.sh" "$dir" "$root" 2>&1)"; then
+  if ((ours)) && ! overrides="$("$here/check-overrides.sh" "$dir" "$root" 2>&1)"; then
     report "$path" "$overrides"
   fi
 
-  if [[ -f "$dir/.claude-plugin/plugin.json" ]] && ! size="$("$here/check-skill-size.sh" "$dir" 2>&1)"; then
+  if ((ours)) && ! size="$("$here/check-skill-size.sh" "$dir" 2>&1)"; then
     report "$path" "$size"
   fi
 
-  if [[ -f "$dir/.claude-plugin/plugin.json" ]] && ! frontmatter="$("$here/check-frontmatter.sh" "$dir" 2>&1)"; then
+  if ((ours)) && ! frontmatter="$("$here/check-frontmatter.sh" "$dir" 2>&1)"; then
     report "$path" "$frontmatter"
   fi
 
-  if [[ -f "$dir/.claude-plugin/plugin.json" ]] && ! readme="$("$here/check-readme.sh" "$dir" 2>&1)"; then
+  if ((ours)) && ! readme="$("$here/check-readme.sh" "$dir" 2>&1)"; then
     report "$path" "$readme"
   fi
 
@@ -97,16 +112,16 @@ check() {
     report "$path" "$codex"
   fi
 
-  if [[ -f "$dir/.claude-plugin/plugin.json" ]] && ! cost="$("$here/check-context-cost.sh" "$dir" 2>&1)"; then
+  if ((ours)) && ! cost="$("$here/check-context-cost.sh" "$dir" 2>&1)"; then
     report "$path" "$cost"
   fi
 
   # docs/ is the source of the wiki only in a plugin. Another repository's docs/ and wiki are its own.
-  if [[ -f "$dir/.claude-plugin/plugin.json" && -d "$dir/docs" ]] && ! docs="$("$here/check-docs.sh" "$dir" 2>&1)"; then
+  if ((ours)) && [[ -d "$dir/docs" ]] && ! docs="$("$here/check-docs.sh" "$dir" 2>&1)"; then
     report "$path" "$docs"
   fi
 
-  if ((fetch)) && [[ -f "$dir/.claude-plugin/plugin.json" && -d "$dir/docs" ]]; then
+  if ((fetch && ours)) && [[ -d "$dir/docs" ]]; then
     wiki="$("$here/publish-wiki.sh" --check "$dir" 2>&1)"
     rc=$?
     if ((rc == 1)); then
@@ -141,13 +156,13 @@ check() {
   fi
   if ! upstream="$(git -C "$dir" rev-parse -q --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)"; then
     report "$path" "branch $branch has no upstream; push it with --set-upstream"
-    skill_tests "$path" "$dir" "$branch" ""
+    ((ours)) && skill_tests "$path" "$dir" "$branch" ""
     return
   fi
   if ((fetch)) && ! timeout 20 git -C "$dir" fetch -q "${upstream%%/*}" 2>/dev/null; then
     echo "$path: warning: could not fetch ${upstream%%/*}; checked against the last fetch"
   fi
-  skill_tests "$path" "$dir" "$branch" "$upstream"
+  ((ours)) && skill_tests "$path" "$dir" "$branch" "$upstream"
 
   counts="$(git -C "$dir" rev-list --left-right --count "HEAD...@{u}")"
   read -r ahead behind <<<"$counts"
