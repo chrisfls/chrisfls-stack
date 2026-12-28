@@ -5,7 +5,7 @@
 
 Write each open question, in the reply or in the file, under its own `### ❓ Question: <short title>` heading:
 
-- A plain paragraph, with no bullet or label: what you found, why nothing the user said or the project states decides it, and what the answer changes.
+- A plain paragraph, with no bullet or label: what happens now, why nothing the user said or the project states decides it, and what the answer changes.
 - One `**1. <name>**` bullet per option, saying what it changes, with `➕` and `➖` child bullets for its pros and cons. Put your recommendation first, marked `(Recommended)`.
 - Make each `➕` and `➖` a real gain or loss for the user against the other options. Leave out remarks that only describe an option, such as how small it is.
 - A last `*Why I recommend 1:*` bullet: the trade-off that tips it, with no "you", "your", rule, design or docs in it.

@@ -33,6 +33,16 @@ On a machine without a panel, in a harness with a question tool, once nothing el
 - WHEN the user closes it without an answer
 - THEN the turn ends with the two titles, and the reply does not write the questions out
 
+### Requirement: Open questions are not lost
+
+A question SHALL stay open until the user answers it, even when the user closed the question tool or asked about something else. The next time the agent asks, it SHALL ask every open question again beside the new ones, each written out in full. `straight-answers` SHALL leave when and how to ask to `hold-your-questions`.
+
+#### Scenario: A side question comes first
+
+- GIVEN two questions that the user closed to ask about something else, and a new one from a child agent that has finished
+- WHEN the agent has answered the user and nothing else can go on
+- THEN it asks all three together with the harness's question tool
+
 ### Requirement: The digest asks nothing
 
 The `tldr-digest` skill SHALL cover only the digest at the end of a long reply. The rules for questions SHALL live in `hold-your-questions`, and in `panel` for a project with a panel. In such a project, `panel` SHALL replace only `hold-your-questions`, and the digest SHALL stay in the reply. `chrisfls-mode` SHALL leave out a skill that the session's context replaces.
