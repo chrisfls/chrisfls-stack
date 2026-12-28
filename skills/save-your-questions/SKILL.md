@@ -16,12 +16,18 @@ A question in the middle of the work interrupts the user, and gets lost among pr
 
 Write your reason to recommend an option before you ask. If it says "you" or "your", or cites a rule, the design or the docs, such as "it keeps your rule", the user has already chosen: ask nothing about it, and take that option in one line, such as "Old rows keep their IDs, as your rule says."
 
+## When the answer can change work under way
+
+Never build on a guess. Put off only what the answer can change, a subagent's work too, and go on with the rest. Guesswork is not work that can go on.
+
+- When your harness can ask without stopping the work, such as with a tool that returns at once and brings the answer later, ask there at once. Hold any other question, as below.
+- When it can't, hold the question too, and say in the reply what you put off.
+
 ## With a built-in tool for questions
 
 Ask only with the tool your harness has for asking the user, approvals included. Never write a question, or its options, in a reply.
 
-- While you, a child agent or background work can still go on, ask nothing. If your turn ends meanwhile, close the reply with one line: how many questions you hold, what they wait for, and the titles of the new ones only, such as "I hold 2 questions until the import is done. New: euro format." Child agents end one by one, so a full list each time is spam.
-- Never build on a guess meanwhile. Put off the work that the answer can change, a subagent's too, do the rest first, and say in that line what you put off. Work that would have to guess is not work that can go on.
+- While you, a child agent or background work can still go on, hold your questions. If your turn ends meanwhile, close the reply with one line: how many questions you hold, what they wait for, and the titles of the new ones only, such as "I hold 2 questions until the import is done. New: euro format." Child agents end one by one, so a full list each time is spam.
 - Once nothing else can go on, put every question you hold in one call of the tool, or in as few as it takes, as the last step of your turn.
 - Ask at once when the user wants the questions now.
 - A question stays open until the user answers it, even when they close the tool or ask about something else instead. Answer them, then put every open question in the next call, older ones included, each written out in full again.

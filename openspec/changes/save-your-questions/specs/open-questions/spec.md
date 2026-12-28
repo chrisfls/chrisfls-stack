@@ -2,7 +2,7 @@
 
 ### Requirement: Questions held while work goes on
 
-On a machine without a panel, in a harness with a question tool, the `save-your-questions` skill SHALL tell the agent to ask nothing while it, a child agent or background work can still go on, unless the user wants the questions now. When a turn ends meanwhile, the reply SHALL say in one line how many questions it holds, what they wait for, and the titles of the new ones only.
+On a machine without a panel, in a harness with a question tool, the `save-your-questions` skill SHALL tell the agent to ask nothing while it, a child agent or background work can still go on, unless the user wants the questions now, or the harness can ask without stopping the work and the answer can change work under way. When a turn ends meanwhile, the reply SHALL say in one line how many questions it holds, what they wait for, and the titles of the new ones only.
 
 #### Scenario: A child agent still works
 
@@ -19,7 +19,7 @@ On a machine without a panel, in a harness with a question tool, the `save-your-
 
 ### Requirement: No work on a guess
 
-While a question is open, the agent SHALL put off the work that its answer can change, a child agent's included, and do the other work first. On a machine without a panel, it SHALL ask once only work that needs an answer is left.
+While a question is open, the agent SHALL put off the work that its answer can change, a child agent's included, and do the other work first. On a machine without a panel, it SHALL ask at once when the harness can ask without stopping the work, and otherwise once only work that needs an answer is left.
 
 #### Scenario: One of two tasks needs an answer
 
@@ -27,6 +27,12 @@ While a question is open, the agent SHALL put off the work that its answer can c
 - WHEN the agent works on them
 - THEN it finishes the other task, and asks with the question tool
 - AND it has not changed the code that the choice decides
+
+#### Scenario: A harness that can ask without stopping the work
+
+- GIVEN a harness with a question tool that returns at once, no panel, a child agent that is still working, a question whose answer changes work under way, and one about when finished work ships
+- WHEN the agent ends its turn
+- THEN it has asked the first with that tool, and holds the second
 
 ### Requirement: Questions that can wait stay out of the panel
 
