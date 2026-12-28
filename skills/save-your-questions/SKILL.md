@@ -14,11 +14,11 @@ A question in the middle of the work interrupts the user, and gets lost among pr
 
 ## Settle it first
 
-Write your reason to recommend an option before you ask. If it says "you" or "your", or cites a rule, the design or the docs, such as "it keeps your rule", the user has already chosen: ask nothing about it, and take that option in one line, such as "Old rows keep their IDs, as your rule says."
+Write your reason to recommend an option before you ask. If it says "you" or "your", or cites a rule, the design or the docs, such as "it keeps your rule", the user has already chosen: ask nothing about it, and take that option in one line, such as "Old rows keep their IDs, as your rule says." Never settle a choice that the user calls theirs.
 
 ## When to ask
 
-- **The answer can change work under way, yours or a subagent's:** never build on a guess. Put off only what the answer can change, say so in the reply, and go on with the rest. Ask now only if your harness can ask without stopping you, such as with a tool that returns at once. Otherwise hold it.
+- **The answer can change work under way, yours or a subagent's:** never build on a guess. Put off only what the answer can change, say so in the reply, and go on with the rest. If one of your tools asks without stopping you, such as by returning at once, call it now, before you write the reply. If none does, hold the question.
 - **The answer changes nothing under way**, such as when finished work ships: hold the question, even when a tool could ask it without stopping you.
 - **Nothing else can go on**, not even a child agent or background work: ask every question you hold in one call, or in as few as it takes, as the last step of your turn.
 
@@ -29,7 +29,7 @@ Ask only with the tool your harness has for asking the user, approvals included.
 - When your turn ends while you hold questions, close the reply with one line: how many questions you hold, what they wait for, and the titles of the new ones only, such as "I hold 2 questions until the import is done. New: euro format." Child agents end one by one, so a full list each time is spam.
 - Ask at once when the user wants the questions now.
 - A question stays open until the user answers it, even when they close the tool or ask about something else instead. Answer them, then put every open question in the next call, older ones included, each written out in full again.
-- When the user closes the tool without an answer, end the turn with the titles alone, and wait. They may want to think, or to say something else first.
+- When the user closes the tool without an answer, end the turn with the titles alone, and wait.
 - Make each question answerable from the tool's window alone, because the chat behind it may have moved on. Open with the question in one plain sentence, then give the context in two to four short ones: what happens now, why nothing the user said or the project states decides it, and what the answer changes. Add an example when the words may be new to the user.
   - Never go back to the chat because the tool shows plain text only. Put a table, code or picture that the choice needs in a message or page before the call, and its point in the question.
 - Say for each option what the user gains and loses against the others. Put your recommendation first, marked `(Recommended)`, with the trade-off that tips it.
