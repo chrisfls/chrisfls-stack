@@ -46,7 +46,7 @@ The session note alone does not stop every call: an agent that calls a hidden sk
 
 ## Reminders after a write
 
-`scripts/remind-provisional-names.sh` reminds the agent to end a design document it wrote with a list of provisional names. It prints nothing for any other file, so it costs no context until it fires.
+`scripts/remind-temporary-names.sh` reminds the agent to end a design document it wrote with a list of temporary names. It prints nothing for any other file, so it costs no context until it fires.
 
 - Claude Code: a PostToolUse hook in `hooks/hooks.json`, after Write, Edit and MultiEdit, adds the reminder as `additionalContext`.
 - Codex runs the same hook. The script also reads the paths of an `apply_patch`, but no run has confirmed that the hook's matcher catches that tool. ⚠️
