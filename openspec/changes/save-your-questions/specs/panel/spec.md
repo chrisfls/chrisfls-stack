@@ -2,7 +2,7 @@
 
 ### Requirement: Send forgotten questions to the panel
 
-When a turn ends with a question in the agent's last message, on a machine with a panel, the Stop hook SHALL send the agent back once, with the command that asks it in the panel. It SHALL tell the agent to hold a question whose answer changes nothing under way instead. It SHALL leave alone a message with a `⚠️ Your approval` heading.
+When a turn ends with a question in the agent's last message, on a machine with a panel, the Stop hook SHALL send the agent back once, with the command that asks it in the panel. It SHALL tell the agent to hold a question whose answer changes nothing under way instead. It SHALL tell the agent to write its whole reply again without the question, because the user reads only the last message. It SHALL leave alone a message with a `⚠️ Your approval` heading.
 
 #### Scenario: A question at the end of a reply
 
