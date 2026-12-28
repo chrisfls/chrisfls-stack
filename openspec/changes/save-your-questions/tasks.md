@@ -6,7 +6,8 @@
 - [x] 1.2 Take the questions out of `skills/tldr-digest/SKILL.md`.
 - [x] 1.3 Name the new skill in `chrisfls-mode` and `panel`, and in the panel's line of `scripts/session-context.sh`.
 - [x] 1.4 Take when and how to ask out of `skills/straight-answers/SKILL.md`.
-- [x] 1.5 Update the README's catalog and `docs/Context-cost.md`.
+- [x] 1.5 Have the hook `scripts/question-to-panel.sh` say to hold a question that can wait.
+- [x] 1.6 Update the README's catalog and `docs/Context-cost.md`.
 
 ## 2. Tests
 
