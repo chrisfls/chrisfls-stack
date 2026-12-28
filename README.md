@@ -136,7 +136,7 @@ Each harness asks a model through its own sign-in. To use another one, set the v
 | Amp | Amp's fast classifier | `CHRISFLS_STACK_KEEP_GOING_MODEL_AMP`, as `<provider>/<model>` |
 | OpenCode | the cheapest model of your default model's provider | `CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE`, as `<provider>/<model>` |
 
-When a turn ends on a question or an offer, the model reads that message and what you typed before it. If the agent could take the step itself, the hook sends it back once, with a note that says it comes from the hook and not from you. The agent then follows [`check-dont-ask`](skills/check-dont-ask/SKILL.md):
+When a turn ends on a question or an offer, the model reads that message and what you typed before it. If the agent could take the step itself, the hook sends it back once, with a note that says it comes from the hook and not from you. The agent then follows [`continue-if-safe`](skills/continue-if-safe/SKILL.md):
 
 - It takes a step that moves the work forward and that nothing forbids.
 - It drops one that gains nothing, such as one more check of what already holds.
@@ -168,7 +168,7 @@ Each name links to the skill's instructions.
 | --- | --- |
 | 🌐 [`stay-in-your-lane`](skills/stay-in-your-lane/SKILL.md) | Keep each ticket's work in its own thread, or group of threads, and leave other threads' checkouts alone. |
 | 🌐 [`safe-delete`](skills/safe-delete/SKILL.md) | Ask before deleting work that no Git remote holds and that cannot be rebuilt. |
-| 🌐 [`check-dont-ask`](skills/check-dont-ask/SKILL.md) | Look for the case behind a request, and run checks and act, instead of asking you. |
+| 🌐 [`continue-if-safe`](skills/continue-if-safe/SKILL.md) | Look for the case behind a request, and run checks and act, instead of asking you. |
 | ✨ [`keep-going`](skills/keep-going/SKILL.md) | Turn on or off the hook that sends the agent back when it [left a step waiting for you](#keep-going) that it could take. |
 | 🌐 [`ask-before-notifying`](skills/ask-before-notifying/SKILL.md) | Draft a message, or any action that notifies people, and check it with you before it goes out. |
 | ✨ [`ship-task`](skills/ship-task/SKILL.md) | Ship a ticket, or a change without one, through every branch it needs. |

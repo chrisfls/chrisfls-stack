@@ -4,7 +4,7 @@ tools: [Read, Glob, Grep, Skill, Bash]
 disallowed_tools: []
 ---
 
-# check-dont-ask
+# continue-if-safe
 
 ## trigger
 
