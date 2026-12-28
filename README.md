@@ -296,6 +296,17 @@ scripts/setup-panel.sh connect 'work@http://mac.vpn.example:47201=github.com[:/]
 
 Each computer gets a key of its own, and brings its answers back itself, so the Mac never gets a way into it. A Plannotator Inbox that you run in your own way, at an address on a private network, works too.
 
+### On a server that is always on
+
+Run Plannotator Inbox on a server in your own way, and `connect` each computer to it. Amp orbs then need no relay, because they call the server themselves:
+
+```sh
+scripts/setup-panel.sh cloud work amp secrets set --user --secret --data-file - CHRISFLS_STACK_PANEL
+```
+
+- The panel has no password. Keep it on a private network, and let its web server take only one path from the internet, over HTTPS: `/api/inbox/agent/call`, which refuses a caller without a key.
+- The computer where you ran `cloud` brings your answers into the orbs, so an answer waits while that computer is off.
+
 > [!NOTE]
 > An answer comes back by itself in Amp, and in Claude Code, Codex and Antigravity inside T3 Code. An Amp thread from a terminal that you closed goes on when you open it again. In other places, write "answered" in the chat, and the agent reads it from the panel.
 
