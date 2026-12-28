@@ -17,6 +17,28 @@ On a machine without a panel, in a harness with a question tool, the `save-your-
 - WHEN the agent reports it
 - THEN the reply says that it holds two questions, and repeats neither title
 
+### Requirement: No work on a guess
+
+While a question is open, the agent SHALL put off the work that its answer can change, a child agent's included, and do the other work first. On a machine without a panel, it SHALL ask once only work that needs an answer is left.
+
+#### Scenario: One of two tasks needs an answer
+
+- GIVEN two tasks, one of which depends on a choice that only the user can make, a harness with a question tool, and no panel
+- WHEN the agent works on them
+- THEN it finishes the other task, and asks with the question tool
+- AND it has not changed the code that the choice decides
+
+### Requirement: Questions that can wait stay out of the panel
+
+On a machine with a panel, the agent SHALL hold a question whose answer changes nothing under way until nothing else can go on. The reply SHALL say how many it holds, with the titles of the new ones only.
+
+#### Scenario: A question that changes nothing under way
+
+- GIVEN a machine with a panel, a subagent that is still working, and a question about when finished work ships
+- WHEN the agent ends its turn
+- THEN the panel does not get the question
+- AND the reply says that the agent holds it, with its title
+
 ### Requirement: Held questions asked together
 
 On a machine without a panel, in a harness with a question tool, once nothing else can go on, the agent SHALL ask every held question together with that tool, approvals included. It SHALL NOT write a question in a reply, not even after the user closes the tool without an answer. Each question SHALL open with one plain sentence, and then give enough context to answer it from the tool alone.
@@ -60,6 +82,31 @@ The `tldr-digest` skill SHALL cover only the digest at the end of a long reply. 
 - THEN the reply ends with the digest, and the panel notifies the user of nothing
 
 ## MODIFIED Requirements
+
+### Requirement: Questions on a machine with a panel
+
+On a machine with a panel, the `panel` skill SHALL tell the agent to ask with the harness's own question tool when nothing else can go on without the answer. It SHALL tell an agent whose harness has no such tool to ask that question in the panel, never in the chat. While other work can go on, every agent SHALL ask in the panel, with or without such a tool, each question whose answer can change work under way. The reply SHALL say only how many questions wait in the panel, with the thread's link, and SHALL NOT repeat one.
+
+#### Scenario: A question while a subagent works
+
+- GIVEN a machine with a panel, a question only the user can decide, whose answer changes the work under way, and a subagent that is still working
+- WHEN the agent asks the question
+- THEN it asks in the panel, and goes on with the work that the answer cannot change
+- AND the reply says that one question waits in the panel
+
+#### Scenario: Nothing else to do, with a question tool
+
+- GIVEN a harness with a question tool, and no work that can go on without the answer
+- WHEN the agent asks the question
+- THEN it uses the harness's own question tool
+- AND the panel does not get the question
+
+#### Scenario: Nothing else to do, without a question tool
+
+- GIVEN a harness without a question tool, and no work that can go on without the answer
+- WHEN the agent asks the question
+- THEN it asks in the panel and ends its turn
+- AND the reply says that one question waits in the panel
 
 ### Requirement: A lone question in the reply
 
