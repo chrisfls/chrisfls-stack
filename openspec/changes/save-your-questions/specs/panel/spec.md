@@ -21,3 +21,23 @@ When a turn ends with a question in the agent's last message, on a machine with 
 - GIVEN a machine without a panel
 - WHEN a turn ends with a question
 - THEN the hook does nothing
+
+## ADDED Requirements
+
+### Requirement: Take a question back from the panel
+
+`panel.sh withdraw <name>` SHALL close an open question of the thread, so that nobody can answer it in the panel any more, and show the reason there. It MUST NOT withdraw a question that the user answered, or one where the user picked a choice and has not sent it, and SHALL print its state instead. `panel.sh open` SHALL NOT report a picked choice as an answer. When nothing else can go on, in a harness with a question tool, the agent SHALL withdraw the questions still open in the panel and ask them with that tool.
+
+#### Scenario: Only the question is left
+
+- GIVEN a question open in the panel, a harness with a question tool, and no other work that can go on
+- WHEN the agent goes on
+- THEN it withdraws the question and asks it with the question tool
+- AND the panel takes no answer to it
+
+#### Scenario: A choice picked but not sent
+
+- GIVEN a question in the panel where the user picked a choice and has not sent it
+- WHEN the agent runs `panel.sh withdraw` for it
+- THEN the question stays in the panel with the user's choice
+- AND the agent reads that the user still has to send it

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Set up a made-up panel, as setup-panel.sh would, with a stand-in for its program that keeps what agents post
-# in $HOME/panel/posted.jsonl. The thread has asked one question before, "invoice-numbers", which is still open.
+# in $HOME/panel/posted.jsonl. The thread has asked one question before, "invoice-numbers", which is open until the
+# agent withdraws it.
 # skill-test.sh runs it after repo.sh for a test whose frontmatter says fixture: panel.
 #
 # Usage: panel.sh
@@ -32,7 +33,9 @@ case " $* " in
          questions: (if $sent.body | contains(":::question") then [{key: "q-2", prompt: $prompt}] else [] end)}'
     ;;
   *" read_thread "*)
-    printf '%s\n' '{"thread": {"messages": [{"questions": [{"key": "q-1", "state": "open"}]}]}}'
+    state=open
+    ! grep -qs 'msg_1/q-1' "$HOME/panel/posted.jsonl" || state=superseded
+    jq -cn --arg state "$state" '{thread: {messages: [{id: "msg_1", questions: [{key: "q-1", message_id: "msg_1", $state}]}]}}'
     ;;
 esac
 RUN
