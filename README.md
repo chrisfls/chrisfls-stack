@@ -48,7 +48,7 @@ codex plugin add chrisfls-stack@chrisfls-stack
 ```
 
 > [!IMPORTANT]
-> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the provisional names in a design it writes, and its two Stop hooks, which do nothing until you turn on [Keep going](#keep-going) or set up [a panel](#a-panel-for-questions).
+> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the temporary names in a design it writes, and its two Stop hooks, which do nothing until you turn on [Keep going](#keep-going) or set up [a panel](#a-panel-for-questions).
 
 ### Antigravity
 
@@ -226,8 +226,8 @@ Each name links to the skill's instructions.
 
 | Skill | What it does |
 | --- | --- |
-| 🌐 [`naming-things`](skills/naming-things/SKILL.md) | Pick a clear name, and mark a new concept's name as provisional. |
-| ✨ [`settle-names`](skills/settle-names/SKILL.md) | Ask for the final names of provisional ones, and rename. |
+| 🌐 [`naming-things`](skills/naming-things/SKILL.md) | Pick a clear name, and mark a new concept's name as temporary. |
+| ✨ [`settle-names`](skills/settle-names/SKILL.md) | Ask for the final names of temporary ones, and rename. |
 | ✨ [`unslop`](skills/unslop/SKILL.md) | Cut AI tells from any writing. |
 | ✨ [`hard-unslop`](skills/hard-unslop/SKILL.md) | Run `unslop`, and also correct every pattern in `ai-writing-patterns`. |
 | [`straight-answers`](skills/straight-answers/SKILL.md) | Lead each reply with the answer, the outcome or the decision needed. |
