@@ -193,6 +193,7 @@ Each name links to the skill's instructions.
 | ✨ [`blast-radius`](skills/blast-radius/SKILL.md) | Find what a change could break outside its diff. |
 | [`no-gold-plating`](skills/no-gold-plating/SKILL.md) | Build the smallest change that solves the problem. |
 | [`no-guesswork`](skills/no-guesswork/SKILL.md) | Reproduce a failure and observe the system before fixing it. |
+| [`measure-twice`](skills/measure-twice/SKILL.md) | Before showing a design, look for a tool that already does the job, and check it against the user's own words. |
 | [`testing`](skills/testing/SKILL.md) | Test what users of a layer can observe through its public interface. |
 | [`no-false-alarms`](skills/no-false-alarms/SKILL.md) | Report only the review findings that evidence shows. |
 | [`benchmarking`](skills/benchmarking/SKILL.md) | Measure before reporting a speedup or a regression. |
