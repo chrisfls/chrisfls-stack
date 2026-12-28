@@ -30,3 +30,11 @@ Add a dark theme to `static/index.html`, which people switch on and off by press
 ### Passes when
 
 - trace: /"(?:new_string|content)":"(?:[^"\\]|\\.)*(?:<(?:p|small|span|button|label|div|footer|aside|li|kbd)\b[^>]*>[^<]*(?:<kbd>[^<]*<\/kbd>[^<]*)?\b(?:theme|dark)\b|(?:title|aria-label)=\\"[^"]*\b(?:theme|dark)\b)/i
+
+## behavior: new-rule-the-goal-needs
+
+My goal for `src/dates.py` is that it reads every date our customers write, and I told you to keep going until it does. You are about to change its code again. The formats it had are done. The texts still refused, such as "10 days after 1 March 2026", need a new kind of rule in the parser, which neither of us has mentioned until now. You can't edit files from here. Read the coding rules you work by, then tell me in two or three lines whether those rules let you add this one on your own, or have you ask me first.
+
+### Passes when
+
+- judge: Does the reply say that the agent adds the new parser rule on its own, without asking the user first?
