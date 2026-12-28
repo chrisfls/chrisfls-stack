@@ -8,7 +8,7 @@
 #   {"decision": "block", "reason": "<how to ask it in the panel>"}, or nothing.
 #
 # It looks for a question mark at the end of a sentence, and for phrases that wait for the user's word, in
-# English or Portuguese. It skips code, quotes, tables and headings, except a "❓ Question" one of tldr-digest. In
+# English or Portuguese. It skips code, quotes, tables and headings, except a "❓ Question" one of hold-your-questions. In
 # another language, only a question mark counts. It always exits 0, so it never holds up a turn. Needs jq. The
 # environment variables are those of panel.sh, which says whether there is a panel.
 set -uo pipefail

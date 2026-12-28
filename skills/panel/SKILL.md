@@ -10,7 +10,7 @@ disable-slash-command: true
 
 The panel is a window beside the chat, where the user answers questions and reviews results while you work. Run its command, `<this skill's folder>/../../scripts/panel.sh`, called `panel.sh` below.
 
-While you use the panel, skip [[skill:tldr-digest]], even when a mode turns it on. When `panel.sh` exits with 3, or you can't run commands, there is no panel: follow only that skill.
+While you use the panel, skip [[skill:tldr-digest]] and [[skill:hold-your-questions]], even when a mode turns them on. When `panel.sh` exits with 3, or you can't run commands, there is no panel: follow only those two.
 
 ## Questions
 
