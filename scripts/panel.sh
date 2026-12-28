@@ -259,6 +259,14 @@ write_summary() {
 begin() { # request
   change --arg request "$1" --arg at "$(date '+%Y-%m-%d %H:%M')" '.parts += [{$request, $at, outcome: null, log: []}]'
 }
+project_name() { # its repository's, because cloud machines and worktrees give the folder names of their own
+  local name
+  name="$(git remote get-url origin 2>/dev/null || true)"
+  name="${name%/}"
+  name="${name%.git}"
+  name="${name##*[:/]}"
+  echo "${name:-$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")}"
+}
 post() { # body, attachments as JSON, subject
   local arguments sent body="$1" project="" files="$2" first=""
   if [[ "$(jq -r '.parts | length' "$state")" == 0 ]]; then begin "Work"; fi
@@ -269,11 +277,11 @@ post() { # body, attachments as JSON, subject
   # The panel's own computer reads the summary again as it changes, and names the project. Another computer or a cloud
   # machine sends a copy with each message, and the panel files the threads of a computer together.
   if [[ -n "$server" ]]; then
-    project="$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"): "
+    project="$(project_name): "
     files="$(jq -r '.[]' <<<"$2" | { cat; jq -r --arg summary "$summary" '.parts[-1] | select(.outcome or .log != []) | $summary' "$state"; } |
       while IFS= read -r file; do send_file "$file" || exit 1; done | jq -cs .)" || exit 1
   elif [[ -n "$cloud" ]]; then
-    project="$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"): "
+    project="$(project_name): "
     [[ "$(jq '.parts[-1] | .outcome != null or .log != []' "$state")" == false ]] || files="$(jq -c --arg summary "$summary" '. + [$summary]' <<<"$files")"
   elif [[ -n "$first" ]]; then
     files="$(jq -c --arg summary "$summary" '. + [$summary]' <<<"$files")"
