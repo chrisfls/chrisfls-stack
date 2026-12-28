@@ -13,8 +13,8 @@
 # Usage: panel.sh open
 #   Lists every question of this thread, with its answer or its state.
 # Usage: panel.sh withdraw <short-name> ["<why>"]
-#   Closes an open question of this thread, which nobody can answer there any more, to ask it in the chat. It leaves
-#   an answered one alone, and one where the user picked a choice and has not sent it, and says so.
+#   Closes an open question of this thread, which nobody can answer there any more, and prints it, to ask it in the
+#   chat. It leaves an answered one alone, and one where the user picked a choice and has not sent it, and says so.
 # Usage: panel.sh request "<what the user just asked, in a few words>"
 #   Starts a new part of the summary. Run it before the first result after a message that the user wrote.
 # Usage: panel.sh did changed|found|failed|next "<one result>"
@@ -320,7 +320,7 @@ tell() { # questions on stdin, as the agent reads them
       elif .key == "" then "Sent while the computer with the panel was away, so its state is not known here. The answer comes in as a message. Never ask it again, here or in the chat."
       elif .withdrawn then "Withdrawn from the panel: \(.withdrawn)"
       elif .now.state == "closed" or .now.state == "superseded" then "Closed without an answer."
-      else "Open. It waits in the panel, so never ask it again, here or in the chat, unless you withdraw it first." end)'
+      else "Open, with no answer yet. If nothing else can go on now, the user should not have to open the panel for it: before you end the turn, run \"panel.sh withdraw \(.name)\", then ask it with your built-in tool for asking the user. Leave it in the panel, and ask it nowhere else, only while other work goes on, or if you have no such tool." end)'
 }
 
 case "$command" in
@@ -372,7 +372,8 @@ case "$command" in
     [[ "$(jq -r '.queued // false' <<<"$sent")" != true ]] ||
       fail "the computer with the panel is asleep or offline, so the question may still get an answer there. Never ask it again"
     change --arg name "$name" --arg why "$why" '.asked[$name].withdrawn = $why'
-    echo "Withdrawn from the panel. Ask it in the chat now."
+    echo "Withdrawn from the panel. Ask it now with your built-in tool for asking the user. If the user closes that without an answer, hold the question, and never put it back in the panel. The question was:"
+    jq -r '.prompt, (.now.context // empty | select(. != "")), (.now.choices[]? | "- \(.label)" + (if (.description // "") == "" then "" else " — \(.description)" end) + (if .recommended then " (Recommended)" else "" end))' <<<"$same"
     ;;
   request)
     [[ -n "${1:-}" ]] || usage

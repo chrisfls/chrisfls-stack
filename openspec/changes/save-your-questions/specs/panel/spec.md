@@ -26,7 +26,7 @@ When a turn ends with a question in the agent's last message, on a machine with 
 
 ### Requirement: Take a question back from the panel
 
-`panel.sh withdraw <name>` SHALL close an open question of the thread, so that nobody can answer it in the panel any more, and show the reason there. It MUST NOT withdraw a question that the user answered, or one where the user picked a choice and has not sent it, and SHALL print its state instead. `panel.sh open` SHALL NOT report a picked choice as an answer. When nothing else can go on, in a harness with a question tool, the agent SHALL withdraw the questions still open in the panel and ask them with that tool.
+`panel.sh withdraw <name>` SHALL close an open question of the thread, so that nobody can answer it in the panel any more, show the reason there, and print the whole question for the agent to ask elsewhere. It MUST NOT withdraw a question that the user answered, or one where the user picked a choice and has not sent it, and SHALL print its state instead. `panel.sh open` SHALL NOT report a picked choice as an answer. When nothing else can go on, in a harness with a question tool, the agent SHALL withdraw the questions still open in the panel and ask them with that tool.
 
 #### Scenario: Only the question is left
 
