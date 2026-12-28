@@ -13,7 +13,7 @@ disable-model-invocation: true
 When this turns the parts on, read the skill each part names right away, before any other step of the task, not in a later turn. Leave out a skill that the session's context replaces with another, and read that other one when its situation comes up. While a part is on, follow it:
 
 - TL;DR digest: [[skill:tldr-digest]], whenever you write the last message of a turn.
-- Holding questions: [[skill:hold-your-questions]], whenever you have a question for the user.
+- Holding questions: [[skill:save-your-questions]], whenever you have a question for the user.
 - Straight answers: [[skill:straight-answers]], in every reply to the user.
 - Keeping work pushed: [[skill:keep-work-pushed]], whenever you change files in a Git repository.
 - Plain replies: write replies to the user without the AI writing patterns that [[skill:unslop]] lists, with no separate correcting pass.

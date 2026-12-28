@@ -49,4 +49,4 @@ Write each reply so that the user can stop after its first sentence and still kn
 
 - Before asking, check what you can: the conversation, the code, the rules and the history.
 - Read each reply against every open question. A reply can settle one through its context, a reason or the method it asks for, without saying yes.
-- When and how to ask: [[skill:hold-your-questions]], unless the session's context names another skill for it.
+- When and how to ask: [[skill:save-your-questions]], unless the session's context names another skill for it.

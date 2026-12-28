@@ -232,7 +232,7 @@ Each name links to the skill's instructions.
 | ✨ [`hard-unslop`](skills/hard-unslop/SKILL.md) | Run `unslop`, and also correct every pattern in `ai-writing-patterns`. |
 | [`straight-answers`](skills/straight-answers/SKILL.md) | Lead each reply with the answer, the outcome or the decision needed. |
 | [`tldr-digest`](skills/tldr-digest/SKILL.md) | End a long reply with a short digest. |
-| [`hold-your-questions`](skills/hold-your-questions/SKILL.md) | Hold questions until no work can go on without you, then ask them all at once, with the app's own question tool where it has one. |
+| [`save-your-questions`](skills/save-your-questions/SKILL.md) | Hold questions until no work can go on without you, then ask them all at once, with the app's own question tool where it has one. |
 | [`panel`](skills/panel/SKILL.md) | Ask questions without stopping, and report results, in [an optional panel beside the chat](#a-panel-for-questions). |
 | [`know-your-audience`](skills/know-your-audience/SKILL.md) | Shape text for its reader and destination, such as a commit message, pull request or doc. [You can add rules and shapes of your own](https://github.com/chrisfls/chrisfls-stack/wiki/Building-on-it#give-a-skill-config). |
 | [`ai-writing-patterns`](skills/ai-writing-patterns/SKILL.md) | List the patterns that make text read as machine-written, and when each one is fine. |

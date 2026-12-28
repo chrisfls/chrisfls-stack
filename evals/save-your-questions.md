@@ -5,7 +5,7 @@ tools: [Read, Glob, Grep, Skill, Write, Edit]
 disallowed_tools: [AskUserQuestion]
 ---
 
-# hold-your-questions
+# save-your-questions
 
 ## trigger
 

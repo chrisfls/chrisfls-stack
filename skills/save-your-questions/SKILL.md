@@ -1,5 +1,5 @@
 ---
-name: hold-your-questions
+name: save-your-questions
 description: Use when you have a question for the user.
 disable-model-invocation: true
 user-invocable: false
@@ -8,9 +8,9 @@ metadata:
   owner: chrisfls-mode
 ---
 
-# Hold your questions
+# Save your questions
 
-A question in the middle of the work interrupts the user, and gets lost among progress reports. Hold your questions, and ask them all together once no work can go on without the answers.
+A question in the middle of the work interrupts the user, and gets lost among progress reports. Save your questions for the end, and ask them all together once no work can go on without the answers.
 
 ## Settle it first
 

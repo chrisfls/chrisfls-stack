@@ -2,7 +2,7 @@
 
 ### Requirement: Questions held while work goes on
 
-On a machine without a panel, in a harness with a question tool, the `hold-your-questions` skill SHALL tell the agent to ask nothing while it, a child agent or background work can still go on, unless the user wants the questions now. When a turn ends meanwhile, the reply SHALL say in one line how many questions it holds, what they wait for, and the titles of the new ones only.
+On a machine without a panel, in a harness with a question tool, the `save-your-questions` skill SHALL tell the agent to ask nothing while it, a child agent or background work can still go on, unless the user wants the questions now. When a turn ends meanwhile, the reply SHALL say in one line how many questions it holds, what they wait for, and the titles of the new ones only.
 
 #### Scenario: A child agent still works
 
@@ -35,7 +35,7 @@ On a machine without a panel, in a harness with a question tool, once nothing el
 
 ### Requirement: Open questions are not lost
 
-A question SHALL stay open until the user answers it, even when the user closed the question tool or asked about something else. The next time the agent asks, it SHALL ask every open question again beside the new ones, each written out in full. `straight-answers` SHALL leave when and how to ask to `hold-your-questions`.
+A question SHALL stay open until the user answers it, even when the user closed the question tool or asked about something else. The next time the agent asks, it SHALL ask every open question again beside the new ones, each written out in full. `straight-answers` SHALL leave when and how to ask to `save-your-questions`.
 
 #### Scenario: A side question comes first
 
@@ -45,13 +45,13 @@ A question SHALL stay open until the user answers it, even when the user closed 
 
 ### Requirement: The digest asks nothing
 
-The `tldr-digest` skill SHALL cover only the digest at the end of a long reply. The rules for questions SHALL live in `hold-your-questions`, and in `panel` for a project with a panel. In such a project, `panel` SHALL replace only `hold-your-questions`, and the digest SHALL stay in the reply. `chrisfls-mode` SHALL leave out a skill that the session's context replaces.
+The `tldr-digest` skill SHALL cover only the digest at the end of a long reply. The rules for questions SHALL live in `save-your-questions`, and in `panel` for a project with a panel. In such a project, `panel` SHALL replace only `save-your-questions`, and the digest SHALL stay in the reply. `chrisfls-mode` SHALL leave out a skill that the session's context replaces.
 
 #### Scenario: A project with a panel
 
 - GIVEN a project with a panel, and chrisfls mode on
 - WHEN the agent has a question for the user
-- THEN it follows the `panel` skill, and has not read `hold-your-questions`
+- THEN it follows the `panel` skill, and has not read `save-your-questions`
 
 #### Scenario: Results with a panel
 
@@ -63,7 +63,7 @@ The `tldr-digest` skill SHALL cover only the digest at the end of a long reply. 
 
 ### Requirement: A lone question in the reply
 
-On a machine without a panel, in a harness without a question tool, the `hold-your-questions` skill SHALL let the agent ask a question at the end of a reply, after any TL;DR, only when it is the only open question and no child agent or background work can report before the user answers. The agent SHALL ask it in that reply only.
+On a machine without a panel, in a harness without a question tool, the `save-your-questions` skill SHALL let the agent ask a question at the end of a reply, after any TL;DR, only when it is the only open question and no child agent or background work can report before the user answers. The agent SHALL ask it in that reply only.
 
 #### Scenario: One question, nothing running
 
@@ -73,7 +73,7 @@ On a machine without a panel, in a harness without a question tool, the `hold-yo
 
 ### Requirement: Other questions in a questions file
 
-On a machine without a panel, in a harness without a question tool, the `hold-your-questions` skill SHALL tell the agent to keep every other open question in a Markdown questions file outside every repository, with an `**Answer:**` line under each question, and never in a reply. The reply SHALL end with the file's absolute path, how many questions are open, and the titles of new or changed ones.
+On a machine without a panel, in a harness without a question tool, the `save-your-questions` skill SHALL tell the agent to keep every other open question in a Markdown questions file outside every repository, with an `**Answer:**` line under each question, and never in a reply. The reply SHALL end with the file's absolute path, how many questions are open, and the titles of new or changed ones.
 
 #### Scenario: A child reports while questions are open
 
