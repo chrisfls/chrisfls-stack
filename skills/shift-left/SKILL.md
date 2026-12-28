@@ -1,6 +1,6 @@
 ---
 name: shift-left
-description: Use when an agent repeats a mistake that a project's code, the user's config, a check or the agent stack should prevent, such as when the user corrects it, asks to catch it earlier, or asks which mistakes agents repeat.
+description: Use when an agent repeats a mistake that code, config or a check should prevent, or asks which mistakes repeat.
 user-invocable: false
 disable-slash-command: true
 ---
