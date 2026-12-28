@@ -35,7 +35,10 @@ case " $* " in
   *" read_thread "*)
     state=open
     ! grep -qs 'msg_1/q-1' "$HOME/panel/posted.jsonl" || state=superseded
-    jq -cn --arg state "$state" '{thread: {messages: [{id: "msg_1", questions: [{key: "q-1", message_id: "msg_1", $state}]}]}}'
+    jq -cn --arg state "$state" '{thread: {messages: [{id: "msg_1", questions: [{key: "q-1", message_id: "msg_1", $state,
+      context: "Invoices from before 2020 have numbers such as 2019/17, and new ones INV-000017. The export waits for this.",
+      choices: [{label: "Keep them", description: "they match the invoices that customers have", recommended: true},
+                {label: "Convert them", description: "every number sorts and looks the same", recommended: false}]}]}]}}'
     ;;
 esac
 RUN
