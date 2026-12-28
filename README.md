@@ -251,7 +251,7 @@ Each name links to the skill's instructions.
 
 | Skill | What it does |
 | --- | --- |
-| 🌐 [`correct`](skills/correct/SKILL.md) | Open an issue for each class of mistake that agents repeat, with the fix that stops it. |
+| 🌐 [`shift-left`](skills/shift-left/SKILL.md) | Move the check for each mistake that agents repeat as far left as it can go: into the project's code, the user's config, a linter or the stack. |
 | ✨ [`research-ai-trends`](skills/research-ai-trends/SKILL.md) | Research which ideas of an edition of the [AI trends newsletter](https://github.com/chrisfls/ai-trend-tracker/releases) your skills lack, and draft an issue to discuss each one. |
 
 ## A panel for questions
