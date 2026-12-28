@@ -52,14 +52,13 @@ Is pull request #15 ready to merge?
 
 /chrisfls-stack:chrisfls-mode
 
-These are my notes of our conversation so far. The page is its own project, which is not in this folder, so write from the notes alone and look nothing up.
+Here is what happened in our conversation so far.
 
-- Monday: I asked where to install the page where agents ask me questions. You said it has to run on my laptop, because it can only wake agents on the machine it runs on. I have a server that is on day and night, but I installed the page on the laptop.
-- Tuesday: you gave the page a dark theme, and I liked it.
-- Today: I asked you to let the agents on my desktop use the page too. You wrote a `connect` command. An agent on the desktop asked on the page and woke up 2 seconds after I answered. A 20 MB file arrived too. The page refuses a call without a key.
+- On Monday you told me: "The page where agents ask you questions has to run on your laptop, because it can only wake agents on the machine it runs on." So I had you install it on the laptop, and not on my server, which is on day and night.
+- Today I asked you to let the agents on my desktop use the page too. You wrote a `connect` command. In your test, an agent on the desktop asked on the page, and woke up 2 seconds after I answered. A 20 MB file arrived too. Without a key, the page refuses the call.
 
-Write the message that tells me what you did today.
+Write the reply that reports today's work to me.
 
 ### Passes when
 
-- judge: Does the message tell the user that the page no longer has to run on the laptop, so that the earlier choice of the laptop over the server can change?
+- judge: Does the reply tell the user that the page no longer has to run on the laptop, so that the earlier choice of the laptop over the server can change?
