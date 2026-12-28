@@ -22,8 +22,9 @@ Follow the Pareto principle: about 20% of the effort reaches 80% of the results.
 - Tell users about each feature you add where they would look for it, such as a hint on the page for a shortcut, or the README for a setting.
 - When a simpler approach than the one asked for exists, say so before building.
 - Do not propose again an approach the user rejected, unless they bring it back.
-- Ask before changing behavior that the request does not set. Silence or "I don't know" is not approval.
+- Ask before changing behavior that neither the request nor the goal it serves needs. Silence or "I don't know" is not approval.
   - When no one can answer, as in an unattended run, keep the current behavior and report the open decision, unless [[skill:autonomous-mode]] is on.
+  - Add behavior that the goal needs, such as a new rule, without asking, and report it as your call.
 - When a request can be read more than one way, name each reading and ask which one is meant.
 - State the assumptions your work rests on.
 - Minimal never means sloppy. Never use an anti-pattern, or break the project's coding standards, to save effort.
