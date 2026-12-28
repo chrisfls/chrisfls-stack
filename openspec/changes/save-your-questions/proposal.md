@@ -14,10 +14,10 @@ The harness's own question tool, which keeps a question on screen until the user
 ## What changes
 
 - **`tldr-digest`** keeps the digest alone.
-- **`hold-your-questions`**, a new hidden skill, takes the questions. The agent settles what it can, holds the rest while any work can go on, and then asks everything at once with the harness's own question tool. While it waits, or when the user closes the tool without an answer, the reply says how many there are, with the titles of new ones only. Each question opens with one plain sentence, then its context.
+- **`save-your-questions`**, a new hidden skill, takes the questions. The agent settles what it can, holds the rest while any work can go on, and then asks everything at once with the harness's own question tool. While it waits, or when the user closes the tool without an answer, the reply says how many there are, with the titles of new ones only. Each question opens with one plain sentence, then its context.
 - **Harnesses without such a tool** keep the present rules, a lone question in the reply and otherwise the questions file, in the new skill's references.
 - **`chrisfls-mode`** turns both on. With the mode off nothing changes: in a test, agents without any of these skills already asked two open questions together with the question tool.
-- **The panel stays optional**, and takes only the questions that do not block the agent. One that does is asked in the chat, with the question tool, as before. `panel` now replaces only `hold-your-questions`: the digest is back in the reply, and the panel notifies only when it holds something to review. The session's line and `chrisfls-mode` say so.
+- **The panel stays optional**, and takes only the questions that do not block the agent. One that does is asked in the chat, with the question tool, as before. `panel` now replaces only `save-your-questions`: the digest is back in the reply, and the panel notifies only when it holds something to review. The session's line and `chrisfls-mode` say so.
 
 - **Open questions** stay open until answered. The next call of the tool holds the older ones beside the new ones, so none is lost and no reply repeats them. `straight-answers` no longer says to ask each question only once.
 
@@ -34,4 +34,4 @@ The harness's own question tool, which keeps a question on screen until the user
 
 ## Provisional names
 
-- `hold-your-questions`: the skill, this change folder and its branch.
+None

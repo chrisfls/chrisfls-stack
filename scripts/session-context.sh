@@ -32,7 +32,7 @@ panel() {
   fi
   found="$(cd "${folder:-/}" 2>/dev/null && "$root/scripts/panel.sh" where 2>/dev/null)" || return 0
   cat <<TEXT
-This project has a panel beside the chat, at ${found#*: }. When you have a question for the user, or work you did for them to review, first $skill and follow it in place of \`$plugin:hold-your-questions\`, which you never read then, even when a mode names it. A plain answer needs no panel.
+This project has a panel beside the chat, at ${found#*: }. When you have a question for the user, or work you did for them to review, first $skill and follow it in place of \`$plugin:save-your-questions\`, which you never read then, even when a mode names it. A plain answer needs no panel.
 TEXT
 }
 

@@ -2,7 +2,7 @@
 
 ### Requirement: No question about a choice already made
 
-The `hold-your-questions` skill SHALL have the agent write its reason to recommend an option before it asks the user to choose, and SHALL ask the user to choose only between options that nothing the user said, no rule, no doc and no design of the project decides. When the agent's reason to recommend an option would be one of those, the skill SHALL tell the agent to take that option, say so in one line, and ask no question about it. The example for harnesses without a question tool SHALL show a question that nothing settles.
+The `save-your-questions` skill SHALL have the agent write its reason to recommend an option before it asks the user to choose, and SHALL ask the user to choose only between options that nothing the user said, no rule, no doc and no design of the project decides. When the agent's reason to recommend an option would be one of those, the skill SHALL tell the agent to take that option, say so in one line, and ask no question about it. The example for harnesses without a question tool SHALL show a question that nothing settles.
 
 #### Scenario: The user's design covers the case
 
