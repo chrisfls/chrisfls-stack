@@ -10,7 +10,7 @@ disable-slash-command: true
 
 The panel is a window beside the chat, where the user answers questions and reviews results while you work. Run its command, `<this skill's folder>/../../scripts/panel.sh`, called `panel.sh` below.
 
-While you use the panel, skip [[skill:tldr-digest]] and [[skill:hold-your-questions]], even when a mode turns them on. When `panel.sh` exits with 3, or you can't run commands, there is no panel: follow only those two.
+While you use the panel, skip [[skill:hold-your-questions]], even when a mode turns it on. When `panel.sh` exits with 3, or you can't run commands, there is no panel: follow that skill instead.
 
 ## Questions
 
@@ -43,9 +43,9 @@ Recommended: <Choice>
 - Run `panel.sh request "<what the user asked, in a few words>"` after each message that the user wrote. A subagent's report is not one.
 - Run `panel.sh did changed|found|failed|next "<one result>"` for each result as it comes, with `file:line` for code.
 - Run `panel.sh show "<what to look at>" <file>...` for screenshots, recordings and pages to review. Put the address of a running app in the text.
-- Run `panel.sh outcome "<one sentence>"` before you end a turn that had several results.
+- Run `panel.sh outcome "<one sentence>"` only before you end a turn that put something there to review, because it notifies the user, who reads the rest in the reply.
 
 ## The reply
 
-- Answer the user first, in a few lines, and leave the list of results to the panel, with no TL;DR.
+- Report in the reply, so that the user never needs the panel to know what happened, with the digest of [[skill:tldr-digest]] when that is on.
 - Never write any other question in the reply, not even as a `❓ Question` section. Ask it first, as above, then end with how many questions wait in the panel, and the link that `panel.sh` printed.

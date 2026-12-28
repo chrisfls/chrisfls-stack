@@ -2,7 +2,7 @@
 
 ### Requirement: Questions held while work goes on
 
-On a machine without a panel, in a harness with a question tool, the `hold-your-questions` skill SHALL tell the agent to ask nothing while it, a child agent or background work can still go on, unless the user wants the questions now. When a turn ends meanwhile, the reply SHALL name the held questions by title only, and what they wait for.
+On a machine without a panel, in a harness with a question tool, the `hold-your-questions` skill SHALL tell the agent to ask nothing while it, a child agent or background work can still go on, unless the user wants the questions now. When a turn ends meanwhile, the reply SHALL say in one line how many questions it holds, what they wait for, and the titles of the new ones only.
 
 #### Scenario: A child agent still works
 
@@ -11,9 +11,15 @@ On a machine without a panel, in a harness with a question tool, the `hold-your-
 - THEN it has asked nothing
 - AND the reply names the question's title and the work it waits for
 
+#### Scenario: Child agents end one by one
+
+- GIVEN two held questions that earlier replies named, and a second child agent that ends while a third still runs
+- WHEN the agent reports it
+- THEN the reply says that it holds two questions, and repeats neither title
+
 ### Requirement: Held questions asked together
 
-On a machine without a panel, in a harness with a question tool, once nothing else can go on, the agent SHALL ask every held question together with that tool, approvals included. It SHALL NOT write a question in a reply, not even after the user closes the tool without an answer.
+On a machine without a panel, in a harness with a question tool, once nothing else can go on, the agent SHALL ask every held question together with that tool, approvals included. It SHALL NOT write a question in a reply, not even after the user closes the tool without an answer. Each question SHALL open with one plain sentence, and then give enough context to answer it from the tool alone.
 
 #### Scenario: Nothing else can go on
 
@@ -29,13 +35,19 @@ On a machine without a panel, in a harness with a question tool, once nothing el
 
 ### Requirement: The digest asks nothing
 
-The `tldr-digest` skill SHALL cover only the digest at the end of a long reply. The rules for questions SHALL live in `hold-your-questions`, and in `panel` for a project with a panel. In such a project, the session's context SHALL replace both with `panel`, and `chrisfls-mode` SHALL leave out a skill that the session's context replaces.
+The `tldr-digest` skill SHALL cover only the digest at the end of a long reply. The rules for questions SHALL live in `hold-your-questions`, and in `panel` for a project with a panel. In such a project, `panel` SHALL replace only `hold-your-questions`, and the digest SHALL stay in the reply. `chrisfls-mode` SHALL leave out a skill that the session's context replaces.
 
 #### Scenario: A project with a panel
 
 - GIVEN a project with a panel, and chrisfls mode on
 - WHEN the agent has a question for the user
-- THEN it follows the `panel` skill, and has not read the other two
+- THEN it follows the `panel` skill, and has not read `hold-your-questions`
+
+#### Scenario: Results with a panel
+
+- GIVEN a project with a panel, chrisfls mode on, and a long report with nothing in the panel to review
+- WHEN the agent ends its turn
+- THEN the reply ends with the digest, and the panel notifies the user of nothing
 
 ## MODIFIED Requirements
 
