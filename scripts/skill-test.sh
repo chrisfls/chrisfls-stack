@@ -25,7 +25,8 @@
 #     fixture. Then a "# title",
 #     the prompt, and "## Passes when" with its graders.
 #   A behavior case or a change test runs with at most 10 turns, the tools Read, Glob, Grep and Skill, and
-#   never Bash, unless its frontmatter says otherwise. Each grader is one "- " line:
+#   never Bash, unless its frontmatter says otherwise. WebSearch and WebFetch in its tools reach the real web,
+#   so its result can change with what the web holds. Each grader is one "- " line:
 #     says: /regex/flags   the last message matches     trace: /regex/flags   the session trace matches
 #     reads: regex         a Read of a matching path, or a Bash command, such as cat, that names one
 #     uses: Tool [regex]   a call of Tool, with matching input
@@ -995,17 +996,21 @@ cat "$work"/cases-* >"$work/cases"
 [[ -s "$work/cases" ]] || die "no case to run${kind:+ of kind $kind}"
 
 # Read is granted by name, because the sandbox otherwise denied most reads of the plugin's own files in a case
-# that allows Bash. A case still gets only the tools that its frontmatter allows.
+# that allows Bash. A case still gets only the tools that its frontmatter allows. The web stays off for the
+# whole call unless the frontmatter of one of its cases lists WebSearch or WebFetch.
 claude_eval() { # plugin-dir [runs] -> prints the result folder
   local res
   mkdir -p "$root/evals/results"
   res="$(mktemp -d "$root/evals/results/$(date -u +%Y%m%dT%H%M%SZ)-XXXX")"
-  local extra=()
+  local extra=() allow=(Read Bash Edit Write) disallow=(Agent Task WebFetch WebSearch)
+  if grep -rqE '^allowed_tools:.*Web(Search|Fetch)' "$1/evals" --include=prompt.md; then
+    allow+=(WebFetch WebSearch) disallow=(Agent Task)
+  fi
   [[ -z "$max_cost" ]] || extra+=(--max-cost-usd "$max_cost")
   [[ "$keep" == false ]] || extra+=(--keep-temp)
   CLAUDE_CODE_EFFORT_LEVEL="$effort" claude plugin eval "$1" \
     --model "$model" --runs "${2:-$runs}" --concurrency "$jobs" --ablation none --no-publish --trust-plugin --threshold 0 --scaffold \
-    --judge-model sonnet --allow-tools Read Bash Edit Write --disallow-tools Agent Task WebFetch WebSearch \
+    --judge-model sonnet --allow-tools "${allow[@]}" --disallow-tools "${disallow[@]}" \
     --output-dir "$res/raw" --report "$res/report.html" --json "$res/result.json" ${extra[@]+"${extra[@]}"} >&2 || true
   [[ -f "$res/result.json" ]] || die "claude plugin eval wrote no result; see above"
   printf '%s\n' "$res"
