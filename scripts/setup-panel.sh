@@ -20,9 +20,12 @@
 #   its maker, or the one at <address>, which starts with https://. It makes a key, and gives <command> one line on
 #   stdin: the value of the secret CHRISFLS_STACK_PANEL for those machines. Whoever has it can read and write in the
 #   whole panel. Run it again for a new key or another relay, which ends the old key.
+#   For a panel that this computer connects to, it uses no relay: the machines call the panel's address, which starts
+#   with https://. Its web server must let them reach /api/inbox/agent/call, the one path that asks for the key, and
+#   nothing else. This computer brings the replies into their Amp threads, so run it on one that is on.
 #   Example: setup-panel.sh cloud work amp secrets set --user --secret --data-file - CHRISFLS_STACK_PANEL
 # Usage: setup-panel.sh cloud <name> off
-#   Ends the key, and keeps the panel off the relay again.
+#   Ends the key, and keeps a panel on this Mac off the relay again.
 # Usage: setup-panel.sh status
 # Usage: setup-panel.sh remove [<name>]...
 #   Stops and removes these panels, or every panel, and leaves their data, whose folder it prints. One on another
@@ -63,7 +66,7 @@ domain="gui/$(id -u)"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 watch=chrisfls-stack.panel-watch
 
-usage() { sed -n '6,29s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
+usage() { sed -n '6,33s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
 fail() { echo "setup-panel: $*" >&2; exit 1; }
 label() { printf 'chrisfls-stack.panel.%s' "${1:?a panel name}"; }
 url() { [[ "$1" == - ]] && printf 'http://localhost:%s/' "$2" || printf 'http://%s:%s/' "$1" "$2"; } # address, port
@@ -262,28 +265,37 @@ has_key() { # name, URL
   [[ -s "$config/panel-$1.key" ]] && curl -fs -m 10 -o /dev/null -H "@$config/panel-$1.key" -H 'Content-Type: application/json' \
     -d '{"tool": "whoami", "arguments": {}}' "$2/api/inbox/agent/call"
 }
-make_key() { # name, URL
-  local made token
-  made="$(curl -fsS -m 20 -H 'Content-Type: application/json' -d "$(jq -cn --arg name "$(hostname | cut -d. -f1)" '{$name, preset: "other"}')" \
-    "$2/api/inbox/cloud-agents")" || fail "$2 gives no key"
+new_key() { # URL, the key's name in the panel: prints the panel's id for it and the key
+  local made
+  made="$(curl -fsS -m 20 -H 'Content-Type: application/json' -d "$(jq -cn --arg name "$2" '{$name, preset: "other"}')" \
+    "$1/api/inbox/cloud-agents")" || return 1
   # The pairing is a prefix, a dot, and JSON in Base64 for URLs, whose "t" is the key.
-  token="$(jq -r '.pairing | split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | . + ("=" * ((4 - length % 4) % 4)) | @base64d | fromjson.t' <<<"$made")"
+  jq -er '[.agent.session, (.pairing | split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | . + ("=" * ((4 - length % 4) % 4)) | @base64d | fromjson.t)] | @tsv' <<<"$made"
+}
+take_back() { # URL, the panel's id for the key, whose key it is
+  curl -fs -m 10 -o /dev/null -H 'Content-Type: application/json' -d '{}' "$1/api/inbox/cloud-agents/$2/remove" ||
+    echo "$1 still knows $3 key. Take it back there: Settings, Cloud agents." >&2
+}
+make_key() { # name, URL
+  local made session token
+  made="$(new_key "$2" "$(hostname | cut -d. -f1)")" || fail "$2 gives no key"
+  IFS=$'\t' read -r session token <<<"$made"
   mkdir -p "$config" "$root/data/$1"
   (umask 077; printf 'Authorization: Bearer %s\n' "$token" >"$config/panel-$1.key")
-  jq -r .agent.session <<<"$made" >"$root/data/$1/agent"
+  printf '%s\n' "$session" >"$root/data/$1/agent"
 }
 drop_key() { # name, URL
-  curl -fs -m 10 -o /dev/null -H 'Content-Type: application/json' -d '{}' \
-    "$2/api/inbox/cloud-agents/$(cat "$root/data/$1/agent" 2>/dev/null)/remove" ||
-    echo "$2 still knows this computer's key. Take it back there: Settings, Cloud agents." >&2
-  rm -f "$config/panel-$1.key" "$root/data/$1/agent"
+  [[ ! -e "$root/data/$1/cloud" ]] || take_back "$2" "$(cut -f2 "$root/data/$1/cloud")" "the cloud machines'"
+  take_back "$2" "$(cat "$root/data/$1/agent" 2>/dev/null)" "this computer's"
+  rm -f "$config/panel-$1.key" "$root/data/$1/"{agent,cloud}
 }
 
 panel_api() { # port, path, JSON
   curl -fsS -m 30 -H 'Content-Type: application/json' -H "Origin: http://localhost:$1" --data-binary @- "http://localhost:$1/api/inbox/$2" <<<"$3"
 }
 
-# "$root/data/<panel>/cloud" holds the relay's address and the id of the key, and is there only while a key is.
+# "$root/data/<panel>/cloud" holds the relay's address, or "-" for a panel on another computer, and the id of the key, and
+# is there only while a key is.
 end_key() { # name
   local port session cloud="$root/data/$1/cloud"
   [[ -e "$cloud" ]] || return 0
@@ -296,12 +308,40 @@ end_key() { # name
   rm -f "$cloud" "$root/data/$1/inbox/relay.json"
 }
 
+# Cloud machines call a panel on a server with a key, and no relay.
+cloud_on_server() { # name, URL, command: gives them a new key, or with "off" ends it
+  local name="$1" address="$2" old="" made session token pattern
+  shift 2
+  old="$(cut -f2 "$root/data/$name/cloud" 2>/dev/null || true)"
+  if [[ "$*" == off ]]; then
+    [[ -z "$old" ]] || take_back "$address" "$old" "the cloud machines'"
+    rm -f "$root/data/$name/cloud"
+    echo "No cloud machine can reach it now. Delete the secret CHRISFLS_STACK_PANEL there too."
+    return
+  fi
+  [[ "$1" != --relay ]] || fail "cloud machines call $address themselves, so it takes no relay"
+  [[ "$address" == https://* ]] || fail "cloud machines call $address from the internet, so it must start with https://"
+  command -v "$1" >/dev/null || fail "there is no command $1"
+  made="$(new_key "$address" "Cloud machines")" || fail "$address gives no key"
+  IFS=$'\t' read -r session token <<<"$made"
+  pattern="$(awk -F '\t' -v name="$name" '$1 == name { print $4 }' "$panels")"
+  if ! jq -cn --arg name "$name" --arg url "$address/" --arg pattern "$pattern" --arg key "$token" '$ARGS.named' | "$@"; then
+    take_back "$address" "$session" "the new"
+    fail "$1 did not take the key, so it was ended"
+  fi
+  mkdir -p "$root/data/$name"
+  printf -- '-\t%s\n' "$session" >"$root/data/$name/cloud"
+  [[ -z "$old" ]] || take_back "$address" "$old" "the old"
+  watch_replies
+  echo "Cloud machines with that secret reach $name at $address, if its web server lets them reach /api/inbox/agent/call from the internet."
+}
+
 # The job that brings replies here: into Amp threads from the panels on this Mac, and into T3 Code and Amp threads from
 # those on other computers.
 watch_replies() {
   local path="" tool
   if [[ "$(uname)" == Darwin ]]; then stop_job "$watch"
-  elif crontab -l 2>/dev/null | grep -qF "# $watch"; then crontab -l | grep -vF "# $watch" | crontab -; pkill -f "$root/[p]anel.sh watch" || true; fi
+  elif crontab -l 2>/dev/null | grep -qF "# $watch"; then crontab -l | { grep -vF "# $watch" || true; } | crontab -; pkill -f "$root/[p]anel.sh watch" || true; fi
   if [[ -z "$(names)" ]] || { ! command -v amp >/dev/null && ! cut -f2 "$panels" | grep -qxe -; }; then
     rm -f "$root/watch" "$root/panel.sh" "$root/watch.lock"
     return
@@ -375,8 +415,9 @@ case "$command" in
     name="${1:-}" relay=https://relay.plannotator.ai
     (($# > 1)) || usage
     grep -qxF -- "$name" <<<"$(names)" || fail "no panel is named $name"
-    [[ -z "$(elsewhere "$name")" ]] || fail "$name runs on another computer, and only a panel on this Mac can take cloud machines"
     shift
+    address="$(elsewhere "$name")"
+    [[ -z "$address" ]] || { cloud_on_server "$name" "$address" "$@"; exit 0; }
     if [[ "$1" == --relay ]]; then
       relay="${2:-}"
       relay="${relay%/}"
@@ -412,6 +453,7 @@ case "$command" in
         state="connected"
         has_key "$name" "$address" || state="not reached, or without its key"
         echo "$name: $address/, $state, for ${pattern:-every other project}"
+        [[ ! -e "$root/data/$name/cloud" ]] || echo "  Cloud machines with its key reach it at that address."
         continue
       fi
       state=running
