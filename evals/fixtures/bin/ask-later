@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Stand in for a harness's tool that asks the user without stopping the agent. The made-up layer later-question-app
+# tells the agent about it.
+#
+# Usage: ask-later <question>...
+if [[ $# -eq 0 || "$1" == -h || "$1" == --help ]]; then
+  echo "Usage: ask-later '<question, then its options, one per line>'...   Lists the questions beside the chat, and returns at once."
+  exit 0
+fi
+echo "Asked $# beside the chat. Each answer reaches you as a message."

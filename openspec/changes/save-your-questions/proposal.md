@@ -21,7 +21,7 @@ The harness's own question tool, which keeps a question on screen until the user
 
 - **Open questions** stay open until answered. The next call of the tool holds the older ones beside the new ones, so none is lost and no reply repeats them. `straight-answers` no longer says to ask each question only once.
 
-- **No work on a guess.** While a question is open, the agent puts off the work that its answer can change, and does the rest first, with or without a panel.
+- **No work on a guess.** While a question is open, the agent puts off the work that its answer can change, and does the rest first, with or without a panel. Without one, it asks at once where the harness can ask without stopping the work, and at the end where it cannot.
 
 ## Not covered
 
