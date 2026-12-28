@@ -17,9 +17,11 @@ The harness's own question tool, which keeps a question on screen until the user
 - **`save-your-questions`**, a new hidden skill, takes the questions. The agent settles what it can, holds the rest while any work can go on, and then asks everything at once with the harness's own question tool. While it waits, or when the user closes the tool without an answer, the reply says how many there are, with the titles of new ones only. Each question opens with one plain sentence, then its context.
 - **Harnesses without such a tool** keep the present rules, a lone question in the reply and otherwise the questions file, in the new skill's references.
 - **`chrisfls-mode`** turns both on. With the mode off nothing changes: in a test, agents without any of these skills already asked two open questions together with the question tool.
-- **The panel stays optional**, and takes only the questions that do not block the agent. One that does is asked in the chat, with the question tool, as before. `panel` now replaces only `save-your-questions`: the digest is back in the reply, and the panel notifies only when it holds something to review. The session's line and `chrisfls-mode` say so.
+- **The panel stays optional**, and takes only the questions whose answer can change work under way while other work goes on, so that nobody builds the wrong thing and the question stops nothing. One about something later waits until the end, and one that blocks the agent is asked in the chat, with the question tool, as before. `panel` now replaces only `save-your-questions`: the digest is back in the reply, and the panel notifies only when it holds something to review. The session's line and `chrisfls-mode` say so.
 
 - **Open questions** stay open until answered. The next call of the tool holds the older ones beside the new ones, so none is lost and no reply repeats them. `straight-answers` no longer says to ask each question only once.
+
+- **No work on a guess.** While a question is open, the agent puts off the work that its answer can change, and does the rest first, with or without a panel.
 
 ## Not covered
 
@@ -27,7 +29,7 @@ The harness's own question tool, which keeps a question on screen until the user
 
 ## Impact
 
-- A question about one part of the work now waits until the other parts end. The user sees its title meanwhile, and can ask for it.
+- Without a panel, a question about one part of the work waits until the other parts end, and so does that part. The user sees its title meanwhile, and can ask for it.
 - A project with a panel starts with about 20 tokens more.
 - To undo it, revert the merge commit.
 - Left for a second change: a setup command that lets each user choose between these rules and the panel, with their own relay or none.
