@@ -20,11 +20,12 @@ Write your reason to recommend an option before you ask. If it says "you" or "yo
 
 Ask only with the tool your harness has for asking the user, approvals included. Never write a question, or its options, in a reply.
 
-- While you, a child agent or background work can still go on, ask nothing. If your turn ends meanwhile, close the reply with the questions you hold, by title only, and what they wait for, such as "I hold 2 questions until the import is done: euro format, old invoice numbers."
+- While you, a child agent or background work can still go on, ask nothing. If your turn ends meanwhile, close the reply with one line: how many questions you hold, what they wait for, and the titles of the new ones only, such as "I hold 2 questions until the import is done. New: euro format." Child agents end one by one, so a full list each time is spam.
 - Once nothing else can go on, put every question you hold in one call of the tool, or in as few as it takes, as the last step of your turn.
 - Ask at once when the user wants the questions now.
 - When the user closes the tool without an answer, end the turn with the titles alone, and wait. They may want to think, or to say something else first.
-- Write each question so that it stands alone, because the user may see only the tool's window: what you found, why nothing the user said or the project states decides it, and what the answer changes.
+- Make each question answerable from the tool's window alone, because the chat behind it may have moved on. Open with the question in one plain sentence, then give the context in two to four short ones: what happens now, why nothing the user said or the project states decides it, and what the answer changes.
+  - Never go back to the chat because the tool shows plain text only. Put a table, code or picture that the choice needs in a message or page before the call, and its point in the question.
 - Say for each option what the user gains and loses against the others. Put your recommendation first, marked `(Recommended)`, with the trade-off that tips it.
 - A subagent reports its question to you, and you ask it.
 
