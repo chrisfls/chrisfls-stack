@@ -217,7 +217,7 @@ Each name links to the skill's instructions.
 
 | Skill | What it does |
 | --- | --- |
-| ✨ [`brainstorm`](skills/brainstorm/SKILL.md) | Turn a rough idea into an agreed design before work starts. |
+| ✨ [`brainstorm`](skills/brainstorm/SKILL.md) | Turn a rough idea into an agreed design before work starts. For an open design, it offers to have `best-of` make several and combine them. |
 | ✨ [`restate`](skills/restate/SKILL.md) | Check that the agent understood what you want. |
 | ✨ [`how`](skills/how/SKILL.md) | Explain how code works and where something belongs. |
 | ✨ [`why`](skills/why/SKILL.md) | Explain why code or a design is the way it is, with sources. |
