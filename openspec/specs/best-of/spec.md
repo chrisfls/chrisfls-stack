@@ -1,4 +1,4 @@
-# arena Specification
+# best-of Specification
 
 ## Purpose
 
@@ -8,18 +8,18 @@ How several agents do the same task blind to each other, and how the lead builds
 
 ### Requirement: The user sets how many agents compete
 
-`arena` SHALL start three agents, or the number the user gives. It MUST take that number as the approval of its cost, and MUST tell the user in one line, before the start, how many agents run, on which model, and that they can give another number. It MUST NOT add agents or a second round by itself. For a task with one right answer or a small change, it SHALL do the task once and say why, unless the user gave a number.
+`best-of` SHALL start three agents, or the number the user gives. It MUST take that number as the approval of its cost, and MUST tell the user in one line, before the start, how many agents run, on which model, and that they can give another number. It MUST NOT add agents or a second round by itself. For a task with one right answer or a small change, it SHALL do the task once and say why, unless the user gave a number.
 
 #### Scenario: No number
 
 - GIVEN a task with many good answers, and no number
-- WHEN the user runs `arena`
+- WHEN the user runs `best-of`
 - THEN three agents start, after a line that says so and that the user can give another number
 
 #### Scenario: A number
 
 - GIVEN the user says "with seven"
-- WHEN the user runs `arena`
+- WHEN the user runs `best-of`
 - THEN seven agents start, with no question about the cost
 
 ### Requirement: Every agent works blind from one brief
@@ -29,7 +29,7 @@ The agents SHALL get the same brief, apart from the folder each works in. It MUS
 #### Scenario: A thread already works on the task
 
 - GIVEN a thread that already works on the task
-- WHEN the user runs `arena` for it
+- WHEN the user runs `best-of` for it
 - THEN every agent is new, and that thread gets no brief
 
 ### Requirement: What decides between results stays with the lead

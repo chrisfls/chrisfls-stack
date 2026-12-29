@@ -1,12 +1,12 @@
 ---
-name: arena
+name: best-of
 description: Use when the user wants several agents to do the same task without seeing each other's work, and one result built from the best parts.
 disable-model-invocation: true
 ---
 
-<!-- Adapted from pstack's arena skill, by poteto, MIT licensed: see LICENSE. "arena" is a temporary name. -->
+<!-- Adapted from pstack's arena skill, by poteto, MIT licensed: see LICENSE. -->
 
-# Arena
+# Best of
 
 Several agents do the same task, blind to each other. You judge the results and build one from the best parts. Lead as [[skill:orchestrate]] says, with these differences.
 

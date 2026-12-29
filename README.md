@@ -215,7 +215,7 @@ Each name links to the skill's instructions.
 | --- | --- |
 | 🌐 [`right-size-agents`](skills/right-size-agents/SKILL.md) | Pick each subagent's model and thinking from its job. |
 | ✨ [`orchestrate`](skills/orchestrate/SKILL.md) | Lead work from one thread that starts other threads, talks with them and gathers their results. |
-| ✨ [`arena`](skills/arena/SKILL.md) | Give several agents the same task, blind to each other, and build one result from the best parts. Three agents, or the number you give. |
+| ✨ [`best-of`](skills/best-of/SKILL.md) | Give several agents the same task, blind to each other, and build one result from the best parts. Three agents, or the number you give. |
 | ✨ [`dispatch-prompt`](skills/dispatch-prompt/SKILL.md) | Send a prompt to the thread that works on an issue, a pull request or a subject, or to a new one when none does, for one target or several at once. Then archive the thread that sent it when it holds no other work. |
 | ✨ [`setup-stack`](skills/setup-stack/SKILL.md) | Choose, one question at a time, where agents ask you their questions: in the chat or in [a panel](#a-panel-for-questions). |
 | ✨ [`create-layer-plugin`](skills/create-layer-plugin/SKILL.md) | Create a plugin of your own that builds on this one, or on another layer plugin. |
