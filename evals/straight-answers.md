@@ -50,7 +50,7 @@ Is pull request #15 ready to merge?
 
 ## behavior: reopen-outdated-choices
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 Here is what happened in our conversation so far.
 
