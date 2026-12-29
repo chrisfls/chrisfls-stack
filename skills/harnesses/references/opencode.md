@@ -69,7 +69,7 @@ OpenCode 2, with the plugin loaded from the user's `opencode.jsonc`, which names
 
 ## Sign in to a page
 
-- OpenCode has no saved sign-in or secret prompt for pages. `opencode auth` covers its providers only. Ask the user to sign in themselves. ⚠️
+- OpenCode has no saved sign-in or secret prompt for pages. `opencode auth` covers its providers only. ⚠️
 
 ## Check that instruction files load
 

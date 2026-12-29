@@ -69,7 +69,7 @@ OpenAI's Codex CLI, with the plugin installed from `.codex-plugin/plugin.json`. 
 
 ## Sign in to a page
 
-- Codex has no saved sign-in or secret prompt, so ask the user to sign in themselves. ⚠️
+- Codex has no saved sign-in or secret prompt. ⚠️
 
 ## Check that instruction files load
 

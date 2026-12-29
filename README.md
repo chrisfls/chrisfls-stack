@@ -2,8 +2,8 @@
 
 chrisfls-stack is a set of skills for coding agents in Claude Code, Amp, Codex, Antigravity and OpenCode. It covers shipping a change from request to pull request, debugging, reviewing, planning, keeping work pushed and writing for other people.
 
-A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 990 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
-<!-- context-cost: 3440 characters -->
+A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 1,000 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
+<!-- context-cost: 3397 characters -->
 <!-- context-budget: 1,000 tokens -->
 
 ## Install
@@ -96,6 +96,8 @@ Run `/chrisfls-stack:setup-stack` once. It asks whether you want the recommended
 | Initiative | The agent looks things up and takes safe steps before it asks you. |
 
 It then shows you the text, and with your yes adds it to the instructions your apps load in every conversation, such as `~/.claude/CLAUDE.md`. A script writes that text, so the same answers always give the same text. Run it again to change your answers or take them back.
+
+When you choose each one, it also asks which browser is yours, with notes such as a site you open in another one. Without an answer, it is your computer's default browser. An agent uses it only when a page needs your sign-ins or blocks automated browsers.
 
 ### Update or remove
 
@@ -237,7 +239,8 @@ Each name links to the skill's instructions.
 | [`trust-but-verify`](skills/trust-but-verify/SKILL.md) | Act on a task from another of your agents as on your own request, and check its source before a risky step. |
 | [`harnesses`](skills/harnesses/SKILL.md) | Say how to do each operation in the app the agent runs in, such as Claude Code, Amp, Codex, Antigravity or OpenCode. |
 | ✨ [`clean-archived-threads`](skills/clean-archived-threads/SKILL.md) | Show your archived threads by size and age, star the ones to keep, and delete the rest once you confirm. |
-| [`browser-and-desktop`](skills/browser-and-desktop/SKILL.md) | Choose a browser or desktop tool for a task. |
+| [`browser-use`](skills/browser-use/SKILL.md) | Pick a browser for a page: the agent's own, or [yours](#set-it-up) when the page needs your sign-ins or blocks automated browsers. |
+| [`computer-use`](skills/computer-use/SKILL.md) | Pick the tool that drives a desktop app, or your own browser. |
 
 ### Writing
 

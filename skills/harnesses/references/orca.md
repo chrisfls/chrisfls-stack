@@ -77,7 +77,7 @@ Orca is a desktop app that runs terminal agents, such as Claude Code, in paralle
 
 - A saved sign-in: Orca's browser keeps its profiles. `orca tab profile list` lists them, and `orca repo set --browser-profile <id>` opens the repository's new tabs on one.
 - Fill a secret only from standard input: `<secret reader> | orca fill --page <id> --element <ref> --value-stdin --json`, never with `--value`.
-- ⚠️ Unverified: Orca has no secret prompt of its own. Without a saved sign-in or a secret reader, ask the user to sign in themselves in Orca's browser.
+- ⚠️ Unverified: Orca has no secret prompt of its own. When the user signs in themselves, they do it in Orca's browser.
 
 ## Check that instruction files load
 
