@@ -70,7 +70,7 @@ Claude Code's terminal or desktop app, on its own.
 ## Sign in to a page
 
 - A saved sign-in: the user's own Chrome through Claude in Chrome, or the desktop app's browser, as `claude-code-features.md` says.
-- Claude Code has no secret prompt, so without a saved sign-in, ask the user to sign in themselves.
+- Claude Code has no secret prompt.
 
 ## Check that instruction files load
 

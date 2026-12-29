@@ -20,10 +20,11 @@ The scripts below are in `<this skill's folder>/../../scripts/`. Their headers d
 
 1. Do they want the recommended settings, or to choose each one?
    - Recommended: a yes to every part that `questions` prints, and their questions in the chat. Name each part in a few words. Go on to "Write it", and leave a panel that is set up as it is.
-   - Choose each one: ask the parts below, then where questions go.
+   - Choose each one: ask the parts below, then where questions go, then their browser.
    - Nothing: agents work as they do without this. Offer to remove what an earlier run wrote.
 2. When they choose each one, ask every part that `questions` prints, one by one and in its order, as a yes or a no. Say what its `Yes` and `No` lines say, and what is on now. Yes is recommended.
 3. Then ask where they want to answer agents' questions: in the chat, the default, or in a panel beside it. Read `references/panel.md` before you ask.
+4. Last, which browser is theirs, for a task that needs their own sign-ins. Read `references/browser.md` before you ask.
 
 ## Write it
 
@@ -37,4 +38,4 @@ When `status` says "old text", the plugin changed since. Offer to write the same
 
 ## Finish
 
-Tell the user which files changed, that new conversations follow them, that they can turn a part off in one conversation by saying so, and that running this command again changes or removes everything.
+Tell the user which files changed, that new conversations follow them, that they can turn a part off in one conversation by saying so, that they can name the browser they use when it is not the computer's default, and that running this command again changes or removes everything.

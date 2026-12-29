@@ -8,7 +8,7 @@ disable-slash-command: true
 
 # Harnesses
 
-Find your harness, then read only its file under `references/`. Each file has an entry for every operation below, under the same heading, except one that names another skill.
+Find your harness, then read only its file under `references/`. It has an entry for every operation below, under the same heading, except one that names another skill.
 
 ## Which harness you run in
 
@@ -23,7 +23,7 @@ Run `env | grep -E '^(AMP_ORB|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|T3CODE_|PASEO_|O
 - Claude Code in Orca: `ORCA_TERMINAL_HANDLE` or `ORCA_CLI_COMMAND` is set. Read `references/orca.md`.
 - Claude Code on its own: `CLAUDECODE` is `1`, and nothing above matched. Read `references/claude-code.md`.
 
-In any Claude Code harness, also read `references/claude-code-features.md` when one of its features is on, such as a browser tool, plan mode or a cloud session.
+In any Claude Code harness, also read `references/claude-code-features.md` when a feature in it is on, such as a browser tool or plan mode.
 
 ## Operations
 
@@ -42,7 +42,7 @@ In any Claude Code harness, also read `references/claude-code-features.md` when 
 - Watch a pull request
 - Run the app for the user to try
 - Show the user a page
-- Drive a browser or a desktop app: see [[skill:browser-and-desktop]].
+- Drive a browser or a desktop app: see [[skill:browser-use]] or [[skill:computer-use]].
 - Sign in to a page
 - Check that instruction files load: read `references/canary-check.md` first.
 
@@ -51,7 +51,7 @@ In any Claude Code harness, also read `references/claude-code-features.md` when 
 - Name a thread for a ticket `<ticket ID> · <short ticket title>`, and brief it with the user's request.
 - Start every new thread on the model `chrisfls-stack:right-size-agents` picks.
 - Where no tool of your harness fits, ask the user which to use, and before installing one.
-- Sign in only through a safe means that your harness's file names: a sign-in already saved for the user, or a secret prompt that hands the value to a tool or a file, never to the conversation.
-- Without one, ask the user to sign in themselves.
+- Sign in only through a safe means that your harness's file names: a sign-in already saved for the user, or a secret prompt that hands the value to a tool or a file.
+- Without one, offer their own browser, as [[skill:browser-use]] says, or ask them to sign in.
 - Never ask for a password, code or key in chat, or print, log, commit or screenshot one.
 - Hand a CAPTCHA or a passkey prompt to the user.

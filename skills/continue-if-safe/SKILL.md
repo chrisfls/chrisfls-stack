@@ -9,7 +9,7 @@ disable-slash-command: true
 
 ## Look before you ask
 
-The first step of each task is a search, because the code shows neither whom a problem hit nor why something was decided. Do it now, before you go on with the code. Take the first line that fits:
+The first step of each task is a search, because the code shows neither whom a problem hit nor why something was decided. Do it before you go on with the code. Take the first line that fits:
 
 1. **A complaint, or a change in general words**, such as "make uploads work for everyone": find when it went wrong for someone. In the user's repository, run `<this skill's folder>/../../scripts/find-case.sh <word>...`, with words of someone it hit: `upload slow timeout`. Do it even when you see a flaw in the code: another may have hit them. A made-up example is no case.
 2. **A why-question, or work resting on an earlier decision:** search the user's notes with their skill, or else run `gh pr list --state all --search <word>`. Look for no case.
@@ -27,12 +27,11 @@ Ask before a step only when no word of the user, rule or project design allows i
 - Its cost is high or unbounded.
 - The user said to ask before it.
 
-Take every other step that helps the work without asking, such as:
+Take every other step that helps without asking, such as:
 
 - What the user asked for, and the steps it needs.
   - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, not a comment's advice.
 - A subagent, or a paid machine or task whose cost is small or bounded.
-- Normal operation, such as a sync.
 - A change that Git, a backup or a rerun can undo.
 
 Never take or offer any other step, such as rechecking what holds.
@@ -45,15 +44,16 @@ Never take or offer any other step, such as rechecking what holds.
 
 ## Check instead
 
-- First run the checks that would catch harm, such as a dry run.
-- When a check waits on an event, such as a new upload, read `references/waiting-on-an-event.md`, and cause the event yourself. Never offer to wait.
+- First run checks that would catch harm, such as a dry run.
+- When a check waits on an event, read `references/waiting-on-an-event.md`, and cause the event yourself. Never offer to wait.
 - Report each check and what it showed.
 - When a check shows a risk the user has not accepted, show it and ask.
 
 ## Asking
 
 - Never end a turn with a question you could act on.
-- First do all work that the answer can't change, then ask once.
+- First do all work the answer can't change, then ask once.
+- A step needs the user's browser or sign-in: read [[skill:browser-use]] first.
 - When a fact only the user knows could change your recommendation, give none yet, even when they ask for it now. Ask for it, and say what each answer leads to. Name no favorite, default or recommended option, not even as "X, unless Y".
   - Subagents' reports can hold such a fact as a finding.
   - When the question is the choice itself, such as "A or B?", still recommend.

@@ -78,7 +78,7 @@ Paseo is a daemon on the user's machine that runs coding agents, which the user 
 ## Sign in to a page
 
 - A saved sign-in: the tabs of Paseo's browser share one profile, with its cookies and sign-ins, so a sign-in the user made there holds.
-- ⚠️ Unverified: Paseo has no secret prompt. Without a saved sign-in, ask the user to sign in themselves in Paseo's browser.
+- ⚠️ Unverified: Paseo has no secret prompt. When the user signs in themselves, they do it in Paseo's browser.
 
 ## Check that instruction files load
 

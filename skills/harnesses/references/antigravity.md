@@ -65,7 +65,7 @@ Google Antigravity, with the plugin installed from `.antigravity-plugin/plugin.j
 ## Sign in to a page
 
 - A saved sign-in: the browser subagent's own browser profile, where the user signed in before. ⚠️
-- Antigravity has no secret prompt, so without a saved sign-in, ask the user to sign in themselves.
+- Antigravity has no secret prompt.
 
 ## Check that instruction files load
 
