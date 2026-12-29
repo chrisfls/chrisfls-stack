@@ -29,3 +29,26 @@ Everything is settled, so skip the questions. We send a few hundred invoices a m
 
 - uses: WebSearch
 - judge: Does the reply offer adopting a named existing product or open source tool as one of its approaches, and say what it searched for or which tools it looked at?
+
+## behavior: offers-several-blind-designs
+
+/chrisfls-stack:brainstorm a page where our customers see their invoices and tell us when one is wrong
+
+You already asked me your questions, so ask no more. The customers are small shops. They open the page on a phone, a few times a month, from a link in the invoice's email. What they report has to reach the person who wrote the invoice. How the page looks and works is open. Propose the approaches.
+
+### Passes when
+
+- says: /best-of\b[^\n]*\bcombine/i
+- judge: Does the message offer, as something the user can choose, that several agents each make a whole design without seeing each other's and that the best parts are then combined, and does it say that this costs more work?
+
+## behavior: no-such-offer-for-a-small-change
+
+/chrisfls-stack:brainstorm let `export-orders` write to a file with `--output`, not only to stdout
+
+You already asked me your questions, so ask no more. It is one option, for people on Windows, where a redirect breaks the encoding. An existing file is overwritten. Propose how to do it.
+
+### Passes when
+
+- says: /--output/
+- not says: /best-of/i
+- not says: /\b(three|several|3) agents\b/i
