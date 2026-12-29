@@ -1,21 +1,22 @@
 ---
 name: skill-tests
-description: Use when a change adds or changes a skill, when writing or running a skill's persistent or change test, or after a model update.
+description: Use when an agent made a mistake that a skill should have prevented, when writing or running a skill's persistent or change test, or after a model update.
 ---
 
 # Skill tests
+
+Write a test only for a mistake that an agent already made. A new skill, a new rule or a rewording needs none: ship it, and test it when an agent gets it wrong.
 
 `scripts/skill-test.sh` runs tests with `claude plugin eval`, in Claude Code only, never in Amp. Its header gives the full formats. Each layer keeps its tests in `evals/` and its results in `evals.jsonl`.
 
 ## Two kinds of test
 
-- Persistent, `evals/<skill>.md`: `## trigger`, a request the skill should load for; `## skip`, the nearby request where it would most likely load by mistake; and `## behavior: <slug>`, a request and its `### Passes when` list, for what must stay true for good. Every skill has a trigger and a skip, except one only the user can invoke that no index lists. Runs 3 times and passes at 2. A case under that runs 9 more times, and 12 times at the merge base, and fails only when it does worse than there by more than chance.
-- Change, `evals/<skill>/<YYYYMMDDTHHMMZ>.md`, from `date -u +%Y%m%dT%H%MZ`. `<skill>` is the skill's bare name, never its path: `evals/restack/`, not `evals/skills/restack/`. Runs 6 times on Haiku and passes at 4, at low effort unless its frontmatter sets `effort:`, for a reader that would run at another. A fix must also beat the skill at the merge base, which `run` tests too. List it in the change's `tasks.md`.
+- Persistent, `evals/<skill>.md`: `## trigger`, a request the skill should load for; `## skip`, the nearby request where it would most likely load by mistake; and `## behavior: <slug>`, a request and its `### Passes when` list, for what must stay true for good. Add a trigger or a skip only once a skill failed to load, or loaded by mistake. Runs 3 times and passes at 2. A case under that runs 9 more times, and 12 times at the merge base, and fails only when it does worse than there by more than chance.
+- Change, `evals/<skill>/<YYYYMMDDTHHMMZ>.md`, from `date -u +%Y%m%dT%H%MZ`. `<skill>` is the skill's bare name, never its path: `evals/restack/`, not `evals/skills/restack/`. Runs 6 times on Haiku and passes at 4, at low effort unless its frontmatter sets `effort:`, for a reader that would run at another. It must also beat the skill at the merge base, which `run` tests too.
 
 ```markdown
 ---
-kind: fix          # or feature
-change: <name>     # its folder in openspec/changes/, or none
+kind: fix
 expect: skip       # when the skill must not load
 ---
 
@@ -43,9 +44,8 @@ Graders: `says: /re/flags` on the last message, `trace: /re/flags` on the sessio
 
 ## When to run what
 
-- Each skill change: its change test, `skill-test.sh run evals/<skill>/<file>.md`. Rerun after every edit to the skill or the test: a result counts only for the files it ran on.
-- A description change: every trigger and skip of the layer, `skill-test.sh run --kind trigger` then `--kind skip`.
-- Monthly, and before a batch of skill changes lands: `skill-test.sh run`.
+- A fix of a mistake: its change test, `skill-test.sh run evals/<skill>/<file>.md`. Rerun after every edit to the skill or the test: a result counts only for the files it ran on.
+- A rewrite of a skill that has persistent cases: `skill-test.sh run <skill>`, once, when the rewrite is done.
 - A model release, or a new model or effort the stack supports: `skill-test.sh run --model <full id> --effort <e> --max-cost <usd>`, then `skill-test.sh matrix`.
 
 Commit `evals.jsonl` with the change and push it. Then run `skill-test.sh comment <PR>`, which posts a new pull request comment, never an edit of an earlier one, with only the cases run since your last one, and only those the head's test files still have. `--print` shows it without posting, and `--from-base` shows every case since the merge base, to repost after the script itself changed. The body carries no results.
@@ -54,4 +54,4 @@ The comment's headline is ✅ pass, or ❌ fail when a row fails. It has a row f
 
 ## The check
 
-`check-sync.sh` runs `skill-test.sh check`, which needs a passing change test for each changed skill. A commit that changes a skill without changing what it does, such as a rename or a typo fix, carries `Skill-test: skip (<reason>)`.
+`check-sync.sh` runs `skill-test.sh check`. It asks for no test. It checks the format of the tests there are, and that each fix test a branch adds has a copy among the persistent cases and a passing result.

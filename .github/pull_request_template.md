@@ -32,6 +32,5 @@ Write for someone who reads for 30 seconds. Say each fact once.
 
 <!-- For whoever reads the diff: one bullet per file or group of files, saying only what the table does not. -->
 
-- 📋 Change: <!-- Link to openspec/changes/<name>/ on this branch, or write "none" and why. -->
 - `path`: …
 - 🧪 Checked by hand: … Not checked: … <!-- Optional. Never skill-test results. -->

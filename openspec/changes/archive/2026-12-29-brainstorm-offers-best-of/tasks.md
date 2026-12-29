@@ -1,4 +1,0 @@
-- [x] 1.1 Add the offer to `skills/brainstorm/SKILL.md`, and to its row in `README.md`
-- [x] 1.2 Change tests: `evals/brainstorm/20261229T0959Z.md`, the offer comes with the approaches, `evals/brainstorm/20261229T1000Z.md`, a small change gets none, and `evals/brainstorm/20261229T1016Z.md`, the agents get what was agreed, not the approaches
-- [x] 1.3 Copy the first two into `evals/brainstorm.md`, and run its cases
-- [x] 1.4 Commit `evals.jsonl`

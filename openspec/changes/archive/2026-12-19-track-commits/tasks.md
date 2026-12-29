@@ -1,3 +1,0 @@
-- [x] 1.1 Make `scripts/check-placement.sh` fail when `.claude-plugin/plugin.json` or `.claude-plugin/marketplace.json` sets `version`, and prove it fails on the old manifests in a sandbox
-- [x] 1.2 Remove `version` from both files
-- [x] 1.3 In a sandbox `CLAUDE_CONFIG_DIR`, install the plugin, commit again, and check that `claude plugin update` moves it to the new commit

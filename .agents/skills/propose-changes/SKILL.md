@@ -1,37 +1,13 @@
 ---
 name: propose-changes
-description: Use when proposing a change to this repository, writing or archiving an OpenSpec change or spec, or opening or pushing to a pull request here.
+description: Use when proposing a change to this repository, changing a page of its wiki, or opening or pushing to a pull request here.
 ---
 
 # Propose changes
 
-`openspec/` holds, in OpenSpec's format, specs of what the repository provides and a folder for each change in progress.
-
-## Before the work
-
-1. Archive each change in `openspec/changes/` whose pull request has merged, as "Archive" says, in a commit of its own on `master`.
-   - Then publish the wiki, as "The wiki" says, when a merged pull request changed `docs/`.
-2. A change that adds, changes or removes a requirement gets `openspec/changes/<name>/`, with a short kebab-case name:
-   - `proposal.md`: why, what changes, and the impact.
-   - `tasks.md`: the steps, as `- [ ] 1.1` checkboxes. Tick each as it is done.
-   - `design.md`, only when a choice needs its reasons.
-   - `specs/<capability>/spec.md`, the delta: `## ADDED Requirements`, `## MODIFIED Requirements` with each requirement's full new text, or `## REMOVED Requirements` with why. A new capability starts with `## Purpose`.
-3. Each requirement is `### Requirement: <name>`, says SHALL or MUST, and has at least one `#### Scenario:` of GIVEN, WHEN and THEN bullets.
-4. A change that alters no requirement, such as a typo fix, needs no folder. Its change tests say `change: none`.
-
-Never back-fill specs for behavior no change touches.
-
-## The CLI
-
-Write specs and changes by hand. Nothing needs OpenSpec's CLI. With Node 22.20 or later, check them with `OPENSPEC_TELEMETRY=0 npx -y @fission-ai/openspec@2.3.0 validate --all --strict`. Never run `openspec init` or `openspec update`: they write skills into the user's agent folders.
-
-## Archive
-
-With the CLI, run `npx -y @fission-ai/openspec@2.3.0 archive <name> --yes`. By hand, apply each delta to `openspec/specs/<capability>/spec.md` and move the folder to `openspec/changes/archive/<YYYY-MM-DD>-<name>/`.
-
-## Across repositories
-
-A layer plugin that vendors this plugin keeps its own `openspec/`. Its spec of a capability builds on the spec of the same name here, and states only what it adds. A change that needs both gets one folder in each repository, with the same name, proposed here first. The layer plugin's proposal links this repository's change and pull request.
+- Commit straight to `master` when the maintainer asked for the change, or already agreed to it. Open a pull request when a choice in it waits on them, or when they ask for one.
+- Write no spec, proposal or task list for a change: the commit message or the pull request's body says what changed and why.
+- Publish the wiki, as "The wiki" says, when a merged pull request changed `docs/`.
 
 ## The wiki
 

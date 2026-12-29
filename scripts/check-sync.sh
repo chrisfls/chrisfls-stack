@@ -9,7 +9,7 @@
 # a plugin's docs/ follow the paths they cover (see check-docs.sh), that their unpushed commit subjects, and with
 # --fetch the title of the current branch's open pull request, are plain sentences (see
 # check-subjects.sh), that a plugin's GitHub wiki holds the docs/ of its default branch (see publish-wiki.sh,
-# run with --check, and only with --fetch because it needs the network), and that each skill changed on the current branch has its test recorded (see
+# run with --check, and only with --fetch because it needs the network), and that each skill test added on the current branch has its result recorded (see
 # skill-test.sh check). That check covers the branch's commits since its merge base with origin's default
 # branch, pushed or not, or only the unpushed ones on the default branch itself.
 #

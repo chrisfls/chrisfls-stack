@@ -1,4 +1,0 @@
-- [x] 1.1 Change `skills/arena/SKILL.md`
-- [x] 1.2 Change tests: `evals/arena/20261229T0657Z.md` and `evals/arena/20261229T0703Z.md`, what decides between results stays out of the brief, for a design and for a text
-- [x] 1.3 Change the persistent case that asked for the criteria in the brief, copy the change test into `evals/arena.md`, and run both
-- [x] 1.4 Commit `evals.jsonl`

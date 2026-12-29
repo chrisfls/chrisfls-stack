@@ -19,7 +19,7 @@
 #     Read, Glob, Grep and Skill.
 #   evals/<skill>/<YYYYMMDDTHHMMZ>.md, the test of one change, named by the UTC time it was written, with
 #     seconds, YYYYMMDDTHHMMSSZ, when two tests of a skill fall in one minute. Its frontmatter has kind
-#     (feature or fix), change, the OpenSpec change or none, and optionally expect: skip, for a change after
+#     (fix, or feature in older tests), and optionally expect: skip, for a change after
 #     which the skill must not load for the prompt, effort (low, medium, high, xhigh or max; low when
 #     absent), for a test whose reader would run at that effort, max_turns, tools, disallowed_tools and
 #     fixture. Then a "# title",
@@ -85,16 +85,14 @@
 #   the skill's folder, except the agents/openai.yaml that codex-skill-policy.sh writes, and the test file,
 #   by Git blob id, so the same files give the same hash from the working tree or from a commit. Where
 #   several lines match, the latest by date wins.
-# check starts no model. For every test file at the end of RANGE, outside evals/fixtures/, it checks names, headings, graders, that
-#   no prompt names its skill outside a leading /<plugin>:<skill>, and that a change: other than none names a
-#   folder of openspec/changes/, active or archived. For each skill whose folder changed in RANGE, unless every commit that changed it carries
-#   "Skill-test: skip (<reason>)", it needs a trigger and a skip case, except for a skill only the user can
-#   invoke that no index lists, and a change test that has not landed, names a change and has a passing
-#   result line with the current hash, with a beaten base for a fix. Each fix test that RANGE adds needs a
-#   copy in evals/<skill>.md in RANGE too: a ## behavior: or ## trigger case with the same prompt, whitespace
-#   aside, or a ## skip case for one with expect: skip. It also flags evals/log.jsonl and
-#   evals/changes/, the old places of results and change tests. RANGE defaults to origin's default
-#   branch..HEAD. Prints one line per problem and exits 1 when there is any.
+# check starts no model, and asks for no test. For every test file that RANGE adds or changes, outside evals/fixtures/, it
+#   checks names, headings, graders, and that no prompt names its skill outside a leading /<plugin>:<skill>. Each
+#   change test that RANGE adds and the default branch of origin does not hold needs a passing result line with the
+#   current hash, with a beaten base for a fix. Each fix test that RANGE adds needs a copy in evals/<skill>.md in
+#   RANGE too: a ## behavior: or ## trigger case with the same prompt, whitespace aside, or a ## skip case for one
+#   with expect: skip. It also flags evals/log.jsonl and evals/changes/, the old places of results and change
+#   tests. RANGE defaults to origin's default branch..HEAD. Prints one line per problem and exits 1 when there is
+#   any.
 # matrix prints a Markdown table of the persistent results of each --root: one row per skill and one column
 #   per model and effort, from each case's latest line. "old" marks a result whose hash is no longer current.
 #   --at reads only lines up to a day, YYYY-MM-DD, that day included, or up to a UTC time, YYYY-MM-DDTHH:MM:SSZ.
@@ -231,18 +229,6 @@ skill_blobs() { # root source dir [file...]
 hash_lines() { LC_ALL=C sort | git hash-object --stdin | cut -c1-12; }
 hash_of() { skill_blobs "$@" | hash_lines; } # root source dir [file...] -> 12 hex digits
 
-# Succeeds for a skill that no model can load on its own and that no index lists: it needs no trigger case.
-no_trigger_skill() { # index.tsv or "", name; the SKILL.md on stdin
-  awk '
-    /^---[[:space:]]*$/ { if (++fence == 2) exit; next }
-    fence == 1 && /^disable-model-invocation:[[:space:]]*true[[:space:]]*$/ { hidden = 1 }
-    fence == 1 && /^metadata:[[:space:]]*$/ { meta = 1; next }
-    fence == 1 && meta && /^[^[:space:]]/ { meta = 0 }
-    fence == 1 && meta && $1 == "index:" { indexed = 1 }
-    END { exit !(hidden && !indexed) }' || return 1
-  [[ -z "$1" ]] || ! awk -F '\t' -v n="$2" '$1 !~ /^#/ && $1 == n { found = 1 } END { exit !found }' "$1"
-}
-
 # A prompt names its skill when it holds the name, or, for a one-word name, a skill-shaped mention of it.
 # A prompt that starts with the skill's own command, /<plugin>:<skill>, may: the check skips that command.
 prompt_names_skill() { # file name
@@ -329,7 +315,7 @@ split_test() {
       else if (mode == "change" && k ~ /^(kind|change|expect)$/) { }
       else if (mode == "change" && k == "effort") { if (v !~ /^(low|medium|high|xhigh|max)$/) err("effort: takes low, medium, high, xhigh or max") }
       else if (mode == "change" && k == "skill") err("drop skill: from the frontmatter; the folder evals/<skill>/ names the skill")
-      else if (k != "") err("the frontmatter has no key " k ":" (mode == "change" ? "; it takes kind, change, expect, effort, max_turns, tools, disallowed_tools and fixture" : "; it takes max_turns, tools and disallowed_tools, for the behavior cases, and fixture"))
+      else if (k != "") err("the frontmatter has no key " k ":" (mode == "change" ? "; it takes kind, expect, effort, max_turns, tools, disallowed_tools and fixture" : "; it takes max_turns, tools and disallowed_tools, for the behavior cases, and fixture"))
       next
     }
     # A change test: a # title, the prompt, then ## Passes when.
@@ -444,18 +430,6 @@ landed() { # root file -> succeeds when the default branch of origin holds the f
   local b
   b="$(default_branch "$1")"
   [[ -n "$b" ]] && git -C "$1" cat-file -e "$b:$2" 2>/dev/null
-}
-
-# Succeeds when NAME is none, or an OpenSpec change of SOURCE, active or archived as <date>-NAME.
-change_exists() { # root source name
-  [[ "$3" == none ]] && return 0
-  [[ "$3" =~ $slug_re ]] || return 1
-  if [[ "$2" == - ]]; then
-    [[ -d "$1/openspec/changes/$3" ]] || compgen -G "$1/openspec/changes/archive/*-$3/" >/dev/null
-  else
-    git -C "$1" ls-tree -d --name-only "$2" -- openspec/changes/ openspec/changes/archive/ 2>/dev/null |
-      grep -Eq "^openspec/changes/($3|archive/[0-9]{4}-[0-9]{2}-[0-9]{2}-$3)\$"
-  fi
 }
 
 # ---- matrix
@@ -663,7 +637,7 @@ if [[ "$cmd" == check ]]; then
   : >"$tmp/problems"
   problem() { printf '%s\n' "$1" >>"$tmp/problems"; }
 
-  # Every test file at the end of the range.
+  # Every test file that the range adds or changes, because checking all of them takes minutes.
   mkdir -p "$tmp/tree"
   g archive "$end" -- evals 2>/dev/null | tar -x -C "$tmp/tree" 2>/dev/null || true
   skills_at_end="$(skill_dirs "$root" "$end")"
@@ -678,10 +652,20 @@ if [[ "$cmd" == check ]]; then
     [[ -z "$fx" || "$fx" == none || ! "$fx" =~ $slug_re || -f "$tmp/tree/evals/fixtures/$fx.sh" ]] ||
       problem "$2: fixture: $fx names no evals/fixtures/$fx.sh"
   }
+  touched="$(g diff --name-only --no-renames --diff-filter=AM "$base" "$end" -- evals)"
+  # A test that the range leaves alone can still break when its skill or its fixture goes.
+  while IFS= read -r fx; do
+    [[ -n "$fx" ]] || continue
+    fx="$(basename "$fx" .sh)"
+    while IFS= read -r f; do
+      problem "${f#"$tmp/tree/"}: fixture: $fx names no evals/fixtures/$fx.sh"
+    done < <(grep -rlx --include='*.md' "fixture: $fx" "$tmp/tree/evals" 2>/dev/null || true)
+  done < <(g diff --name-only --no-renames --diff-filter=D "$base" "$end" -- 'evals/fixtures/*.sh')
   for f in "$tmp"/tree/evals/*.md; do
     [[ -f "$f" ]] || continue
     s="$(basename "$f" .md)"
     if ! has_skill "$s"; then problem "evals/$s.md: no skill named $s in skills/, .agents/skills/ or evals/fixtures/skills/; a skill's test goes with it"; continue; fi
+    grep -qE "^evals/$s(\.md$|/)" <<<"$touched" || continue
     check_fixture "$f" "evals/$s.md"
     split_test "$f" "$tmp/split/$s" persistent >"$tmp/list"
     { grep $'^error\t' "$tmp/list" | cut -f2- || true; grep -v $'^error\t' "$tmp/list" | lint_cases "$tmp/split/$s" "$s"; } |
@@ -693,16 +677,16 @@ if [[ "$cmd" == check ]]; then
   added="$(g diff --name-only --no-renames --diff-filter=A "$base" "$end" -- evals)"
   for f in "$tmp"/tree/evals/*/*; do
     [[ -e "$f" ]] || continue
+    grep -qxF "${f#"$tmp/tree/"}" <<<"$touched" || continue
     s="$(basename "$(dirname "$f")")" n="$(basename "$f")" rel="evals/$s/$n"
     if [[ "$s" == changes ]]; then problem "$rel: evals/changes/ is the old place; move it to evals/<skill>/<timestamp>.md in the format of the skill-tests skill"; continue; fi
     [[ "$s" != results && "$s" != fixtures ]] || continue
     if ! [[ "$n" =~ $change_re ]]; then problem "$rel: a change test is named <YYYYMMDDTHHMMZ>.md, from date -u +%Y%m%dT%H%MZ, or with seconds when two fall in one minute"; continue; fi
     if ! has_skill "$s"; then problem "$rel: no skill named $s in skills/, .agents/skills/ or evals/fixtures/skills/"; continue; fi
     check_fixture "$f" "$rel"
-    k="$(frontmatter "$f" kind)" e="$(frontmatter "$f" expect)" ch="$(frontmatter "$f" change)"
-    [[ "$k" == feature || "$k" == fix ]] || problem "$rel: its frontmatter needs kind: feature or kind: fix"
+    k="$(frontmatter "$f" kind)" e="$(frontmatter "$f" expect)"
+    [[ "$k" == feature || "$k" == fix ]] || problem "$rel: its frontmatter needs kind: fix"
     [[ -z "$e" || "$e" == skip ]] || problem "$rel: expect: takes only skip; a change test expects a load without it"
-    [[ -z "$ch" ]] || change_exists "$root" "$end" "$ch" || problem "$rel: change: $ch names no folder of openspec/changes/, active or archived; write none when the change alters no requirement"
     split_test "$f" "$tmp/split/$s-$n" change >"$tmp/list"
     { grep $'^error\t' "$tmp/list" | cut -f2- || true; grep -v $'^error\t' "$tmp/list" | lint_cases "$tmp/split/$s-$n" "$s"; } |
       sed "s#^#$rel: #" >>"$tmp/problems"
@@ -721,69 +705,37 @@ if [[ "$cmd" == check ]]; then
     fi
   done
 
-  # Each skill whose own files changed in the range.
   log="$tmp/$results"
   g show "$end:$results" >"$log" 2>/dev/null || : >"$log"
   if g cat-file -e "$end:evals/log.jsonl" 2>/dev/null; then
     problem "evals/log.jsonl: results now go in $results at the layer root; append its lines there and delete it"
   fi
-  index=""
-  if g cat-file -e "$end:vendor/index.tsv" 2>/dev/null; then index="$tmp/index.tsv"; g show "$end:vendor/index.tsv" >"$index"; fi
+  # Each change test that the range adds needs a passing result for the skill and the test as they are.
   fixbase=""
   b="$(default_branch "$root")"
   if [[ -n "$b" ]]; then fixbase="$(g merge-base "$b" "$end" 2>/dev/null)" || fixbase=""; fi
-  while IFS= read -r d; do
-    [[ -n "$d" ]] || continue
-    s="$(basename "$d")"
-    [[ "$(hash_of "$root" "$end" "$d")" != "$(hash_of "$root" "$base" "$d")" ]] || continue
-    nested="$(grep -F "$d/" <<<"$skills_at_end" | grep -v -x -F "$d" || true)"
-    unskipped=""
-    for c in $(g rev-list --no-merges "$base..$end" -- "$d"); do
-      own=0
-      while IFS= read -r f; do
-        [[ -n "$f" && "$f" != "$d/agents/openai.yaml" ]] || continue
-        if [[ -z "$nested" ]] || ! awk -v f="$f" 'index(f, $0 "/") == 1 { hit = 1 } END { exit !hit }' <<<"$nested"; then own=1; break; fi
-      done < <(g diff-tree --no-commit-id --name-only -r --no-renames --root "$c" -- "$d")
-      ((own)) || continue
-      g log -1 --format='%(trailers:key=Skill-test,valueonly,unfold)' "$c" | grep -Eqi '^skip \([^)]+\)[[:space:]]*$' ||
-        unskipped="$unskipped $(g rev-parse --short "$c")"
-    done
-    [[ -n "$unskipped" ]] || continue
-    if ! g show "$end:$d/SKILL.md" | no_trigger_skill "$index" "$s"; then
-      kinds=""
-      [[ ! -f "$tmp/tree/evals/$s.md" ]] || kinds="$(split_test "$tmp/tree/evals/$s.md" "$tmp/kinds/$s" persistent | cut -f2)"
-      grep -qx trigger <<<"$kinds" || problem "$s: evals/$s.md has no ## trigger case"
-      grep -qx skip <<<"$kinds" || problem "$s: evals/$s.md has no ## skip case"
-    fi
-    found="" why=""
-    for f in "$tmp/tree/evals/$s"/*.md; do
-      [[ -f "$f" ]] || continue
-      n="evals/$s/$(basename "$f")" id="$(basename "$f" .md)"
-      [[ "$(basename "$f")" =~ $change_re ]] || continue
-      ! landed "$root" "$n" || continue
-      if [[ -z "$(frontmatter "$f" change)" ]]; then why="$why; $n has no change:, the OpenSpec change or none"; continue; fi
-      want="$(hash_of "$root" "$end" "$d" "$n")"
-      ef="$(frontmatter "$f" effort)" ef="${ef:-low}"
-      head="$(latest "$log" '.kind == "change" and .skill == $s and .case == $id and .ref == "head" and .hash == $h
-        and .model == "haiku" and .effort == $ef and .runs == 6' --arg s "$s" --arg id "$id" --arg h "$want" --arg ef "$ef")"
-      if [[ -z "$head" ]]; then why="$why; $n has no 6-run haiku, $ef result line for the skill and test as they are; run skill-test.sh run $n"; continue; fi
-      hp="$(jq -r .passes <<<"$head")"
-      if ((hp < 4)); then why="$why; $n passed $hp of 6, under 4"; continue; fi
-      if [[ "$(frontmatter "$f" kind)" == fix ]]; then
-        bd=""
-        [[ -z "$fixbase" ]] || bd="$(skill_dir "$root" "$fixbase" "$s")"
-        if [[ -z "$bd" ]]; then why="$why; $n is a fix, but the default branch has no $s to compare with"; continue; fi
-        bh="$({ skill_blobs "$root" "$fixbase" "$bd"; skill_blobs "$root" "$end" "$d" "$n" | grep -F "$n "; } | hash_lines)"
-        bp="$(latest "$log" '.kind == "change" and .skill == $s and .case == $id and .ref == "base" and .hash == $h' --arg s "$s" --arg id "$id" --arg h "$bh" | jq -r '.passes // empty')"
-        if [[ -z "$bp" ]]; then why="$why; $n is a fix with no result line for the base as it is"; continue; fi
-        if ((bp >= hp)); then why="$why; $n is a fix whose base passed $bp of 6, not fewer than the head's $hp"; continue; fi
-      fi
-      found="$n"
-      break
-    done
-    [[ -n "$found" ]] ||
-      problem "$s: changed in$unskipped with no passing change test${why}. Write evals/$s/<YYYYMMDDTHHMMZ>.md and run it, or give each such commit the trailer Skill-test: skip (<reason>)"
-  done <<<"$skills_at_end"
+  while IFS= read -r n; do
+    f="$tmp/tree/$n" id="$(basename "$n" .md)" s="$(basename "$(dirname "$n")")"
+    [[ "$n" == evals/*/*.md && "$(basename "$n")" =~ $change_re && -f "$f" ]] || continue
+    ! landed "$root" "$n" || continue
+    d="$(skill_dir "$root" "$end" "$s")"
+    [[ -n "$d" && "$d" != evals/* ]] || continue
+    want="$(hash_of "$root" "$end" "$d" "$n")"
+    ef="$(frontmatter "$f" effort)" ef="${ef:-low}"
+    head="$(latest "$log" '.kind == "change" and .skill == $s and .case == $id and .ref == "head" and .hash == $h
+      and .model == "haiku" and .effort == $ef and .runs == 6' --arg s "$s" --arg id "$id" --arg h "$want" --arg ef "$ef")"
+    if [[ -z "$head" ]]; then problem "$n: no 6-run haiku, $ef result line for the skill and test as they are; run skill-test.sh run $n"; continue; fi
+    hp="$(jq -r .passes <<<"$head")"
+    if ((hp < 4)); then problem "$n: passed $hp of 6, under 4"; continue; fi
+    [[ "$(frontmatter "$f" kind)" == fix ]] || continue
+    bd=""
+    [[ -z "$fixbase" ]] || bd="$(skill_dir "$root" "$fixbase" "$s")"
+    if [[ -z "$bd" ]]; then problem "$n: a fix, but the default branch has no $s to compare with"; continue; fi
+    bh="$({ skill_blobs "$root" "$fixbase" "$bd"; skill_blobs "$root" "$end" "$d" "$n" | grep -F "$n "; } | hash_lines)"
+    bp="$(latest "$log" '.kind == "change" and .skill == $s and .case == $id and .ref == "base" and .hash == $h' --arg s "$s" --arg id "$id" --arg h "$bh" | jq -r '.passes // empty')"
+    if [[ -z "$bp" ]]; then problem "$n: a fix with no result line for the base as it is"; continue; fi
+    ((bp < hp)) || problem "$n: a fix whose base passed $bp of 6, not fewer than the head's $hp"
+  done <<<"$added"
 
   if [[ -s "$tmp/problems" ]]; then
     cat "$tmp/problems"
@@ -807,7 +759,7 @@ plugin="$(jq -r .name "$root/.claude-plugin/plugin.json")"
 [[ -z "$max_cost" || "$max_cost" =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "--max-cost takes a number of US dollars"
 [[ -z "$at$only_skill" ]] || die "run takes no --at or --skill; name skills as arguments"
 
-change_kind="" change_name="" change_expect="" test_rel="" confirm=false
+change_kind="" change_expect="" test_rel="" confirm=false
 if [[ -n "$change_file" ]]; then
   [[ -z "$model$effort$runs$kind$max_cost" ]] || die "a change test always runs 6 times on haiku, at the effort: of its frontmatter or low; it takes no --model, --effort, --runs, --kind or --max-cost"
   model=haiku runs=6
@@ -817,10 +769,8 @@ if [[ -n "$change_file" ]]; then
   [[ "$test_rel" =~ ^evals/[^/]+/[^/]+$ ]] || die "$change_file is not under $root/evals/<skill>/"
   [[ "$(basename "$test_rel")" =~ $change_re ]] || die "a change test is named <YYYYMMDDTHHMMZ>.md, from date -u +%Y%m%dT%H%MZ"
   ! landed "$root" "$test_rel" || die "$test_rel has landed on the default branch; write a new change test for a new change"
-  change_kind="$(frontmatter "$change_file" kind)" change_name="$(frontmatter "$change_file" change)"
-  [[ "$change_kind" == feature || "$change_kind" == fix ]] || die "$test_rel needs kind: feature or kind: fix in its frontmatter"
-  [[ -n "$change_name" ]] || die "$test_rel needs change: in its frontmatter: the OpenSpec change, or none"
-  change_exists "$root" - "$change_name" || die "$test_rel: change: $change_name names no folder of openspec/changes/; write none when the change alters no requirement"
+  change_kind="$(frontmatter "$change_file" kind)"
+  [[ "$change_kind" == feature || "$change_kind" == fix ]] || die "$test_rel needs kind: fix in its frontmatter"
   change_expect="$(frontmatter "$change_file" expect)"
   [[ -z "$change_expect" || "$change_expect" == skip ]] || die "$test_rel: expect: takes only skip"
   selected=("$(basename "$(dirname "$test_rel")")")
@@ -1209,12 +1159,12 @@ record() {
       --arg s "$s" --arg c "$c" --arg k "$k" --arg m "$model" --arg e "$effort" --arg r "$ref" | jq -r '"\(.passes)/\(.runs) on \(.date)"')"
     why_text=""
     [[ "$ref" == base ]] || why_text="$(why "$res/result.json" "evals/$s/$c")"
-    jq -nc --arg date "$now" --arg kind "$k" --arg skill "$s" --arg case "$c" --arg change "$change_name" --arg ref "$ref" \
+    jq -nc --arg date "$now" --arg kind "$k" --arg skill "$s" --arg case "$c" --arg ref "$ref" \
       --arg model "$model" --arg effort "$effort" --argjson passes "$p" --argjson runs "$n" --argjson cost "$cost" \
       --argjson secs "$secs" --argjson base "$base" --arg hash "$h" --arg commit "$commit" --arg claude "$claude_v" \
       --arg why "$why_text" '
       {date: $date, kind: $kind, skill: $skill, case: $case}
-      + (if $kind == "change" then {change: $change, ref: $ref} else {} end)
+      + (if $kind == "change" then {ref: $ref} else {} end)
       + {model: $model, effort: $effort, passes: $passes, runs: $runs} + (if $base then {base: $base} else {} end)
       + (if $why == "" then {} else {why: $why} end)
       + {cost: ($cost * 10000 | round / 10000),
@@ -1263,7 +1213,7 @@ else
     [[ -n "$b" ]] || die "a fix runs against the default branch of origin, and there is none"
     mb="$(git -C "$root" merge-base "$b" HEAD)" || die "no merge base with $b"
     bd="$(skill_dir "$root" "$mb" "$s")"
-    [[ -n "$bd" ]] || die "$b has no skill $s for the fix to beat; make the test kind: feature"
+    [[ -n "$bd" ]] || die "$b has no skill $s for the fix to beat"
     cd_now="$(skill_dir "$root" - "$s")"
     dest_of() { local p="$1"; [[ "$p" != .agents/skills/* ]] || p="skills/${p#.agents/skills/}"; printf '%s\n' "$p"; }
     # The base copy: the same copy, with the skill's own files as they are at the merge base.

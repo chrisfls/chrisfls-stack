@@ -40,6 +40,6 @@ The rules for developing this repository live in repository skills, in `.agents/
 - `audit-skill-size-exceptions`: a skill past the size limit, or a split skill whose every use reads the same reference file.
 - `update-model-picks`: a new version of a model family that `right-size-agents` names, or which model does a kind of job.
 - `update-writing-patterns`: a pattern of `skills/ai-writing-patterns`, or a check of its sources for new ones.
-- `skill-tests`: testing a skill change, or whether a skill triggers.
+- `skill-tests`: testing a skill after an agent made a mistake that it should have prevented.
 - `cache-docs`: caching or refreshing an outside document that a skill needs, or removing links from skills.
-- `propose-changes`: an OpenSpec change or spec in `openspec/`, or a pull request, whose body follows `.github/pull_request_template.md`.
+- `propose-changes`: a page of the wiki, or a pull request, whose body follows `.github/pull_request_template.md`.

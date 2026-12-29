@@ -42,4 +42,4 @@ Read `references/skill-content.md` first, then each other file there that the ch
 - Never link a page to read. Write what the agent needs in your own words. Cache a document with the `cache-docs` repository skill.
   - Fine: an address the agent acts on, such as an API endpoint. Never Wikipedia.
 - Put a skill's sources, with links, and the reasons for its rules in the commit message, not the repository.
-- Test each change as `skill-tests` says.
+- Test a fix of a mistake that an agent made as `skill-tests` says.
