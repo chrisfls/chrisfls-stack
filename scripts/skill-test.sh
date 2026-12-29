@@ -952,7 +952,8 @@ stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" 
   if [[ -n "$fx" && "$fx" != none ]]; then
     [[ -f "$root/evals/fixtures/$fx.sh" ]] || die "${f#"$root"/}: fixture: $fx names no evals/fixtures/$fx.sh"
     mkdir -p "$work/setup"
-    cp "$root/evals/fixtures/$fx.sh" "$work/setup/$fx.sh"
+    # All of them, because one may run another.
+    cp "$root/evals/fixtures/"*.sh "$work/setup/"
   fi
   while IFS=$'\t' read -r c k; do
     [[ -n "$c" ]] || continue

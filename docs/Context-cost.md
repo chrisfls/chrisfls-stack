@@ -11,7 +11,7 @@ Hidden skills stay out of the agent's skill list, so you pay only for the listed
 
 Codex and Antigravity get the same note as Claude Code, so expect a similar cost there. OpenCode lists the same eight skills, and its note is shorter.
 
-[The panel for questions](https://github.com/chrisfls/chrisfls-stack#a-panel-for-questions) is optional, and costs nothing where there is none. In a project that has one, a session starts with one line more, about 70 tokens, and the agent reads the `panel` skill, about 750 tokens, when it has a question or results for you.
+[The panel for questions](https://github.com/chrisfls/chrisfls-stack#a-panel-for-questions) is optional, and costs nothing where there is none. In a project that has one, a session starts with one line more, about 90 tokens, and the agent reads the `panel` skill, about 750 tokens, when it has a question or results for you.
 
 > [!NOTE]
 > `claude plugin details` estimates more, because it also counts the hidden skills.

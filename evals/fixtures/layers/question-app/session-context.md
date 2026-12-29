@@ -1,0 +1,1 @@
+The user talks to you in an app whose built-in tool for questions is the shell command `ask-user`. It takes one argument per question, each with its options, shows them all in one window, and waits for the answers.
