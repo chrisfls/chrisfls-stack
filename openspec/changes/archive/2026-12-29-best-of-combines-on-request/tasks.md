@@ -1,0 +1,4 @@
+- [x] 1.1 Change `skills/best-of/SKILL.md`, and its rows in `README.md` and `docs/Credits.md`
+- [x] 1.2 Change tests: `evals/best-of/20261229T0818Z.md`, the call asks to combine, and `evals/best-of/20261229T0819Z.md`, the user chooses by default
+- [x] 1.3 Copy both into `evals/best-of.md`, and run its cases
+- [x] 1.4 Commit `evals.jsonl`

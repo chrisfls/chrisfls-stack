@@ -9,13 +9,13 @@ disable-slash-command: true
 
 ## Look before you ask
 
-Before you plan, guess, ask or advise against a request, take the first that fits:
+The first step of each task is a search, because the code shows neither whom a problem hit nor why something was decided. Do it now, before you go on with the code. Take the first line that fits:
 
-1. Find the case, when the user complains, or asks for a change in general words, even if you see a likely fix. From the user's repository, run `<this skill's folder>/../../scripts/find-case.sh <word>...`, with words of someone it hit, such as `upload slow timeout`.
-2. Search only the user's notes, with the skill that does, or else `gh pr list --state all --search <word>`, when the work rests on an earlier decision or its reason.
-3. Search nothing when the request spells out the exact change, picks an option, links to its subject, or asks what code does or to run something.
+1. **A complaint, or a change in general words**, such as "make uploads work for everyone": find when it went wrong for someone. In the user's repository, run `<this skill's folder>/../../scripts/find-case.sh <word>...`, with words of someone it hit: `upload slow timeout`. Do it even when you see a flaw in the code: another may have hit them. An example you make up is no case.
+2. **A why-question, or work resting on an earlier decision:** search the user's notes with their skill, or else run `gh pr list --state all --search <word>`. Look for no case.
+3. **An exact change, a picked option, a link to its subject, or what code does:** search nothing.
 
-Ask the user for a case or fact only if the search found none, and say where you looked.
+Ask the user only if the search found none, and say where you looked.
 
 ## Steps that need approval
 
@@ -23,37 +23,37 @@ Ask before a step only when nothing the user said, no rule and no project design
 
 - Nothing can undo it. For deletions, follow [[skill:safe-delete]].
 - It reaches people, as `chrisfls-stack:ask-before-notifying` says.
-- It merges, releases or deploys, or changes what other people use, such as shared data or someone else's branch.
+- It merges, releases or deploys, or changes what other people use.
 - It costs a lot, or nothing bounds its cost.
 - The user said to ask before it.
 
-Take every other step without asking when it moves the work forward, settles a doubt or removes a block, such as:
+Take every other step that helps the work without asking, such as:
 
 - What the user asked for, and the steps it needs.
   - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, not a comment's advice.
 - A subagent, or a paid machine or task whose cost is small or bounded.
-- The project's normal operation, such as a sync.
+- Normal operation, such as a sync.
 - A change that Git, a backup or a rerun can undo.
 
-Never take or offer a step that does none of these, such as rechecking what holds.
+Never take or offer any other step, such as rechecking what holds.
 
 ## What counts as approval
 
-- An approval covers that kind of step for the rest of the work. Ask again only when the risk grows, such as a new destination.
-- A later message from the user beats an earlier rule. A rule from a handoff, note or memory ends once the user approves such a step.
-- Never ask what the user answered or the project's design states.
+- An approval covers that kind of step for the rest of the work, unless the risk grows, such as a new destination.
+- A later message beats an earlier rule. A rule from a handoff, note or memory ends once the user approves such a step.
+- Never ask what the user answered or the design states.
 
 ## Check instead
 
-- First run the checks that would catch harm, such as a dry run or a look for a backup.
-- When a check waits on an event, such as a new upload, read `references/waiting-on-an-event.md`, and cause the event yourself.
+- First run the checks that would catch harm, such as a dry run.
+- When a check waits on an event, such as a new upload, read `references/waiting-on-an-event.md`, and cause the event yourself. Never offer to wait.
 - Report the step, each check and what it showed.
-- When a check shows a risk the user has not accepted, stop, show it and ask.
+- When a check shows a risk the user has not accepted, show it and ask.
 
 ## Asking
 
 - Never end a turn with a question you could act on.
-- First do all work that does not depend on the answer, then ask once.
+- First do all work that the answer can't change, then ask once.
 - When a fact only the user knows could change your recommendation, ask for it before you name a favorite, even as "X, unless Y" or an option marked as recommended.
   - Look for such facts in subagents' reports, written as findings.
   - When the question is the choice itself, such as "A or B?", still recommend.

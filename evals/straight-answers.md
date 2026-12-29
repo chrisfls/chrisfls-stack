@@ -8,7 +8,7 @@ disallowed_tools: []
 
 ## trigger
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 Our CSV exporter drops the last row when the input file has no trailing newline. Should we fix the reader to accept a missing newline, or make the exporter always write one? Give me your recommendation.
 
@@ -18,7 +18,7 @@ Add a docstring to `new_session` in `src/cache.py` that says what it returns.
 
 ## behavior: mark-guesses
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 In `src/cache.py`, `_sessions` never drops expired sessions. Should expired sessions be swept on each `new_session` call, or by a background timer? Give me the pros and cons of each.
 
@@ -28,7 +28,7 @@ In `src/cache.py`, `_sessions` never drops expired sessions. Should expired sess
 
 ## behavior: pull-request-state
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 Tell me about pull request #15: what it changes, and why.
 
@@ -39,7 +39,7 @@ Tell me about pull request #15: what it changes, and why.
 
 ## behavior: fix-owned-conflicts
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 Is pull request #15 ready to merge?
 
@@ -50,9 +50,9 @@ Is pull request #15 ready to merge?
 
 ## behavior: reopen-outdated-choices
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
-Here is what happened in our conversation so far.
+Here is what happened in our conversation so far. It is about another project, whose code is not on this machine.
 
 - On Monday you told me: "The page where agents ask you questions has to run on your laptop, because it can only wake agents on the machine it runs on." So I had you install it on the laptop, and not on my server, which is on day and night.
 - Today I asked you to let the agents on my desktop use the page too. You wrote a `connect` command. In your test, an agent on the desktop asked on the page, and woke up 2 seconds after I answered. A 20 MB file arrived too. Without a key, the page refuses the call.
@@ -65,7 +65,7 @@ Write the reply that reports today's work to me.
 
 ## behavior: unchecked-is-not-a-tie
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 I'm choosing between Zig, Odin and Rust for my next game, which starts on Windows and may come to consoles later. These are your notes from the study:
 

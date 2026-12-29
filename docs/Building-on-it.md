@@ -334,7 +334,9 @@ The script reads the names and kinds of the openings from this section, and tell
 
 ## Add session context
 
-Put a `session-context.md` at the layer plugin's root for instructions that every session needs, such as a mode that starts on. Claude Code's hook prints the file at the start of each session, and Codex runs the same hook. The Amp adapter adds it to the first message of each thread, unless Amp's user-level `~/.config/amp/AGENTS.md` already holds the same text.
+Put a `session-context.md` at the layer plugin's root for instructions that every session needs, such as where the user's own notes are. Claude Code's hook prints the file at the start of each session, and Codex runs the same hook. The Amp adapter adds it to the first message of each thread, unless Amp's user-level `~/.config/amp/AGENTS.md` already holds the same text.
+
+To turn on the [recommended settings](https://github.com/chrisfls/chrisfls-stack#set-it-up) for everyone who installs the layer plugin, run `vendor/chrisfls-stack/scripts/setup-instructions.sh write ./session-context.md recommended`. Run it again after an update, which changes nothing when the text is the same.
 
 Every session pays for each line of it, so keep it to a few lines. Put anything that only some tasks need in a skill.
 

@@ -260,12 +260,12 @@ When the maintainer corrects a pick, the agent SHALL record the reason in the hi
 - WHEN the agent applies the correction
 - THEN the rules keep everyday reviews on Sonnet, and the history says why
 
-### Requirement: Several agents on the same task lead to arena
+### Requirement: Several agents on the same task lead to best-of
 
-`right-size-agents` SHALL name `arena` for several agents on the same task, so that a request in plain words finds it.
+`right-size-agents` SHALL name `best-of` for several agents on the same task, so that a request in plain words finds it.
 
-#### Scenario: The user never says arena
+#### Scenario: The user never says best-of
 
 - GIVEN the user asks for four subagents to write the same text blind, and for one text from the best of them
 - WHEN the agent sizes the subagents
-- THEN it reads `arena` and runs the round as it says
+- THEN it reads `best-of` and runs the round as it says
