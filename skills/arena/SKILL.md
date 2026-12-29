@@ -8,40 +8,44 @@ disable-model-invocation: true
 
 # Arena
 
-Several agents do the same task, blind to each other. You judge their results and build one from the best parts. It works for anything that has many good answers, such as a design, a plan, code or a text. Lead the agents as [[skill:orchestrate]] says, with these differences.
+Several agents do the same task, blind to each other. You judge the results and build one from the best parts. Lead as [[skill:orchestrate]] says, with these differences.
 
 ## How many
 
-- Start three agents, or the number the user gives, such as "with five". That number approves the cost.
-- Before the start, tell the user in one line how many agents run, on which model, and that they can give another number.
-- Never add agents or a second round yourself. Once done, say what a second round against the combined result, on harder material, could still find.
-- When your harness runs fewer agents at once, start the rest as places free up, with the same brief.
-- When the task has one right answer or is a small change, and the user gave no number, do it once yourself and say why.
+- Start three agents, or the number the user gives, such as "with five", which approves the cost.
+- Before the start, say in one line how many agents run, on which model, and that the user can give another number.
+- Never add agents or a second round yourself. Once done, say what a second round could still find.
+- Without a number, do a small change or a task with one right answer once yourself, and say why.
 
 ## Before the start
 
+- Write three to six criteria that a check or a reader can settle. What the user wants the result to match or follow, such as a style guide, is one too, ranked as they rank it.
+- Keep every criterion out of the brief and the material, comments included, unless the user says otherwise. It makes the results alike.
+  - For a page that follows the brand guide, the brief asks for the page and mentions no guide.
 - Write one brief, the same for all but the folder:
-  - the user's request, quoted, and the result to beat, if there is one;
-  - three to six criteria that a check or a reader can settle;
-  - that others do the same task, and never to look for their work or start agents;
-  - not how you would do it, or the results come out alike.
-- Start every agent new and with the same model, even when a thread already works on the task.
-- Give each agent its own folder, a Git worktree for code. Nobody changes the shared material.
-- Prepare the checks that every result goes through, and try them first. Check what a result does, not its inner names or structure, because the checks must also run on the combined result.
-- Make the material as hard as real use, such as long names, many items and missing values. An easy sample hides problems.
-- Ask for a short report of one shape: the problems found, the parts worth taking and where each is, what was tried and undone, and what is still weak.
+  - the user's request, quoted without the criteria in it;
+  - an earlier result to start from, if any;
+  - what the result must do, never how you would do it;
+  - at most a few short rules that leave the solution open;
+  - that others compete on the same task, and never to look for their work or start agents;
+  - to improve their own result in rounds: try it, fix the worst, repeat.
+- Start every agent new, on the same model and in its own folder or Git worktree, even when a thread already works on the task.
+- Prepare the checks for every result, and try them first. Test what a result does, not its structure, for they also run on the combined one. Give the agents only checks of what the brief asks.
+- Make the material as hard as real use, such as long names and missing values.
+- Ask for a short report: the problems found, the parts worth taking and where, and what is still weak.
 
 ## Judging
 
-- Save every result where no agent writes, such as in a commit, before you combine.
-- Run the checks yourself, and look at each result, not only at its report. Go on without an agent that failed, and say so.
-- What all agents did on their own, without the brief asking, is the strongest sign that it is right.
-- When the results solve different problems, the brief was unclear. Combine nothing, and tell the user what it left open.
-- Write each decision to a file as you make it, because a summary of the conversation would lose it.
+- Before you combine, save every result where no agent writes.
+- Run the checks yourself, and look at each result, not only its report. Leave out a failed agent, and say so.
+- Judge an idea apart from its form. One that misses a criterion can still be best.
+- What all agents did unasked is likely right.
+- When the results solve different problems, combine nothing, and tell the user what the brief left open.
+- Write each decision to a file at once, before a summary loses it.
 
 ## Combining
 
-- Take the best whole result as the base. Never average the results.
-- Bring in the others' parts one at a time, each rewritten to fit the base, and run every check again after each.
-- Take a part only when it beats what the base has. Where two parts clash, choose one.
-- Report the base and why, what came from which agent and why, what you left out and why, and what the checks show.
+- Take the best whole result as the base, never an average.
+- Bring in the others' parts one at a time, rewritten to fit the base and the criteria, and rerun every check after each.
+- Take a part only when it beats what the base has. Where two clash, the higher criterion decides.
+- Report the base, what came from which agent and what you left out, each with its reason, and the checks' results.
