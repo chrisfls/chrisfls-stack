@@ -76,7 +76,7 @@ decide() { # answer, go
     "This note comes from the Keep going hook, not from the user. You ended the turn on a step that waits for the user: \"\(.quote)\". The user turned the hook on so that you sort such a step yourself, by the rules of the continue-if-safe skill. Read them now, unless you already have: \($rules)\n"
     + "- The step needs no approval by those rules: take it now, with the option you recommend, then report the result. That the user only asked a question, or has not answered yet, is no reason to stop.\n"
     + "- It moves nothing forward: drop it, and do not offer it again.\n"
-    + "- It needs approval, only the user can settle it, or they told you to wait: this note is no approval. Take the parts that need none, then end the turn with the question and what the user needs to answer it, in a few lines, without mentioning this note. If this session has a panel for questions, its rules say where the question goes.\n"
+    + "- It needs approval, only the user can settle it, or they told you to wait: this note is no approval. Take the parts that need none, then end the turn with the question and what the user needs to answer it, in a few lines, without mentioning this note. If this session has rules for where questions go, such as in a panel or a question tool, follow those instead.\n"
     + "Never commit or push on a branch that holds other work: use a branch of your own.")}' <<<"$answer" 2>/dev/null
 }
 
@@ -120,7 +120,7 @@ message="$(jq -r .message <<<"$input" 2>/dev/null)"
 [[ "$message" == *[![:space:]]* ]] || exit 0
 
 # The judge sometimes takes such an approval, as of a merge, for a step the agent could take. The agent then writes
-# its last message again, shorter, and the user loses the report. question-to-panel.sh looks for the same heading.
+# its last message again, shorter, and the user loses the report. question-in-chat.sh looks for the same heading.
 jq -e '.message | test("(?m)^#+ *⚠️? *(Your approval|Tua aprovação|Sua aprovação)"; "i") | not' <<<"$input" >/dev/null 2>&1 || exit 0
 
 waits='\?|say (so|if|when|yes|go|“|"|`|'"'"')|if you (want|like|agree|prefer|say|approve|'"'"'d)|once you|wait(s|ing)? (for|on) you'
