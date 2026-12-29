@@ -9,7 +9,7 @@ disable-slash-command: true
 
 Pick model and thinking for a subagent or new thread, never for your own work. Start agents as [[skill:orchestrate]] says.
 
-For several agents on the same task, first read [[skill:best-of]].
+For several agents on one task, first read [[skill:best-of]].
 
 ## Models
 
