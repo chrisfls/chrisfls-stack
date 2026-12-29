@@ -21,7 +21,7 @@ A panel SHALL contact no relay until the user makes a key for cloud machines. Wi
 
 ### Requirement: Cloud machines call a panel on a server themselves
 
-For a panel on a server that the user's computer connects to, a cloud machine with the key SHALL call the panel's door for agents over HTTPS, with no relay. The computer that made the key SHALL bring each reply once into the thread that asked.
+For a panel on a server that the user's computer connects to, a cloud machine with the key SHALL call the panel's door for agents over HTTPS, with no relay. The computer that made the key SHALL bring each reply once into the thread that asked, waking its machine when it is paused, and SHALL need no login to Amp to do so for an orb. What wakes an orb MUST NOT carry text into its thread.
 
 #### Scenario: A question from an orb to a server
 
@@ -29,3 +29,16 @@ For a panel on a server that the user's computer connects to, a cloud machine wi
 - WHEN an agent in an orb asks in the panel, and the user answers
 - THEN the answer comes once into the orb's thread
 - AND the panel's page stays closed to the orb
+
+#### Scenario: An answer to a paused orb
+
+- GIVEN an orb that asked in the panel and has paused
+- AND the computer that made the key is on, with no login to Amp
+- WHEN the user answers
+- THEN the orb wakes, and the answer comes once into its thread
+
+#### Scenario: A call from someone else
+
+- GIVEN someone who knows the address that wakes an orb
+- WHEN they call it with a text of their own
+- THEN nothing of that text reaches the thread
