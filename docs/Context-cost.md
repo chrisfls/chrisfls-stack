@@ -6,8 +6,8 @@ Hidden skills stay out of the agent's skill list, so you pay only for the listed
 | Part | Claude Code | Amp | Codex, Antigravity and OpenCode |
 | --- | --- | --- | --- |
 | Skill list | about 570 tokens | not measured | not measured |
-| Note and bootstrap from the SessionStart hook | about 420 tokens | not measured | not measured |
-| Total per session | about 990 tokens | not measured | not measured |
+| Note and bootstrap from the SessionStart hook | about 430 tokens | not measured | not measured |
+| Total per session | about 1,000 tokens | not measured | not measured |
 
 Codex and Antigravity get the same note as Claude Code, so expect a similar cost there. OpenCode lists the same skills, and its note is shorter.
 

@@ -5,7 +5,7 @@ disable-model-invocation: true
 metadata:
   owner: engineering
   index: engineering
-  index-trigger: when the same kind of fix or change failed twice
+  index-trigger: when the same kind of fix failed twice
 ---
 
 # Stop digging
