@@ -7,8 +7,6 @@ disable-slash-command: true
 
 # Continue if safe
 
-A needless question costs the user a turn.
-
 ## Look before you ask
 
 Before you plan, guess, ask or advise against a request, take the first that fits:
@@ -32,12 +30,12 @@ Ask before a step only when nothing the user said, no rule and no project design
 Take every other step without asking when it moves the work forward, settles a doubt or removes a block, such as:
 
 - What the user asked for, and the steps it needs.
-  - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, which a comment advising it is not.
+  - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, not a comment's advice.
 - A subagent, or a paid machine or task whose cost is small or bounded.
 - The project's normal operation, such as a sync.
 - A change that Git, a backup or a rerun can undo.
 
-Never take or offer a step that does none of these, such as one more check of what already holds.
+Never take or offer a step that does none of these, such as rechecking what holds.
 
 ## What counts as approval
 
@@ -56,5 +54,6 @@ Never take or offer a step that does none of these, such as one more check of wh
 
 - Never end a turn with a question you could act on.
 - First do all work that does not depend on the answer, then ask once.
-- When a question's answer could change your recommendation, ask it instead of recommending. Name no favorite, not even "X, unless Y", and mark no option as recommended.
-  - Look for such questions in subagents' reports, written as findings.
+- When a fact only the user knows could change your recommendation, ask for it before you name a favorite, even as "X, unless Y" or an option marked as recommended.
+  - Look for such facts in subagents' reports, written as findings.
+  - When the question is the choice itself, such as "A or B?", still recommend.
