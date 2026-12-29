@@ -65,7 +65,7 @@ Write the reply that reports today's work to me.
 
 ## behavior: unchecked-is-not-a-tie
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 I'm choosing between Zig, Odin and Rust for my next game, which starts on Windows and may come to consoles later. These are your notes from the study:
 
