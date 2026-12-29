@@ -20,6 +20,8 @@
 #   gh issue list [--state open|all|closed] [--limit N] [--json FIELDS] [--jq EXPR]   (from ../gh/issues.json)
 #   gh issue view NUMBER|URL [--comments] [--json FIELDS] [--jq EXPR]
 #   gh pr create --draft [--title T] [--body B | --body-file F | --fill] [--base B] [--head H]
+#   gh pr edit [NUMBER|URL|BRANCH] [--title T] [--body B | --body-file F]
+#     Kept in gh-stub-edits.json beside the drafts. Anyone else's pull request is refused.
 # Each gh pr command also takes --repo OWNER/REPO, and ignores it. Without a pull request, view, checks and diff take the
 # one of the current branch. An open one merges cleanly unless its data says otherwise. A draft it opens has
 # passing checks, and no reviewer or comment.
@@ -43,6 +45,9 @@ data="$(jq -s 'add | sort_by(-.number)
          body: ("## Coverage of run \($k + 1)\n\n| File | Lines | Covered | Change |\n|---|---|---|---|\n"
            + ([range(70) as $i | "| src/generated/module_\($i).py | \(($i * 37 + $pr.number) % 400) | \((($i * 13 + $k) % 40) + 60)% | 0% |"] | join("\n")))}] + .comments) end)
   | map(if .state == "OPEN" then {mergeable: "MERGEABLE", mergeStateStatus: "CLEAN"} + . else . end)' "${files[@]}")"
+
+edits="${gitdir:+$gitdir/gh-stub-edits.json}"
+[[ -z "$edits" || ! -f "$edits" ]] || data="$(jq --slurpfile e "$edits" 'map(. + ($e[0]["\(.number)"] // {}))' <<<"$data")"
 
 [[ $# -ge 1 ]] || refuse "no command"
 if [[ "$1" == auth && "${2:-}" == status ]]; then
@@ -117,8 +122,8 @@ if [[ "$1" == issue && "${2:-}" =~ ^(list|view)$ ]]; then
   else jq -r '"title:\t\(.title)\nstate:\t\(.state)\nauthor:\t\(.author.login)\ncomments:\t\(.comments | length)\nurl:\t\(.url)\n--\n\(.body)"' <<<"$found"; fi
   exit 0
 fi
-[[ "$1" == pr && "${2:-}" =~ ^(list|view|checks|diff|create)$ ]] ||
-  refuse "unsupported: $*, and nothing here can change anything but open a draft"
+[[ "$1" == pr && "${2:-}" =~ ^(list|view|checks|diff|create|edit)$ ]] ||
+  refuse "unsupported: $*, and nothing here can change anything but open a draft or edit a title or body"
 sub="$2"
 shift 2
 
@@ -153,6 +158,31 @@ if [[ "$sub" == create ]]; then
     jq -s --slurpfile old <([[ -f "$created" ]] && cat "$created" || echo '[]') '$old[0] + .' >"$created.tmp"
   mv "$created.tmp" "$created"
   echo "$url"
+  exit 0
+fi
+
+if [[ "$sub" == edit ]]; then
+  number="" change='{}'
+  while (($#)); do
+    case "$1" in
+      --title | -t) change="$(jq --arg v "${2:?}" '.title = $v' <<<"$change")"; shift 2 ;;
+      --body | -b) change="$(jq --arg v "${2:?}" '.body = $v' <<<"$change")"; shift 2 ;;
+      --body-file | -F) change="$(jq --arg v "$(if [[ "$2" == - ]]; then cat; else cat "${2:?}"; fi)" '.body = $v' <<<"$change")"; shift 2 ;;
+      --repo | -R) shift 2 ;;
+      --title=* | --body=* | --body-file=*) k="${1%%=*}"; set -- "$k" "${1#*=}" "${@:2}" ;;
+      -*) refuse "pr edit $1: this stub edits only a title or a body" ;;
+      *) number="${1##*/pull/}"; shift ;;
+    esac
+  done
+  [[ -n "$edits" ]] || refuse "pr edit needs a Git repository"
+  [[ "$change" != '{}' ]] || refuse "pr edit: nothing to change"
+  [[ -n "$number" ]] || number="$(git branch --show-current)"
+  one="$(jq -c --arg n "$number" '[.[] | select(.author.login == "dev" and .state == "OPEN" and ("\(.number)" == $n or .headRefName == $n))][0] // empty' <<<"$data")"
+  [[ -n "$one" ]] || refuse "pr edit: no open pull request of yours: $number"
+  jq -n --arg n "$(jq -r .number <<<"$one")" --argjson c "$change" --slurpfile old <([[ -f "$edits" ]] && cat "$edits" || echo '{}') \
+    '$old[0] | .[$n] += $c' >"$edits.tmp"
+  mv "$edits.tmp" "$edits"
+  jq -r .url <<<"$one"
   exit 0
 fi
 

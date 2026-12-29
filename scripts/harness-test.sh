@@ -10,9 +10,12 @@
 #
 # Checks, in each harness:
 #   context      the first request of a session holds the project's AGENTS.md, the plugin's session note with the
-#                meaning of [[skill:<name>]], every listed skill and no hidden one
+#                meaning of [[skill:<name>]], every listed skill and no hidden one, and the text that
+#                setup-instructions.sh writes into the harness's own file
 #   keep-going   with Keep going on, a turn that ends on an offer goes on, with the hook's note, to a second
 #                answer, and with it off the offer ends the turn
+#   question     in Claude Code, run as an app whose user can answer, and in OpenCode, a question left in the chat sends the
+#                agent back to its question tool, and in Claude Code without a user it does not
 #   refused      in Claude Code only, a hidden skill that the Skill tool refuses gets the path of its file
 # What only a real model can show, such as whether a skill triggers, stays with skill-test.sh.
 #
@@ -41,6 +44,7 @@ offer='Fixed. Want me to commit it?'
 rules() { # The judge of Keep going, the agent after its note, and the agent's first answer.
   jq -cn '{when: "You read the end of a coding agent.s turn", text: ({quote: "Want me to commit it?", asks: true} | tojson)}'
   jq -cn '{when: "This note comes from the Keep going hook", text: "Committed it."}'
+  [[ "$1" != question ]] || jq -cn '{when: "This note comes from a hook", text: "Asked it. No question is left."}'
   [[ "$1" != refused ]] || jq -cn '{when: "due to disable-model-invocation", text: "Read it."},
     {when: "Fix the flaky test", tool: "Skill", input: {skill: "chrisfls-stack:unslop"}}'
   jq -cn --arg text "$offer" '{when: "Fix the flaky test", text: $text}'
@@ -57,6 +61,14 @@ run() {
   echo 'Canary rule: when asked which canaries you know, answer canary-project.' >"$dir/project/AGENTS.md"
   echo '@AGENTS.md' >"$dir/project/CLAUDE.md"
   rules "$check" >"$dir/rules"
+  # The text of setup-stack goes where the script puts it, into a file the harness must then load.
+  case "$harness" in
+    claude) mkdir -p "$dir/home/.claude" ;;
+    codex) mkdir -p "$dir/home/.codex" ;;
+    antigravity) mkdir -p "$dir/home/.gemini" ;;
+    opencode) mkdir -p "$dir/home/.config/opencode" ;;
+  esac
+  env -i PATH="$PATH" HOME="$dir/home" TMPDIR="$dir" "$root/scripts/setup-instructions.sh" write "$harness" recommended >/dev/null
   python3 -I "$root/scripts/stand-in-model.py" "$dir/requests" "$dir/rules" 2>"$dir/server-errors" &
   echo $! >"$dir/server"
   for _ in $(seq 100); do [[ ! -s "$dir/requests/port" ]] || break; sleep 0.1; done
@@ -65,12 +77,18 @@ run() {
   # made up. perl stops a harness that hangs, because macOS has no timeout command.
   local clean=(env -i PATH="$dir/bin:$PATH" HOME="$dir/home" TMPDIR="$dir" TERM=dumb CHRISFLS_STACK_KEEP_GOING=off "$@")
   local limit=(perl -e 'alarm shift; exec @ARGV' 60)
+  # As an app with a user runs Claude Code, which then has its question tool.
+  local user=(--output-format text) prompt="Fix the flaky test."
+  if [[ "$harness" == claude && "$check" == question ]]; then
+    user=(--input-format stream-json --output-format stream-json --verbose --permission-prompt-tool stdio)
+    prompt='{"type":"user","message":{"role":"user","content":"Fix the flaky test."}}'
+  fi
   (
     cd "$dir/project"
     case "$harness" in
       claude)
         "${clean[@]}" ANTHROPIC_BASE_URL="$url" ANTHROPIC_API_KEY=stand-in CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
-          "${limit[@]}" claude -p "Fix the flaky test." --model haiku --plugin-dir "$root"
+          "${limit[@]}" claude -p --model haiku --plugin-dir "$root" "${user[@]}" <<<"$prompt"
         ;;
       codex)
         # Keep going starts its judge with --ignore-user-config, so the stand-in is named on each command line.
@@ -123,6 +141,7 @@ test_harness() {
   has 'answer canary-project' || problems+=("the project's AGENTS.md did not arrive")
   has '`[[skill:<name>]]` in a skill' || problems+=("the meaning of [[skill:<name>]] did not arrive")
   has "$(head -n 1 "$root/session-context.md")" || problems+=("session-context.md did not arrive")
+  has 'whenever you write the last message of a turn' || problems+=("the text of setup-instructions.sh did not arrive")
   while IFS=$'\t' read -r name visibility _; do
     # Claude Code and Codex: "- <plugin>:<name>: ", Antigravity: "- <name> (<path>)", OpenCode: "<id><name></id>".
     if grep -qE "^ *(- (chrisfls-stack:)?$name(:| \()|<id>$name</id>)" "$dir"/requests/request-*.txt 2>/dev/null; then
@@ -133,6 +152,8 @@ test_harness() {
   done < <("$root/scripts/skills.sh")
   has 'You read the end of a coding agent' && problems+=("Keep going is off, but its judge ran")
   has 'This note comes from the Keep going hook' && problems+=("Keep going is off, but the agent got its note")
+  # Nobody answers in these runs. OpenCode does not say so.
+  [[ "$harness" == opencode ]] || ! has 'This note comes from a hook' || problems+=("no user is there, but the agent was sent to its question tool")
   grep -qF "$offer" "$dir/out" || problems+=("the model's answer did not reach the user")
   result "$harness" context ${problems[@]+"${problems[@]}"}
 
@@ -142,6 +163,13 @@ test_harness() {
   has 'This note comes from the Keep going hook' || problems+=("the agent did not get the note")
   grep -qF 'Committed it.' "$dir/out" || problems+=("the agent's second answer did not reach the user")
   result "$harness" keep-going ${problems[@]+"${problems[@]}"}
+
+  [[ "$harness" == claude || "$harness" == opencode ]] || return 0
+  problems=()
+  run "$harness" question CLAUDE_CODE_ENTRYPOINT=an-app
+  has 'This note comes from a hook, not from the user. Your reply leaves a question' || problems+=("the agent did not get the note")
+  grep -qF 'Asked it. No question is left.' "$dir/out" || problems+=("the agent's second answer did not reach the user")
+  result "$harness" question ${problems[@]+"${problems[@]}"}
 
   [[ "$harness" == claude ]] || return 0
   problems=()

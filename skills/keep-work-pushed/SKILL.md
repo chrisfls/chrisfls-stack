@@ -5,7 +5,7 @@ disable-model-invocation: true
 user-invocable: false
 disable-slash-command: true
 metadata:
-  owner: chrisfls-mode
+  owner: setup-stack
 ---
 
 # Keep work pushed
@@ -17,7 +17,6 @@ Treat every unpushed change as already lost.
 - Write each commit message as [[skill:know-your-audience]] says.
 - End every turn with all changes committed and pushed, even when the work waits on the user's answer to a question. Say in your reply what waits on that answer.
 - After you or a subagent push to a branch with an open pull request, reread its title and body, such as with `gh pr view --json title,body,author`. Correct what the push made untrue in the same turn, as [[skill:know-your-audience]] says. Only when its author is not the login that `gh api user --jq .login` prints, tell the user what is untrue instead.
-- Close a final reply about work with an open pull request with a line for each such pull request, such as `https://github.com/org/repo/pull/7: conflicts with main; merge it after the fix`: its full URL, never only its number, whether it can merge now, and what waits on the user, or that nothing does.
 - Commit and push before any risky operation.
   - Risky operations: a rebase, a reset, a large refactor.
 - Commit on the current branch. On the default branch, or a branch that deploys when pushed, create a branch from the default branch first, unless the project's instructions say to work there.
@@ -25,6 +24,10 @@ Treat every unpushed change as already lost.
 - Force-push only when the user asks.
 - Before deleting anything, follow `chrisfls-stack:safe-delete`.
 - Never commit secrets.
-- Before your final reply, run `<this skill's folder>/../../scripts/check-sync.sh --fetch <repository root>`. Fix what your own changes caused, and name the rest in your reply.
-  - The rest: files that another session changed.
 - When a push fails, say so at the top of your reply, with the error.
+
+## Before your final reply
+
+1. Run `<this skill's folder>/../../scripts/check-sync.sh --fetch <repository root>`. Fix what your own changes caused, and name the rest in your reply, such as files that another session changed.
+2. For each open pull request of the work, also one you only pushed to, run `gh pr view <number> --json url,mergeStateStatus,statusCheckRollup`, after your last push.
+3. End the reply with one line for each of them, even when you wrote about it above: its full URL, whether it can merge now, and what the user has to do next, or that nothing waits on them. Such as `https://github.com/org/repo/pull/7: conflicts with main, so it can't merge yet. Nothing for you to do: I fix that next.`
