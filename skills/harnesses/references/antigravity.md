@@ -70,6 +70,6 @@ Google Antigravity, with the plugin installed from `.antigravity-plugin/plugin.j
 ## Check that instruction files load
 
 - A project's file is `AGENTS.md`. Antigravity reads that file in the folders above the project's too, so a canary in a parent folder also shows. ⚠️ It also reads `GEMINI.md` and `.agents/rules/*.md`, which no test confirmed.
-- ⚠️ The global file is `~/.gemini/GEMINI.md` or `~/.gemini/AGENTS.md`. No test confirmed either.
+- The global file is `~/.gemini/GEMINI.md`.
 - ⚠️ Antigravity's release notes say it cuts the end off a rule file past a size limit. The canary line goes last, so that a cut shows.
 - `agy -p "<prompt>"` sends the prompt in one non-interactive run.
