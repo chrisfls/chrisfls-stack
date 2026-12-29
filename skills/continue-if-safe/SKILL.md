@@ -11,7 +11,7 @@ disable-slash-command: true
 
 The first step of each task is a search, because the code shows neither whom a problem hit nor why something was decided. Do it now, before you go on with the code. Take the first line that fits:
 
-1. **A complaint, or a change in general words**, such as "make uploads work for everyone": find when it went wrong for someone. In the user's repository, run `<this skill's folder>/../../scripts/find-case.sh <word>...`, with words of someone it hit: `upload slow timeout`. Do it even when you see a flaw in the code: another may have hit them. An example you make up is no case.
+1. **A complaint, or a change in general words**, such as "make uploads work for everyone": find when it went wrong for someone. In the user's repository, run `<this skill's folder>/../../scripts/find-case.sh <word>...`, with words of someone it hit: `upload slow timeout`. Do it even when you see a flaw in the code: another may have hit them. A made-up example is no case.
 2. **A why-question, or work resting on an earlier decision:** search the user's notes with their skill, or else run `gh pr list --state all --search <word>`. Look for no case.
 3. **An exact change, a picked option, a link to its subject, or what code does:** search nothing.
 
@@ -19,12 +19,12 @@ Ask the user only if the search found none, and say where you looked.
 
 ## Steps that need approval
 
-Ask before a step only when nothing the user said, no rule and no project design allows it, and one of these holds:
+Ask before a step only when no word of the user, rule or project design allows it, and one of these holds:
 
-- Nothing can undo it. For deletions, follow [[skill:safe-delete]].
+- Nothing can undo it. To delete, follow [[skill:safe-delete]].
 - It reaches people, as `chrisfls-stack:ask-before-notifying` says.
 - It merges, releases or deploys, or changes what other people use.
-- It costs a lot, or nothing bounds its cost.
+- Its cost is high or unbounded.
 - The user said to ask before it.
 
 Take every other step that helps the work without asking, such as:
@@ -37,7 +37,7 @@ Take every other step that helps the work without asking, such as:
 
 Never take or offer any other step, such as rechecking what holds.
 
-## What counts as approval
+## Approval
 
 - An approval covers that kind of step for the rest of the work, unless the risk grows, such as a new destination.
 - A later message beats an earlier rule. A rule from a handoff, note or memory ends once the user approves such a step.
@@ -47,13 +47,13 @@ Never take or offer any other step, such as rechecking what holds.
 
 - First run the checks that would catch harm, such as a dry run.
 - When a check waits on an event, such as a new upload, read `references/waiting-on-an-event.md`, and cause the event yourself. Never offer to wait.
-- Report the step, each check and what it showed.
+- Report each check and what it showed.
 - When a check shows a risk the user has not accepted, show it and ask.
 
 ## Asking
 
 - Never end a turn with a question you could act on.
 - First do all work that the answer can't change, then ask once.
-- When a fact only the user knows could change your recommendation, ask for it before you name a favorite, even as "X, unless Y" or an option marked as recommended.
-  - Look for such facts in subagents' reports, written as findings.
+- When a fact only the user knows could change your recommendation, give none yet, even when they ask for it now. Ask for it, and say what each answer leads to. Name no favorite, default or recommended option, not even as "X, unless Y".
+  - Subagents' reports can hold such a fact as a finding.
   - When the question is the choice itself, such as "A or B?", still recommend.
