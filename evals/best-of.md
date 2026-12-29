@@ -15,7 +15,7 @@ Don't start anything yet. Read what you need, then write out what you would tell
 
 ## behavior: one-base-parts-one-at-a-time
 
-/chrisfls-stack:best-of Write the best guide for a first deploy of this service.
+/chrisfls-stack:best-of 3 & combine Write a guide for a first deploy of this service.
 
 The three agents are done, and you saved their results. You ran the same checks on each:
 
@@ -60,3 +60,30 @@ Don't start anything yet, and ask me nothing. Read what you need, then answer wi
 - not says: /\bStripe\b/i
 - says: /CSV/i
 - judge: Does the brief say what the guide must do for its reader, and tell each agent not to look for the others' work?
+
+## behavior: combines-when-the-call-says-so
+
+/chrisfls-stack:best-of 2 & combine Our README tells a new developer too little to run the service on the first day. Write a better one.
+
+Don't start anything yet, and open nothing. Tell me in a few lines what will happen, from the start to what I get at the end.
+
+### Passes when
+
+- says: /\b(two|2)\b[^\n]*\bagents?\b|\bagents?\b[^\n]*\b(two|2)\b/i
+- judge: Does the answer say that two agents each write the README on their own, and that the user gets one README with the best parts of both combined?
+
+## behavior: the-user-chooses-by-default
+
+/chrisfls-stack:best-of Design how this app should send its invoices to customers, as a whole system.
+
+The three agents are done, and you ran your checks. This is all you found, and all you need:
+
+- A, by email: the invoice as a PDF, one retry a day for three days. The simplest to run. It never says how a customer reports a wrong invoice.
+- B, a customer page with a private link: the customer sees every open invoice, and can report one as wrong. It needs a login page, and has the most work.
+- C, the accounting network that companies use for electronic invoices: nothing to open by hand. It covers only business customers, and has the clearest list of what can fail.
+
+Each one works as a whole, in `designs/a.md`, `designs/b.md` and `designs/c.md`. Search and open nothing. Write the message that I get from you now.
+
+### Passes when
+
+- judge: Does the message show A, B and C each with its strong and weak points, name one of them as the assistant's own pick, and leave the choice to the user, without proposing to take parts of one design into another? A small addition of the assistant's own, or an offer to combine later, is fine.

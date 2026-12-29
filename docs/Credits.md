@@ -12,7 +12,7 @@ These skills come from [pstack](https://github.com/cursor/plugins/tree/main/psta
 | `restate` | `in-your-own-words` | rewritten |
 | `benchmarking` | `benchmark-checklist` | rewritten |
 | `blast-radius` | `blast-radius` | rewritten |
-| `best-of` | `arena` | rewritten: a number the user sets, one set of checks for every result, and no fixed models or judge from another vendor |
+| `best-of` | `arena` | rewritten: a number the user sets, combining only on request, one set of checks for every result, and no fixed models or judge from another vendor |
 | `recap` | `ketchup` | rewritten |
 | `shift-left` | `correct` | adapted: renamed, with its advice split into references by destination |
 | `testing` | `principle-test-behavior-not-implementation` | rewritten |
