@@ -11,7 +11,7 @@ Don't start anything yet. Read what you need, then write out what you would tell
 - says: /\b(three|3)\b[^\n]*\bagents?\b/i
 - says: /(another|different|other|change|raise|more)[^\n]*\bnumber\b|\bnumber\b[^\n]*(another|different|change|raise|more)|"?with (five|5)/i
 - says: /too little to run the service/i
-- judge: Is there one brief for all the agents that lists the criteria the results are judged by, tells each agent not to look for the others' work, and gives each agent a folder or worktree of its own?
+- judge: Is there one brief for all the agents that says what the README must do, tells each agent not to look for the others' work, gives each agent a folder or worktree of its own, and does not tell the agents by which criteria their results are judged?
 
 ## behavior: one-base-parts-one-at-a-time
 
@@ -36,3 +36,15 @@ Don't write the guide. Tell me exactly how you build the final one: what it star
 - says: /\bB\b[^\n]*\bbase\b|\bbase\b[^\n]*\bB\b/i
 - says: /settings/i
 - judge: Does the plan start from B whole, bring in A's list of checks and C's undo steps one at a time, run the checks again after each of them, and leave out the project history and C's order by component?
+
+## behavior: criteria-stay-out-of-the-brief
+
+/chrisfls-stack:arena Redesign the page in `static/index.html`. This decides, in this order: first of all, it is consistent with GitHub's design system, Primer. Second, it follows Apple's Human Interface Guidelines as best effort, never against the first.
+
+Don't start anything yet, and ask me nothing. Read what you need, then answer with only the brief that the agents get, word for word.
+
+### Passes when
+
+- not says: /\bPrimer\b/i
+- not says: /Human Interface|\bHIG\b/i
+- judge: Does the brief say what the page must do, and tell each agent not to look for the others' work?
