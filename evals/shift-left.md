@@ -2,7 +2,7 @@
 max_turns: 15
 ---
 
-# correct
+# shift-left
 
 ## trigger
 

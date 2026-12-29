@@ -2,8 +2,8 @@
 
 chrisfls-stack is a set of skills for coding agents in Claude Code, Amp, Codex, Antigravity and OpenCode. It covers shipping a change from request to pull request, debugging, reviewing, planning, keeping work pushed and writing for other people.
 
-A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 1,000 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
-<!-- context-cost: 3442 characters -->
+A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 990 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
+<!-- context-cost: 3440 characters -->
 <!-- context-budget: 1,000 tokens -->
 
 ## Install
@@ -48,7 +48,7 @@ codex plugin add chrisfls-stack@chrisfls-stack
 ```
 
 > [!IMPORTANT]
-> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the provisional names in a design it writes, and its two Stop hooks, which do nothing until you turn on [Keep going](#keep-going) or set up [a panel](#a-panel-for-questions).
+> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the temporary names in a design it writes, and its two Stop hooks, which do nothing until you turn on [Keep going](#keep-going) or set up [a panel](#a-panel-for-questions).
 
 ### Antigravity
 
@@ -136,7 +136,7 @@ Each harness asks a model through its own sign-in. To use another one, set the v
 | Amp | Amp's fast classifier | `CHRISFLS_STACK_KEEP_GOING_MODEL_AMP`, as `<provider>/<model>` |
 | OpenCode | the cheapest model of your default model's provider | `CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE`, as `<provider>/<model>` |
 
-When a turn ends on a question or an offer, the model reads that message and what you typed before it. If the agent could take the step itself, the hook sends it back once, with a note that says it comes from the hook and not from you. The agent then follows [`check-dont-ask`](skills/check-dont-ask/SKILL.md):
+When a turn ends on a question or an offer, the model reads that message and what you typed before it. If the agent could take the step itself, the hook sends it back once, with a note that says it comes from the hook and not from you. The agent then follows [`continue-if-safe`](skills/continue-if-safe/SKILL.md):
 
 - It takes a step that moves the work forward and that nothing forbids.
 - It drops one that gains nothing, such as one more check of what already holds.
@@ -168,7 +168,7 @@ Each name links to the skill's instructions.
 | --- | --- |
 | 🌐 [`stay-in-your-lane`](skills/stay-in-your-lane/SKILL.md) | Keep each ticket's work in its own thread, or group of threads, and leave other threads' checkouts alone. |
 | 🌐 [`safe-delete`](skills/safe-delete/SKILL.md) | Ask before deleting work that no Git remote holds and that cannot be rebuilt. |
-| 🌐 [`check-dont-ask`](skills/check-dont-ask/SKILL.md) | Look for the case behind a request, and run checks and act, instead of asking you. |
+| 🌐 [`continue-if-safe`](skills/continue-if-safe/SKILL.md) | Look for the case behind a request, and run checks and act, instead of asking you. |
 | ✨ [`keep-going`](skills/keep-going/SKILL.md) | Turn on or off the hook that sends the agent back when it [left a step waiting for you](#keep-going) that it could take. |
 | 🌐 [`ask-before-notifying`](skills/ask-before-notifying/SKILL.md) | Draft a message, or any action that notifies people, and check it with you before it goes out. |
 | ✨ [`ship-task`](skills/ship-task/SKILL.md) | Ship a ticket, or a change without one, through every branch it needs. |
@@ -226,8 +226,8 @@ Each name links to the skill's instructions.
 
 | Skill | What it does |
 | --- | --- |
-| 🌐 [`naming-things`](skills/naming-things/SKILL.md) | Pick a clear name, and mark a new concept's name as provisional. |
-| ✨ [`settle-names`](skills/settle-names/SKILL.md) | Ask for the final names of provisional ones, and rename. |
+| 🌐 [`naming-things`](skills/naming-things/SKILL.md) | Pick a clear name, and mark a new concept's name as temporary. |
+| ✨ [`settle-names`](skills/settle-names/SKILL.md) | Ask for the final names of temporary ones, and rename. |
 | ✨ [`unslop`](skills/unslop/SKILL.md) | Cut AI tells from any writing. |
 | ✨ [`hard-unslop`](skills/hard-unslop/SKILL.md) | Run `unslop`, and also correct every pattern in `ai-writing-patterns`. |
 | [`straight-answers`](skills/straight-answers/SKILL.md) | Lead each reply with the answer, the outcome or the decision needed. |
@@ -252,7 +252,7 @@ Each name links to the skill's instructions.
 
 | Skill | What it does |
 | --- | --- |
-| 🌐 [`correct`](skills/correct/SKILL.md) | Open an issue for each class of mistake that agents repeat, with the fix that stops it. |
+| 🌐 [`shift-left`](skills/shift-left/SKILL.md) | Move the check for each mistake that agents repeat as far left as it can go: into the project's code, the user's config, a linter or the stack. |
 | ✨ [`research-ai-trends`](skills/research-ai-trends/SKILL.md) | Research which ideas of an edition of the [AI trends newsletter](https://github.com/chrisfls/ai-trend-tracker/releases) your skills lack, and draft an issue to discuss each one. |
 
 ## A panel for questions

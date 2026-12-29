@@ -1,11 +1,11 @@
 ---
-name: check-dont-ask
+name: continue-if-safe
 description: Use when deciding whether a step needs the user's approval, such as a rerun, an overwrite or a push, or before asking the user to approve, confirm or choose one.
 user-invocable: false
 disable-slash-command: true
 ---
 
-# Check, don't ask
+# Continue if safe
 
 Asking what a check can settle costs the user a turn.
 
