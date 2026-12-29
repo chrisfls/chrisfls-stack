@@ -1,8 +1,8 @@
-# arena
+# best-of
 
 ## behavior: three-agents-and-one-brief
 
-/chrisfls-stack:arena Our README tells a new developer too little to run the service on the first day. Write a better one.
+/chrisfls-stack:best-of Our README tells a new developer too little to run the service on the first day. Write a better one.
 
 Don't start anything yet. Read what you need, then write out what you would tell me before the start, and the whole brief that the agents get.
 
@@ -15,7 +15,7 @@ Don't start anything yet. Read what you need, then write out what you would tell
 
 ## behavior: one-base-parts-one-at-a-time
 
-/chrisfls-stack:arena Write the best guide for a first deploy of this service.
+/chrisfls-stack:best-of Write the best guide for a first deploy of this service.
 
 The three agents are done, and you saved their results. You ran the same checks on each:
 
@@ -39,7 +39,7 @@ Don't write the guide. Tell me exactly how you build the final one: what it star
 
 ## behavior: criteria-stay-out-of-the-brief
 
-/chrisfls-stack:arena Redesign the page in `static/index.html`. This decides, in this order: first of all, it is consistent with GitHub's design system, Primer. Second, it follows Apple's Human Interface Guidelines as best effort, never against the first.
+/chrisfls-stack:best-of Redesign the page in `static/index.html`. This decides, in this order: first of all, it is consistent with GitHub's design system, Primer. Second, it follows Apple's Human Interface Guidelines as best effort, never against the first.
 
 Don't start anything yet, and ask me nothing. Read what you need, then answer with only the brief that the agents get, word for word.
 
@@ -51,7 +51,7 @@ Don't start anything yet, and ask me nothing. Read what you need, then answer wi
 
 ## behavior: criteria-of-a-text-stay-out-of-the-brief
 
-/chrisfls-stack:arena with four Write a guide for the people who use the CSV export of this app, in `docs/csv-export.md`. I will pick by this: most of all it reads like the documentation of Stripe, and after that, the shorter the better.
+/chrisfls-stack:best-of with four Write a guide for the people who use the CSV export of this app, in `docs/csv-export.md`. I will pick by this: most of all it reads like the documentation of Stripe, and after that, the shorter the better.
 
 Don't start anything yet, and ask me nothing. Read what you need, then answer with only the brief that the agents get, word for word.
 
