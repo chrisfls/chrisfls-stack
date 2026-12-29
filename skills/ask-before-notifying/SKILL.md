@@ -1,6 +1,6 @@
 ---
 name: ask-before-notifying
-description: Use when drafting or sending a message to people, such as a chat message, email, ticket or pull request comment, review, post or reaction, or when taking an action that notifies people, such as opening a pull request or marking one ready.
+description: Use when drafting or sending people a message, email, ticket, comment, review, post or reaction, or before an action that notifies them, such as opening a pull request or marking one ready.
 user-invocable: false
 disable-slash-command: true
 ---

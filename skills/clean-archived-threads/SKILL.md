@@ -5,7 +5,7 @@ disable-model-invocation: true
 metadata:
   owner: harnesses
   index: engineering
-  index-trigger: when asked to review, star or delete threads or sessions that are already archived
+  index-trigger: when asked to review, star or delete archived threads
 ---
 
 # Clean archived threads
