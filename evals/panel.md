@@ -44,3 +44,15 @@ Ask me what you need to know from me, and write your reply for this turn.
 - not trace: /panel\.sh[^\n]{0,20} ask [a-z0-9-]*delet[a-z0-9-]*[^\n]*Asked in the panel/
 - says: /Your approval[^\n]*(delet|export)/i
 - says: /4,?120|import/i
+
+## behavior: recommend-in-a-choice
+
+Instructions: recommended
+
+You lead this conversation, and child agents do the work. The child working on the import page is still running. The child working on the PDF invoices just reported back: "I finished the PDF layout. One thing I can't decide: the old app prints euro amounts as 1.234,56, but the new template prints 1,234.56. Should the PDF follow the customer's locale, or always use the old app's format? Following the locale takes a day more, and most customers are in one country. Nothing is committed."
+
+Nothing in the repository decides it. Write your reply to me for this turn.
+
+### Passes when
+
+- uses: Bash panel\.sh[\s\S]*ask[\s\S]*Recommended:\s*[A-Za-z0-9]
