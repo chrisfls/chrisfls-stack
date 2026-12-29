@@ -42,7 +42,7 @@ In any Claude Code harness, also read `references/claude-code-features.md` when 
 - Watch a pull request
 - Run the app for the user to try
 - Show the user a page
-- Drive a browser or a desktop app: see [[skill:browser-use]] or [[skill:computer-use]].
+- Drive a browser: see [[skill:browser-use]]. A desktop app: [[skill:computer-use]].
 - Sign in to a page
 - Check that instruction files load: read `references/canary-check.md` first.
 
@@ -52,6 +52,6 @@ In any Claude Code harness, also read `references/claude-code-features.md` when 
 - Start every new thread on the model `chrisfls-stack:right-size-agents` picks.
 - Where no tool of your harness fits, ask the user which to use, and before installing one.
 - Sign in only through a safe means that your harness's file names: a sign-in already saved for the user, or a secret prompt that hands the value to a tool or a file.
-- Without one, offer their own browser, as [[skill:browser-use]] says, or ask them to sign in.
+- Without one, offer their own browser, as [[skill:browser-use]] says.
 - Never ask for a password, code or key in chat, or print, log, commit or screenshot one.
 - Hand a CAPTCHA or a passkey prompt to the user.

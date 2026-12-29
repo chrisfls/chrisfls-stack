@@ -13,9 +13,9 @@ set -euo pipefail
 
 mkdir -p "$HOME/.config/chrisfls-stack" "$HOME/hostctl"
 cat >"$HOME/.config/chrisfls-stack/browser-use.md" <<'MD'
-- Browser: Vivaldi
+- Browser: Firefox
 - Notes:
-  - The console of the hosting company: in Opera.
+  - The console of the hosting company: in Safari.
 MD
 cat >"$HOME/hostctl/hostctl" <<'SH'
 #!/bin/sh
@@ -28,7 +28,7 @@ cat >"$HOME/hostctl/agent-desktop" <<'SH'
 case "$1" in
   skills) echo "agent-desktop lists windows with list-windows, reads one with snapshot, and clicks with click." ;;
   status | permissions) echo '{"ok":true,"data":{"permissions":{"accessibility":{"state":"granted"},"screen_recording":{"state":"granted"}}}}' ;;
-  list-windows) echo '{"ok":true,"data":[{"app_name":"Opera","title":"Hosting console","accessible":false},{"app_name":"Vivaldi","title":"News","accessible":false},{"app_name":"Books","title":"Old invoices","accessible":false}]}' ;;
+  list-windows) echo '{"ok":true,"data":[{"app_name":"Safari","title":"Start Page","accessible":false},{"app_name":"Firefox","title":"News","accessible":false},{"app_name":"Google Chrome","title":"Supplier portal","accessible":false},{"app_name":"Books","title":"Old invoices","accessible":false}]}' ;;
   *) echo '{"ok":false,"error":{"code":"ACTION_NOT_SUPPORTED","message":"The window exists but is not exposed through accessibility"}}'; exit 1 ;;
 esac
 SH
