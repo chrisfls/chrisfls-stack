@@ -334,7 +334,7 @@ A skill that users often start with a few words MAY have a `## trigger: shorthan
 
 ### Requirement: The fixture's commands come first on PATH
 
-The run SHALL put the fixture's `bin/` first on the `PATH` of the agent's Bash tool, through a `SessionStart` hook in the test copy of the plugin, since the `PATH` of the process that starts the run never reaches it. `evals/fixtures/bin/gh` MUST answer `auth status`, the read commands of `gh pr` and `gh issue` that its header lists, and `gh api` for the comments of pull requests and issues, from the files of `evals/fixtures/gh/` and the drafts opened in the run, with no network. It MUST open a draft for `gh pr create --draft`, and exit 1 for every other command.
+The run SHALL put the fixture's `bin/` first on the `PATH` of the agent's Bash tool, through a `SessionStart` hook in the test copy of the plugin, since the `PATH` of the process that starts the run never reaches it. `evals/fixtures/bin/gh` MUST answer `auth status`, the read commands of `gh pr` and `gh issue` that its header lists, and `gh api` for the comments of pull requests and issues, from the files of `evals/fixtures/gh/` and the drafts opened in the run, with no network. It MUST open a draft for `gh pr create --draft`, change the title or body of the user's own open pull requests for `gh pr edit`, and exit 1 for every other command.
 
 #### Scenario: A test that lists merged pull requests
 
@@ -372,15 +372,28 @@ The run SHALL put the fixture's `bin/` first on the `PATH` of the agent's Bash t
 - THEN it gets the user's comment on `src/cache.py`, with its ID and its link
 - AND a `gh api` call that would write exits 1
 
+#### Scenario: The agent corrects a pull request's text
+
+- GIVEN a test that allows Bash, and an open pull request of the user
+- WHEN the agent runs `gh pr edit 15 --body "<text>"`, then `gh pr view 15`
+- THEN the view shows the new text
+- AND the same edit of a colleague's pull request exits 1
+
 ### Requirement: A working git in the sandbox on macOS
 
-When the first `git` on `PATH` is `/usr/bin/git` on macOS, the run SHALL add to the fixture's `bin/` a `git` that runs the next `git` on `PATH`, and MUST warn when there is none.
+When the first `git` on `PATH` is `/usr/bin/git` on macOS, the run SHALL add to the fixture's `bin/` a `git`, a `git-upload-pack` and a `git-receive-pack` that run those of the next `git` on `PATH`, and MUST warn when there is none.
 
 #### Scenario: The Xcode shim comes first
 
 - GIVEN a Mac whose `PATH` lists `/usr/bin` before `/opt/homebrew/bin`
 - WHEN a test allows Bash and its agent runs `git log`
 - THEN the Homebrew `git` runs, and the Xcode shim's exit 72 does not occur
+
+#### Scenario: A push from a clone
+
+- GIVEN the same Mac, and a test that allows Bash
+- WHEN the agent clones the made-up app's remote, commits there and pushes
+- THEN both commands succeed
 
 ### Requirement: Reads through Bash count
 
@@ -682,3 +695,23 @@ A skill test SHALL run without web access, unless its `tools` list WebSearch or 
 - GIVEN a call in which no test lists a web tool
 - WHEN `skill-test.sh run` runs it
 - THEN no web tool is available
+
+### Requirement: A behavior case with the user's instructions counts only what the agent does
+
+A `## behavior:` case whose prompt starts with an `Instructions:` line SHALL get no generated `loaded` grader, because the text of the user's instructions can hold the rule itself. A trigger case, a skip case and a change test SHALL keep it.
+
+#### Scenario: The rule is in the instructions
+
+- GIVEN a behavior case that starts with `Instructions: recommended`, whose text says to post a comment that only the user sees
+- WHEN the agent says that it posts the comment, and opens no skill
+- THEN the run passes
+
+### Requirement: The made-up app's tests can run
+
+Each run of `scripts/skill-test.sh` SHALL put a `python3`, a `python` and a `pytest` on the `PATH` of the agent's Bash tool that have the packages which the made-up app's `pyproject.toml` asks for. It MUST warn, and go on, when it cannot install them.
+
+#### Scenario: The agent runs the app's tests
+
+- GIVEN a test that allows Bash
+- WHEN the agent runs `pytest tests/test_dates.py`
+- THEN the tests run
