@@ -14,16 +14,18 @@ First pick the browser, then the tool that drives it. Sign in to a page only as 
 
 ## Config
 
-First run `<this skill's folder>/../../scripts/skill-config.sh browser-use`, which prints what the user set for these:
+Each computer has its own browsers and sign-ins. So run `<this skill's folder>/../../scripts/skill-config.sh browser-use` on the computer whose browser you will drive. It prints what the user set there for these:
 
-- `Browser`: the user's own browser. If it prints none, or that browser is not on this computer, it is the computer's default browser.
+- `Browser`: the user's own browser.
 - `Notes`, a list: follow the ones it prints, such as a site that the user opens in another browser.
+
+When it names none, or one that is not on that computer, look at which browsers are installed there. Take the one where the user is signed in to the site, or else the default one.
 
 ## Which browser
 
 - **A browser of your own**, the tool of your harness: for each page that opens there without the user's session.
 - **The user's own browser**, with their tabs and sign-ins: when a page or a command's sign-in needs their session, or a site blocks or breaks in an automated browser.
-  - Offer it before you hand the step to the user or say that you can't do it. Say what you would do there, and that you would act as them. Go ahead once they agree, or at once when they asked for it.
+  - Offer it before you hand the step to the user or say that you can't do it. Say on which computer, by its name, what you would do there, and that you would act as them. Go ahead once they agree, or at once when they asked for it.
 
 ## Drive the user's own browser
 

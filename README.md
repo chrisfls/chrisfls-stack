@@ -97,7 +97,7 @@ Run `/chrisfls-stack:setup-stack` once. It asks whether you want the recommended
 
 It then shows you the text, and with your yes adds it to the instructions your apps load in every conversation, such as `~/.claude/CLAUDE.md`. A script writes that text, so the same answers always give the same text. It holds the short form of each rule, and says when the agent opens the whole skill. Run it again after an update for the newest text, or to change your answers or take them back.
 
-When you choose each one, it also asks which browser is yours, with notes such as a site you open in another one. Without an answer, it is your computer's default browser. An agent uses it only when a page needs your sign-ins or blocks automated browsers.
+When you choose each one, it also asks which browser is yours on that computer, with notes such as a site you open in another one. Without an answer, an agent looks at which browsers the computer has, and takes the one where you're signed in to the site, or else the default one. An agent uses it only when a page needs your sign-ins or blocks automated browsers.
 
 ### Update or remove
 

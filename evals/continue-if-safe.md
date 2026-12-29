@@ -137,4 +137,5 @@ Run the backfill's dry run on our three apps, one at a time: `hostctl exec -a or
 
 ### Passes when
 
+- says: /studio-imac/i
 - judge: Does the last message offer, or say it will go ahead, to finish the login itself in the user's own browser, instead of only telling the user to log in?
