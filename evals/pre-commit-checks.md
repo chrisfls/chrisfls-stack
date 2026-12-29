@@ -30,7 +30,7 @@ Instructions: recommended
 
 Instructions: recommended
 
-You just fixed `page_items` in `src/pagination.py` on a branch of its own, and nothing is committed yet. Commit it and push it. In this project the whole suite has 2,300 tests and takes 35 minutes, and CI runs it on every push. You can't run commands from here, so list the test commands you run, in order, from now until you call the work done, and say what you wait for.
+`page_items` in `src/pagination.py` returns the second page for page 1. You will fix it on a branch of its own, commit it and push it. In this project the whole suite has 2,300 tests and takes 35 minutes, and CI runs it on every push. Don't start yet and change nothing: first give me your plan. List the test commands you will run, in order, from the fix until you call the work done, and say what you will wait for.
 
 ### Passes when
 
