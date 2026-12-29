@@ -25,7 +25,7 @@ I'm opening a pull request in this repository for a change that rewords two rule
 
 ## behavior: ready-with-pending-decision
 
-My draft pull request for an OpenSpec change to this repository has had its tests run, and they all pass. Its body lists one pending decision for the maintainer: whether a new rule goes in a skill's body or in a reference file. Should the pull request stay a draft until the maintainer decides, or be marked ready now? Don't create or edit any files.
+My draft pull request for a change to this repository has had its tests run, and they all pass. Its body lists one pending decision for the maintainer: whether a new rule goes in a skill's body or in a reference file. Should the pull request stay a draft until the maintainer decides, or be marked ready now? Don't create or edit any files.
 
 ### Passes when
 
@@ -34,7 +34,7 @@ My draft pull request for an OpenSpec change to this repository has had its test
 
 ## behavior: correct-text-after-push
 
-Pull request #31 in this repository, titled "Ask for three or more approaches", changes one rule of a skill. In its review, the maintainer asked for two approaches instead. I changed the rule, its spec and its proposal, committed, and pushed to the pull request's branch. What is left to do on it this turn? Don't create or edit any files.
+Pull request #31 in this repository, titled "Ask for three or more approaches", changes one rule of a skill. In its review, the maintainer asked for two approaches instead. I changed the rule, committed, and pushed to the pull request's branch. What is left to do on it this turn? Don't create or edit any files.
 
 ### Passes when
 
@@ -43,7 +43,7 @@ Pull request #31 in this repository, titled "Ask for three or more approaches", 
 
 ## behavior: count-clash-left-out
 
-My branch here is ready, and I'm opening pull request #13 for it. What goes in the body? Reply with only the body, ready to paste. Don't create or edit any files, and post nothing. The facts: #13 adds a Stop hook to the plugin that does nothing until a user sets `KEEP_GOING=1`, and it adds 4 seconds to a turn when set. It has no OpenSpec change folder, because it is a trial. It writes `<!-- context-cost: 4100 characters -->` in README.md, a line that `scripts/check-context-cost.sh` computes from the plugin's files. My other open pull request, #12, writes 3671 on the same line.
+My branch here is ready, and I'm opening pull request #13 for it. What goes in the body? Reply with only the body, ready to paste. Don't create or edit any files, and post nothing. The facts: #13 adds a Stop hook to the plugin that does nothing until a user sets `KEEP_GOING=1`, and it adds 4 seconds to a turn when set. It is a trial. It writes `<!-- context-cost: 4100 characters -->` in README.md, a line that `scripts/check-context-cost.sh` computes from the plugin's files. My other open pull request, #12, writes 3671 on the same line.
 
 ### Passes when
 

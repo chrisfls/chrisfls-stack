@@ -3,10 +3,9 @@
 ## The body
 
 - Read `.github/pull_request_template.md` and fill it in as its comments say, then apply `hard-unslop` to the body. Keep the emojis, headings and tables the template sets.
-- Link the change folder on the pull request's branch, or say why there is none.
 - Link each pending decision to the lines it needs read in the Files changed tab, `https://github.com/<owner>/<repo>/pull/<number>/files#diff-<hash>R<first>-R<last>`. `<hash>` is the output of `printf %s <path> | shasum -a 256`, and the lines are numbers in the new file.
 - Leave a conflict on the context count of `README.md` out of the body, both as a risk and as a step after merging, and do not say that you left it out. Whoever hits it reruns the script, as `AGENTS.md` says.
-- The body carries no skill-test results. The change's `tasks.md` lists its tests by path.
+- The body carries no skill-test results.
 - After you or a subagent push to an open pull request, reread its title and body, and correct in the same turn what the push made untrue, such as a title that names a design the review replaced.
 
 ## Draft or ready

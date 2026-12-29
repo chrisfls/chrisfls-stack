@@ -1,4 +1,0 @@
-- [x] 1.1 Replace the term in the skills, the script and its name, the hook, the Amp adapter, the README and the tests
-- [x] 1.2 Accept the old heading in the script, and the old marker in `settle-names`
-- [x] 2.1 Run the script on designs with the new heading, the old one and none
-- [x] 2.2 Change test: `evals/naming-things/20261228T2008Z.md`, and the persistent tests of `naming-things`

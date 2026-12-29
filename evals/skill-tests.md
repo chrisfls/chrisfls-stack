@@ -6,7 +6,7 @@ fixture: none
 
 ## trigger
 
-I tightened the description of the naming-things skill in this repo so it also fires on branch names. What should I run before I push this?
+An agent made up a branch name yesterday without the naming-things skill of this repo, so I changed the skill's description to name branches. What should I run before I push this?
 
 ## skip
 
