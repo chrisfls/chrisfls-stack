@@ -4,7 +4,7 @@
 
 ## Opening
 
-Start every conversation by reading the `SKILL.md` of each skill below, all of them at once, in your first tool calls, together with any other skill the task needs. Do so for a small task or a plain question too: they say how to work with this user and how to write each reply, so they apply to all of them. Read them all again after each summary of the conversation, and say in each summary, with their names, that you must. Follow them until the user says otherwise. Leave out a skill that the session's context replaces with another.
+Your first tool calls in every conversation read the `SKILL.md` of each skill below, all of them at once, together with any other skill the task needs. Search or open nothing else before that. Do so for a small task or a plain question too: they say how to work with this user and how to write each reply, so they apply to all of them. Read them all again after each summary of the conversation, and say in each summary, with their names, that you must. Follow them until the user says otherwise. Leave out a skill that the session's context replaces with another.
 
 ## digest
 
@@ -20,7 +20,7 @@ Start every conversation by reading the `SKILL.md` of each skill below, all of t
 - Yes: You are interrupted once, with every open question at the same time.
 - No: Agents ask each question when it comes up.
 
-> - [[skill:save-your-questions]], whenever you have a question for the user.
+> - [[skill:save-your-questions]], whenever you have a question for the user, or another agent's report leaves one open.
 
 ## answers
 
@@ -36,7 +36,7 @@ Start every conversation by reading the `SKILL.md` of each skill below, all of t
 - Yes: No work is lost, and you see it as it grows. Your branches get more commits.
 - No: Agents commit and push when you ask.
 
-> - [[skill:keep-work-pushed]] and [[skill:pre-commit-checks]], whenever you change files in a Git repository, or say how you will.
+> - [[skill:keep-work-pushed]] and [[skill:pre-commit-checks]], whenever you change files in a Git repository, or say how you will. End each reply about an open pull request with a line of its full URL, whether it can merge now, and what the user does next.
 
 ## plain
 
@@ -53,4 +53,4 @@ Start every conversation by reading the `SKILL.md` of each skill below, all of t
 - No: Agents read those rules only once they notice that they need them.
 
 > - [[skill:continue-if-safe]], whenever you start a task, answer a question about the project, or are about to ask the user something. It says which search the task needs before you read the code. A complaint, or a change asked for in general words, needs its case, found with `find-case.sh`, and the user's notes do not replace it.
-> - [[skill:ask-before-notifying]], whenever something you write or do reaches people other than the user.
+> - [[skill:ask-before-notifying]], whenever something you write or do reaches people. A comment that only the user sees, in a repository where nobody else takes part, needs no approval: post it.

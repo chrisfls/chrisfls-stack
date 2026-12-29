@@ -12,13 +12,17 @@ The maintainer wants the setup to ask for them too, and to remove the mode. The 
 - **`scripts/setup-instructions.sh`**, new, makes the text from fixed lines for each yes, and writes it as a block into the instructions of the user's apps, after the user saw it and said yes. The same answers always give the same text.
 - **`chrisfls-mode`** is gone. The skills it turned on stay as they are.
 - The skill tests that turned the mode on start with the script's text instead, through a first line `Instructions: recommended`.
+- **`continue-if-safe`** makes the search the first step of each task. Without the mode, Haiku saw a flaw in the code, made up an example and never looked for the case. In every failed run that was read, it had not run `find-case.sh`.
+- **The fixed text** itself says how to close a reply about a pull request, and that a comment only the user sees needs no approval. It names the skills to read as the first tool calls, before any search. With longer sentences there, agents opened the skill they needed in only 6 of 20 runs of one test, so each stays short.
+- **`pre-commit-checks`** has a commit that no test covers wait for the whole suite, only where no CI runs it.
+- **The tests' made-up world** can now run the app's tests, push from a clone and edit the user's pull request. Agents spent their replies on those blocks instead of on what the test checks. A behavior case that starts with the user's instructions judges only what the agent does, not whether it opened the skill.
 - The guide to the panel covers cloud machines that call a panel on a server, with no relay.
 
 ## Impact
 
 - Whoever typed `/chrisfls-stack:chrisfls-mode` runs `/chrisfls-stack:setup-stack` once instead. To drop a part in one conversation, they say so.
 - A layer plugin that turns the mode on in its `session-context.md` must change with this: `setup-instructions.sh write ./session-context.md recommended` puts the text there.
-- Only the user starts the command, so the plugin costs a session no context until the user says yes. The recommended text costs about 400 tokens a conversation, plus the skills it has the agent read.
+- Only the user starts the command, so the plugin costs a session no context until the user says yes. The recommended text costs about 500 tokens a conversation, plus the skills it has the agent read.
 - A renamed skill leaves an old name in the user's block. `setup-instructions.sh status` then says "old text", and running the command again replaces it.
 - To undo it, revert the merge commit, and run `setup-instructions.sh remove` first where the block was written.
 
