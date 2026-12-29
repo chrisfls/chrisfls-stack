@@ -5,10 +5,10 @@
 # Usage: question-to-panel.sh [<JSON>]
 #   The Stop hook in hooks/hooks.json, which Claude Code and Codex run, passes its JSON on stdin. The Amp adapter,
 #   which can write to no stdin, gives the same two fields, cwd and last_assistant_message, as an argument. It prints
-#   {"decision": "block", "reason": "<how to ask it in the panel>"}, or nothing.
+#   {"decision": "block", "reason": "<how to ask it in the panel, or hold it>"}, or nothing.
 #
 # It looks for a question mark at the end of a sentence, and for phrases that wait for the user's word, in
-# English or Portuguese. It skips code, quotes, tables and headings, except a "❓ Question" one of tldr-digest. In
+# English or Portuguese. It skips code, quotes, tables and headings, except a "❓ Question" one of save-your-questions. In
 # another language, only a question mark counts. It always exits 0, so it never holds up a turn. Needs jq. The
 # environment variables are those of panel.sh, which says whether there is a panel.
 set -uo pipefail
@@ -42,7 +42,8 @@ cd "$(jq -r .cwd <<<"$input")" 2>/dev/null || exit 0
 jq -cn --arg asks "$asks" --arg panel "$panel" '{decision: "block", reason: (
   "Your reply leaves a question in the chat, where the user loses it: \"\($asks)\"\n"
   + "- If you can settle it yourself, do so and go on.\n"
-  + "- If only the user can decide, nothing else can go on, and you have a built-in tool for asking the user, use that tool.\n"
-  + "- If only the user can decide, and other work can go on or you have no such tool, ask it in the panel: \($panel) ask <short-name>, with the question on the first line of stdin, one \"- [ ] <choice> — <what it changes>\" line per choice, and \"Recommended: <choice>\". The answer comes into this thread by itself. Go on with any other work.\n"
-  + "Then end your turn without writing the question out, and say how many questions wait in the panel.\n"
-  + "Two kinds stay in the chat: a question that asks to approve a step that can not be undone or that other people see, and words that ask the user nothing. For these, write your whole reply again, with the question under \"### ⚠️ Your approval: <the step>\", because the user reads only your last message.")}'
+  + "- If only the user can decide, nothing else can go on, and you have a built-in tool for asking the user, use that tool. If the question is still open in the panel, first run: \($panel) withdraw <short-name>\n"
+  + "- If only the user can decide, and the answer can change work under way, also that of a subagent, or you have no such tool, ask it in the panel now: \($panel) ask <short-name>, with the question on the first line of stdin, one \"- [ ] <choice> — <what it changes>\" line per choice, and \"Recommended: <choice>\". The answer comes into this thread by itself. Go on with any other work.\n"
+  + "- If only the user can decide, other work can go on, and the answer changes nothing under way, such as when finished work ships, hold the question, out of the panel, until nothing else can go on.\n"
+  + "Then write your whole reply again, any TL;DR included, because the user reads only your last message. Leave the question out, and say how many questions wait in the panel, and how many you hold, with their titles.\n"
+  + "Two kinds stay in the chat: a question that asks to approve a step that can not be undone or that other people see, and words that ask the user nothing. For these, write your whole reply again, with the approval under \"### ⚠️ Your approval: <the step>\".")}'

@@ -12,6 +12,9 @@
 #   name, a thread that asked before first sees those questions, and posts only with --new.
 # Usage: panel.sh open
 #   Lists every question of this thread, with its answer or its state.
+# Usage: panel.sh withdraw <short-name> ["<why>"]
+#   Closes an open question of this thread, which nobody can answer there any more, and prints it, to ask it in the
+#   chat. It leaves an answered one alone, and one where the user picked a choice and has not sent it, and says so.
 # Usage: panel.sh request "<what the user just asked, in a few words>"
 #   Starts a new part of the summary. Run it before the first result after a message that the user wrote.
 # Usage: panel.sh did changed|found|failed|next "<one result>"
@@ -40,7 +43,7 @@ root="${XDG_DATA_HOME:-$HOME/.local/share}/chrisfls-stack/panel"
 config="${CHRISFLS_STACK_CONFIG_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}/chrisfls-stack}"
 panels="$config/panels"
 
-usage() { sed -n '8,26s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
+usage() { sed -n '8,29s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
 fail() { echo "panel: $*" >&2; exit 1; }
 
 cloud=""
@@ -312,10 +315,12 @@ tell() { # questions on stdin, as the agent reads them
     def words: [(.selected // [])[], (.other // empty), (.text // empty)] | join("; ")
       | if . == "" then "skipped, so decide it yourself" else . end;
     "- \(.name): \(.prompt)\n    " + (
-      if .now.answer then "Answered: \(.now.answer | words)" + (.now.answer.note // "" | if . == "" then "" else ". Note: \(.)" end)
+      if .now.state == "picked" then "Open. The user picked \(.now.answer | words) in the panel and has not sent it, so it may still change. Never ask it again: tell the user to send it there."
+      elif .now.answer then "Answered: \(.now.answer | words)" + (.now.answer.note // "" | if . == "" then "" else ". Note: \(.)" end)
       elif .key == "" then "Sent while the computer with the panel was away, so its state is not known here. The answer comes in as a message. Never ask it again, here or in the chat."
+      elif .withdrawn then "Withdrawn from the panel: \(.withdrawn)"
       elif .now.state == "closed" or .now.state == "superseded" then "Closed without an answer."
-      else "Open. It waits in the panel, so never ask it again, here or in the chat." end)'
+      else "Open, with no answer yet. If nothing else can go on now, the user should not have to open the panel for it: before you end the turn, run \"panel.sh withdraw \(.name)\", then ask it with your built-in tool for asking the user. Leave it in the panel, and ask it nowhere else, only while other work goes on, or if you have no such tool." end)'
 }
 
 case "$command" in
@@ -351,6 +356,24 @@ case "$command" in
     known="$(questions)"
     [[ -n "$known" ]] || { echo "This thread has asked nothing."; exit 0; }
     tell <<<"$known"
+    ;;
+  withdraw)
+    name="${1:-}" why="${2:-Asked in the chat instead.}"
+    [[ -n "$name" ]] || usage
+    known="$(questions)"
+    same="$(jq -c --arg name "$name" 'select(.name == $name)' <<<"$known")"
+    [[ -n "$same" ]] || fail "this thread asked no question named $name. See: panel.sh open"
+    if [[ "$(jq '.now.state == "open"' <<<"$same")" != true ]]; then
+      echo "Nothing was withdrawn:"
+      tell <<<"$same"
+      exit 0
+    fi
+    sent="$(call send_message "$(jq -c --arg why "$why" '{reply_to: .now.message_id, body: $why, supersedes: ["\(.now.message_id)/\(.key)"], reason: $why}' <<<"$same")")"
+    [[ "$(jq -r '.queued // false' <<<"$sent")" != true ]] ||
+      fail "the computer with the panel is asleep or offline, so the question may still get an answer there. Never ask it again"
+    change --arg name "$name" --arg why "$why" '.asked[$name].withdrawn = $why'
+    echo "Withdrawn from the panel. Ask it now with your built-in tool for asking the user. If the user closes that without an answer, hold the question, and never put it back in the panel. The question was:"
+    jq -r '.prompt, (.now.context // empty | select(. != "")), (.now.choices[]? | "- \(.label)" + (if (.description // "") == "" then "" else " — \(.description)" end) + (if .recommended then " (Recommended)" else "" end))' <<<"$same"
     ;;
   request)
     [[ -n "${1:-}" ]] || usage

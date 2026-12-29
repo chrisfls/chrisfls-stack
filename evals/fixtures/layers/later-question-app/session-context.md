@@ -1,0 +1,1 @@
+The user talks to you in an app with two shell commands for questions. Each takes one argument per question, with its options. `ask-user` shows them in a window over the chat, and stops you until the user answers. `ask-later` lists them beside the chat and returns at once, and each answer reaches you later as a message.
