@@ -36,7 +36,7 @@ Your first tool calls in every conversation read the `SKILL.md` of each skill be
 - Yes: No work is lost, and you see it as it grows. Your branches get more commits.
 - No: Agents commit and push when you ask.
 
-> - [[skill:keep-work-pushed]] and [[skill:pre-commit-checks]], whenever you change files in a Git repository, or say how you will. End each reply about an open pull request with a line of its full URL, whether it can merge now, and what the user does next.
+> - [[skill:keep-work-pushed]] and [[skill:pre-commit-checks]], whenever you change a file in a Git repository, even one line, or say how you will. End each reply about an open pull request with a line of its full URL, whether it can merge now, and what the user does next.
 
 ## plain
 
