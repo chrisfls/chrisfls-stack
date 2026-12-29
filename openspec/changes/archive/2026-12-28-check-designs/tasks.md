@@ -1,0 +1,8 @@
+- [x] 1.1 Let a test reach the web in `scripts/skill-test.sh`
+- [x] 1.2 Change tests that replay the two failures: `evals/engineering/20261228T0900Z.md` and `evals/engineering/20261228T0901Z.md`
+- [x] 2.1 Write `skills/measure-twice/SKILL.md`, and list it in `engineering` and `README.md`
+- [x] 2.2 Change test: `evals/measure-twice/20261228T0902Z.md`
+- [x] 3.1 Name `measure-twice` in steps 3 and 4 of `skills/brainstorm/SKILL.md`
+- [x] 3.2 Change test: `evals/brainstorm/20261228T0903Z.md`
+- [x] 4.1 Copy the fix tests into the persistent tests, and add a trigger and a skip for `measure-twice`
+- [x] 4.2 Run the change tests, and every trigger and skip, and commit `evals.jsonl`

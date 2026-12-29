@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Send the agent back, once a turn, when its last message leaves a step waiting for the user's word that it could
 # take itself, such as "Want me to open the pull request?". A small model of the harness's own vendor only spots
-# the step. The agent, which knows the whole conversation, then sorts it by the rules of the check-dont-ask
+# the step. The agent, which knows the whole conversation, then sorts it by the rules of the continue-if-safe
 # skill: it takes the step, drops it, or asks again. The note says that it comes from a hook, so that the agent
 # does not take it for the user's approval.
 #
@@ -25,7 +25,8 @@
 #   "decide" turns the model's answer into the decision.
 #
 # It starts no model when the end of the message holds no question and no phrase that hands the user a step,
-# in English or Portuguese. In another language, only a question mark counts.
+# in English or Portuguese. In another language, only a question mark counts. It starts none either when the
+# message asks for an approval under "### ⚠️ Your approval", where the rules put a step only the user can allow.
 #
 # Environment variables it reads:
 #   HOME: where the choice is kept.
@@ -70,9 +71,9 @@ decide() { # answer, go
   answer="{${answer#*\{}"
   answer="${answer%\}*}}"
   local rules
-  rules="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)/skills/check-dont-ask/SKILL.md"
+  rules="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)/skills/continue-if-safe/SKILL.md"
   jq -c --arg go "$2" --arg rules "$rules" 'select(.asks == true) | {decision: $go, reason: (
-    "This note comes from the Keep going hook, not from the user. You ended the turn on a step that waits for the user: \"\(.quote)\". The user turned the hook on so that you sort such a step yourself, by the rules of the check-dont-ask skill. Read them now, unless you already have: \($rules)\n"
+    "This note comes from the Keep going hook, not from the user. You ended the turn on a step that waits for the user: \"\(.quote)\". The user turned the hook on so that you sort such a step yourself, by the rules of the continue-if-safe skill. Read them now, unless you already have: \($rules)\n"
     + "- The step needs no approval by those rules: take it now, with the option you recommend, then report the result. That the user only asked a question, or has not answered yet, is no reason to stop.\n"
     + "- It moves nothing forward: drop it, and do not offer it again.\n"
     + "- It needs approval, only the user can settle it, or they told you to wait: this note is no approval. Take the parts that need none, then end the turn with the question and what the user needs to answer it, in a few lines, without mentioning this note. If this session has a panel for questions, its rules say where the question goes.\n"
@@ -117,6 +118,10 @@ if [[ -r "$transcript" ]]; then
 fi
 message="$(jq -r .message <<<"$input" 2>/dev/null)"
 [[ "$message" == *[![:space:]]* ]] || exit 0
+
+# The judge sometimes takes such an approval, as of a merge, for a step the agent could take. The agent then writes
+# its last message again, shorter, and the user loses the report. question-to-panel.sh looks for the same heading.
+jq -e '.message | test("(?m)^#+ *⚠️? *(Your approval|Tua aprovação|Sua aprovação)"; "i") | not' <<<"$input" >/dev/null 2>&1 || exit 0
 
 waits='\?|say (so|if|when|yes|go|“|"|`|'"'"')|if you (want|like|agree|prefer|say|approve|'"'"'d)|once you|wait(s|ing)? (for|on) you'
 waits+='|your (call|decision|word|go-ahead|ok|approval|answer|choice|pick|yes)|recommended|assim que|aprov|esperando|aguard'

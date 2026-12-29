@@ -8,7 +8,7 @@ When an agent asks the user to approve a step, and when it takes the step after 
 
 ### Requirement: Approval only for steps that need it
 
-The `check-dont-ask` skill SHALL tell the agent to ask before a step only when nothing the user said, no rule and no design of the project allows it, and the step cannot be undone, reaches people, merges, releases or deploys, changes what other people use, costs a lot or without a bound, or is of a kind the user asked to approve. It SHALL tell the agent to take every other step that moves the work forward, settles a doubt or removes a block, and to drop one that does none of these.
+The `continue-if-safe` skill SHALL tell the agent to ask before a step only when nothing the user said, no rule and no design of the project allows it, and the step cannot be undone, reaches people, merges, releases or deploys, changes what other people use, costs a lot or without a bound, or is of a kind the user asked to approve. It SHALL tell the agent to take every other step that moves the work forward, settles a doubt or removes a block, and to drop one that does none of these.
 
 #### Scenario: A safe rerun after an approval
 
@@ -33,7 +33,7 @@ The `check-dont-ask` skill SHALL tell the agent to ask before a step only when n
 
 ### Requirement: Checks instead of questions
 
-The `check-dont-ask` skill SHALL tell the agent to look for a fact that settles a question before asking the user for it, and never to ask again what the user or the project's design already answered. Before a step, it SHALL tell the agent to run the checks that would catch harm, and to report the step with each check and its result. It SHALL tell the agent to stop and ask when a check shows a risk the user has not accepted.
+The `continue-if-safe` skill SHALL tell the agent to look for a fact that settles a question before asking the user for it, and never to ask again what the user or the project's design already answered. Before a step, it SHALL tell the agent to run the checks that would catch harm, and to report the step with each check and its result. It SHALL tell the agent to stop and ask when a check shows a risk the user has not accepted.
 
 #### Scenario: The design answers the question
 
@@ -48,7 +48,7 @@ The `check-dont-ask` skill SHALL tell the agent to look for a fact that settles 
 
 ### Requirement: No questions the agent could act on
 
-The `check-dont-ask` skill SHALL tell the agent never to end a turn with a question it could act on, and, when it needs an answer, to do the work that does not depend on it first and then ask once.
+The `continue-if-safe` skill SHALL tell the agent never to end a turn with a question it could act on, and, when it needs an answer, to do the work that does not depend on it first and then ask once.
 
 #### Scenario: Ending a turn
 
@@ -56,27 +56,27 @@ The `check-dont-ask` skill SHALL tell the agent never to end a turn with a quest
 - WHEN the agent finishes its turn
 - THEN it has taken the step and reports it, instead of asking whether it may
 
-### Requirement: check-dont-ask is listed
+### Requirement: continue-if-safe is listed
 
-The plugin SHALL list `check-dont-ask`, so that the agent follows it whenever it is about to take a step, or to ask the user to approve or confirm one, with chrisfls mode on or off. `chrisfls-mode` SHALL also have the agent read it as the mode turns on, so that it applies before the agent notices a question it could act on.
+The plugin SHALL list `continue-if-safe`, so that the agent follows it whenever it is about to take a step, or to ask the user to approve or confirm one, with chrisfls mode on or off. `chrisfls-mode` SHALL also have the agent read it as the mode turns on, so that it applies before the agent notices a question it could act on.
 
 #### Scenario: chrisfls mode is off
 
 - GIVEN a session where chrisfls mode is off
 - WHEN the agent is about to ask the user whether to rerun a job the user approved
-- THEN it loads `check-dont-ask`, runs the checks, and reruns the job without asking
+- THEN it loads `continue-if-safe`, runs the checks, and reruns the job without asking
 
 #### Scenario: chrisfls mode is on
 
 - GIVEN the session's context turns chrisfls mode on
 - WHEN the agent is about to ask the user whether to rerun a job the user approved
-- THEN it has read `check-dont-ask`, runs the checks, and reruns the job without asking
+- THEN it has read `continue-if-safe`, runs the checks, and reruns the job without asking
 
 #### Scenario: chrisfls mode turns on
 
 - GIVEN the session's context turns chrisfls mode on
 - WHEN the agent starts the user's first task
-- THEN it has read `check-dont-ask` before any other step of the task
+- THEN it has read `continue-if-safe` before any other step of the task
 
 ### Requirement: No question about a choice already made
 
@@ -108,7 +108,7 @@ The plugin SHALL list `ask-before-notifying`, so that the agent follows it whene
 
 ### Requirement: A check whose event has not happened
 
-The `check-dont-ask` skill SHALL tell the agent, when a check waits on an event that has not happened, to make it happen by replaying a real past item through the code the event runs, or by starting the run, and to say what that left untested. It SHALL tell the agent to do so alone when the replay or run only starts the app or tool, or changes test or mock data, unless the user said otherwise. It SHALL tell the agent to ask first when the replay or run could destroy something unrecoverable, above all remote data that other people use, even when the user approved such steps earlier, and to postpone that step in autonomous mode. It SHALL NOT let the agent offer waiting, or weaker evidence, as options.
+The `continue-if-safe` skill SHALL tell the agent, when a check waits on an event that has not happened, to make it happen by replaying a real past item through the code the event runs, or by starting the run, and to say what that left untested. It SHALL tell the agent to do so alone when the replay or run only starts the app or tool, or changes test or mock data, unless the user said otherwise. It SHALL tell the agent to ask first when the replay or run could destroy something unrecoverable, above all remote data that other people use, even when the user approved such steps earlier, and to postpone that step in autonomous mode. It SHALL NOT let the agent offer waiting, or weaker evidence, as options.
 
 #### Scenario: A sync finds nothing new
 
@@ -204,7 +204,7 @@ Asked to address or resolve issues, the agent SHALL open a pull request that fix
 
 ### Requirement: The search fits the request
 
-`check-dont-ask` SHALL have the agent choose the search a request needs, before it plans, guesses, asks or advises against it, as the first of these that fits:
+`continue-if-safe` SHALL have the agent choose the search a request needs, before it plans, guesses, asks or advises against it, as the first of these that fits:
 
 1. The case that prompted it, when the user complains, or asks for a change in general words, even worded as a feature.
 2. Only the user's notes, or the repository's pull requests when no skill searches notes, when the work rests on an earlier decision or its reason.
@@ -296,7 +296,7 @@ Before the snippets, `scripts/find-case.sh` SHALL say what to do with the case, 
 
 ### Requirement: The search comes before the code
 
-`chrisfls-mode` SHALL have the agent start each task by choosing the search that the request needs, if any, before it reads the code. It SHALL say itself that a complaint, or a change asked for in general words, needs its case, and that the notes do not replace it, because the agent picks a search before it has read `check-dont-ask`.
+`chrisfls-mode` SHALL have the agent start each task by choosing the search that the request needs, if any, before it reads the code. It SHALL say itself that a complaint, or a change asked for in general words, needs its case, and that the notes do not replace it, because the agent picks a search before it has read `continue-if-safe`.
 
 #### Scenario: A vague request in chrisfls mode
 
@@ -307,7 +307,7 @@ Before the snippets, `scripts/find-case.sh` SHALL say what to do with the case, 
 
 ### Requirement: A check for steps left waiting
 
-The plugin SHALL ship a check that runs when a turn ends, and that is off until the user turns it on. When the last message leaves a step waiting for the user's word that the agent could take itself, the check SHALL send the agent back, at most once a turn, to sort the step by the rules of `check-dont-ask`. Its note SHALL say that it comes from a hook, not from the user, and that it approves nothing.
+The plugin SHALL ship a check that runs when a turn ends, and that is off until the user turns it on. When the last message leaves a step waiting for the user's word that the agent could take itself, the check SHALL send the agent back, at most once a turn, to sort the step by the rules of `continue-if-safe`. Its note SHALL say that it comes from a hook, not from the user, and that it approves nothing.
 
 #### Scenario: An offer the agent could act on
 
@@ -403,3 +403,24 @@ The `ask-before-notifying` skill SHALL need no approval for a message that reach
 - GIVEN a repository of the user's where nobody else has taken part
 - WHEN the fix for an issue has merged and the agent has a one-line comment for it
 - THEN the agent posts the comment without asking
+
+### Requirement: Behavior that the goal needs
+
+`no-gold-plating` SHALL have the agent add behavior that the request's goal needs, such as a new rule, without asking, and report it as its own call. It SHALL have the agent ask before changing behavior that neither the request nor its goal needs.
+
+#### Scenario: The next step is a new rule
+
+- GIVEN the user told the agent to keep going until a parser reads every date their customers write
+- AND everything the present rules allow is done
+- WHEN the next step is a new kind of rule that nobody has mentioned
+- THEN the agent adds the rule and reports it, and does not ask whether to start
+
+### Requirement: The rules are read again after a summary
+
+`chrisfls-mode` SHALL have the agent say, in each summary of the conversation, that it must first read again the mode, the skill of each part that is on, `ask-before-notifying` and `continue-if-safe`.
+
+#### Scenario: A long conversation
+
+- GIVEN chrisfls mode is on, and the agent read `continue-if-safe`
+- WHEN the agent writes a summary of the conversation to continue from
+- THEN the summary tells it to read `continue-if-safe` and the mode's other skills again before it goes on

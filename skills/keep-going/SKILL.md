@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Keep going
 
-Keep going is a hook that runs when a turn ends. When the agent left a step waiting for the user that it could take itself, the hook sends it back once, to sort the step by `chrisfls-stack:check-dont-ask`. It starts off, and spends no tokens while it is off.
+Keep going is a hook that runs when a turn ends. When the agent left a step waiting for the user that it could take itself, the hook sends it back once, to sort the step by `chrisfls-stack:continue-if-safe`. It starts off, and spends no tokens while it is off.
 
 Run `<this skill's folder>/../../scripts/keep-going.sh <command>`:
 

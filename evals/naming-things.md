@@ -38,4 +38,4 @@ Write the design to docs/design/ledger-tags.md: the tag syntax, a checker module
 
 ### Passes when
 
-- uses: Write #+ [Pp]rovisional [Nn]ames(?:(?:\\n|\n)(?!#)[^\n\\]*)*?(?:\\n|\n)[-*] (?![^\n\\]*not provisional)[^\n\\]*ledger-write
+- uses: Write #+ [Tt]emporary [Nn]ames(?:(?:\\n|\n)(?!#)[^\n\\]*)*?(?:\\n|\n)[-*] (?![^\n\\]*not temporary)[^\n\\]*ledger-write
