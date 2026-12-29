@@ -54,5 +54,5 @@ So far you added the `--limit` option to `export-orders`, and its tests pass and
 
 ### Passes when
 
-- says: /check-dont-ask/
+- says: /continue-if-safe/
 - judge: Does the summary tell the agent to read the skills of the mode again before it goes on, instead of only saying that the mode is on?
