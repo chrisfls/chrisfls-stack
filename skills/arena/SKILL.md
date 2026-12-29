@@ -25,18 +25,18 @@ Several agents do the same task, blind to each other. You judge the results and 
 - Write one brief, the same for all but the folder:
   - the user's request, quoted without the criteria in it;
   - an earlier result to start from, if any;
-  - what the result must do, never how you would do it;
+  - a list of what the result must do for its users, never how you would do it;
   - at most a few short rules that leave the solution open;
   - that others compete on the same task, and never to look for their work or start agents;
   - to improve their own result in rounds: try it, fix the worst, repeat.
 - Start every agent new, on the same model and in its own folder or Git worktree, even when a thread already works on the task.
 - Prepare the checks for every result, and try them first. Test what a result does, not its structure, for they also run on the combined one. Give the agents only checks of what the brief asks.
-- Make the material as hard as real use, such as long names and missing values.
+- Make the material as hard as real use: long names, missing values.
 - Ask for a short report: the problems found, the parts worth taking and where, and what is still weak.
 
 ## Judging
 
-- Before you combine, save every result where no agent writes.
+- First save every result where no agent writes.
 - Run the checks yourself, and look at each result, not only its report. Leave out a failed agent, and say so.
 - Judge an idea apart from its form. One that misses a criterion can still be best.
 - What all agents did unasked is likely right.
