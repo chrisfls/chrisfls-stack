@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Check that a repository and all of its submodules are committed, pushed and up to date,
-# that their skill indexes are current (see skill-index.sh), that their skills live where their owners
+# that their skill indexes are current (see skill-index.sh), that the files at their root hold the current text of
+# setup-stack, if any (see setup-instructions.sh check), that their skills live where their owners
 # put them (see check-placement.sh), that their overrides are declared (see check-overrides.sh), that
 # their skills are within the size limit (see check-skill-size.sh), that their skills' frontmatter
 # parses in Amp (see check-frontmatter.sh), that a README's skill catalog lists exactly their
@@ -66,11 +67,15 @@ skill_tests() { # path dir branch upstream-or-empty
 }
 
 check() {
-  local path="$1" dir="$root/$1" branch upstream counts ahead behind changes index placement overrides size frontmatter readme codex cost docs wiki rc subjects
+  local path="$1" dir="$root/$1" branch upstream counts ahead behind changes index instructions placement overrides size frontmatter readme codex cost docs wiki rc subjects
   [[ "$path" == . ]] && dir="$root"
 
   if ! index="$("$here/skill-index.sh" --check "$dir" 2>&1)"; then
     report "$path" "$index"
+  fi
+
+  if ! instructions="$("$here/setup-instructions.sh" check "$dir" 2>&1)"; then
+    report "$path" "$instructions"
   fi
 
   if [[ -f "$dir/.claude-plugin/plugin.json" ]] && ! placement="$("$here/check-placement.sh" "$dir" 2>&1)"; then

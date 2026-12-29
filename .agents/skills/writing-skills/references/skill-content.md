@@ -37,3 +37,12 @@ Expect most task skills to be mixed: what can be written as reference is, and st
 
 - Mix them only when the reference serves the task alone. Put knowledge that also matters outside the task, such as how to word a commit message, in a skill of its own that the task names. An agent that does that work without starting the task never loads the task skill, so it would act one way inside the task and another outside it.
 - A skill holds both only when every use needs both. Otherwise split it, so that each load reads only what it needs.
+
+## Essentials
+
+A skill that `setup-stack` turns on opens with `## Essentials`, whose bullets `scripts/setup-instructions.sh` copies into the user's instructions, so every conversation pays for them.
+
+- Put there only what must hold when the agent has not opened the skill, in bullets that are clear on their own.
+- Do not count on a line such as "Read it before you compare options": in tests, small models often left such a skill closed. Put a rule that must hold in these bullets. Mark a skill "Read at the start" only when every task needs it, because each conversation then pays for its whole body.
+- Keep each rule in one place, there or further down, never in both.
+- After a change there, `check-sync.sh` names each repository file that holds the older text, and the command that renews it.

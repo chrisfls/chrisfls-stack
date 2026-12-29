@@ -141,7 +141,7 @@ test_harness() {
   has 'answer canary-project' || problems+=("the project's AGENTS.md did not arrive")
   has '`[[skill:<name>]]` in a skill' || problems+=("the meaning of [[skill:<name>]] did not arrive")
   has "$(head -n 1 "$root/session-context.md")" || problems+=("session-context.md did not arrive")
-  has 'whenever you write the last message of a turn' || problems+=("the text of setup-instructions.sh did not arrive")
+  has 'marked "Read at the start"' || problems+=("the text of setup-instructions.sh did not arrive")
   while IFS=$'\t' read -r name visibility _; do
     # Claude Code and Codex: "- <plugin>:<name>: ", Antigravity: "- <name> (<path>)", OpenCode: "<id><name></id>".
     if grep -qE "^ *(- (chrisfls-stack:)?$name(:| \()|<id>$name</id>)" "$dir"/requests/request-*.txt 2>/dev/null; then

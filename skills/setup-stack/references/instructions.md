@@ -2,9 +2,11 @@
 
 `scripts/setup-instructions.sh` reads this file, and prints or writes its text as it stands. Each part below is one yes or no question. The text of a part never depends on the other answers.
 
+Under a line that names a skill, the script puts the bullets of the skill's `## Essentials` section, so no rule is written twice. Edit such a rule in its skill. `unslop` is a copy of another project's skill, which stays as it is, so its short form is here.
+
 ## Opening
 
-Your first tool calls in every conversation read the `SKILL.md` of each skill below, all of them at once, together with any other skill the task needs. Search or open nothing else before that. Do so for a small task or a plain question too: they say how to work with this user and how to write each reply, so they apply to all of them. Read them all again after each summary of the conversation, and say in each summary, with their names, that you must. Follow them until the user says otherwise. Leave out a skill that the session's context replaces with another.
+These rules hold in every conversation, small tasks and plain questions included, until the user turns one off. The bullets under a skill hold even when you have not read it. Your first tool call reads the `SKILL.md` of each skill marked "Read at the start", before you search or open anything else, and again after each summary of the conversation. Read each other one at the moment its line names. Leave out a skill that the session's context replaces with another.
 
 ## digest
 
@@ -12,7 +14,7 @@ Your first tool calls in every conversation read the `SKILL.md` of each skill be
 - Yes: You can read only the end of a long reply. Short replies stay as they are.
 - No: Agents end their replies as they like.
 
-> - [[skill:tldr-digest]], whenever you write the last message of a turn.
+> - [[skill:tldr-digest]]. No need to read it.
 
 ## questions
 
@@ -20,7 +22,7 @@ Your first tool calls in every conversation read the `SKILL.md` of each skill be
 - Yes: You are interrupted once, with every open question at the same time.
 - No: Agents ask each question when it comes up.
 
-> - [[skill:save-your-questions]], whenever you have a question for the user, or another agent's report leaves one open.
+> - [[skill:save-your-questions]]. Read it before you write down a question for the user, or when another agent's report leaves one open.
 
 ## answers
 
@@ -28,7 +30,7 @@ Your first tool calls in every conversation read the `SKILL.md` of each skill be
 - Yes: You can stop after the first sentence and still know what matters.
 - No: Agents order their replies as they like.
 
-> - [[skill:straight-answers]], in every reply to the user.
+> - [[skill:straight-answers]]. Read it before you compare options, or say anything about a pull request.
 
 ## push
 
@@ -36,7 +38,7 @@ Your first tool calls in every conversation read the `SKILL.md` of each skill be
 - Yes: No work is lost, and you see it as it grows. Your branches get more commits.
 - No: Agents commit and push when you ask.
 
-> - [[skill:keep-work-pushed]] and [[skill:pre-commit-checks]], whenever you change a file in a Git repository, even one line, or say how you will. End each reply about an open pull request with a line of its full URL, whether it can merge now, and what the user does next.
+> - [[skill:keep-work-pushed]] and [[skill:pre-commit-checks]]. Read both before you change a file in a Git repository, even one line, or say how you will.
 
 ## plain
 
@@ -44,7 +46,8 @@ Your first tool calls in every conversation read the `SKILL.md` of each skill be
 - Yes: Replies use plain words, without filler.
 - No: Agents write in their usual style.
 
-> - [[skill:unslop]], in every reply to the user: write it without the patterns the skill lists, with no separate correcting pass.
+> - [[skill:unslop]]. No need to read it for a reply.
+>   - Write whole, plain sentences, one idea in each, that name who does what. Use no em dash, and no hyphen, colon or parentheses in its place. Cut filler, praise, closing offers, metaphors and "not just X, but Y".
 
 ## initiative
 
@@ -52,5 +55,5 @@ Your first tool calls in every conversation read the `SKILL.md` of each skill be
 - Yes: They read the rules for that before they start, and begin from the case behind your request. You get fewer questions.
 - No: Agents read those rules only once they notice that they need them.
 
-> - [[skill:continue-if-safe]], whenever you start a task, answer a question about the project, or are about to ask the user something. It says which search the task needs before you read the code. A complaint, or a change asked for in general words, needs its case, found with `find-case.sh`, and the user's notes do not replace it.
-> - [[skill:ask-before-notifying]], whenever something you write or do reaches people. A comment that only the user sees, in a repository where nobody else takes part, needs no approval: post it.
+> - [[skill:continue-if-safe]]. Read at the start, whatever the request is. It says which search the task needs before you read the code.
+> - [[skill:ask-before-notifying]]. Read it before you write or do anything that reaches people.

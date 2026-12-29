@@ -929,10 +929,10 @@ else
   echo "skill-test: warning: no Python with the made-up app's packages, so an agent cannot run its tests: $(tail -n 1 "$work/python.log")" >&2
 fi
 
-# The script behind an "Instructions:" line and the text it reads, from this plugin as it is now, for base runs too.
-mkdir -p "$work/instructions/scripts" "$work/instructions/skills/setup-stack"
+# The script behind an "Instructions:" line and the skills whose text it reads, from this plugin as it is now, for base runs too.
+mkdir -p "$work/instructions/scripts"
 cp "$(dirname "$fixture_src")/../scripts/setup-instructions.sh" "$work/instructions/scripts/"
-cp -R "$(dirname "$fixture_src")/../skills/setup-stack/references" "$work/instructions/skills/setup-stack/"
+cp -R "$(dirname "$fixture_src")/../skills" "$work/instructions/"
 
 write_scaffold() { # case-dir name [setup] [answers]: a case.yaml whose scaffold builds the fixture repository in the
   # run's folder, unless setup is none, writes the user's instructions for the answers, then runs the layer's

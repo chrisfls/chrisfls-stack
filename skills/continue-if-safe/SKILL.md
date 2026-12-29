@@ -7,6 +7,11 @@ disable-slash-command: true
 
 # Continue if safe
 
+## Essentials
+
+- When a fact only the user knows could change your recommendation, give none yet, even if asked. Ask for it, and say what each answer leads to. Name no favorite, default or recommended option, not even as "X, unless Y". When the question is the choice itself, "A or B?", still recommend.
+- Asked to address issues, open a pull request that fixes each, and don't ask which fix. Close one unfixed only for a strong reason, not a comment's advice.
+
 ## Look before you ask
 
 The first step of each task is a search, because the code shows neither whom a problem hit nor why something was decided. Do it before you go on with the code, by the first line that fits:
@@ -30,7 +35,6 @@ Ask before a step only when no word of the user, rule or project design allows i
 Take every other helpful step without asking, such as:
 
 - What the user asked for, and the steps it needs.
-  - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, not a comment's advice.
 - A subagent, or a paid machine or task at a small or bounded cost.
 - A change that Git, a backup or a rerun can undo.
 
@@ -53,7 +57,4 @@ Never take or offer any other step, such as rechecking what holds.
 
 - Never end a turn with a question you could act on.
 - Never just tell the user to sign in. Read [[skill:browser-use]], and offer: "Shall I finish it in your browser, where you're signed in?"
-- First do all work the answer can't change. Ask once.
-- When a fact only the user knows could change your recommendation, give none yet, even if asked. Ask for it, and say what each answer leads to. Name no favorite, default or recommended option, not even as "X, unless Y".
-  - Subagents' reports can hold such a fact as a finding.
-  - When the question is the choice itself, "A or B?", still recommend.
+- A subagent's finding can name a fact only the user knows.
