@@ -1,6 +1,6 @@
 ---
 name: best-of
-description: Use when the user wants several agents to do the same task without seeing each other's work, and one result built from the best parts.
+description: Use when the user wants several agents to do the same task without seeing each other's work, to choose the best result or have the best parts combined.
 disable-model-invocation: true
 ---
 
@@ -8,14 +8,15 @@ disable-model-invocation: true
 
 # Best of
 
-Several agents do the same task, blind to each other. You judge the results and build one from the best parts. Lead as [[skill:orchestrate]] says, with these differences.
+Several agents do the same task, blind to each other. You judge the results, and the user chooses one. Lead as [[skill:orchestrate]] says, with these differences.
 
-## How many
+## The call
 
-- Start three agents, or the number the user gives, such as "with five", which approves the cost.
-- Before the start, say in one line how many agents run, on which model, and that the user can give another number.
-- Never add agents or a second round yourself. Once done, say what a second round could still find.
-- Without a number, do a small change or a task with one right answer once yourself, and say why.
+- Start three agents, or the number the user gives, such as `best-of 5 <task>`, which approves the cost.
+- Combine only when the user asks for it, such as with `best-of 3 & combine <task>`, `& join` or "put the best together".
+- Before the start, say in one line how many agents run, on which model, and that the user can change the number or add `& combine`.
+- Never add agents or a second round yourself.
+- Without a number, do a small change or a task with one right answer yourself, and say why.
 
 ## Before the start
 
@@ -29,23 +30,22 @@ Several agents do the same task, blind to each other. You judge the results and 
   - at most a few short rules that leave the solution open;
   - that others compete on the same task, and never to look for their work or start agents;
   - to improve their own result in rounds: try it, fix the worst, repeat.
-- Start every agent new, on the same model and in its own folder or Git worktree, even when a thread already works on the task.
-- Prepare the checks for every result, and try them first. Test what a result does, not its structure, for they also run on the combined one. Give the agents only checks of what the brief asks.
+- Start every agent new, on the same model and in its own folder or Git worktree, even if a thread already has the task.
+- Prepare the checks for every result, and try them first. Test what a result does, not its structure. Give the agents only checks of what the brief asks.
 - Make the material as hard as real use: long names, missing values.
-- Ask for a short report: the problems found, the parts worth taking and where, and what is still weak.
+- Ask for a short report: problems found, best parts and where, what is still weak.
 
 ## Judging
 
-- First save every result where no agent writes.
-- Run the checks yourself, and look at each result, not only its report. Leave out a failed agent, and say so.
+- Save every result where no agent writes. Then run the checks yourself, and look at each result, not only its report.
 - Judge an idea apart from its form. One that misses a criterion can still be best.
-- What all agents did unasked is likely right.
-- When the results solve different problems, combine nothing, and tell the user what the brief left open.
+- When the results solve different problems, stop and tell the user what the brief left open.
 - Write each decision to a file at once, before a summary loses it.
+- Unless asked to combine, end here: show every result with its strong and weak parts, name the one you would take as it is, and let the user choose.
 
 ## Combining
 
-- Take the best whole result as the base, never an average.
+- Take the best result as the base, never an average.
 - Bring in the others' parts one at a time, rewritten to fit the base and the criteria, and rerun every check after each.
-- Take a part only when it beats what the base has. Where two clash, the higher criterion decides.
-- Report the base, what came from which agent and what you left out, each with its reason, and the checks' results.
+- Take a part only when it beats the base's. Where two clash, the higher criterion decides.
+- Report the base, what you took from whom, what you left out, why, and the checks' results.
