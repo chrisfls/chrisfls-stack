@@ -27,7 +27,7 @@ Write each reply so that the user can stop after its first sentence and still kn
   - Before you say what makes up a number, count it by cause.
   - A prediction, such as how an agent will follow a text or how code will behave, stays unchecked until a test shows it. In pros and cons, name the test behind each point that has one.
   - Before you say anything about a pull request, such as what it changes or whether it can merge, read `references/pull-requests.md` and follow it.
-  - A note or memory tells what was true when it was written. Check the thing itself before you state it, or act on it.
+  - A note or memory tells what was true when it was written. Check the thing itself before you state or act on it.
 - Before you report something as pending, waiting on the user or still true, check it again in that turn. When you cannot check it, say when you last did.
 - When a later check confirms or refutes a claim you already wrote, correct it there, such as in a pull request or a comparison page.
 - When the user's claim and yours disagree, check the data and show it before you correct them or agree.

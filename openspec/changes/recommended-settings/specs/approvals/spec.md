@@ -39,6 +39,32 @@ The `initiative` part of `setup-stack` SHALL have the agent start each task by c
 
 ## MODIFIED Requirements
 
+### Requirement: The search fits the request
+
+`continue-if-safe` SHALL make a search the first step of each task, before the agent goes on with the code, and have it choose the first of these that fits the request:
+
+1. The case that prompted it, when the user complains, or asks for a change in general words, even worded as a feature, and even when the agent already sees a flaw in the code. An example that the agent makes up is no case.
+2. Only the user's notes, or the repository's pull requests when no skill searches notes, when the user asks why something is as it is, or the work rests on an earlier decision.
+3. None, when the request spells out the exact change, picks an option, links to its subject, or asks what code does or to run something.
+
+#### Scenario: A complete request
+
+- GIVEN a request that names the option to add and what it does
+- WHEN the agent starts on it
+- THEN it reads the code, and searches neither for a case nor in the notes
+
+#### Scenario: A past decision
+
+- GIVEN a merged pull request says why the monthly summary is cached for an hour
+- WHEN the user asks why
+- THEN the agent answers from the notes or that pull request, and does not run `scripts/find-case.sh`
+
+#### Scenario: A flaw in plain sight
+
+- GIVEN a function that visibly drops some letters, and a customer whose name another flaw of it mangled
+- WHEN the user asks to make it work for all customers' names
+- THEN the agent runs `scripts/find-case.sh` before it proposes a change, and bases the change on that customer's name
+
 ### Requirement: No question about a choice already made
 
 The `save-your-questions` skill SHALL have the agent write its reason to recommend an option before it asks the user to choose, and SHALL ask the user to choose only between options that nothing the user said, no rule, no doc and no design of the project decides. When the agent's reason to recommend an option would be one of those, the skill SHALL tell the agent to take that option, say so in one line, and ask no question about it. The example for harnesses without a question tool SHALL show a question that nothing settles.
