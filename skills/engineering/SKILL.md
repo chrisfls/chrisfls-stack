@@ -1,6 +1,6 @@
 ---
 name: engineering
-description: Use when measuring or reporting performance; checking what a change could break; asked to review, star or delete threads or sessions that are already archived; designing something; reviewing code or review findings; writing or changing code; a test fails or code misbehaves; a stacked branch changes; resuming or continuing earlier work, such as a bare continue; shipping a ticket or a change; the same kind of fix or change failed twice; writing, changing or keeping a test; or asked why code or a design is as it is, or what led to a past decision and who made it.
+description: Use when measuring or reporting performance; checking what a change could break; asked to review, star or delete archived threads; designing something; reviewing code or review findings; writing or changing code; a test fails or code misbehaves; a stacked branch changes; continuing earlier work, such as on a bare continue; shipping a ticket or a change; the same kind of fix failed twice; writing, changing or keeping a test; or asked why code or a design is as it is, or who decided it.
 user-invocable: false
 disable-slash-command: true
 ---

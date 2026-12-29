@@ -5,11 +5,11 @@ Hidden skills stay out of the agent's skill list, so you pay only for the listed
 
 | Part | Claude Code | Amp | Codex, Antigravity and OpenCode |
 | --- | --- | --- | --- |
-| Skill list | about 600 tokens | not measured | not measured |
-| Note and bootstrap from the SessionStart hook | about 390 tokens | not measured | not measured |
-| Total per session | about 990 tokens | not measured | not measured |
+| Skill list | about 570 tokens | not measured | not measured |
+| Note and bootstrap from the SessionStart hook | about 430 tokens | not measured | not measured |
+| Total per session | about 1,000 tokens | not measured | not measured |
 
-Codex and Antigravity get the same note as Claude Code, so expect a similar cost there. OpenCode lists the same eight skills, and its note is shorter.
+Codex and Antigravity get the same note as Claude Code, so expect a similar cost there. OpenCode lists the same skills, and its note is shorter.
 
 [The panel for questions](https://github.com/chrisfls/chrisfls-stack#a-panel-for-questions) is optional, and costs nothing where there is none. In a project that has one, a session starts with one line more, about 90 tokens, and the agent reads the `panel` skill, about 750 tokens, when it has a question or results for you.
 
@@ -37,7 +37,7 @@ These runs load only the plugin from your checkout, so they leave your other plu
 > [!TIP]
 > To measure the skill list without the note, add `--settings '{"disableAllHooks": true}'` to both runs.
 
-The figures above come from Claude Code 2.1.358 on 2026-12-28. The note names the plugin's folder, so a longer install path costs a few more tokens: the figures allow for the usual install path, about 70 characters long.
+The figures above come from Claude Code 2.1.358 on 2026-12-29. The note names the plugin's folder, so a longer install path costs a few more tokens: the figures allow for the usual install path, about 70 characters long.
 
 ## Keep it true
 
