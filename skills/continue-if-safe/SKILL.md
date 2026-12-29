@@ -33,11 +33,11 @@ Take every other step without asking when it moves the work forward, settles a d
 
 - What the user asked for, and the steps it needs.
   - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, which a comment advising it is not.
-- A subagent, or a paid machine or task whose cost is small or bounded, such as one that pauses when idle.
+- A subagent, or a paid machine or task whose cost is small or bounded.
 - The project's normal operation, such as a sync.
 - A change that Git, a backup or a rerun can undo.
 
-Drop a step that does none of these, such as one more check of what already holds, or a slow run that would tell little. Don't offer it either.
+Never take or offer a step that does none of these, such as one more check of what already holds.
 
 ## What counts as approval
 
@@ -47,7 +47,7 @@ Drop a step that does none of these, such as one more check of what already hold
 
 ## Check instead
 
-- First run the checks that would catch harm, such as a dry run or a look at what it touches and for a backup.
+- First run the checks that would catch harm, such as a dry run or a look for a backup.
 - When a check waits on an event, such as a new upload, cause the event yourself instead of waiting. Read `references/waiting-on-an-event.md` first.
 - Report the step with each check and what it showed.
 - When a check shows a risk the user has not accepted, stop, show it and ask.
@@ -56,3 +56,5 @@ Drop a step that does none of these, such as one more check of what already hold
 
 - Never end a turn with a question you could act on. Act, then report.
 - First do all work that does not depend on the answer, then ask once.
+- When the answer could change your recommendation, ask first, and name no favorite until the user answers.
+  - Look for them in subagents' reports too, where they can pass for findings.
