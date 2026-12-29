@@ -1,7 +1,7 @@
 // OpenCode 2 plugin of chrisfls-stack, which the user's config names under "plugins". When a session is about
 // to go idle, it runs scripts/keep-going.sh, as Claude Code's Stop hook does, with the server's text generation
-// in place of a CLI, and prompts the session with the note the script prints. It asks no
-// model until the user turns the check on. The model is the one CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE names,
+// in place of a CLI, and scripts/question-in-chat.sh, as its other Stop hook does. It prompts the session with the
+// notes they print. It asks no model until the user turns Keep going on. The model is the one CHRISFLS_STACK_KEEP_GOING_MODEL_OPENCODE names,
 // as <provider>/<model>, or else the cheapest priced model of the default model's provider.
 //
 // The types below hold only what this file uses, because package.json takes no runtime dependency.
@@ -23,7 +23,7 @@ type Context = {
 	session: {
 		// OpenCode waits for the hook, and runs its prompt in the same execution, so "opencode run" waits too.
 		hook(name: 'experimental.idle', callback: (event: Idle) => Promise<void>): Promise<unknown>
-		get(input: { sessionID: string }): Promise<{ parentID?: string }>
+		get(input: { sessionID: string }): Promise<{ parentID?: string; location?: { directory?: string } }>
 		context(input: { sessionID: string }): Promise<Message[]>
 		prompt(input: { sessionID: string; text: string }): Promise<unknown>
 	}
@@ -36,10 +36,11 @@ type Context = {
 	}
 }
 
-const script = fileURLToPath(new URL('../../scripts/keep-going.sh', import.meta.url))
+const keepGoing = fileURLToPath(new URL('../../scripts/keep-going.sh', import.meta.url))
+const questionInChat = fileURLToPath(new URL('../../scripts/question-in-chat.sh', import.meta.url))
 
-// The script always exits 0 and prints nothing on failure, so a failure to run it ends the turn too.
-const run = (...args: string[]) =>
+// The scripts always exit 0 and print nothing on failure, so a failure to run it ends the turn too.
+const run = (script: string, ...args: string[]) =>
 	new Promise<string>((done) => {
 		execFile(script, args, { timeout: 30000 }, (error, stdout) => done(error ? '' : stdout.trim()))
 	})
@@ -66,24 +67,10 @@ export default {
 		// The notes this plugin sent, so that a turn that one started is not checked again.
 		const sent = new Set<string>()
 
-		const check = async (sessionID: string) => {
-			// A subagent's session ends its turn into its parent, which checks its own.
-			if ((await ctx.session.get({ sessionID })).parentID) return
-			const messages = await ctx.session.context({ sessionID })
-			const asked = messages.findLastIndex((message) => message.type === 'user')
-			if (asked < 0 || sent.has(messages[asked]!.text ?? '')) return
-			const last = messages.slice(asked + 1).findLast((message) => message.type === 'assistant')
-			if (!last) return
-			const input = JSON.stringify({
-				harness: 'opencode',
-				permission_mode: last.agent === 'plan' ? 'plan' : 'default',
-				last_assistant_message: (last.content ?? []).flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('\n'),
-				user_messages: messages.flatMap((message) =>
-					message.type === 'user' && message.text && !sent.has(message.text) ? [message.text] : [],
-				),
-			})
-			const question = await run('ask', input)
-			if (!question) return
+		// The step that the agent could take itself, or nothing.
+		const judge = async (input: string) => {
+			const question = await run(keepGoing, 'ask', input)
+			if (!question) return ''
 			const { system, prompt, model } = JSON.parse(question) as { system: string; prompt: string; model: string }
 			const [providerID, ...id] = model.split('/')
 			const named = id.length ? { providerID: providerID!, id: id.join('/') } : undefined
@@ -92,9 +79,34 @@ export default {
 				prompt: `${system}\n\n${prompt}`,
 				...(small ? { model: small } : {}),
 			})
-			const decided = await run('decide', answer.text)
-			if (!decided) return
-			const note = (JSON.parse(decided) as { reason: string }).reason
+			return run(keepGoing, 'decide', answer.text)
+		}
+
+		const check = async (sessionID: string) => {
+			// A subagent's session ends its turn into its parent, which checks its own.
+			const session = await ctx.session.get({ sessionID })
+			if (session.parentID) return
+			const messages = await ctx.session.context({ sessionID })
+			const asked = messages.findLastIndex((message) => message.type === 'user')
+			if (asked < 0 || sent.has(messages[asked]!.text ?? '')) return
+			const last = messages.slice(asked + 1).findLast((message) => message.type === 'assistant')
+			if (!last) return
+			const input = JSON.stringify({
+				harness: 'opencode',
+				cwd: session.location?.directory ?? process.cwd(),
+				permission_mode: last.agent === 'plan' ? 'plan' : 'default',
+				last_assistant_message: (last.content ?? []).flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('\n'),
+				user_messages: messages.flatMap((message) =>
+					message.type === 'user' && message.text && !sent.has(message.text) ? [message.text] : [],
+				),
+			})
+			const failed = (error: unknown) => {
+				console.error(`keep-going: ${error}`)
+				return ''
+			}
+			const decided = await Promise.all([judge(input).catch(failed), run(questionInChat, input)])
+			const note = decided.flatMap((text) => (text ? [(JSON.parse(text) as { reason: string }).reason] : [])).join('\n')
+			if (!note) return
 			sent.add(note)
 			await ctx.session.prompt({ sessionID, text: note })
 		}
