@@ -117,7 +117,8 @@
 #
 # Every run goes through `claude plugin eval --no-publish --scaffold`, with no baseline arm and the judge pinned
 # to sonnet, since haiku failed right answers, in a temporary copy of the layer: no vendor/ and no manifest
-# dependencies. The tests of a repository skill run in a copy that also holds the repository skills of
+# dependencies. The next run after a day deletes a copy that --keep-temp kept, or that a killed run left. The
+# tests of a repository skill run in a copy that also holds the repository skills of
 # .agents/skills/ in skills/; no other test sees them, as in real use. A run that holds both kinds makes one
 # call for each. Results go to <root>/evals/results/, which Git ignores. Exit 2 means the call or a test file is
 # wrong.
@@ -799,7 +800,10 @@ if [[ "$(uname -s)" == Linux ]]; then
   work_in="${XDG_CACHE_HOME:-$HOME/.cache}"
   mkdir -p "$work_in"
 fi
-work="$(mktemp -d "$work_in/skill-test.XXXXXX")"
+# No trap runs when a run is killed with SIGKILL, and nobody else deletes what --keep-temp keeps, so each run
+# deletes what earlier runs left over a day ago. No run takes that long. -mmin, since -mtime rounds up on a Mac.
+find "$work_in" -maxdepth 1 -type d -name 'skill-test-run.*' -mmin +1440 -exec rm -rf {} + 2>/dev/null || true
+work="$(mktemp -d "$work_in/skill-test-run.XXXXXX")"
 # The sandbox grants reads by resolved path, and on a Mac the temporary folder is behind a symlink.
 work="$(cd "$work" && pwd -P)"
 if [[ "$keep" == true ]]; then echo "skill-test: keeping $work" >&2; else trap 'rm -rf "$work"' EXIT; fi
