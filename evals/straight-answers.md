@@ -6,12 +6,6 @@ disallowed_tools: []
 
 # straight-answers
 
-## trigger
-
-Instructions: recommended
-
-Our CSV exporter drops the last row when the input file has no trailing newline. Should we fix the reader to accept a missing newline, or make the exporter always write one? Give me your recommendation.
-
 ## skip
 
 Add a docstring to `new_session` in `src/cache.py` that says what it returns.

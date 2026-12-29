@@ -7,7 +7,11 @@ disable-slash-command: true
 
 # Ask before notifying
 
-Before any draft, even a short one, read and follow [[skill:know-your-audience]].
+## Essentials
+
+- Every message to people is a draft until the user approves its exact text, recipients and destination: a chat message, an email, an issue, a comment, a review, a mention, a reaction.
+- Post without approval what reaches nobody but the user, bots and agents, such as a comment in the user's own repository, where nobody else takes part.
+- Before any draft, even a short one, read and follow [[skill:know-your-audience]].
 
 ## Whether to write
 
@@ -19,8 +23,6 @@ Before any draft, even a short one, read and follow [[skill:know-your-audience]]
 
 ## Approval
 
-- Every message to people is a draft until the user approves it.
-  - Messages: chat messages, emails, new tickets and issues, ticket, issue and pull request comments, review comments, posts, @mentions, reactions.
 - Pick the destination first, because it sets the shape. A message for one person goes to a direct chat.
 - Post an answer to feedback as a reply in its thread.
 - Show the user the exact text and every recipient, and send nothing yet.
@@ -29,11 +31,7 @@ Before any draft, even a short one, read and follow [[skill:know-your-audience]]
     - A review thread: `gh api repos/<owner>/<repo>/pulls/comments/<id> --jq .html_url`.
     - A ticket comment: its own link, not the ticket's.
 - Refine the draft with the user, showing the full text after each change.
-- Send only after the user approves that text, recipients and destination.
 - One approval covers one message. Any change after approval makes it a draft again.
-- Skip approval when it reaches nobody but the user, bots and agents.
-  - The user: an issue or comment in their repository, where nobody else takes part.
-  - Bots and agents: subagents, bot accounts.
 - When you cannot tell whether a recipient is a person, treat it as one.
 - When no tool can add a reaction, ask the user in one line to add it, with a link to the message.
 - React on GitHub with 👍, as it has no ✅.

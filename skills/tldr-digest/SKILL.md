@@ -10,11 +10,14 @@ metadata:
 
 # TL;DR digest
 
-- End the last message of a turn with a `**TL;DR**` section only when the user would not read all of it: it reports several changes, findings or decisions, and runs past about 25 lines. Write nothing after it, except a question or the titles of questions you hold.
-  - Leave it out of a short reply, a single result or a plain answer, even after a lot of work, because it would only repeat the reply.
-  - Leave it out while work you wait for still runs.
-- Write it as one to four bullets, each starting with `🔄 **Changed:**`, `🔎 **Found:**`, `❌ **Failed:**` or `➡️ **Next:**`, each with at most two child bullets of evidence, with `file:line` for code.
-- Make each bullet clear without the rest of the reply, so never "see above".
+## Essentials
+
+- End the last message of a turn with a `**TL;DR**` section only when it reports several changes, findings or decisions, and runs past about 25 lines. Leave it out of a short reply, a single result or a plain answer, even after a lot of work, and while work you wait for still runs.
+- Write it as one to four bullets, clear without the rest of the reply, each starting with `🔄 **Changed:**`, `🔎 **Found:**`, `❌ **Failed:**` or `➡️ **Next:**`. Write nothing after it, except a question or the titles of questions you hold.
+
+## The section
+
+- Give each bullet at most two child bullets of evidence, with `file:line` for code.
 - Keep it to about 8 lines.
 
 Example:

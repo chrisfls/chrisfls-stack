@@ -62,18 +62,18 @@ decision=block
 if [[ "$where" == tool ]]; then
   # The line that setup-instructions.sh writes, or that a layer plugin gives each session. Look for it in the files that
   # the harness loads, and in what the transcript says a hook gave it, but not in what the agent read.
-  line='[[skill:save-your-questions]], whenever you have a question for the user'
+  line='<!-- Begin chrisfls-stack setup: ([a-z]+ )*questions[ .]'
   in_project() {
     local top
     top="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-    cat "$top"/{AGENTS,CLAUDE,GEMINI}.md 2>/dev/null | grep -qF -- "$line"
+    cat "$top"/{AGENTS,CLAUDE,GEMINI}.md 2>/dev/null | grep -qE -- "$line"
   }
   set_up() { "$scripts/setup-instructions.sh" status 2>/dev/null | grep -qE "^$1: .*: ([a-z -]* )?questions( |\$)"; }
   case "$harness" in
     claude)
       # In "claude -p", nobody answers.
       grep -m 1 -o '"entrypoint":"[a-z0-9-]*"' "$transcript" 2>/dev/null | grep -q '"sdk-' && exit 0
-      grep -F -- "$line" "$transcript" 2>/dev/null | jq -e -n 'any(inputs; .type == "attachment"
+      grep -E -- "$line" "$transcript" 2>/dev/null | jq -e -n 'any(inputs; .type == "attachment"
         and (.attachment.type | . == "instructions" or . == "hook_success" or . == "hook_additional_context"))' >/dev/null 2>&1 ||
         set_up claude || in_project || exit 0
       grep -F '"type":"api-request-shape"' "$transcript" 2>/dev/null | tail -n 1 |
@@ -81,7 +81,7 @@ if [[ "$where" == tool ]]; then
       ;;
     codex)
       grep -m 1 -F '"type":"session_meta"' "$transcript" 2>/dev/null | jq -e '.payload.source != "exec"' >/dev/null 2>&1 || exit 0
-      grep -F -- "$line" "$transcript" 2>/dev/null | jq -e -n 'any(inputs; .type == "response_item"
+      grep -E -- "$line" "$transcript" 2>/dev/null | jq -e -n 'any(inputs; .type == "response_item"
         and .payload.type == "message" and (.payload.role == "user" or .payload.role == "developer"))' >/dev/null 2>&1 ||
         set_up codex || in_project || exit 0
       grep -F '"type":"additional_tools"' "$transcript" 2>/dev/null | grep -qE '"name":"request_user_input(_async)?"' || exit 0
@@ -90,7 +90,7 @@ if [[ "$where" == tool ]]; then
       # Its transcript lists no instructions and no tools, but its agents always have ask_question. Nobody answers in
       # "agy -p", which only its command line shows.
       [[ ! " $(ps -o args= -p "$PPID" 2>/dev/null) " =~ \ (-p|--print|--prompt)[\ =] ]] || exit 0
-      set_up antigravity || in_project || cat "$HOME"/.gemini/config/plugins/*/session-context.md 2>/dev/null | grep -qF -- "$line" || exit 0
+      set_up antigravity || in_project || cat "$HOME"/.gemini/config/plugins/*/session-context.md 2>/dev/null | grep -qE -- "$line" || exit 0
       ;;
     # Its agents always have the tool "question".
     opencode) set_up opencode || in_project || exit 0 ;;

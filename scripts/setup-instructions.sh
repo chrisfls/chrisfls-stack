@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 # Write the user's choice of how agents work into the instructions that their agent apps load in every
 # conversation, such as ~/.claude/CLAUDE.md. The skill setup-stack asks the questions and runs this. No model
-# writes the text: it comes from skills/setup-stack/references/instructions.md, so the same answers always give
-# the same text, in the order of that file.
+# writes the text: it comes from skills/setup-stack/references/instructions.md, and from the "## Essentials"
+# section of each skill that a line there opens with, so the same answers always give the same text, in the order
+# of that file.
 #
 # Usage: setup-instructions.sh questions
 #   Prints the question of each part, with what a yes and a no give.
 # Usage: setup-instructions.sh status
 #   Prints a line for each agent app found on this computer: its name, its file, and the parts on there. It says
 #   "old text" when the file holds other text than this version writes for those parts.
+# Usage: setup-instructions.sh check FOLDER
+#   For a repository that holds the text in its own files, such as a plugin's session-context.md. Prints a line for
+#   each Markdown file at its root whose text is not what this version writes, and exits 1 when there is any.
 # Usage: setup-instructions.sh show recommended | <part>=yes|no...
 #   Prints the text for these answers, and changes nothing.
 # Usage: setup-instructions.sh write <app|path>[,<app|path>...] recommended | <part>=yes|no...
@@ -28,7 +32,8 @@
 #   XDG_CONFIG_HOME: where OpenCode's folder is, when moved.
 set -euo pipefail
 
-source_file="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/skills/setup-stack/references/instructions.md"
+skills="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/skills"
+source_file="$skills/setup-stack/references/instructions.md"
 begin='<!-- Begin chrisfls-stack setup'
 end='<!-- End chrisfls-stack setup -->'
 
@@ -40,12 +45,25 @@ while read -r part; do parts+=("$part"); done < <(sed -n 's/^## \([a-z][a-z-]*\)
 
 section() { awk -v h="## $1" '/^## / { on = $0 == h; next } on' "$source_file"; }
 
+# essentials: copies stdin, and adds the bullets of a skill's "## Essentials" section under each line that opens
+# with "- [[skill:<name>]]".
+essentials() {
+  local line name
+  while IFS= read -r line; do
+    printf '%s\n' "$line"
+    [[ "$line" == "- [[skill:"* ]] || continue
+    name="${line#*skill:}" name="${name%%]]*}"
+    [[ -f "$skills/$name/SKILL.md" ]] || die "$source_file names no skill: $name"
+    awk '/^## / { on = $0 == "## Essentials"; next } on && NF { print "  " $0 }' "$skills/$name/SKILL.md"
+  done
+}
+
 # text PART...: the whole block for the parts that are on, which come in the order of the source file.
 text() {
   local part
   printf '%s: %s. Written by /chrisfls-stack:setup-stack, which replaces this block. -->\n' "$begin" "$*"
   section Opening | sed '/./,$!d'
-  for part; do section "$part" | sed -n 's/^> //p'; done
+  for part; do section "$part" | sed -n 's/^> //p' | essentials; done
   printf '%s\n' "$end"
 }
 
@@ -110,6 +128,18 @@ block() {
     on { print }
     $0 == e { if (!on) exit bad = 1; on = 0 }
     END { exit bad || on }' "$1" || die "$1 holds a broken block of this script; repair its Begin and End lines first"
+}
+
+# parts_of BLOCK: the parts that its first line names.
+parts_of() { head -n 1 <<<"$1" | sed 's/^[^:]*: \([a-z -]*\)\..*/\1/'; }
+
+# answers_for "PART...": the answers that turn these parts on, as this script takes them.
+answers_for() {
+  local part all=""
+  for part in "${parts[@]}"; do
+    if [[ " $1 " == *" $part "* ]]; then all+=" $part=yes"; else all+=" $part=no"; fi
+  done
+  echo "${all# }"
 }
 
 # put FILE [PART...]: replaces the block in place, or adds it at the end of the file, or removes it with no part.
@@ -177,13 +207,27 @@ case "$command" in
       file="$(file_of "$app")"
       old="$(block "$file")"
       if [[ -z "$old" ]]; then echo "$app: $file: none on"; continue; fi
-      now="$(head -n 1 <<<"$old" | sed 's/^[^:]*: \([a-z -]*\)\..*/\1/')"
+      now="$(parts_of "$old")"
       note=
       # shellcheck disable=SC2086 # one word per part
       [[ "$old" == "$(text $now)" ]] || note=" (old text)"
       echo "$app: $file: $now$note"
     done
     [[ -n "$found" ]] || echo "No agent app found."
+    ;;
+  check)
+    [[ $# == 1 ]] || usage
+    bad=0
+    for file in "$1"/*.md; do
+      old="$(block "$file")"
+      [[ -n "$old" ]] || continue
+      now="$(parts_of "$old")"
+      # shellcheck disable=SC2086 # one word per part
+      [[ "$old" != "$(text $now)" ]] || continue
+      bad=1
+      echo "${file##*/}: its block of setup-instructions.sh has an older text; run ${BASH_SOURCE[0]} write $file $(answers_for "$now")"
+    done
+    exit "$bad"
     ;;
   show)
     (($#)) || usage

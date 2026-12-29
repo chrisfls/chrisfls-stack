@@ -95,7 +95,7 @@ Run `/chrisfls-stack:setup-stack` once. It asks whether you want the recommended
 | Plain | Replies have none of the usual signs of AI writing. |
 | Initiative | The agent looks things up and takes safe steps before it asks you. |
 
-It then shows you the text, and with your yes adds it to the instructions your apps load in every conversation, such as `~/.claude/CLAUDE.md`. A script writes that text, so the same answers always give the same text. Run it again to change your answers or take them back.
+It then shows you the text, and with your yes adds it to the instructions your apps load in every conversation, such as `~/.claude/CLAUDE.md`. A script writes that text, so the same answers always give the same text. It holds the short form of each rule, and says when the agent opens the whole skill. Run it again after an update for the newest text, or to change your answers or take them back.
 
 When you choose each one, it also asks which browser is yours, with notes such as a site you open in another one. Without an answer, it is your computer's default browser. An agent uses it only when a page needs your sign-ins or blocks automated browsers.
 
