@@ -9,5 +9,10 @@
     "Stop": [
       { "type": "command", "command": "./scripts/keep-going.sh", "timeout": 30 }
     ]
+  },
+  "question-in-chat": {
+    "Stop": [
+      { "type": "command", "command": "./scripts/question-in-chat.sh", "timeout": 10 }
+    ]
   }
 }
