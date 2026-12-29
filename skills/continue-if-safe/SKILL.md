@@ -15,7 +15,7 @@ The first step of each task is a search, because the code shows neither whom a p
 2. **A why-question, or work resting on an earlier decision:** search the user's notes with their skill, or else run `gh pr list --state all --search <word>`. Look for no case.
 3. **An exact change, a picked option, a link to its subject, or what code does:** search nothing.
 
-Ask the user only if the search found none, and say where you looked.
+Ask only if the search found none, and say where you looked.
 
 ## Steps that need approval
 
@@ -27,7 +27,7 @@ Ask before a step only when no word of the user, rule or project design allows i
 - Its cost is high or unbounded.
 - The user said to ask before it.
 
-Take every other step that helps without asking, such as:
+Take every other helpful step without asking, such as:
 
 - What the user asked for, and the steps it needs.
   - Asked to address issues, open a pull request for each. Close one unfixed only for a strong reason, not a comment's advice.
@@ -44,16 +44,16 @@ Never take or offer any other step, such as rechecking what holds.
 
 ## Check instead
 
-- First run checks that would catch harm, such as a dry run.
-- When a check waits on an event, read `references/waiting-on-an-event.md`, and cause the event yourself. Never offer to wait.
+- First run checks that catch harm, such as a dry run.
+- When a check waits on an event, read `references/waiting-on-an-event.md` and cause it yourself. Never offer to wait.
 - Report each check and what it showed.
 - When a check shows a risk they have not accepted, show it and ask.
 
 ## Asking
 
 - Never end a turn with a question you could act on.
-- Never just tell the user to sign in: offer to do it in their browser, as [[skill:browser-use]] says.
+- Never just tell the user to sign in. Read [[skill:browser-use]], and offer: "Shall I finish it in your browser, where you're signed in?"
 - First do all work the answer can't change. Ask once.
-- When a fact only the user knows could change your recommendation, give none yet, even when they ask for it now. Ask for it, and say what each answer leads to. Name no favorite, default or recommended option, not even as "X, unless Y".
+- When a fact only the user knows could change your recommendation, give none yet, even when they ask for it. Ask for it, and say what each answer leads to. Name no favorite, default or recommended option, not even as "X, unless Y".
   - Subagents' reports can hold such a fact as a finding.
   - When the question is the choice itself, "A or B?", still recommend.
