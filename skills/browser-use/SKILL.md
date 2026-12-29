@@ -27,7 +27,7 @@ First run `<this skill's folder>/../../scripts/skill-config.sh browser-use`, whi
 
 ## Drive the user's own browser
 
-- By default, use the tool that [[skill:computer-use]] names, as with any app. It works in every browser, and the site sees a normal one.
+- By default, drive it as any desktop app. Read [[skill:computer-use]] first, also when the user names the tool. This works in every browser, and the site sees a normal one.
 - For many pages or long work in Chrome, Edge, Brave or the like, a browser tool that attaches to a running browser is faster. Read `references/attach-to-the-users-browser.md` first: you can set the connection up yourself.
 - Work in a tab of your own, and leave the user's tabs, windows and settings as they were.
 

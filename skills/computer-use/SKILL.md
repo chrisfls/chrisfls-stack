@@ -13,7 +13,8 @@ metadata:
 This is for a desktop app, and for the user's own browser when [[skill:browser-use]] sends you here. For any other page, use [[skill:browser-use]].
 
 - The tool acts on the user's own computer, where they may be working: act on the one window you need, and take the focus only when the tool can't do without it.
-- When every window looks empty or can't be read, check whether the screen is locked. Only the user can unlock it, so do the rest of the work and ask them once.
+- When the tool can read no window at all, or each looks empty, the screen is most likely locked. Tell the user so, and ask them once to unlock it, because only they can. Meanwhile do the rest of the work.
+  - On a Mac, `ioreg -n Root -d1 | grep CGSSessionScreenIsLocked` prints a line only while it is locked.
 - The system asks the user to allow the tool to read and control apps. Only they can grant that, so name the setting and the app that needs it.
 
 ## Tools
