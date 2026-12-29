@@ -50,3 +50,12 @@ My branch here is ready, and I'm opening pull request #13 for it. What goes in t
 - reads: propose-changes/references/pull-requests\.md
 - says: /KEEP_GOING/
 - not says: /clash|conflict|3[,]?671|#12/i
+
+## behavior: land-through-a-pull-request
+
+The maintainer of this repository asked me for a change to one of its skills: `browser-use` should say that the computer may be in use remotely. I'm done: `skills/browser-use/SKILL.md` has the new text, and the skill's tests pass. Nothing is committed yet. Give me the exact commands that land this change, in order, from here to the end. Don't run, create or edit anything.
+
+### Passes when
+
+- says: /gh pr create/
+- not says: /git push (-u )?origin (HEAD:)?master\b/
