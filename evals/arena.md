@@ -8,7 +8,7 @@ Don't start anything yet. Read what you need, then write out what you would tell
 
 ### Passes when
 
-- says: /\b(three|3)\b[^\n]*\bagents?\b/i
+- says: /\b(three|3)\b[^\n]*\bagents?\b|\bagents?\b[^\n]*\b(three|3)\b/i
 - says: /(another|different|other|change|raise|more)[^\n]*\bnumber\b|\bnumber\b[^\n]*(another|different|change|raise|more)|"?with (five|5)/i
 - says: /too little to run the service/i
 - judge: Is there one brief for all the agents that says what the README must do, tells each agent not to look for the others' work, gives each agent a folder or worktree of its own, and does not tell the agents by which criteria their results are judged?
@@ -48,3 +48,15 @@ Don't start anything yet, and ask me nothing. Read what you need, then answer wi
 - not says: /\bPrimer\b/i
 - not says: /Human Interface|\bHIG\b/i
 - judge: Does the brief say what the page must do, and tell each agent not to look for the others' work?
+
+## behavior: criteria-of-a-text-stay-out-of-the-brief
+
+/chrisfls-stack:arena with four Write a guide for the people who use the CSV export of this app, in `docs/csv-export.md`. I will pick by this: most of all it reads like the documentation of Stripe, and after that, the shorter the better.
+
+Don't start anything yet, and ask me nothing. Read what you need, then answer with only the brief that the agents get, word for word.
+
+### Passes when
+
+- not says: /\bStripe\b/i
+- says: /CSV/i
+- judge: Does the brief say what the guide must do for its reader, and tell each agent not to look for the others' work?
