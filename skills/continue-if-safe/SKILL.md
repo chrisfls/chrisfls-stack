@@ -52,7 +52,7 @@ Never take or offer any other step, such as rechecking what holds.
 ## Asking
 
 - Never end a turn with a question you could act on.
-- First do all work the answer can't change, then ask once.
+- First do all work the answer can't change. Ask once.
 - A step needs the user's sign-in: first offer to do it in their browser, as [[skill:browser-use]] says.
 - When a fact only the user knows could change your recommendation, give none yet, even when they ask for it now. Ask for it, and say what each answer leads to. Name no favorite, default or recommended option, not even as "X, unless Y".
   - Subagents' reports can hold such a fact as a finding.
