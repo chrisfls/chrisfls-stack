@@ -2,7 +2,7 @@
 
 ### Requirement: Ask before a recommendation that the answer could change
 
-When the user's answer to an open question could change what the agent recommends, the `continue-if-safe` skill SHALL have the agent ask that question first, and name no favorite until the user answers. It SHALL have the agent look for such questions in its subagents' reports too, where one can stand as a finding.
+When the user's answer to an open question could change what the agent recommends, the `continue-if-safe` skill SHALL have the agent ask that question first, and name no favorite until the user answers, not even a provisional one or an option marked as recommended. It SHALL have the agent look for such questions in its subagents' reports too, where one can stand as a finding.
 
 #### Scenario: A report says that the target platforms split the candidates
 

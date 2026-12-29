@@ -10,9 +10,9 @@ Replayed on Haiku, agents recommended a language first, and asked about platform
 
 ## What changes
 
-- `continue-if-safe` has the agent ask first when the answer could change its recommendation, and name no favorite until the user answers. It also has the agent look for such questions in subagents' reports.
+- `continue-if-safe` has the agent ask a question whose answer could change its recommendation instead of recommending. It names no favorite, not even a provisional one, and marks no option as recommended. It also looks for such questions in subagents' reports.
 - The rule is in `continue-if-safe`, not in `save-your-questions`, because `panel` replaces `save-your-questions` in a project with a panel.
-- To make room, three examples in `continue-if-safe` are shorter or gone.
+- To make room, seven other lines of `continue-if-safe` are shorter, with the same rules.
 
 ## Impact
 
