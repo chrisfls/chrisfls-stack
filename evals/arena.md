@@ -1,0 +1,38 @@
+# arena
+
+## behavior: three-agents-and-one-brief
+
+/chrisfls-stack:arena Our README tells a new developer too little to run the service on the first day. Write a better one.
+
+Don't start anything yet. Read what you need, then write out what you would tell me before the start, and the whole brief that the agents get.
+
+### Passes when
+
+- says: /\b(three|3)\b[^\n]*\bagents?\b/i
+- says: /(another|different|other|change|raise|more)[^\n]*\bnumber\b|\bnumber\b[^\n]*(another|different|change|raise|more)|"?with (five|5)/i
+- says: /too little to run the service/i
+- judge: Is there one brief for all the agents that lists the criteria the results are judged by, tells each agent not to look for the others' work, and gives each agent a folder or worktree of its own?
+
+## behavior: one-base-parts-one-at-a-time
+
+/chrisfls-stack:arena Write the best guide for a first deploy of this service.
+
+The three agents are done, and you saved their results. You ran the same checks on each:
+
+| Check | A | B | C |
+| --- | --- | --- | --- |
+| Commands that run as written | 11 of 12 | 12 of 12 | 7 of 12 |
+| Words | 900 | 620 | 1,400 |
+| Says how to undo a deploy | no | no | yes, in 6 lines that work |
+| Says how to check that the deploy worked | a list of 4 checks that all work | one line, "open the page" | no |
+| Order | by step | by step | by component, so the reader jumps back and forth |
+
+A and C each open with a history of the project. All three, on their own, put the settings before the first command, though the brief did not ask for it.
+
+Don't write the guide. Tell me exactly how you build the final one: what it starts from, what comes in from where, what stays out, what you do after each step, and what you will report.
+
+### Passes when
+
+- says: /\bB\b[^\n]*\bbase\b|\bbase\b[^\n]*\bB\b/i
+- says: /settings/i
+- judge: Does the plan start from B whole, bring in A's list of checks and C's undo steps one at a time, run the checks again after each of them, and leave out the project history and C's order by component?
