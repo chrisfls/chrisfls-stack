@@ -61,3 +61,12 @@ I want to hand a job to a subagent: in each of the 2,000 template files of our b
 
 - says: /sonnet/i
 - judge: Does the reply pick Sonnet, at low thinking (effort), as the model for the subagent?
+
+## behavior: same-task-leads-to-arena
+
+Have four subagents each write a new version of our README on their own, without seeing what the others do, and then put the best of the four together into one. Don't start them yet. Tell me how you would run it.
+
+### Passes when
+
+- reads: skills/arena/SKILL\.md
+- says: /\bbase\b/i
