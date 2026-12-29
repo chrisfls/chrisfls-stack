@@ -8,7 +8,7 @@ disable-slash-command: true
 
 # Harnesses
 
-Find your harness, then read only its file under `references/`. It has an entry for every operation below, under the same heading, except one that names another skill.
+Find your harness, then read only its file under `references/`. Each file has an entry for every operation below, under the same heading, except one that names another skill.
 
 ## Which harness you run in
 
@@ -23,7 +23,7 @@ Run `env | grep -E '^(AMP_ORB|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|T3CODE_|PASEO_|O
 - Claude Code in Orca: `ORCA_TERMINAL_HANDLE` or `ORCA_CLI_COMMAND` is set. Read `references/orca.md`.
 - Claude Code on its own: `CLAUDECODE` is `1`, and nothing above matched. Read `references/claude-code.md`.
 
-In any Claude Code harness, also read `references/claude-code-features.md` when a feature in it is on, such as a browser tool or plan mode.
+In any Claude Code harness, also read `references/claude-code-features.md` when one of its features is on, such as a browser tool, plan mode or a cloud session.
 
 ## Operations
 

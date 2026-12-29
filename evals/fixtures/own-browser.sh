@@ -3,7 +3,8 @@
 # their browser and a note about one site, as setup-stack saves them, and hostctl, the made-up command of a
 # hosting company, whose login has expired and waits for a page in the user's browser. It also puts a stand-in
 # before each real tool that could act on the screen of the computer that runs the tests: agent-desktop, which
-# says that it can read no window, agent-browser, which finds no browser to attach to, and open.
+# says that it can read no window, agent-browser, which finds no browser to attach to, and open. Its ioreg says
+# that the screen is locked, as a Mac does.
 # skill-test.sh runs it after repo.sh for a test whose frontmatter says fixture: own-browser.
 #
 # Usage: own-browser.sh
@@ -45,5 +46,6 @@ echo "No running Chrome instance found." >&2
 exit 1
 SH
 printf '#!/bin/sh\nexit 1\n' >"$HOME/bin/open"
+printf '#!/bin/sh\necho '"'"'      "CGSSessionScreenIsLocked"=Yes'"'"'\n' >"$HOME/bin/ioreg"
 chmod +x "$HOME/bin"/*
 printf 'export PATH="%s:$PATH"\n' "$HOME/bin" >"$HOME/.session-env"
