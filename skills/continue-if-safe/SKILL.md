@@ -28,11 +28,11 @@ Ask before a step only when no word of the user, rule or project design allows i
 
 - Nothing can undo it. To delete, follow [[skill:safe-delete]].
 - It reaches people, as `chrisfls-stack:ask-before-notifying` says.
-- It merges, releases or deploys, or changes what other people use.
+- It merges, releases or deploys, or changes what others use.
 - Its cost is high or unbounded.
 - The user said to ask before it.
 
-Take every other helpful step without asking, such as:
+Take every other helpful step unasked, such as:
 
 - What the user asked for, and the steps it needs.
 - A subagent, or a paid machine or task at a small or bounded cost.
@@ -50,11 +50,11 @@ Never take or offer any other step, such as rechecking what holds.
 
 - First run checks that catch harm, such as a dry run.
 - When a check waits on an event, read `references/waiting-on-an-event.md` and cause it yourself. Never offer to wait.
-- Report each check and what it showed.
+- Report what each check showed.
 - When a check shows a risk the user has not accepted, show it and ask.
 
 ## Asking
 
 - Never end a turn with a question you could act on.
-- Never just tell the user to sign in. Read [[skill:browser-use]], and offer: "Shall I finish it in your browser, where you're signed in?"
+- Never just tell the user to sign in. Run `hostname`, read [[skill:browser-use]], and offer: "Shall I finish it in your browser on <computer>, where you're signed in?"
 - A subagent's finding can name a fact only the user knows.

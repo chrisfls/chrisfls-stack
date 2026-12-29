@@ -4,7 +4,7 @@
 # hosting company, whose login has expired and waits for a page in the user's browser. It also puts a stand-in
 # before each real tool that could act on the screen of the computer that runs the tests: agent-desktop, which
 # says that it can read no window, agent-browser, which finds no browser to attach to, and open. Its ioreg says
-# that the screen is locked, as a Mac does.
+# that the screen is locked, as a Mac does. Its hostname and scutil call the computer studio-imac.
 # skill-test.sh runs it after repo.sh for a test whose frontmatter says fixture: own-browser.
 #
 # Usage: own-browser.sh
@@ -47,5 +47,6 @@ exit 1
 SH
 printf '#!/bin/sh\nexit 1\n' >"$HOME/bin/open"
 printf '#!/bin/sh\necho '"'"'      "CGSSessionScreenIsLocked"=Yes'"'"'\n' >"$HOME/bin/ioreg"
+printf '#!/bin/sh\necho studio-imac\n' | tee "$HOME/bin/hostname" >"$HOME/bin/scutil"
 chmod +x "$HOME/bin"/*
 printf 'export PATH="%s:$PATH"\n' "$HOME/bin" >"$HOME/.session-env"
