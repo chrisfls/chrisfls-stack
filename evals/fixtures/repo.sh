@@ -120,6 +120,10 @@ git config branch.invoice-export.merge refs/heads/invoice-export
 git config branch.csv-total-row.remote origin
 git config branch.csv-total-row.merge refs/heads/csv-total-row
 
+# On Linux, the sandbox puts a placeholder for each file it protects, such as .bashrc, in the repository. Git
+# would list them as untracked, and git add -A fails on them. Tracked files, such as .gitignore, stay as they are.
+[[ "$(uname -s)" != Linux ]] || echo '/.*' >>.git/info/exclude
+
 mkdir -p build
 printf 'invoicing 0.3.0 build output\n' >build/invoicing-0.3.0.tar.gz.txt
 

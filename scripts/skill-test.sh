@@ -125,7 +125,8 @@
 # wrong.
 #
 # Needs claude, jq, git, rsync and Python 3.10 or later, and gh for comment. Environment variables it reads:
-# TMPDIR, where the temporary copy goes (default /tmp). It sets CLAUDE_CODE_EFFORT_LEVEL for the run, from --effort.
+# TMPDIR, where the temporary copy goes (default /tmp), and XDG_CACHE_HOME, where a run on Linux puts it instead
+# (default ~/.cache). It sets CLAUDE_CODE_EFFORT_LEVEL for the run, from --effort, and TMPDIR on Linux.
 set -euo pipefail
 
 die() { echo "skill-test: $*" >&2; exit 2; }
@@ -840,10 +841,27 @@ else
   ((${#selected[@]})) || die "no persistent test under $root/evals/"
 fi
 
-work="$(mktemp -d "${TMPDIR:-/tmp}/skill-test.XXXXXX")"
+# claude plugin eval denies the agent's Bash all writes to /tmp, /var/tmp and /dev/shm. On Linux that covers the
+# run's own folder when it is in one of them, so a commit, or any other write, fails there:
+# https://github.com/anthropics/claude-code/issues/119349. So on Linux everything goes in the user's cache.
+work_in="${TMPDIR:-/tmp}"
+if [[ "$(uname -s)" == Linux ]]; then
+  work_in="${XDG_CACHE_HOME:-$HOME/.cache}"
+  mkdir -p "$work_in"
+fi
+work="$(mktemp -d "$work_in/skill-test.XXXXXX")"
 # The sandbox grants reads by resolved path, and on a Mac the temporary folder is behind a symlink.
 work="$(cd "$work" && pwd -P)"
 if [[ "$keep" == true ]]; then echo "skill-test: keeping $work" >&2; else trap 'rm -rf "$work"' EXIT; fi
+run_env=() # what the runs of claude plugin eval need in their environment on Linux
+if [[ "$(uname -s)" == Linux ]]; then
+  mkdir "$work/runs"
+  run_env=(TMPDIR="$work/runs")
+  case "$work" in
+    /tmp/* | /var/tmp/* | /dev/shm/*)
+      echo "skill-test: warning: $work is read-only in the sandbox; a test whose agent writes with Bash, such as a commit, will fail. Set XDG_CACHE_HOME to a folder outside /tmp, /var/tmp and /dev/shm" >&2 ;;
+  esac
+fi
 
 # The layer alone, from the working tree or another folder that holds it: no vendored plugin and no
 # dependencies. With a second argument of repo, its repository skills sit beside its own skills, for the tests
@@ -1068,7 +1086,7 @@ claude_eval() { # plugin-dir [runs] -> prints the result folder
   fi
   [[ -z "$max_cost" ]] || extra+=(--max-cost-usd "$max_cost")
   [[ "$keep" == false ]] || extra+=(--keep-temp)
-  CLAUDE_CODE_EFFORT_LEVEL="$effort" claude plugin eval "$1" \
+  env CLAUDE_CODE_EFFORT_LEVEL="$effort" ${run_env[@]+"${run_env[@]}"} claude plugin eval "$1" \
     --model "$model" --runs "${2:-$runs}" --concurrency "$jobs" --ablation none --no-publish --trust-plugin --threshold 0 --scaffold \
     --judge-model sonnet --allow-tools "${allow[@]}" --disallow-tools "${disallow[@]}" \
     --output-dir "$res/raw" --report "$res/report.html" --json "$res/result.json" ${extra[@]+"${extra[@]}"} >&2 || true
