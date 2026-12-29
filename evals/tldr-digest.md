@@ -8,7 +8,7 @@ tools: [Read, Glob, Grep, Skill, Write, Edit]
 
 ## trigger
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 Compare three ways to back up a small SQLite database on a home server: a nightly copy, WAL archiving and a sync tool. Cover the cost, the restore time and the risk of losing data for each.
 

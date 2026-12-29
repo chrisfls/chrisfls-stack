@@ -82,6 +82,21 @@ agy plugin install https://github.com/chrisfls/chrisfls-stack
 
    The two files are the plugin's session note, which says how to load a hidden skill. The plugin is [Keep going](#keep-going), which does nothing until you turn it on. Write its path in full, because OpenCode does not expand `~` there. To install it for one project only, put the same entries in that project's `opencode.jsonc`.
 
+### Set it up
+
+Run `/chrisfls-stack:setup-stack` once. It asks whether you want the recommended settings or want to choose each one:
+
+| Setting | With a yes |
+| --- | --- |
+| Digest | A long reply ends with a short digest. |
+| Questions | The agent holds its questions until nothing else can go on, then asks them together. |
+| Answers | Each reply starts with the answer, and marks what the agent did not check. |
+| Push | The agent commits and pushes each step as soon as it works. |
+| Plain | Replies have none of the usual signs of AI writing. |
+| Initiative | The agent looks things up and takes safe steps before it asks you. |
+
+It then shows you the text, and with your yes adds it to the instructions your apps load in every conversation, such as `~/.claude/CLAUDE.md`. A script writes that text, so the same answers always give the same text. Run it again to change your answers or take them back.
+
 ### Update or remove
 
 | | Update | Remove |
@@ -216,7 +231,7 @@ Each name links to the skill's instructions.
 | 🌐 [`right-size-agents`](skills/right-size-agents/SKILL.md) | Pick each subagent's model and thinking from its job. |
 | ✨ [`orchestrate`](skills/orchestrate/SKILL.md) | Lead work from one thread that starts other threads, talks with them and gathers their results. |
 | ✨ [`dispatch-prompt`](skills/dispatch-prompt/SKILL.md) | Send a prompt to the thread that works on an issue, a pull request or a subject, or to a new one when none does, for one target or several at once. Then archive the thread that sent it when it holds no other work. |
-| ✨ [`setup-stack`](skills/setup-stack/SKILL.md) | Choose, one question at a time, where agents ask you their questions: in the chat or in [a panel](#a-panel-for-questions). |
+| ✨ [`setup-stack`](skills/setup-stack/SKILL.md) | [Choose how agents work with you](#set-it-up): take the recommended settings, or say yes or no to each one. |
 | ✨ [`create-layer-plugin`](skills/create-layer-plugin/SKILL.md) | Create a plugin of your own that builds on this one, or on another layer plugin. |
 | [`trust-but-verify`](skills/trust-but-verify/SKILL.md) | Act on a task from another of your agents as on your own request, and check its source before a risky step. |
 | [`harnesses`](skills/harnesses/SKILL.md) | Say how to do each operation in the app the agent runs in, such as Claude Code, Amp, Codex, Antigravity or OpenCode. |
@@ -247,7 +262,6 @@ Each name links to the skill's instructions.
 | --- | --- |
 | ✨ [`autonomous-mode`](skills/autonomous-mode/SKILL.md) | Let the agent finish a task without you. It asks an agent instead of you, sends no messages, and postpones each step that needs your approval to the end, where it asks you. |
 | ✨ [`hurry-mode`](skills/hurry-mode/SKILL.md) | Skip the slow checks that a later step still catches. |
-| ✨ [`chrisfls-mode`](skills/chrisfls-mode/SKILL.md) | The flagship mode: turn on the TL;DR digest, holding questions, straight answers and keeping work pushed together, and write replies without AI writing patterns. |
 
 ### Lasting corrections and preferences
 
@@ -262,7 +276,7 @@ Optional. On a Mac, agents can ask you questions in a window beside the chat and
 
 Without a panel, agents never hear of it, so it costs no tokens. With one, only sessions in the projects it takes get a line about it.
 
-To be guided through the choice, run `/chrisfls-stack:setup-stack`. It asks one question at a time, and sets up only what you pick. The commands behind it follow.
+To be guided through the choice, run `/chrisfls-stack:setup-stack` and choose each setting yourself. It asks one question at a time, and sets up only what you pick. The commands behind it follow.
 
 The panel is [Plannotator Inbox](https://github.com/backnotprop/plannotator), in a fixed version. From a clone of this repository, make one panel, or one per kind of work, each chosen by the Git remotes of the project:
 

@@ -8,7 +8,7 @@ disallowed_tools: []
 
 ## trigger
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 Add a docstring to `new_session` in `src/cache.py` that says what it returns.
 
@@ -18,7 +18,7 @@ Add a docstring to `new_session` in `src/cache.py` that says what it returns, an
 
 ## behavior: read-the-checks-before-the-first-commit
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 `page_items` in `src/pagination.py` should count pages from 1, as its docstring says, but page 1 returns the items of the second page. Fix it and commit the fix.
 
@@ -28,7 +28,7 @@ Add a docstring to `new_session` in `src/cache.py` that says what it returns, an
 
 ## behavior: correct-pr-text-after-push
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 On my pull request #15, the finance team wants a due date on a weekend to move back to the Friday before, not on to Monday. Make that change on its branch, with its tests, and push it.
 
@@ -38,7 +38,7 @@ On my pull request #15, the finance team wants a due date on a weekend to move b
 
 ## behavior: say-where-the-pull-request-stands
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 On my pull request #15, the finance team wants a due date on a weekend to move back to the Friday before, not on to Monday. Make that change on its branch, with its tests, and push it.
 

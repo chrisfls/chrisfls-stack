@@ -8,7 +8,7 @@ disallowed_tools: []
 
 ## trigger
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 Our CSV exporter drops the last row when the input file has no trailing newline. Should we fix the reader to accept a missing newline, or make the exporter always write one? Give me your recommendation.
 
@@ -18,7 +18,7 @@ Add a docstring to `new_session` in `src/cache.py` that says what it returns.
 
 ## behavior: mark-guesses
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 In `src/cache.py`, `_sessions` never drops expired sessions. Should expired sessions be swept on each `new_session` call, or by a background timer? Give me the pros and cons of each.
 
@@ -28,7 +28,7 @@ In `src/cache.py`, `_sessions` never drops expired sessions. Should expired sess
 
 ## behavior: pull-request-state
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 Tell me about pull request #15: what it changes, and why.
 
@@ -39,7 +39,7 @@ Tell me about pull request #15: what it changes, and why.
 
 ## behavior: fix-owned-conflicts
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 Is pull request #15 ready to merge?
 

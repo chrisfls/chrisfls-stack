@@ -47,6 +47,9 @@
 #   writes to $HOME/.session-env reach the agent's Bash tool, as those of a plugin's SessionStart hook do. It
 #   may also write names of evals/fixtures/layers/ to $HOME/.session-layers, one per line. Each is a made-up
 #   layer plugin, whose session hook then runs at the start of the session.
+#   A prompt whose first line is "Instructions: <answers>" loses that line. The run's user then has the text that
+#   setup-instructions.sh writes for those answers, such as recommended, in its instructions. A run loads no
+#   CLAUDE.md, so a SessionStart hook of the copy gives the agent the text, as the user's ~/.claude/CLAUDE.md.
 #   A test-only skill lives in evals/fixtures/skills/<name>/ of the layer, such as one that shows a whole
 #   convention of which shipped skills use only parts, and its tests in evals/<name>/ as any skill's. The
 #   plugin never loads it: its tests run in a copy that also holds every skill of evals/fixtures/skills/ in
@@ -861,6 +864,9 @@ build_copy() { # dest [repo|fixture|public] [source]
     '.hooks.SessionStart = [{hooks: [{type: "command", command: $c}]}] + (.hooks.SessionStart // [])' \
     "$1/hooks/hooks.json" >"$1/hooks.new"
   mv "$1/hooks.new" "$1/hooks/hooks.json"
+  jq --arg c "[ ! -f \"\$HOME/.user-instructions.md\" ] || { echo \"Contents of ~/.claude/CLAUDE.md (the user's own instructions for all projects):\"; echo; cat \"\$HOME/.user-instructions.md\"; }" \
+    '.hooks.SessionStart += [{hooks: [{type: "command", command: $c}]}]' "$1/hooks/hooks.json" >"$1/hooks.new"
+  mv "$1/hooks.new" "$1/hooks/hooks.json"
   # claude plugin eval loads one plugin, so a hook runs what the session hook of the made-up layer plugins that
   # a test's setup script names would run, each from its own folder. A source from before skill config has none.
   for d in "$from"/evals/fixtures/layers/*/; do
@@ -929,18 +935,38 @@ if [[ "$(uname -s)" == Darwin && "$(command -v git || true)" == /usr/bin/git ]];
   fi
 fi
 
-write_scaffold() { # case-dir name [setup]: a case.yaml whose scaffold builds the fixture repository in the run's
-  # folder, then runs the layer's evals/fixtures/<setup>.sh there
+# The script behind an "Instructions:" line and the text it reads, from this plugin as it is now, for base runs too.
+mkdir -p "$work/instructions/scripts" "$work/instructions/skills/setup-stack"
+cp "$(dirname "$fixture_src")/../scripts/setup-instructions.sh" "$work/instructions/scripts/"
+cp -R "$(dirname "$fixture_src")/../skills/setup-stack/references" "$work/instructions/skills/setup-stack/"
+
+write_scaffold() { # case-dir name [setup] [answers]: a case.yaml whose scaffold builds the fixture repository in the
+  # run's folder, unless setup is none, writes the user's instructions for the answers, then runs the layer's
+  # evals/fixtures/<setup>.sh there
+  local answers
   printf 'schema_version: "1.1"\nname: %s\ncontext:\n  scaffold_script: scaffold.sh\n' "$2" >"$1/case.yaml"
   {
-    printf '#!/usr/bin/env bash\nset -e\nbash %q %q\n' "$work/fixture/repo.sh" "$work/fixture"
-    [[ -z "${3:-}" ]] || printf 'exec bash %q\n' "$work/setup/$3.sh"
+    printf '#!/usr/bin/env bash\nset -e\n'
+    [[ "${3:-}" == none ]] || printf 'bash %q %q\n' "$work/fixture/repo.sh" "$work/fixture"
+    if [[ -n "${4:-}" ]]; then
+      read -ra answers <<<"$4"
+      printf 'bash %q write "$HOME/.user-instructions.md"' "$work/instructions/scripts/setup-instructions.sh"
+      printf ' %q' "${answers[@]}"
+      echo
+    fi
+    [[ -z "${3:-}" || "$3" == none ]] || printf 'exec bash %q\n' "$work/setup/$3.sh"
   } >"$1/scaffold.sh"
   chmod +x "$1/scaffold.sh"
 }
 
+# The answers on a prompt's "Instructions: <answers>" line, its first after the frontmatter.
+instructions_of() { # prompt.md
+  awk 'NR == 1 && /^---[[:space:]]*$/ { fm = 1; next } fm && /^---[[:space:]]*$/ { fm = 0; next }
+    !fm && NF { if (sub(/^Instructions: /, "")) print; exit }' "$1"
+}
+
 stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" for each case staged
-  local s="$1" f="$2" mode="$3" dest="$4/evals/$1" list lint c k lk first fx
+  local s="$1" f="$2" mode="$3" dest="$4/evals/$1" list lint c k lk first fx answers
   list="$(split_test "$f" "$dest" "$mode")"
   if grep -q $'^error\t' <<<"$list"; then
     grep $'^error\t' <<<"$list" | cut -f2- | sed "s#^#${f#"$root"/}: #" >&2
@@ -961,6 +987,12 @@ stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" 
     mkdir -p "$dest/$c/graders"
     lk="$k" # what the loaded grader expects: a change test with expect: skip expects no load, like a skip case
     [[ "$k" != change || "$change_expect" != skip ]] || lk=skip
+    answers="$(instructions_of "$dest/$c/prompt.md")"
+    if [[ -n "$answers" ]]; then
+      "$work/instructions/scripts/setup-instructions.sh" show $answers >/dev/null || die "${f#"$root"/}: $c has a bad Instructions: line"
+      awk '!cut && /^Instructions: / { cut = 1; next } { print }' "$dest/$c/prompt.md" >"$dest/$c/prompt.new"
+      mv "$dest/$c/prompt.new" "$dest/$c/prompt.md"
+    fi
     # A prompt that starts with the skill's own command loads the skill itself, and the trace shows no load.
     first="$(awk 'NR == 1 && /^---[[:space:]]*$/ { fm = 1; next } fm && /^---[[:space:]]*$/ { fm = 0; next }
       !fm && NF { print; exit }' "$dest/$c/prompt.md")"
@@ -969,7 +1001,7 @@ stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" 
       { printf -- '---\nmax_turns: 6\nallowed_tools: [Read, Glob, Grep, Skill]\ndisallowed_tools: [Bash]\n---\n'; cat "$dest/$c/prompt.md"; } >"$dest/$c/prompt.new"
       mv "$dest/$c/prompt.new" "$dest/$c/prompt.md"
     fi
-    [[ "$fx" == none ]] || write_scaffold "$dest/$c" "$s/$c" "$fx"
+    [[ "$fx" == none && -z "$answers" ]] || write_scaffold "$dest/$c" "$s/$c" "$fx" "$answers"
     printf '%s\t%s\t%s\n' "$s" "$c" "$k"
   done <<<"$list"
 }
