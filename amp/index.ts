@@ -11,7 +11,8 @@
 // that scripts/panel.sh finds, the first message of each thread also gets the line about it, and
 // scripts/question-to-panel.sh checks the last message of each turn for a question left in the chat, as Claude
 // Code's other Stop hook does. Both print nothing without a panel. A layer plugin's copy of this adapter has
-// none of the three scripts, so it skips their checks, and each note comes once.
+// none of the three scripts, so it skips their checks, and each note comes once. In an orb with the key to a panel on
+// a server, a webhook wakes the thread when the user replies there, and scripts/panel.sh reads the reply.
 import type { PluginAIModel, PluginAPI, ThreadMessage } from '@ampcode/plugin'
 import { constants } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
@@ -122,6 +123,32 @@ export default async function (amp: PluginAPI) {
 		sent.add(userMessage.trim())
 		return { action: 'continue', userMessage, maxContinuations: 1 }
 	})
+
+	// Each load must register the webhook again, before Amp hands over what woke the orb. Its body is never read, because
+	// anyone with the address can send one.
+	const thread = process.env.AMP_THREAD_ID
+	const panel = `${root}scripts/panel.sh`
+	if (thread && process.env.CHRISFLS_STACK_PANEL && (await executable(panel))) {
+		const run = (command: string, argument: string) =>
+			amp.$`env -C ${project} AMP_CURRENT_THREAD_ID=${thread} ${panel} ${command} ${argument}`
+		try {
+			const { url } = await amp.createWebhook({
+				key: `panel-${thread}`,
+				handler: async (_event, ctx) => {
+					const replies = await run('replies', '')
+					// Amp calls again after an error, for an hour.
+					if (replies.exitCode !== 0) throw new Error(replies.stderr)
+					const content = replies.stdout.trim()
+					if (!content) return
+					await ctx.thread.append([{ type: 'user-message', content }])
+					await run('replies', 'read')
+				},
+			})
+			await run('webhook', url)
+		} catch (error) {
+			amp.logger.log(`${plugin}: no webhook for the panel: ${error}`)
+		}
+	}
 
 	const context = (await amp.$`${root}scripts/session-context.sh amp`).stdout.trim()
 	const started = new Set<string>()

@@ -24,6 +24,11 @@
 #   Puts what the user replies in the panels of this computer into the Amp threads that asked, wherever they run, and
 #   what they reply in panels on other computers into this computer's T3 Code and Amp threads, and into those of the
 #   cloud machines it gave a key to, for ten minutes. The job that setup-panel.sh makes runs it over and over.
+# Usage: panel.sh webhook <address>
+#   In an Amp orb, notes the webhook that wakes this thread, so that the computer that made the key for cloud machines
+#   needs no Amp login. The plugin's Amp code runs it, and "replies".
+# Usage: panel.sh replies [read]
+#   Prints what the user replied in this thread's panel on a server since the last "replies read", for the webhook.
 #
 # Exits 3 on a machine without a panel, or when "where" finds the panel's computer off, 4 when it posted nothing because
 # the question may be an old one, and 1 when the panel refuses. Needs jq, and curl for a panel on another computer.
@@ -41,7 +46,7 @@ config="${CHRISFLS_STACK_CONFIG_ROOT:-${XDG_CONFIG_HOME:-$HOME/.config}/chrisfls
 panels="$config/panels"
 keys="$config"
 
-usage() { sed -n '8,27s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
+usage() { sed -n '8,32s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
 fail() { echo "panel: $*" >&2; exit 1; }
 
 cloud=""
@@ -51,8 +56,11 @@ command -v jq >/dev/null || fail "jq is missing"
 
 # The first message of an Amp thread ends with this line, which tells the user and "watch" where it came from.
 from_amp='Asked from [this Amp thread](https://ampcode.com/threads/'
-# For jq, with $from as from_amp: the id of that Amp thread, or null.
-asked_from_amp='def asked_from_amp: [split("\n")[] | select(startswith($from)) | .[($from | length):] | capture("^(?<id>T-[0-9a-f-]{36})\\)\\.$").id][0];'
+# An orb with a webhook puts the last part of its address behind the thread's id, as "#wake=<part>".
+# For jq, with $from as from_amp: "wake=<part>", or else the id of that Amp thread, or null.
+asked_from_amp='def asked_from_amp: [split("\n")[] | select(startswith($from)) | .[($from | length):]
+  | capture("^(?<id>T-[0-9a-f-]{36})(#(?<wake>wake=[A-Za-z0-9_-]+))?\\)\\.$") | .wake // .id][0];'
+webhooks=https://ampcode.com/api/plugin-triggers/webhooks/
 
 send_to_amp() { # Amp thread, text, file for what goes wrong
   # Without a login, Amp opens the browser each time it starts, so it finds a stand-in for that first. A thread open
@@ -60,6 +68,15 @@ send_to_amp() { # Amp thread, text, file for what goes wrong
   mkdir -p "$root/quiet"
   [[ -x "$root/quiet/open" ]] || { printf '#!/bin/sh\n' >"$root/quiet/open"; cp "$root/quiet/open" "$root/quiet/xdg-open"; chmod 755 "$root/quiet/"*; }
   (cd "$root" && PATH="$root/quiet:$PATH" exec perl -e 'alarm 60; exec @ARGV' amp threads continue "$1" -ox "$2") </dev/null >"$3" 2>&1
+}
+
+wake_orb() { # wake=<last part of the webhook's address>, the reply's id, file for what goes wrong
+  # The webhook only wakes the orb, which then reads the reply with its own key, so whoever learns the address can put
+  # nothing into the thread.
+  local code
+  code="$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -X POST -H "Idempotency-Key: $2" -K - <<<"url = \"$webhooks${1#wake=}\"" 2>"$3")" || return 1
+  [[ "$code" != 404 ]] || echo "its thread is archived" >"$3"
+  [[ "$code" == 2?? ]] || { [[ -s "$3" ]] || echo "Amp answered $code" >"$3"; return 1; }
 }
 
 bring_replies() { # panel, port
@@ -123,11 +140,32 @@ take_file() { # panel, address, message, the attachment's id, target file
   mv -f "$5.part" "$5"
 }
 
-# Each thread that waits has a file, $root/data/<panel>/wake/<the panel's thread>, with the T3 Code or Amp thread's id.
+read_replies() { # panel, address, the panel's thread, the last reply read; sets text and last_reply, both empty without a new one
+  local replies message id name file
+  text="" last_reply=""
+  replies="$(door "$1" "$2" read_thread <(jq -cn --arg id "$3" '{thread_id: $id, format: "full"}') |
+    jq -c --arg last "$4" '
+      .thread as $thread | ($thread.messages | map(.id) | index($last) // -1) as $at
+      | {subject: ($thread.subject // ""), new: [$thread.messages[$at + 1:][] | select(.author.kind == "person")]}')" || return 1
+  last_reply="$(jq -r '.new[-1].id // ""' <<<"$replies")"
+  [[ -n "$last_reply" ]] || return 0
+  text="$(jq -r '"The user replied in the panel, in \"\(.subject)\":", (.new[] | "", .body)' <<<"$replies")"
+  while IFS=$'\t' read -r message id name; do
+    [[ -n "$id" ]] || continue
+    file="$id-$name"
+    file="$root/data/$1/files/${file//[^A-Za-z0-9._-]/-}"
+    mkdir -p "$root/data/$1/files"
+    if [[ -s "$file" ]] || take_file "$1" "$2" "$message" "$id" "$file"; then text+=$'\n\n'"The user attached: $file"
+    else text+=$'\n\n'"The user attached $name, which is only in the panel: $2/#thread=$3"; fi
+  done < <(jq -r '.new[] | .id as $message | .attachments[]? | [$message, .id, .name] | @tsv' <<<"$replies")
+}
+
+# Each thread that waits has a file, $root/data/<panel>/wake/<the panel's thread>, with the T3 Code or Amp thread's id,
+# or with "wake=" and the last part of an orb's webhook.
 # The computer that gave cloud machines a key makes the files of their threads here, with "-" for a thread of no cloud
 # machine.
 bring_server_replies() { # panel, address
-  local list thread newest wake amp replies text file id message name everyone=""
+  local list thread newest wake amp text last_reply everyone=""
   # Without "anyone", the panel lists only the threads that this computer's own key started.
   [[ ! -e "$root/data/$1/cloud" ]] || everyone=', "asked_by": "anyone"'
   list="$(door "$1" "$2" read_thread <(echo "{\"limit\": 50$everyone}"))" || return 0
@@ -142,21 +180,13 @@ bring_server_replies() { # panel, address
     [[ -s "$wake" && "$(cat "$wake")" != - && "$(cat "$wake.brought" 2>/dev/null)" != "$newest" ]] || continue
     # A thread that could not take its reply gets it later.
     [[ -z "$(find "$wake.error" -mmin -2 2>/dev/null)" ]] || continue
-    replies="$(door "$1" "$2" read_thread <(jq -cn --arg id "$thread" '{thread_id: $id, format: "full"}') |
-      jq -c --arg last "$(cat "$wake.brought" 2>/dev/null)" '
-        .thread as $thread | ($thread.messages | map(.id) | index($last) // -1) as $at
-        | {subject: ($thread.subject // ""), new: [$thread.messages[$at + 1:][] | select(.author.kind == "person")]}')" || continue
-    text="$(jq -r '"The user replied in the panel, in \"\(.subject)\":", (.new[] | "", .body)' <<<"$replies")"
-    while IFS=$'\t' read -r message id name; do
-      [[ -n "$id" ]] || continue
-      file="$id-$name"
-      file="$root/data/$1/files/${file//[^A-Za-z0-9._-]/-}"
-      mkdir -p "$root/data/$1/files"
-      if [[ -s "$file" ]] || take_file "$1" "$2" "$message" "$id" "$file"; then text+=$'\n\n'"The user attached: $file"
-      else text+=$'\n\n'"The user attached $name, which is only in the panel: $2/#thread=$thread"; fi
-    done < <(jq -r '.new[] | .id as $message | .attachments[]? | [$message, .id, .name] | @tsv' <<<"$replies")
-    if if [[ "$(cat "$wake")" == T-* ]]; then send_to_amp "$(cat "$wake")" "$text" "$wake.error"
-      else t3 thread send "$(cat "$wake")" - --json <<<"$text" >/dev/null 2>"$wake.error"; fi ||
+    amp="$(cat "$wake")"
+    [[ "$amp" == wake=* ]] || read_replies "$1" "$2" "$thread" "$(cat "$wake.brought" 2>/dev/null)" || continue
+    if case "$amp" in
+      wake=*) wake_orb "$amp" "$newest" "$wake.error" ;;
+      T-*) send_to_amp "$amp" "$text" "$wake.error" ;;
+      *) t3 thread send "$amp" - --json <<<"$text" >/dev/null 2>"$wake.error" ;;
+    esac ||
       grep -qiE 'was not found|archived|does not exist' "$wake.error"; then
       # A thread that is gone never gets it. The reply stays in the panel.
       printf '%s' "$newest" >"$wake.brought"
@@ -298,7 +328,7 @@ post() { # body, attachments as JSON, subject
   write_summary
   [[ -n "$(jq -r '.thread // ""' "$state")" ]] || first=1
   # For a panel on another computer, the job of this computer knows the thread, below. A cloud machine has no such job.
-  [[ -z "$first" || ( -n "$server" && -z "$cloud" ) || ! "$thread" =~ ^T-[0-9a-f-]{36}$ ]] || body+=$'\n\n'"$from_amp$thread)."
+  [[ -z "$first" || ( -n "$server" && -z "$cloud" ) || ! "$thread" =~ ^T-[0-9a-f-]{36}$ ]] || body+=$'\n\n'"$from_amp$thread$(cat "$folder/webhook" 2>/dev/null))."
   # The panel's own computer reads the summary again as it changes, and names the project. Another computer or a cloud
   # machine sends a copy with each message, and the panel files the threads of a computer together.
   if [[ -n "$server" ]]; then
@@ -406,6 +436,21 @@ case "$command" in
     done
     post "$text" "$(jq -cn '$ARGS.positional' --args "${files[@]}")" "${text:0:80}" >/dev/null
     echo "In the panel: $(link)"
+    ;;
+  webhook)
+    [[ -n "$server" ]] || fail "only a panel on a server uses the webhook"
+    [[ "${1:-}" == "$webhooks"* && "${1#"$webhooks"}" =~ ^[A-Za-z0-9_-]+$ ]] || fail "this address is no webhook of Amp"
+    (umask 077; printf '#wake=%s' "${1#"$webhooks"}" >"$folder/webhook")
+    ;;
+  replies)
+    [[ -n "$server" ]] || usage
+    if [[ "${1:-}" == read ]]; then change '.read = .handed'; exit 0; fi
+    at="$(jq -r '.thread // ""' "$state")"
+    [[ -n "$at" ]] || exit 0
+    read_replies "$panel" "$server" "$at" "$(jq -r '.read // ""' "$state")" || fail "$server does not answer"
+    [[ -n "$last_reply" ]] || exit 0
+    change --arg id "$last_reply" '.handed = $id'
+    printf '%s\n' "$text"
     ;;
   *) usage ;;
 esac

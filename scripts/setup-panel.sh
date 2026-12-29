@@ -22,7 +22,8 @@
 #   whole panel. Run it again for a new key or another relay, which ends the old key.
 #   For a panel that this computer connects to, it uses no relay: the machines call the panel's address, which starts
 #   with https://. Its web server must let them reach /api/inbox/agent/call, the one path that asks for the key, and
-#   nothing else. This computer brings the replies into their Amp threads, so run it on one that is on.
+#   nothing else. This computer wakes their Amp threads with the replies, with no Amp login, so run it on one that is
+#   always on, such as the server itself. Only <command> writes to stdout there, so "cat" can pass the line on.
 #   Example: setup-panel.sh cloud work amp secrets set --user --secret --data-file - CHRISFLS_STACK_PANEL
 # Usage: setup-panel.sh cloud <name> off
 #   Ends the key, and keeps a panel on this Mac off the relay again.
@@ -66,7 +67,7 @@ domain="gui/$(id -u)"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 watch=chrisfls-stack.panel-watch
 
-usage() { sed -n '6,33s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
+usage() { sed -n '6,34s/^# \{0,1\}//p' "${BASH_SOURCE[0]}" >&2; exit 2; }
 fail() { echo "setup-panel: $*" >&2; exit 1; }
 label() { printf 'chrisfls-stack.panel.%s' "${1:?a panel name}"; }
 url() { [[ "$1" == - ]] && printf 'http://localhost:%s/' "$2" || printf 'http://%s:%s/' "$1" "$2"; } # address, port
@@ -333,7 +334,7 @@ cloud_on_server() { # name, URL, command: gives them a new key, or with "off" en
   printf -- '-\t%s\n' "$session" >"$root/data/$name/cloud"
   [[ -z "$old" ]] || take_back "$address" "$old" "the old"
   watch_replies
-  echo "Cloud machines with that secret reach $name at $address, if its web server lets them reach /api/inbox/agent/call from the internet."
+  echo "Cloud machines with that secret reach $name at $address, if its web server lets them reach /api/inbox/agent/call from the internet." >&2
 }
 
 # The job that brings replies here: into Amp threads from the panels on this Mac, and into T3 Code and Amp threads from
