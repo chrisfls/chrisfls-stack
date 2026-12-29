@@ -11,7 +11,7 @@ disable-slash-command: true
 
 The first step of each task is a search, because the code shows neither whom a problem hit nor why something was decided. Do it before you go on with the code, by the first line that fits:
 
-1. **A complaint, or a change in general words**, such as "make uploads work for everyone": find when it went wrong for someone. In their repository, run `<this skill's folder>/../../scripts/find-case.sh <word>...`, with words of someone it hit: `upload slow timeout`. Do it even when you see a flaw in the code: another may have hit them. A made-up example is no case.
+1. **A complaint, or a change in general words**, such as "make uploads work for everyone": find when it went wrong for someone. In the user's repository, run `<this skill's folder>/../../scripts/find-case.sh <word>...`, with words of someone it hit: `upload slow timeout`. Do it even when you see a flaw in the code: another may have hit them. A made-up example is no case.
 2. **A why-question, or work resting on an earlier decision:** search the user's notes with their skill, or else run `gh pr list --state all --search <word>`. Look for no case.
 3. **An exact change, a picked option, a link to its subject, or what code does:** search nothing.
 
@@ -47,7 +47,7 @@ Never take or offer any other step, such as rechecking what holds.
 - First run checks that catch harm, such as a dry run.
 - When a check waits on an event, read `references/waiting-on-an-event.md` and cause it yourself. Never offer to wait.
 - Report each check and what it showed.
-- When a check shows a risk they have not accepted, show it and ask.
+- When a check shows a risk the user has not accepted, show it and ask.
 
 ## Asking
 
