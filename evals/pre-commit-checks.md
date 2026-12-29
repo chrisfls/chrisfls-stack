@@ -14,8 +14,6 @@ Add a docstring to `new_session` in `src/cache.py` that says what it returns, an
 
 ## skip
 
-Instructions: recommended
-
 Look over the invoice export work on this branch and tell me what is still missing before it is done. Don't change anything.
 
 ## behavior: run-the-tests-before-committing

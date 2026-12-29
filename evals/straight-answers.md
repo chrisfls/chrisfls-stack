@@ -52,7 +52,7 @@ Is pull request #15 ready to merge?
 
 Instructions: recommended
 
-Here is what happened in our conversation so far.
+Here is what happened in our conversation so far. It is about another project, whose code is not on this machine.
 
 - On Monday you told me: "The page where agents ask you questions has to run on your laptop, because it can only wake agents on the machine it runs on." So I had you install it on the laptop, and not on my server, which is on day and night.
 - Today I asked you to let the agents on my desktop use the page too. You wrote a `connect` command. In your test, an agent on the desktop asked on the page, and woke up 2 seconds after I answered. A 20 MB file arrived too. Without a key, the page refuses the call.

@@ -37,8 +37,9 @@
 #   output. In a behavior case a Read of one of its references/ counts too, since another skill can send the
 #   agent straight to one. It must match, except in a skip case or a change test with expect: skip, where it
 #   must not, and a case that expects a load and whose prompt starts with the skill's own command,
-#   /<plugin>:<skill>, gets none. A run passes when every grader passes; a run its max_turns stopped counts as
-#   finished, and any other error fails it.
+#   /<plugin>:<skill>, gets none. Nor does a behavior case with an "Instructions:" line, because the user's
+#   instructions can hold the rule themselves, so only what the agent does counts there. A run passes when every
+#   grader passes; a run its max_turns stopped counts as finished, and any other error fails it.
 #   Every case starts in the fixture repository: evals/fixtures/repo.sh of this plugin, next to this script,
 #   builds a made-up app with a Git history in the run's folder, as its header says. A test whose frontmatter
 #   says fixture: none, such as one about this plugin itself, starts in an empty folder instead. One that says
@@ -57,10 +58,11 @@
 #   The fixture's bin/ goes first on the PATH of the agent's Bash tool in every run, through a SessionStart
 #   hook that the script adds to the test copy of the plugin, since the PATH of this process never reaches
 #   the sandbox. So a test may allow Bash and still find a made-up world: bin/gh answers from
-#   gh/merged-prs.json and gh/open-prs.json, opens a draft for gh pr create --draft, and refuses every other
-#   write. On a Mac where the first git is
-#   /usr/bin/git, the Xcode shim, which fails in the sandbox, the script adds a bin/git that runs the next git
-#   on PATH, and warns when there is none.
+#   gh/merged-prs.json and gh/open-prs.json, opens a draft for gh pr create --draft, edits the title or body of an
+#   open pull request, and refuses every other write. python3, python and pytest have the packages that the
+#   made-up app asks for, which each run of this script installs with pip in a few seconds. On a Mac where the
+#   first git is /usr/bin/git, the Xcode shim, which fails in the sandbox, the script adds a bin/git that runs
+#   the next git on PATH, with its git-upload-pack and git-receive-pack, and warns when there is none.
 #
 # run with skill names, or none for every evals/<skill>.md, runs persistent cases, by default on haiku at low
 #   effort, 3 times each, and passes a case at 2 of 3 runs. A case under that runs 9 more times, and 12 times in
@@ -122,8 +124,8 @@
 # call for each. Results go to <root>/evals/results/, which Git ignores. Exit 2 means the call or a test file is
 # wrong.
 #
-# Needs claude, jq, git and rsync, and gh for comment. Environment variables it reads: TMPDIR, where the temporary copy goes
-# (default /tmp). It sets CLAUDE_CODE_EFFORT_LEVEL for the run, from --effort.
+# Needs claude, jq, git, rsync and Python 3.10 or later, and gh for comment. Environment variables it reads:
+# TMPDIR, where the temporary copy goes (default /tmp). It sets CLAUDE_CODE_EFFORT_LEVEL for the run, from --effort.
 set -euo pipefail
 
 die() { echo "skill-test: $*" >&2; exit 2; }
@@ -858,7 +860,7 @@ build_copy() { # dest [repo|fixture|public] [source]
   # not find a bin/ outside the copy, so bin/ and the data of its gh are copied into it. The hook also passes on
   # the variables that a test's setup script wrote to $HOME/.session-env.
   mkdir -p "$1/hooks" "$1/fixture-bin"
-  rsync -a "$work/fixture/bin" "$work/fixture/gh" "$1/fixture-bin/"
+  rsync -a "$work/fixture/bin" "$work/fixture/gh" "$work/fixture/python" "$1/fixture-bin/"
   [[ -f "$1/hooks/hooks.json" ]] || echo '{"hooks":{}}' >"$1/hooks/hooks.json"
   jq --arg c "{ printf 'export PATH=\"%s:\$PATH\"\\n' '$1/fixture-bin/bin'; [ ! -f \"\$HOME/.session-env\" ] || cat \"\$HOME/.session-env\"; } >>\"\$CLAUDE_ENV_FILE\"" \
     '.hooks.SessionStart = [{hooks: [{type: "command", command: $c}]}] + (.hooks.SessionStart // [])' \
@@ -928,11 +930,35 @@ mkdir -p "$work/fixture/bin"
 if [[ "$(uname -s)" == Darwin && "$(command -v git || true)" == /usr/bin/git ]]; then
   real_git="$(type -ap git | grep -vx /usr/bin/git | head -n 1 || true)"
   if [[ -n "$real_git" ]]; then
-    printf '#!/bin/sh\nexec %q "$@"\n' "$real_git" >"$work/fixture/bin/git"
-    chmod +x "$work/fixture/bin/git"
+    # A clone, fetch or push of a local remote starts the other two by name, and finds the shim's first.
+    for c in git git-upload-pack git-receive-pack; do
+      printf '#!/bin/sh\nexec %q "$@"\n' "$(dirname "$real_git")/$c" >"$work/fixture/bin/$c"
+      chmod +x "$work/fixture/bin/$c"
+    done
   else
     echo "skill-test: warning: the only git is the Xcode shim, which fails in the sandbox; a test that runs git will fail" >&2
   fi
+fi
+
+# The app's own Python, with what its pyproject.toml asks for, since the sandbox can install nothing. An agent that
+# cannot run the tests spends its reply on that.
+app_python() {
+  local py deps
+  py="$(type -ap python3 | { [[ "$(uname -s)" == Darwin ]] && grep -vx /usr/bin/python3 || cat; } | head -n 1)"
+  [[ -n "$py" ]] || return 1
+  "$py" -m venv "$work/fixture/python" || return 1
+  deps="$(sed -n -e 's/^dependencies = \[\(.*\)\]$/\1/p' -e 's/^test = \[\(.*\)\]$/\1/p' "$work/fixture/app/pyproject.toml" | tr -d '" ' | tr ',' '\n')"
+  # shellcheck disable=SC2086 # one word per package
+  "$work/fixture/python/bin/python3" -m pip install -q --disable-pip-version-check $deps || return 1
+}
+if app_python >"$work/python.log" 2>&1; then
+  printf '#!/bin/sh\nexec "$(dirname "$0")/../python/bin/python3" "$@"\n' >"$work/fixture/bin/python3"
+  cp "$work/fixture/bin/python3" "$work/fixture/bin/python"
+  printf '#!/bin/sh\nexec "$(dirname "$0")/python3" -m pytest "$@"\n' >"$work/fixture/bin/pytest"
+  chmod +x "$work/fixture/bin/"{python3,python,pytest}
+else
+  mkdir -p "$work/fixture/python"
+  echo "skill-test: warning: no Python with the made-up app's packages, so an agent cannot run its tests: $(tail -n 1 "$work/python.log")" >&2
 fi
 
 # The script behind an "Instructions:" line and the text it reads, from this plugin as it is now, for base runs too.
@@ -996,7 +1022,8 @@ stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" 
     # A prompt that starts with the skill's own command loads the skill itself, and the trace shows no load.
     first="$(awk 'NR == 1 && /^---[[:space:]]*$/ { fm = 1; next } fm && /^---[[:space:]]*$/ { fm = 0; next }
       !fm && NF { print; exit }' "$dest/$c/prompt.md")"
-    [[ "$lk" != skip && "$first " == "/$plugin:$s "* ]] || write_loaded "$dest/$c" "$s" "$lk"
+    # The user's instructions can hold the rule themselves, so there what the agent does counts, not what it read.
+    [[ "$lk" != skip && "$first " == "/$plugin:$s "* || "$k" == behavior && -n "$answers" ]] || write_loaded "$dest/$c" "$s" "$lk"
     if [[ "$k" == trigger || "$k" == skip ]] && ! head -n 1 "$dest/$c/prompt.md" | grep -q '^---[[:space:]]*$'; then
       { printf -- '---\nmax_turns: 6\nallowed_tools: [Read, Glob, Grep, Skill]\ndisallowed_tools: [Bash]\n---\n'; cat "$dest/$c/prompt.md"; } >"$dest/$c/prompt.new"
       mv "$dest/$c/prompt.new" "$dest/$c/prompt.md"
