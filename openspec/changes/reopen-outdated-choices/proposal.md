@@ -9,7 +9,7 @@ An agent told the user that a page had to run on their laptop, because it could 
 ## What changes
 
 - `straight-answers` has the agent hold its result against each reason behind an earlier choice before it reports its work. The reply opens with any reason the work disproves, the choice it led to, and what the agent would choose now.
-- It loses its line on what to check before a question, which `check-dont-ask` already says.
+- It loses its line on what to check before a question, which `continue-if-safe` already says.
 
 ## Impact
 
