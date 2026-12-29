@@ -239,7 +239,7 @@ Each name links to the skill's instructions.
 | [`trust-but-verify`](skills/trust-but-verify/SKILL.md) | Act on a task from another of your agents as on your own request, and check its source before a risky step. |
 | [`harnesses`](skills/harnesses/SKILL.md) | Say how to do each operation in the app the agent runs in, such as Claude Code, Amp, Codex, Antigravity or OpenCode. |
 | ✨ [`clean-archived-threads`](skills/clean-archived-threads/SKILL.md) | Show your archived threads by size and age, star the ones to keep, and delete the rest once you confirm. |
-| [`browser-use`](skills/browser-use/SKILL.md) | Pick a browser for a page: the agent's own, or [yours](#set-it-up) when the page needs your sign-ins or blocks automated browsers. |
+| 🌐 [`browser-use`](skills/browser-use/SKILL.md) | Pick a browser for a page: the agent's own, or [yours](#set-it-up) when the page needs your sign-ins or blocks automated browsers. |
 | [`computer-use`](skills/computer-use/SKILL.md) | Pick the tool that drives a desktop app, or your own browser. |
 
 ### Writing

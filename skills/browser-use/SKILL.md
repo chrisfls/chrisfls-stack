@@ -1,7 +1,6 @@
 ---
 name: browser-use
-description: Use when a task needs a web page, such as one to read, fill or test, a sign-in that opens in the browser, or a site that needs the user's session or blocks automated browsers.
-disable-model-invocation: true
+description: Use when a task needs a browser, such as to read or fill a page, to finish a login that a command opened there, or for a site that blocks automated browsers.
 user-invocable: false
 disable-slash-command: true
 metadata:
