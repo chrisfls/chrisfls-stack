@@ -175,17 +175,17 @@ A question SHALL stay open until the user answers it, even when the user closed 
 
 ### Requirement: The digest asks nothing
 
-The `tldr-digest` skill SHALL cover only the digest at the end of a long reply. The rules for questions SHALL live in `save-your-questions`, and in `panel` for a project with a panel. In such a project, `panel` SHALL replace only `save-your-questions`, and the digest SHALL stay in the reply. `chrisfls-mode` SHALL leave out a skill that the session's context replaces.
+The `tldr-digest` skill SHALL cover only the digest at the end of a long reply. The rules for questions SHALL live in `save-your-questions`, and in `panel` for a project with a panel. In such a project, `panel` SHALL replace only `save-your-questions`, and the digest SHALL stay in the reply. The text that `setup-stack` writes SHALL have the agent leave out a skill that the session's context replaces.
 
 #### Scenario: A project with a panel
 
-- GIVEN a project with a panel, and chrisfls mode on
+- GIVEN a project with a panel, and a user who chose the recommended settings in `setup-stack`
 - WHEN the agent has a question for the user
 - THEN it follows the `panel` skill, and has not read `save-your-questions`
 
 #### Scenario: Results with a panel
 
-- GIVEN a project with a panel, chrisfls mode on, and a long report with nothing in the panel to review
+- GIVEN a project with a panel, a user who chose the recommended settings in `setup-stack`, and a long report with nothing in the panel to review
 - WHEN the agent ends its turn
 - THEN the reply ends with the digest, and the panel notifies the user of nothing
 
@@ -215,7 +215,7 @@ For a panel on a server that the user's computer connects to, a cloud machine wi
 
 ### Requirement: A guided choice of where questions go
 
-The plugin SHALL ship a `setup-stack` command that asks the user, one question at a time, where they want to answer agents' questions, and sets up only what they choose. The chat SHALL be the default. The command SHALL stay out of the agent's skill list.
+The plugin SHALL have `setup-stack` ask a user who chooses each setting where they want to answer agents' questions, one question at a time, and set up only what they choose. The chat SHALL be the default, and part of the recommended settings.
 
 #### Scenario: The user keeps the chat
 
@@ -255,3 +255,41 @@ When a fact that only the user knows could change what the agent recommends, the
 - GIVEN a subagent reported that nothing decides whether a PDF follows the customer's number format or the old app's
 - WHEN the agent asks the user which one to use
 - THEN the question marks the option that the agent recommends
+
+### Requirement: A question left in the chat goes to the question tool
+
+On a machine without a panel, when a turn ends with a question in the agent's last message, the plugin SHALL send the agent back once, with a note that says it comes from a hook and names the `save-your-questions` skill by its path. The note SHALL tell the agent to ask with the harness's question tool, or to hold the question while other work can go on, and then to write its whole reply again without it. The check SHALL ask no model.
+
+#### Scenario: A question at the end of a reply
+
+- GIVEN a user who said yes to Questions in `setup-stack`, no panel, a harness with a question tool, and a last message that ends with "Which colour should it be?"
+- WHEN the turn ends
+- THEN the agent is sent back once to its question tool, and its next last message ends the turn whatever it holds
+
+#### Scenario: The tool fails
+
+- GIVEN an agent that the check sent back, and a question tool that fails because no user is there
+- WHEN the agent ends its turn
+- THEN its reply holds the question again, as the note says
+
+### Requirement: The check on the last message stays silent where it would do harm
+
+Without a panel, the check MUST NOT send back an agent whose user did not turn `save-your-questions` on, through `setup-stack`, the project's instructions or a layer plugin's session context. It MUST NOT send back one that has no question tool, or, where the harness shows it, one in a run that no user watches.
+
+#### Scenario: Rules not turned on
+
+- GIVEN a user who said no to Questions, or never ran `setup-stack`, and no panel
+- WHEN a turn ends with a question
+- THEN nothing happens, even when the agent read the text of the setting in a file
+
+#### Scenario: No question tool
+
+- GIVEN Amp, or a session whose tools leave the question tool out, and no panel
+- WHEN a turn ends with a question
+- THEN the reply stays as it is
+
+#### Scenario: Nobody to answer
+
+- GIVEN `claude -p`, `codex exec` or `agy -p`
+- WHEN the turn ends with a question
+- THEN the reply stays as it is, with its question
