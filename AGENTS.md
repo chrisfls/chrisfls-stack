@@ -22,7 +22,7 @@ This repository is meant to be public.
 
 ## Committing
 
-- Work on `master`.
+- Land each change through a pull request, also one that the maintainer asked for, as `propose-changes` says. Never commit it on `master`.
 - Never name a conflict on the context count of `README.md` in a reply or a pull request body, neither as a risk nor as a step after merging. A script sets the count: once two branches conflict on it, merge, run `scripts/check-context-cost.sh --approve` with the README's token figure, and push.
 - Never commit secrets. Skills and scripts read settings from environment variables with fixed names, and document each name they read.
 - Run `claude plugin validate .` from the root of the repository you commit in, before each commit.
@@ -42,4 +42,4 @@ The rules for developing this repository live in repository skills, in `.agents/
 - `update-writing-patterns`: a pattern of `skills/ai-writing-patterns`, or a check of its sources for new ones.
 - `skill-tests`: testing a skill after an agent made a mistake that it should have prevented.
 - `cache-docs`: caching or refreshing an outside document that a skill needs, or removing links from skills.
-- `propose-changes`: a page of the wiki, or a pull request, whose body follows `.github/pull_request_template.md`.
+- `propose-changes`: landing a change, a page of the wiki, or a pull request, whose body follows `.github/pull_request_template.md`.
