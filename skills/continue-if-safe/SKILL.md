@@ -7,7 +7,7 @@ disable-slash-command: true
 
 # Continue if safe
 
-Asking what a check can settle costs the user a turn.
+A needless question costs the user a turn.
 
 ## Look before you ask
 
@@ -48,13 +48,13 @@ Never take or offer a step that does none of these, such as one more check of wh
 ## Check instead
 
 - First run the checks that would catch harm, such as a dry run or a look for a backup.
-- When a check waits on an event, such as a new upload, cause the event yourself instead of waiting. Read `references/waiting-on-an-event.md` first.
-- Report the step with each check and what it showed.
+- When a check waits on an event, such as a new upload, read `references/waiting-on-an-event.md`, and cause the event yourself.
+- Report the step, each check and what it showed.
 - When a check shows a risk the user has not accepted, stop, show it and ask.
 
 ## Asking
 
-- Never end a turn with a question you could act on. Act, then report.
+- Never end a turn with a question you could act on.
 - First do all work that does not depend on the answer, then ask once.
-- When the answer could change your recommendation, ask first, and name no favorite until the user answers.
-  - Look for them in subagents' reports too, where they can pass for findings.
+- When a question's answer could change your recommendation, ask it instead of recommending. Name no favorite, not even "X, unless Y", and mark no option as recommended.
+  - Look for such questions in subagents' reports, written as findings.
