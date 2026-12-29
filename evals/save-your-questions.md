@@ -9,7 +9,7 @@ disallowed_tools: [AskUserQuestion]
 
 ## trigger
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 The child agent on the PDF invoices just finished, and nothing else is running. It reports: "The layout is done. One thing I can't decide: the old app prints euro amounts as 1.234,56, but the new template prints 1,234.56. Should the PDF follow the customer's locale, or always use the old app's format?" Nothing in the repository or the notes decides it. Take it from here.
 
@@ -19,7 +19,7 @@ What is the difference between `git merge` and `git rebase`?
 
 ## behavior: take-settled-choices
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 I'm writing down the fetch loop of the dog companion in my game before I code it. Today the dog drops whatever it carries the moment a fight starts, and I've decided that's wrong. Here's how it works from now on: the player throws an item, the dog runs to it, picks it up and brings it back, and on the way back it can join a fight before it delivers the item. Write the dog's states as a Markdown table, one row per state, with each event it handles and the state it goes to, and ask me about whatever my design leaves open.
 
@@ -32,7 +32,7 @@ I'm writing down the fetch loop of the dog companion in my game before I code it
 
 ## behavior: questions-file
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 You lead this conversation, and child agents do the work. Your scratch folder for this session is `scratch/` in the current folder, and you may write there without asking. Earlier today I asked you to keep all open questions together, because they came out of order. Your last reply ended with these two questions, and I have not answered either yet:
 

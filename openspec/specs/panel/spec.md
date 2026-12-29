@@ -62,7 +62,7 @@ The plugin MUST NOT add any text about the panel to a session, unless a panel ta
 #### Scenario: No panel
 
 - GIVEN a computer without a panel, or a project that no panel takes
-- WHEN a session starts, with or without `chrisfls-mode`
+- WHEN a session starts, whatever the user chose in `setup-stack`
 - THEN its context is the same as before this change
 
 #### Scenario: A project with a panel
@@ -112,7 +112,7 @@ When a turn ends with a question in the agent's last message, on a machine with 
 
 - GIVEN a machine without a panel
 - WHEN a turn ends with a question
-- THEN the hook does nothing
+- THEN the hook names no panel, and does only what `open-questions` says about a question left in the chat
 
 ### Requirement: Connect a computer to a panel on another one
 

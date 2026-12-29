@@ -34,7 +34,7 @@ Graders: `says: /re/flags` on the last message, `trace: /re/flags` on the sessio
 ## Rules for every test
 
 - The prompt is a typical request that never names the skill.
-- The script adds a `loaded` grader to every case, except one whose prompt starts with the skill's own command. Add graders only for what the skill makes the agent do. Prefer code graders over `judge:`, at most one per case.
+- The script adds a `loaded` grader to every case, except one whose prompt starts with the skill's own command, and a behavior case with an `Instructions:` line, where only what the agent does counts. Add graders only for what the skill makes the agent do. Prefer code graders over `judge:`, at most one per case.
 - A test gets Read, Glob, Grep, Skill and 10 turns. Set `tools`, `disallowed_tools` or `max_turns` only when the prompt needs it.
 - A test starts in the fixture repository: `evals/fixtures/repo.sh` builds a small made-up app there, with a Git history and branches. Write prompts about what it holds, and add to it only what a realistic prompt needs. A test about this plugin itself, such as one of a repository skill, sets `fixture: none` in its frontmatter to start in an empty folder.
 - Before running a test, check each fact its prompt states against the fixture and the skill as they are now, such as what a branch holds, whether it is pushed, and step numbers.

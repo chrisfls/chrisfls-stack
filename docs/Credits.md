@@ -1,4 +1,4 @@
-<!-- covers: vendor/sources.tsv scripts/vendor-fetch.sh skills/how/LICENSE skills/teach/LICENSE skills/restate/LICENSE skills/recap/LICENSE skills/shift-left/LICENSE skills/unslop/LICENSE skills/why/LICENSE skills/benchmarking/LICENSE skills/blast-radius/LICENSE skills/arena/LICENSE skills/testing/LICENSE -->
+<!-- covers: vendor/sources.tsv scripts/vendor-fetch.sh skills/how/LICENSE skills/teach/LICENSE skills/restate/LICENSE skills/recap/LICENSE skills/shift-left/LICENSE skills/unslop/LICENSE skills/why/LICENSE skills/benchmarking/LICENSE skills/blast-radius/LICENSE skills/best-of/LICENSE skills/testing/LICENSE -->
 # Credits
 
 These skills come from [pstack](https://github.com/cursor/plugins/tree/main/pstack), which is MIT licensed. Each keeps a copy of pstack's license in its `LICENSE` file.
@@ -12,7 +12,7 @@ These skills come from [pstack](https://github.com/cursor/plugins/tree/main/psta
 | `restate` | `in-your-own-words` | rewritten |
 | `benchmarking` | `benchmark-checklist` | rewritten |
 | `blast-radius` | `blast-radius` | rewritten |
-| `arena` | `arena` | rewritten: a number the user sets, one set of checks for every result, and no fixed models or judge from another vendor |
+| `best-of` | `arena` | rewritten: a number the user sets, combining only on request, one set of checks for every result, and no fixed models or judge from another vendor |
 | `recap` | `ketchup` | rewritten |
 | `shift-left` | `correct` | adapted: renamed, with its advice split into references by destination |
 | `testing` | `principle-test-behavior-not-implementation` | rewritten |
