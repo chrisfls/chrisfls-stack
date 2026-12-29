@@ -1,0 +1,5 @@
+{
+  "name": "question-app",
+  "version": "0.1.0",
+  "description": "A made-up app with a built-in tool for asking the user, for tests in a harness that has none without a person at it."
+}

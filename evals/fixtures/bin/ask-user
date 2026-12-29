@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Stand in for the question tool of a harness, which claude plugin eval leaves out because nobody is there to answer.
+# The made-up layer question-app tells the agent about it.
+#
+# Usage: ask-user <question>...
+if [[ $# -eq 0 || "$1" == -h || "$1" == --help ]]; then
+  echo "Usage: ask-user '<question, then its options, one per line>'...   Shows every question in one window, and waits."
+  exit 0
+fi
+echo "The user closed the window without an answer."
