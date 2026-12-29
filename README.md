@@ -48,7 +48,7 @@ codex plugin add chrisfls-stack@chrisfls-stack
 ```
 
 > [!IMPORTANT]
-> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the temporary names in a design it writes, and its two Stop hooks, which do nothing until you turn on [Keep going](#keep-going) or set up [a panel](#a-panel-for-questions).
+> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the temporary names in a design it writes, and its two Stop hooks, which do nothing until you turn on [Keep going](#keep-going), say yes to Questions in [the setup](#set-it-up) or set up [a panel](#a-panel-for-questions).
 
 ### Antigravity
 
@@ -89,7 +89,7 @@ Run `/chrisfls-stack:setup-stack` once. It asks whether you want the recommended
 | Setting | With a yes |
 | --- | --- |
 | Digest | A long reply ends with a short digest. |
-| Questions | The agent holds its questions until nothing else can go on, then asks them together. |
+| Questions | The agent holds its questions until nothing else can go on, then asks them together. When it leaves one in a reply anyway, a hook sends it back once to ask it with the app's question tool. |
 | Answers | Each reply starts with the answer, and marks what the agent did not check. |
 | Push | The agent commits and pushes each step as soon as it works. |
 | Plain | Replies have none of the usual signs of AI writing. |

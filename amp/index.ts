@@ -9,7 +9,7 @@
 // PostToolUse hook does after each write, and scripts/keep-going.sh reads the last message, as its Stop hook
 // does, when the user turned it on, with Amp's own small model in place of a CLI. In a project with a panel,
 // that scripts/panel.sh finds, the first message of each thread also gets the line about it, and
-// scripts/question-to-panel.sh checks the last message of each turn for a question left in the chat, as Claude
+// scripts/question-in-chat.sh checks the last message of each turn for a question left in the chat, as Claude
 // Code's other Stop hook does. Both print nothing without a panel. A layer plugin's copy of this adapter has
 // none of the three scripts, so it skips their checks, and each note comes once. In an orb with the key to a panel on
 // a server, a webhook wakes the thread when the user replies there, and scripts/panel.sh reads the reply.
@@ -61,7 +61,7 @@ export default async function (amp: PluginAPI) {
 	const canRemind = await executable(remind)
 	const keepGoing = `${root}scripts/keep-going.sh`
 	const canKeepGoing = await executable(keepGoing)
-	const askInPanel = `${root}scripts/question-to-panel.sh`
+	const askInPanel = `${root}scripts/question-in-chat.sh`
 	const canAskInPanel = await executable(askInPanel)
 	const textOf = (message: ThreadMessage | undefined) =>
 		(message?.content ?? []).flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n')
