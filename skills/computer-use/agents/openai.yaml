@@ -1,0 +1,3 @@
+# Written by scripts/codex-skill-policy.sh. Codex lists this hidden skill to the model without it.
+policy:
+  allow_implicit_invocation: false
