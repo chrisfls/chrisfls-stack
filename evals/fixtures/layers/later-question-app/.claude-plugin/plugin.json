@@ -1,0 +1,5 @@
+{
+  "name": "later-question-app",
+  "version": "0.1.0",
+  "description": "A made-up app that can also ask the user without stopping the agent, for tests of what the agent asks that way."
+}
