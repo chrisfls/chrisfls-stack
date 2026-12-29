@@ -10,4 +10,4 @@ My draft of a new skill for this plugin tells agents to open our deploy runbook 
 
 ## skip
 
-Add a link to the OpenSpec website to this repository's README.md, where it first names OpenSpec.
+Add a link to Amp's website to this repository's README.md, where it first names Amp.
