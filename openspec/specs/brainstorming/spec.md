@@ -37,3 +37,13 @@ For each approach, `brainstorm` SHALL say how well it fits the existing codebase
 - GIVEN the approach that fits the codebase best is not the simplest
 - WHEN `brainstorm` lists the approaches
 - THEN it says which way it weighed fit against simplicity, and does not hide it
+
+### Requirement: Brainstorm checks its designs
+
+`brainstorm` SHALL search for tools that already do the job before it proposes approaches, and offer adopting the best one as an approach. Before it describes the chosen design, it SHALL check it against the user's own words, and open with what it does not meet.
+
+#### Scenario: A tool already does the job
+
+- GIVEN `brainstorm` is about to propose approaches
+- WHEN an existing tool does the job
+- THEN adopting it is one of the approaches

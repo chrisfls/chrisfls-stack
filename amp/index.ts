@@ -5,7 +5,7 @@
 // Code's SessionStart hook adds it to each session, unless Amp's user-level AGENTS.md already holds it.
 // A runner thread's first turn can start before its plugins are ready, so that no plugin hook runs for
 // it, while Amp reads that file for every thread: a user can put the context there to reach that turn.
-// When a turn ends, scripts/remind-provisional-names.sh checks the files it changed, as Claude Code's
+// When a turn ends, scripts/remind-temporary-names.sh checks the files it changed, as Claude Code's
 // PostToolUse hook does after each write, and scripts/keep-going.sh reads the last message, as its Stop hook
 // does, when the user turned it on, with Amp's own small model in place of a CLI. In a project with a panel,
 // that scripts/panel.sh finds, the first message of each thread also gets the line about it, and
@@ -48,7 +48,7 @@ export default async function (amp: PluginAPI) {
 	const project = amp.system.workspaceRoot ? amp.helpers.filePathFromURI(amp.system.workspaceRoot) : '/'
 
 	// Claude Code's PostToolUse hook reminds the agent after each write to a design document that
-	// lacks a list of provisional names, and its Stop hooks send the agent back when it stopped on a
+	// lacks a list of temporary names, and its Stop hooks send the agent back when it stopped on a
 	// step it could take, or left a question in the chat that belongs in the panel. Amp's adapter runs
 	// the three checks when a turn ends, and sends what they print once as a follow-up message.
 	const executable = (path: string) =>
@@ -56,7 +56,7 @@ export default async function (amp: PluginAPI) {
 			() => true,
 			() => false,
 		)
-	const remind = `${root}scripts/remind-provisional-names.sh`
+	const remind = `${root}scripts/remind-temporary-names.sh`
 	const canRemind = await executable(remind)
 	const keepGoing = `${root}scripts/keep-going.sh`
 	const canKeepGoing = await executable(keepGoing)

@@ -46,7 +46,7 @@ The session note alone does not stop every call: an agent that calls a hidden sk
 
 ## Reminders after a write
 
-`scripts/remind-provisional-names.sh` reminds the agent to end a design document it wrote with a list of provisional names. It prints nothing for any other file, so it costs no context until it fires.
+`scripts/remind-temporary-names.sh` reminds the agent to end a design document it wrote with a list of temporary names. It prints nothing for any other file, so it costs no context until it fires.
 
 - Claude Code: a PostToolUse hook in `hooks/hooks.json`, after Write, Edit and MultiEdit, adds the reminder as `additionalContext`.
 - Codex runs the same hook. The script also reads the paths of an `apply_patch`, but no run has confirmed that the hook's matcher catches that tool. ⚠️
@@ -57,7 +57,7 @@ The session note alone does not stop every call: an agent that calls a hidden sk
 
 ## At the end of a turn
 
-`scripts/keep-going.sh` sends the agent back, once a turn, when it leaves a step waiting for the user that it could take itself. The note says that a hook sent it, not the user, and names the `check-dont-ask` skill by its path, whose rules the agent then follows. It is off until the user runs the `keep-going` command, which writes the choice to one file that the script reads each time, in every harness. While it is off, the script exits first, so it starts no model and adds nothing to the conversation. An adapter never checks the choice itself. It asks a small model through the harness's own sign-in, which `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces, and reads each harness's own input and transcript.
+`scripts/keep-going.sh` sends the agent back, once a turn, when it leaves a step waiting for the user that it could take itself. The note says that a hook sent it, not the user, and names the `continue-if-safe` skill by its path, whose rules the agent then follows. It is off until the user runs the `keep-going` command, which writes the choice to one file that the script reads each time, in every harness. While it is off, the script exits first, so it starts no model and adds nothing to the conversation. An adapter never checks the choice itself. It asks a small model through the harness's own sign-in, which `CHRISFLS_STACK_KEEP_GOING_MODEL_<HARNESS>` replaces, and reads each harness's own input and transcript.
 
 - Claude Code: a Stop hook in `hooks/hooks.json` returns `"decision": "block"` with the step, after `claude -p --safe-mode`. Live sessions confirmed it.
 - Codex runs the same hook. Its input holds a `turn_id`, which Claude Code's does not, and that selects `codex exec` with hooks and plugins off. A real call confirmed the judge, and a run with a stand-in model confirmed the loop. The judge gets a model catalog entry with no tool that runs code or starts agents, and a read-only sandbox.
