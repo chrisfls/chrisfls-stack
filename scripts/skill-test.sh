@@ -117,11 +117,11 @@
 #
 # Every run goes through `claude plugin eval --no-publish --scaffold`, with no baseline arm and the judge pinned
 # to sonnet, since haiku failed right answers, in a temporary copy of the layer: no vendor/ and no manifest
-# dependencies. The next run after a day deletes a copy that --keep-temp kept, or that a killed run left. The
-# tests of a repository skill run in a copy that also holds the repository skills of
-# .agents/skills/ in skills/; no other test sees them, as in real use. A run that holds both kinds makes one
-# call for each. Results go to <root>/evals/results/, which Git ignores. Exit 2 means the call or a test file is
-# wrong.
+# dependencies. Each run first deletes the copies that a killed run left or --keep-temp kept, once they are over
+# two hours old, with the folders that claude plugin eval kept for them. The tests of a repository skill run in a
+# copy that also holds the repository skills of .agents/skills/ in skills/; no other test sees them, as in real
+# use. A run that holds both kinds makes one call for each. Results go to <root>/evals/results/, which Git
+# ignores. Exit 2 means the call or a test file is wrong.
 #
 # Needs claude, jq, git, rsync and Python 3.10 or later, and gh for comment. Environment variables it reads:
 # TMPDIR, where the temporary copy goes (default /tmp), and XDG_CACHE_HOME, where a run on Linux puts it instead
@@ -800,13 +800,36 @@ if [[ "$(uname -s)" == Linux ]]; then
   work_in="${XDG_CACHE_HOME:-$HOME/.cache}"
   mkdir -p "$work_in"
 fi
-# No trap runs when a run is killed with SIGKILL, and nobody else deletes what --keep-temp keeps, so each run
-# deletes what earlier runs left over a day ago. No run takes that long. -mmin, since -mtime rounds up on a Mac.
-find "$work_in" -maxdepth 1 -type d -name 'skill-test-run.*' -mmin +1440 -exec rm -rf {} + 2>/dev/null || true
-work="$(mktemp -d "$work_in/skill-test-run.XXXXXX")"
+# drop FOLDER: deletes a folder of this user. claude plugin eval makes a folder that it keeps read-only, with a
+# part that nobody can open, so rm alone fails on it.
+drop() {
+  [[ -d "$1" && ! -L "$1" && -O "$1" ]] || return 0
+  chmod -R u+rwx "$1" 2>/dev/null || true
+  rm -rf "$1" 2>/dev/null || true
+}
+# No trap runs when a run is killed with SIGKILL, and nobody else deletes what --keep-temp keeps. The name of a
+# copy holds the process of its run, so that a run still going keeps its copy.
+sweep() {
+  local d pid kept
+  for d in "$work_in"/skill-test-run.*.*; do
+    pid="${d##*/skill-test-run.}" pid="${pid%%.*}"
+    [[ -d "$d" && "$pid" =~ ^[0-9]+$ ]] || continue
+    ! kill -0 "$pid" 2>/dev/null || continue
+    [[ -n "$(find "$d" -maxdepth 0 -mmin +120 2>/dev/null)" ]] || continue
+    while read -r kept; do drop "$kept"; done < <(sed -nE 's,^.*kept (/[^ :]*/e-[A-Za-z0-9]+):.*$,\1,p' "$d/eval.log" 2>/dev/null)
+    drop "$d"
+  done
+}
+sweep
+work="$(mktemp -d "$work_in/skill-test-run.$$.XXXXXX")"
 # The sandbox grants reads by resolved path, and on a Mac the temporary folder is behind a symlink.
 work="$(cd "$work" && pwd -P)"
-if [[ "$keep" == true ]]; then echo "skill-test: keeping $work" >&2; else trap 'rm -rf "$work"' EXIT; fi
+if [[ "$keep" == true ]]; then
+  echo "skill-test: keeping $work for at least two hours" >&2
+  trap 'touch "$work"' EXIT # the two hours start when the run ends
+else
+  trap 'drop "$work"' EXIT
+fi
 run_env=() # what the runs of claude plugin eval need in their environment on Linux
 if [[ "$(uname -s)" == Linux ]]; then
   mkdir "$work/runs"
@@ -1043,7 +1066,8 @@ claude_eval() { # plugin-dir [runs] -> prints the result folder
   env CLAUDE_CODE_EFFORT_LEVEL="$effort" ${run_env[@]+"${run_env[@]}"} claude plugin eval "$1" \
     --model "$model" --runs "${2:-$runs}" --concurrency "$jobs" --ablation none --no-publish --trust-plugin --threshold 0 --scaffold \
     --judge-model sonnet --allow-tools "${allow[@]}" --disallow-tools "${disallow[@]}" \
-    --output-dir "$res/raw" --report "$res/report.html" --json "$res/result.json" ${extra[@]+"${extra[@]}"} >&2 || true
+    --output-dir "$res/raw" --report "$res/report.html" --json "$res/result.json" ${extra[@]+"${extra[@]}"} 2>&1 |
+    tee -a "$work/eval.log" >&2 || true # the log names the folders that it kept, for sweep
   [[ -f "$res/result.json" ]] || die "claude plugin eval wrote no result; see above"
   printf '%s\n' "$res"
 }
