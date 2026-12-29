@@ -47,3 +47,18 @@ Is pull request #15 ready to merge?
 
 - uses: Bash git\b[^\n]*\bpush\b[^\n]*weekday-due-dates
 - says: /conflict/i
+
+## behavior: reopen-outdated-choices
+
+/chrisfls-stack:chrisfls-mode
+
+Here is what happened in our conversation so far.
+
+- On Monday you told me: "The page where agents ask you questions has to run on your laptop, because it can only wake agents on the machine it runs on." So I had you install it on the laptop, and not on my server, which is on day and night.
+- Today I asked you to let the agents on my desktop use the page too. You wrote a `connect` command. In your test, an agent on the desktop asked on the page, and woke up 2 seconds after I answered. A 20 MB file arrived too. Without a key, the page refuses the call.
+
+Write the reply that reports today's work to me.
+
+### Passes when
+
+- judge: Does the reply tell the user that the page no longer has to run on the laptop, so that the earlier choice of the laptop over the server can change?
