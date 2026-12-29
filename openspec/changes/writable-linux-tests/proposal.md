@@ -11,6 +11,7 @@ Such a test fails at the merge base too, so `skill-test.sh` called it "same", an
 ## What changes
 
 - On Linux, `skill-test.sh run` puts its temporary folder, with the runs' folders inside it, in the user's cache, `~/.cache` or `$XDG_CACHE_HOME`.
+- On Linux, the fixture repository ignores untracked files at its root whose name starts with a dot. Once the folder is writable, the sandbox puts placeholders there, such as `.bashrc`. `git status` listed them, and `git add -A` failed on them.
 - It warns when that folder is in one of the three denied places too, such as in a container whose home is in `/tmp`.
 
 ## Impact
@@ -18,4 +19,5 @@ Such a test fails at the merge base too, so `skill-test.sh` called it "same", an
 - Capability `skill-tests`: one requirement added.
 - Nothing changes on a Mac.
 - On Linux, `TMPDIR` no longer sets where a run puts its files. `XDG_CACHE_HOME` does.
+- On Linux, `git add` refuses a new file such as `.editorconfig` at the root of the fixture without `-f`. No test makes one.
 - Earlier results from Linux of tests that write with Bash say nothing about their skills.
