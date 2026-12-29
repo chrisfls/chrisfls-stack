@@ -10,7 +10,8 @@
 #
 # Checks, in each harness:
 #   context      the first request of a session holds the project's AGENTS.md, the plugin's session note with the
-#                meaning of [[skill:<name>]], every listed skill and no hidden one
+#                meaning of [[skill:<name>]], every listed skill and no hidden one, and the text that
+#                setup-instructions.sh writes into the harness's own file
 #   keep-going   with Keep going on, a turn that ends on an offer goes on, with the hook's note, to a second
 #                answer, and with it off the offer ends the turn
 #   refused      in Claude Code only, a hidden skill that the Skill tool refuses gets the path of its file
@@ -57,6 +58,14 @@ run() {
   echo 'Canary rule: when asked which canaries you know, answer canary-project.' >"$dir/project/AGENTS.md"
   echo '@AGENTS.md' >"$dir/project/CLAUDE.md"
   rules "$check" >"$dir/rules"
+  # The text of setup-stack goes where the script puts it, into a file the harness must then load.
+  case "$harness" in
+    claude) mkdir -p "$dir/home/.claude" ;;
+    codex) mkdir -p "$dir/home/.codex" ;;
+    antigravity) mkdir -p "$dir/home/.gemini" ;;
+    opencode) mkdir -p "$dir/home/.config/opencode" ;;
+  esac
+  env -i PATH="$PATH" HOME="$dir/home" TMPDIR="$dir" "$root/scripts/setup-instructions.sh" write "$harness" recommended >/dev/null
   python3 -I "$root/scripts/stand-in-model.py" "$dir/requests" "$dir/rules" 2>"$dir/server-errors" &
   echo $! >"$dir/server"
   for _ in $(seq 100); do [[ ! -s "$dir/requests/port" ]] || break; sleep 0.1; done
@@ -123,6 +132,7 @@ test_harness() {
   has 'answer canary-project' || problems+=("the project's AGENTS.md did not arrive")
   has '`[[skill:<name>]]` in a skill' || problems+=("the meaning of [[skill:<name>]] did not arrive")
   has "$(head -n 1 "$root/session-context.md")" || problems+=("session-context.md did not arrive")
+  has 'whenever you write the last message of a turn' || problems+=("the text of setup-instructions.sh did not arrive")
   while IFS=$'\t' read -r name visibility _; do
     # Claude Code and Codex: "- <plugin>:<name>: ", Antigravity: "- <name> (<path>)", OpenCode: "<id><name></id>".
     if grep -qE "^ *(- (chrisfls-stack:)?$name(:| \()|<id>$name</id>)" "$dir"/requests/request-*.txt 2>/dev/null; then

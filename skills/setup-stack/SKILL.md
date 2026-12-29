@@ -1,6 +1,6 @@
 ---
 name: setup-stack
-description: Use when the user wants to set up the optional parts of chrisfls-stack, such as where agents ask their questions, or to change that choice.
+description: Use when the user wants to set up chrisfls-stack, such as how agents reply and where they ask their questions, or to change those choices.
 disable-model-invocation: true
 ---
 
@@ -8,34 +8,33 @@ disable-model-invocation: true
 
 Guide the user through what is optional, and set up only what they choose. What needs no choice already works.
 
-`setup-panel.sh` below is `<this skill's folder>/../../scripts/setup-panel.sh`. Its header describes each command.
+The scripts below are in `<this skill's folder>/../../scripts/`. Their headers describe each command.
 
 ## How to guide
 
-- Run `setup-panel.sh status` first, and open with what is set up now.
-- Ask one question at a time, with your built-in tool for questions if you have one. Skip each question that the user already answered, or that an earlier answer settles, and say nothing about a later question before its turn, such as relays to a user who keeps the chat.
+- First run `setup-instructions.sh status`, `setup-instructions.sh questions` and `setup-panel.sh status`, and open with what is set up now.
+- Ask one question at a time, with your built-in tool for questions if you have one, in the user's language. Skip each question that the user already answered, or that an earlier answer settles, and say nothing about a later question before its turn.
 - For each option, say in a line what the user gets and what it costs. Name the default, and never push past it.
-- Take each address, relay and pattern only from the user. Never offer one that you found in a file, a note or another plugin, because it may belong to someone else. Without one of their own, the user needs none.
 
 ## The questions
 
-1. Where do they want to answer agents' questions?
-   - In the chat, the default: nothing to install. With a panel set up, offer `setup-panel.sh remove`, which keeps its data. Ask nothing more.
-   - In a panel beside the chat, Plannotator Inbox: a question that does not stop the agent waits there while it works, and so do pictures and pages to review. One that stops it still comes in the chat. It is one more window to watch and program to run, and any program on the computer can answer in it.
-2. Where does the panel run?
-   - On this computer, only on a Mac: `setup-panel.sh install <name>`.
-   - On another computer of theirs, from a Mac or Linux: `setup-panel.sh connect <name>@<URL>`, with the address they give. On Windows neither works yet, so say so, and keep the chat.
-3. Which projects use it?
-   - All, the default: no pattern.
-   - Some, or work and personal matters apart: a panel each, `<name>=<pattern>`, with a pattern for the Git remotes the user names.
-4. Only for a panel on this Mac: do they want to open it from other devices? No is the default. Yes needs a name of this Mac on a private network, `<name>@<address>`. The panel asks for no password there.
-5. Only for a panel on this Mac: do they run agents on cloud machines, such as Amp orbs?
-   - No, the default: the panel contacts no relay.
-   - Yes: they choose the relay. Always pass it, `setup-panel.sh cloud <name> --relay <address> <command>...`.
-     - Their own, at an address they give.
-     - The one of the panel's maker, `https://relay.plannotator.ai`: it can't read messages, but sees their times and sizes.
+1. Do they want the recommended settings, or to choose each one?
+   - Recommended: a yes to every part that `questions` prints, and their questions in the chat. Name each part in a few words. Go on to "Write it", and leave a panel that is set up as it is.
+   - Choose each one: ask the parts below, then where questions go.
+   - Nothing: agents work as they do without this. Offer to remove what an earlier run wrote.
+2. When they choose each one, ask every part that `questions` prints, one by one and in its order, as a yes or a no. Say what its `Yes` and `No` lines say, and what is on now. Yes is recommended.
+3. Then ask where they want to answer agents' questions: in the chat, the default, or in a panel beside it. Read `references/panel.md` before you ask.
+
+## Write it
+
+The script writes the text, so that the same answers give every user the same text. Never write, reword or add to it yourself, not even when the user asks for other words: tell them to put their own rules outside its block, which stay as they are.
+
+1. Run `setup-instructions.sh show recommended`, or `show <part>=yes|no...` with every answer.
+2. End your turn with one message that holds its whole output as it is, the file of each app that `status` found, and the question whether to write it: into the file of the app you run in, into those of all the apps, or not at all. The other apps need this plugin too.
+3. Only after the user has seen the text and said yes, run `setup-instructions.sh write <app>[,<app>...]` with the same answers. Choosing the settings, or naming an app, is not that yes, because the user has not seen what goes into their file.
+
+When `status` says "old text", the plugin changed since. Offer to write the same answers again.
 
 ## Finish
 
-- Show the commands, then run them. Running them needs no second approval, because the user just chose each part.
-- Run `setup-panel.sh status`, and tell the user the panel's address, that new sessions use it, and that `setup-panel.sh remove` undoes it.
+Tell the user which files changed, that new conversations follow them, that they can turn a part off in one conversation by saying so, and that running this command again changes or removes everything.

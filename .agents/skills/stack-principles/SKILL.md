@@ -21,7 +21,8 @@ description: Use when deciding what to add to, change in or remove from the agen
 - Add an always-loaded instruction, a custom agent, an MCP server or plugin code only when a skill cannot provide the behavior, or when it is more convenient than a skill, such as an MCP server that is easier to configure than a CLI. Say why in the commit message.
   - An MCP server loads its tools into every session, used or not, while a skill costs context only in the sessions that load it.
 - Make a behavior every user wants a listed skill when it changes what the agent does, not how it writes. Put one tied to a rarer situation in an index.
-- Make a mode, a `-mode` toggle, only for a behavior users toggle alone, such as `hurry-mode`, or to bundle behaviors not every user wants. Never one that wraps one skill.
+- Make a mode, a `-mode` toggle, only for a behavior users toggle alone, such as `hurry-mode`. Never one that wraps one skill.
+- Make a behavior not all users want a part of `setup-stack`, in its `references/instructions.md`.
 - Keep the session context to a few lines for behavior that must hold from the first turn, such as which skill to load first.
 
 ## Single source of truth

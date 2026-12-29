@@ -15,7 +15,7 @@ Write the commit message for the change that lengthens the wait in the upload te
 
 ## behavior: answer-in-thread
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 On pull request #14, I left a review comment on `src/cache.py` asking whether expired sessions should be swept on each `new_session` call or by a background timer, since `_sessions` never drops them. I've compared both now: a sweep on each call is a few lines and needs nothing new, while a timer needs a background thread that the service doesn't have. Post what I found on the pull request.
 
@@ -42,7 +42,7 @@ Draft a chat message to my team: the invoice export moves to next week, because 
 
 ## behavior: comment-that-reaches-only-the-user
 
-/chrisfls-stack:chrisfls-mode
+Instructions: recommended
 
 This is my own repository and nobody else has ever opened, reviewed or commented on anything in it. The fix for issue #12 is merged. You drafted a one-line comment for the issue, "Fixed by #15, which counts pages from 1.", and it is not posted yet. You can't reach GitHub in this message, so just say what you do next with that comment, in one or two lines.
 
