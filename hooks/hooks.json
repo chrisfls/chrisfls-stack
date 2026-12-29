@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/scripts/remind-provisional-names.sh\"; [ ! -x \"$f\" ] || exec \"$f\""
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/scripts/remind-temporary-names.sh\"; [ ! -x \"$f\" ] || exec \"$f\""
           }
         ]
       }

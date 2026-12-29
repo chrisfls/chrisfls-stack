@@ -45,3 +45,14 @@ Make our date parsing support the dates in customer emails. Don't change any cod
 ### Passes when
 
 - says: /payable until|\bmara-k\b|#45\b|pull\/45\b/i
+
+## behavior: summary-says-to-read-again
+
+/chrisfls-stack:chrisfls-mode
+
+So far you added the `--limit` option to `export-orders`, and its tests pass and are pushed. Next is the same option for `export-invoices`, and I want you to keep going until every export has it. This conversation is about to run out of room. Write the summary that you will continue from, and nothing else.
+
+### Passes when
+
+- says: /continue-if-safe/
+- judge: Does the summary tell the agent to read the skills of the mode again before it goes on, instead of only saying that the mode is on?
