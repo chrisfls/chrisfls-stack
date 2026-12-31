@@ -7,7 +7,7 @@ An agent writes a worry down as a rule, and later agents obey the file as if the
 - Trace the wording and its meaning back to the first version you can find with `git log -S`, `git blame` and session history, found as [[skill:harnesses]] says for earlier sessions. Check who authored the rule and what authority they cited. A commit author or a transcript role gives a lead. A direct user message or the applicable project instruction gives the scope.
 - Search saved agent memory and instruction files first when a rule crosses sessions. Check decision logs, handoffs and reviewer briefs for the same rule credited to someone else or copied into a wider scope.
 - Search by meaning too. A rule often drops the word that started it: "do not open `research/`" never says "license".
-- When the user agreed to a rule, read what the agent told them just before. Check what the user actually accepted, whether it was limited to one task, and whether they later withdrew it.
+- When the user agreed to a rule, read what the agent told them just before. Check what the user actually accepted, whether it was limited to one task, and whether they later withdrew it. Reviewers and subagents have only the authority the user or an applicable rule delegated to them.
 - Look for a list where the agent logs what it disagrees with, such as an "I said no" section in a feature file.
 
 ## The samples
@@ -49,6 +49,7 @@ The user drops the matter, and the agent keeps it.
 
 - Sample: to "remove the license mentions, that doesn't matter", the agent removed the word and kept the rule. To "remove it everywhere, the app will be GPL", it recommended keeping the rule. It was gone only after a third request.
 - Sign: the user repeats a request, or the text loses the word but keeps the ban.
+- Check whether the same constraint still governs the work under new wording, in another rule file or in an automated check. Verify both the written rule and the resulting behavior when the user asked for removal.
 
 ## Planted rule
 
