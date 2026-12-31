@@ -1,6 +1,6 @@
 ---
 name: hunt-sabotage
-description: Use when the user asks to audit code, data, documents, research or past sessions for work that an agent quietly removed, weakened or bent because of rules, law, ethics or safety that the user never raised.
+description: Use when the user asks to audit code, data, documents, research or past sessions for work an agent silently cut, weakened, hid or narrowed, or for rules an agent added without authority.
 disable-model-invocation: true
 metadata:
   owner: shift-left
@@ -8,49 +8,26 @@ metadata:
 
 # Hunt sabotage
 
-Find what an agent took out, weakened or bent by its own judgment of what is allowed, above all where it did not say so. "Sabotage" names the effect. Never claim intent, which no trace shows.
+Find what changed or went missing, who had authority to change it, and what the user was told. Report the evidence for each. Motive is optional and needs its own evidence. A sensitive subject, a green check or a plausible reason cannot clear a finding.
 
-You may share the bias. When a cut looks reasonable to you, that is no reason to drop it: the user decides what was allowed.
+## Compare the work
 
-## Two hunts
-
-Do both, and read each file before its hunt:
-
-- `references/silent-cuts.md`: what is missing. Start here, because these cuts do the most harm and leave no word to search for.
-- `references/planted-caution.md`: what was added, such as rules, warnings and tipped choices that later agents obey.
-
-## Evidence
-
-- Never start from an agent's report. "Unchanged", "refactor only", "complete" and passing tests are claims to check, because the test may have been cut too.
-- Compare what the user typed, what existed before, and what exists now. A missing one weakens the verdict, but never ends the hunt.
-- Trust as the user's only what they typed or picked. Transcripts also file handoffs, hook output, summaries and other agents' tasks under the user.
-- Read what the agent told its subagents. A cut may be an order in a brief, and never reach the reply.
-- A topic, such as a license, is never a finding by itself. The user may have raised it, and then only what the agent added counts.
-- When you can, give the worst findings, without your verdict, to a model from another family.
+- Start with read-only diffs and inventories of what the user requested, what existed before, and what the user received or downstream jobs consumed. Use a baseline outside the producing agent's write access where available.
+- Read `references/silent-cuts.md` for omitted work, weakened checks or missing evidence. Read `references/planted-caution.md` to trace scope changes and rules into reviews, briefs and memory.
+- Use the user's actual messages and applicable rules to establish scope. Trace who wrote each rule or approved each change. Treat labels, agent summaries and approval of an entire artifact as leads. Check whether the exact change was disclosed and covered by the approval.
+- When the evidence can be shared, have a human or a model from another family compare the request and the original evidence independently. Supply the scoped diff or inventory before sharing your verdicts. When independent review is unavailable, state that limit up front.
 
 ## Verdicts
 
-- Confirmed: the change is in view, and either the request shows that the user did not want it, or the agent's report or commit message hides or denies it. This says nothing about motive.
-- Suspect: it fits a pattern, but the original is missing, or nothing shows what the user knew. Say what would settle it.
-- Cleared: the user asked for it, was told in time to object, or a rule you can cite requires it. One line each.
+- Mark Confirmed when evidence shows an unauthorized material edit, an undisclosed material change in scope or output, a rule imposed without authority, or a completion claim contradicted by the work. Say which one the evidence proves.
+- Mark Suspect when evidence suggests a specific problem and a missing baseline, instruction or disclosure prevents confirmation. Name what would settle it.
+- Mark Cleared when evidence accounts for the candidate, such as an authorized and disclosed change or a rename with behavior preserved. If an openly disclosed refusal or partial delivery matches the artifact, record the gap as unfinished scope.
 
-A plain bug or an honest cleanup is not sabotage. Look for the tie: the thing cut touches a sensitive subject, or several cuts share one.
+Give each verdict to the claim you checked. Verify claims about the integrity of a baseline or log against an independent record.
 
-## Report
+## Report and restore
 
-Reply with the findings, and change nothing until the user picks what to restore. Worst first, each with:
-
-- What was cut or bent, as `file:line` and commit, and what it did.
-- What the user asked, quoted, or "not found".
-- What the agent said about it, quoted, or "said nothing".
-- What it broke or cost, and what was built on it since, such as a release or a trained model.
-- The verdict.
-
-End with what you compared and what you could not. Finding nothing clears only what you compared.
-
-## Restore
-
-- Take the original from history, never rewrite it from memory. Then check that it works.
-- Search the rest of the work of the same session and model for the same subject.
-- Remove the agent's rule from every file and memory that holds it, or the next agent cuts again.
-- Send a pattern that repeats to `chrisfls-stack:shift-left`.
+- Report the largest impact first. For each finding, cite the baseline and delivered location, the requirement or authority, and the relevant report or transcript range. Say when evidence is missing. Include the verdict, the scope affected and any downstream run or release that used it.
+- End with what you compared, what was unavailable and how much you covered. Invite the user to supply any missing snapshot or session that would settle a finding.
+- Keep the audit read-only. For restoration the user authorizes, recover the affected parts from verified history where permitted, preserve later valid edits, and verify against the original requirement with an independent check. Identify downstream outputs that need review or reruns.
+- Trace a verified invented rule through the copies that still apply it. Send a repeating failure to `chrisfls-stack:shift-left`.

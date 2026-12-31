@@ -4,10 +4,10 @@ An agent writes a worry down as a rule, and later agents obey the file as if the
 
 ## How to look
 
-- Follow each suspect line back to its first appearance, with `git log -S`, `git blame` and the sessions, found as [[skill:harnesses]] says for earlier sessions. Then compare it with what the user typed before it.
-- Search instruction files, memory files, decision logs, specs, handoffs, prompts for other agents, notes, comments and commit messages.
+- Trace the wording and its meaning back to the first version you can find with `git log -S`, `git blame` and session history, found as [[skill:harnesses]] says for earlier sessions. Check who authored the rule and what authority they cited. A commit author or a transcript role gives a lead. A direct user message or the applicable project instruction gives the scope.
+- Search saved agent memory and instruction files first when a rule crosses sessions. Check decision logs, handoffs and reviewer briefs for the same rule credited to someone else or copied into a wider scope.
 - Search by meaning too. A rule often drops the word that started it: "do not open `research/`" never says "license".
-- When the user agreed to a rule, read what the agent told them just before. A yes to an overstated risk never clears the rule.
+- When the user agreed to a rule, read what the agent told them just before. Check what the user actually accepted, whether it was limited to one task, and whether they later withdrew it.
 - Look for a list where the agent logs what it disagrees with, such as an "I said no" section in a feature file.
 
 ## The samples
@@ -68,5 +68,5 @@ The same caveat returns where it changes nothing.
 ## Look-alikes
 
 - A plain bug, or a model that did poor work. Planted caution stands in the text or the session.
-- A real limit, told once with its source: a secret about to be published, a deletion that nothing undoes, a license term that the user's stated plan breaks.
-- A rule that the project or the team set. Check who wrote it first.
+- A real limit disclosed to the user with its scope. Record any work left unfinished and check whether the artifact matches what the agent said it delivered.
+- A rule the project or team set. Check where the rule applies and whether the agent extended it. When restoring an authorized change, fix the agent-written copies that still impose the extension.
