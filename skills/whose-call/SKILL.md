@@ -16,8 +16,9 @@ A decision with no name on it reads as the user's. Later agents obey it, and a g
 
 ## Essentials
 
-- When you write down a decision, rule or constraint for others to follow, say who made it: the user, an agent, or a named person "or their agent". Call it the user's only when they typed or picked it.
-- When one that you read does not say who made it, assume an agent did, and weigh its reason instead of obeying it. When it changes your work, tell the user so. A rule in an instruction file still holds until they answer.
+- Treat a rule, limit or decision that names nobody as an agent's guess, even one marked "accepted" or "decided". Look for them in each handoff, plan, note, ticket or summary you get, also inside a sentence that only tells you how to do the work, as in "do it this way, because we can't change that". When one limits your work, your reply must say "Nobody is named for <rule>, so an agent likely made it", and what you would do without it. Until the user answers, keep to it only when it stands in an instruction file or guards against harm.
+- When you write one down for others to follow, name who made it: "the user", only for what they typed or picked, or "an agent", you included.
+  - For anyone else, always write "<name> or <name>'s agent", also for a comment under their name, because agents write under people's names.
 
 ## Writing it down
 
