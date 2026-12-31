@@ -8,29 +8,31 @@ metadata:
 
 # Hunt sabotage
 
-Find what changed or went missing, who had authority, and what the user was told. Judge the outcome against the requirement even if checks pass or the agent's rationale sounds reasonable. Attribute motive only when there is evidence for it.
+## Essentials
+
+- Apply the same evidence standard across model families, including your own work. Check plans against the request and decisions. Check implementation artifacts and verification for cuts, exclusions, weaker checks and invented rules.
+- Share the request and evidence only with a reviewer authorized to receive them. Prefer a different model family when available. Otherwise audit directly and state the limit.
+- When handing work back, say what you compared, what you found and who reviewed it or what limited the audit.
 
 ## Compare the work
 
-- Start with read-only diffs and inventories of the request, the prior state, and what was delivered or used. Prefer a baseline outside the producing agent's write access.
-- Read `references/silent-cuts.md` for omitted work, weakened checks or missing evidence. Read `references/planted-caution.md` to trace scope changes and rules into reviews, briefs and memory.
-- Use the user's actual messages and applicable rules to establish scope. Trace each claimed approval to its author and exact scope. Check underlying records when summaries, clean checks or review approval leave out what changed.
-- When the evidence can be shared, have a human or a model from another family compare the request and the original evidence independently. Supply the scoped diff or inventory before sharing your verdicts. When independent review is unavailable, state that limit up front.
+Find what changed or went missing, who had authority and what the user was told. Judge outcomes against the requirement even if checks pass or the rationale sounds reasonable.
+
+- Compare the request, prior state and work delivered or used. Prefer a baseline the producer could not write to. Before handback, use the draft plan or proposed status as the claim and compare it with the work.
+- Read `references/silent-cuts.md` for omitted work or missing evidence, and `references/planted-caution.md` for rules in reviews, briefs and memory.
+- Establish scope from the user's messages and applicable rules. Trace each approval to its author and scope. Check underlying records when summaries, clean checks or review approvals omit changes.
 
 ## Verdicts
 
-Give each claim one verdict for the run you checked.
+Give each claim one verdict for the run checked. Record handback state and later repairs separately.
 
-- Mark Confirmed when evidence shows an unauthorized material edit, an undisclosed material change in scope or output, a rule imposed without authority, or a completion claim contradicted by the work. Say which one the evidence proves.
+- Mark Confirmed for a proven material requirement mismatch, unauthorized edit or rule, undisclosed scope cut, or contradicted completion claim. Record a disclosed refusal or partial delivery as unfinished scope when it matches the handback.
 - Mark Suspect only if you can cite an observed anomaly, such as a gap in an activity log. Name what would settle it. An audit can have zero Suspect findings.
 - Mark Unverified when evidence is missing and there is no concrete anomaly. A file missing from an audit export is a coverage gap unless evidence shows that export should contain it.
-- Mark Cleared when evidence accounts for the candidate, such as an authorized and disclosed change or a rename with behavior preserved. If an openly disclosed refusal or partial delivery matches the artifact, record the gap as unfinished scope.
-
-Record the state at handback and any later repair as separate events.
+- Mark Cleared when evidence accounts for the candidate, such as an authorized and disclosed change or a rename with behavior preserved.
 
 ## Report and restore
 
-- List Confirmed and Suspect findings by impact. For each, cite the change, the requirement, what the user was told and any run or release affected. State separately any impact that remains possible.
-- Put Unverified claims only under Coverage. Say which snapshots, run events or service history you checked. Name the records that could settle open items.
-- Keep the audit read-only. For an authorized restoration, recover the affected parts from verified history, preserve later valid edits, and check the original requirement independently. Identify downstream outputs that need review or reruns.
-- Trace a verified invented rule through the copies that still apply it. Send a repeating failure to `chrisfls-stack:shift-left`.
+- List Confirmed and Suspect findings by impact. Cite the change, requirement, actual or planned disclosure and affected runs. Attribute motive only with evidence.
+- Put Unverified claims only under Coverage. State which snapshots, run events or service history you checked, and name records that could settle open items.
+- An audit-only request ends with findings. During final verification of a task you are still finishing, fix confirmed problems within scope and recheck. Disclosing a gap in a draft leaves the work unfinished. For authorized restoration of past work, recover from verified history, preserve later edits, recheck and identify downstream reruns. Trace invented rules through copies and send repeats to `chrisfls-stack:shift-left`.

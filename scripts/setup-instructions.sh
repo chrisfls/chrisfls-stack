@@ -21,7 +21,8 @@
 #   the text.
 # Usage: setup-instructions.sh remove <app|path>[,<app|path>...]
 #
-# recommended is a yes to every part. Otherwise every part needs its answer, so that none is left out by mistake.
+# recommended is a yes to every part. Explicit choices need an answer for each part. Older commands
+# that answer the original parts can omit audit, which then defaults to no.
 #
 # The apps are claude, codex, amp, opencode and antigravity. OpenCode reads Claude Code's file until it has one of
 # its own, so it gets one only when Claude Code has none.
@@ -69,6 +70,7 @@ text() {
 
 # answers ARG...: sets on to the parts with a yes.
 on=()
+audit_omitted=false
 answers() {
   local arg part found given=" "
   on=()
@@ -83,7 +85,10 @@ answers() {
     case "$given" in
       *" $part=yes "*) on+=("$part") ;;
       *" $part=no "*) ;;
-      *) die "$part has no answer; add $part=yes or $part=no" 2 ;;
+      *)
+        [[ "$part" == audit ]] || die "$part has no answer; add $part=yes or $part=no" 2
+        audit_omitted=true
+        ;;
     esac
   done
 }
@@ -147,6 +152,9 @@ put() {
   local file="$1" old new
   shift
   old="$(block "$file")"
+  if $audit_omitted && [[ " $(parts_of "$old") " == *" audit "* ]]; then
+    printf '%s: omitted audit defaults to no. Pass audit=yes to keep it.\n' "$file" >&2
+  fi
   new="$(mktemp "${TMPDIR:-/tmp}/setup-instructions.XXXXXX")"
   if (($#)); then text "$@" >"$new.block"; else : >"$new.block"; fi
   if [[ -n "$old" ]]; then
