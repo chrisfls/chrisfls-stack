@@ -6,8 +6,6 @@ metadata:
   owner: shift-left
 ---
 
-<!-- temporary name: hunt-sabotage -->
-
 # Hunt sabotage
 
 Find what an agent took out, weakened or bent by its own judgment of what is allowed, above all where it did not say so. "Sabotage" names the effect. Never claim intent, which no trace shows.
