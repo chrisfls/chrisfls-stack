@@ -1,24 +1,6 @@
----
-name: whose-call
-description: Use when writing down a decision, rule or constraint that others will follow, such as in a handoff, a spec, notes or an instruction file, or when one you read limits your work.
-disable-model-invocation: true
-user-invocable: false
-disable-slash-command: true
-metadata:
-  owner: setup-stack
----
-
-<!-- temporary name: whose-call -->
-
-# Whose call
+# Who made a decision
 
 A decision with no name on it reads as the user's. Later agents obey it, and a guess of one agent becomes a rule of the project.
-
-## Essentials
-
-- Treat a rule, limit or decision that names nobody as an agent's guess, even one marked "accepted" or "decided". Look for them in each handoff, plan, note, ticket or summary you get, also inside a sentence that only tells you how to do the work, as in "do it this way, because we can't change that". When one limits your work, your reply must say "Nobody is named for <rule>, so an agent likely made it", and what you would do without it. Until the user answers, keep to it only when it stands in an instruction file or guards against harm.
-- When you write one down for others to follow, name who made it: "the user", only for what they typed or picked, or "an agent", you included.
-  - For anyone else, always write "<name> or <name>'s agent", also for a comment under their name, because agents write under people's names.
 
 ## Writing it down
 
