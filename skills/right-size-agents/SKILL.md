@@ -1,6 +1,6 @@
 ---
 name: right-size-agents
-description: Use when starting a subagent or a thread, or handing work to another agent.
+description: Use before you move a thread to another project or machine, start a subagent or a thread, or hand work to another agent.
 user-invocable: false
 disable-slash-command: true
 ---
@@ -9,7 +9,11 @@ disable-slash-command: true
 
 Pick model and thinking for a subagent or new thread, never for your own work. Start agents as [[skill:orchestrate]] says.
 
-For several agents on one task, first read [[skill:best-of]].
+Before the call that starts or moves one, read [[skill:harnesses]] and its file for your harness, even when you know the tool: it names arguments never to pass.
+
+To another repository, or a machine without this project, never hand a thread off: it always fails. Start a new one there, told to first read all of this one, by its ID.
+
+For several agents on one task, read [[skill:best-of]].
 
 ## Models
 
@@ -17,13 +21,11 @@ Picks name Anthropic's models. Elsewhere, take the newest of the family in the s
 
 - Anthropic: Haiku, Sonnet, Opus, Fable.
 - OpenAI: Luna, Terra, Sol, Astra.
-- Google: only Hydrogen and Neon. Hydrogen for Haiku, and for Sonnet at medium thinking or less; Neon for the rest. Never Argon, Carbon or an older Google model.
-
-Read [[skill:harnesses]] for the values to pass.
+- Google: only Hydrogen and Neon. Hydrogen for Haiku, and for Sonnet at medium or less; Neon for the rest.
 
 ## Exceptions, as written
 
-- Researching a job to rate it, good first when in no hurry: Sonnet low, but Hydrogen high on Google's models.
+- Researching a job to rate it: Sonnet low, but Hydrogen high on Google's models.
 - Finding where work stands: Sonnet medium.
 - Deciding in the user's place: Opus extra high.
 - A helper for mixed or unknown work: Sonnet high, or Opus low if complex.
@@ -32,19 +34,19 @@ Read [[skill:harnesses]] for the values to pass.
 
 ## Axes
 
-Weigh other jobs on three axes, 0 by default:
+Other jobs have three axes, 0 by default:
 
 - Thinking: -1 rote, the request says what and how; 1 judgment, real trade-offs or more trust than usual, such as long or complex text. Take the requester's word: simple or mechanical is -1, everyday or ordinary 0, demanding 1.
-- Degrees: four or more places named in the job that must agree make its weight 2 in place of thinking, not added. Sections of one text are one place.
-- Volume: from 1,000,000 characters read, many independent items or no bound, take 1 off, but rote work stays at -1.
+- Degrees: four or more named places that must agree make its weight 2 in place of thinking, not added. Sections of one text are one place.
+- Volume: from 1,000,000 characters read, many independent items or no bound, take 1 off, but rote stays at -1.
 
 ## Tasks
 
 Add its main task's weight:
 
-- Scanning, such as finding, collecting, checking or comparing sources: 1.
+- Scanning, such as finding, checking or comparing sources: 1.
 - Analysis, such as understanding code or tracing a cause: 3.
-- Changing existing code: 3.
+- Changing code: 3.
 - Reviewing a code change or findings, or revising text: 4.
 - Writing new code: 5.
 - Planning, new ideas, architecture or reviewing a design: 7.
@@ -53,16 +55,16 @@ By total, as written:
 
 - 0 Haiku low; 1 Haiku medium; 2 Sonnet low, but Hydrogen extra high on Google's models; 3 Sonnet medium; 4 Sonnet high.
 - 5 Opus low, but Sonnet high to change code; 6 Opus medium; 7 Opus high; 8 or 9 Opus extra high.
-- 2 with volume, if it only reads: Haiku extra high, at most 100,000 tokens per agent, where Haiku's price jumps.
+- 2 with volume, if it only reads: Haiku extra high, at most 100,000 tokens each.
 - New code on OpenAI's or Google's models: one thinking level more.
 
-Split a job spanning tasks into one agent each, such as Opus to plan and Sonnet to code, or take their highest pick.
+A job spanning tasks: one agent each, or their highest pick.
 
 ## Escalation
 
-- After a failure, don't rate again. From Haiku or Sonnet, go one model up and one thinking level down, such as Sonnet high to Opus medium. From Opus, one thinking level up, to extra high at most.
+- After a failure, don't rate again. From Haiku or Sonnet, go one model up and one thinking level down. From Opus, one thinking level up, at most extra high.
 - A critical review or code change: at least Opus high.
 - Planning that is critical or lacks clear requirements: Opus extra high.
 - Never max thinking, or Fable, unless the user names it.
 
-Critical: a mistake would deeply and irreversibly affect a person or group, not just a sensitive topic.
+Critical: a mistake would irreversibly harm people, not just a sensitive topic.

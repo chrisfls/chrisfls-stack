@@ -26,6 +26,13 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 - `EnterWorktree`, so that the thread stays on the repository.
 - Use `t3_worktree_handoff` only when the user asks to move the thread itself.
 
+### To another project or machine
+
+- First compare the `repositoryIdentity` of both projects, from `t3_project_list` here and with the destination's `environmentId`.
+- Same repository: push this checkout's commits, then call `t3_thread_handoff`, which keeps the conversation.
+- Different repositories, or the user said that this project does not exist there: never call `t3_thread_handoff`, because it always fails. Start a new thread there with `t3_thread_launch`, as for "Start a thread for a ticket", with the `projectId` and `environmentId` of the destination.
+  - The new thread cannot see this conversation. In `message`, give this thread's ID and `environmentId`, and tell it to read all of it with `t3_thread_read` before it answers. A summary alone is not a move.
+
 ## Hand work to another thread
 
 - Find the thread with `t3_thread_search`, and send it a self-contained brief with `t3_thread_send`.
@@ -61,7 +68,8 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 
 - `t3_thread_launch`, with the name as `title`, the brief as `message`, and the picked model and thinking as `modelSelection`, such as `{"instanceId": "claudeAgent", "model": "<model ID>", "options": [{"id": "effort", "value": "high"}]}`.
   - `orchestrator_capabilities` lists the model IDs and each model's options.
-  - Without `modelSelection` the new thread runs on this thread's model. The result names the model it got: check it against your pick.
+  - Always pass `modelSelection`. Without it, a thread on another machine runs on the default model of its project there. The result names the model it got: check it against your pick.
+  - Never pass `delegatedFrom`, not even to say where the work came from. T3 Code then takes the thread for a subagent: it hides it from the sidebar, and settles it as soon as it answers.
 
 ## Name this thread after the ticket
 
