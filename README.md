@@ -272,7 +272,7 @@ Each name links to the skill's instructions.
 | Skill | What it does |
 | --- | --- |
 | 🌐 [`shift-left`](skills/shift-left/SKILL.md) | Move the check for each mistake that agents repeat as far left as it can go: into the project's code, the user's config, a linter or the stack. |
-| ✨ [`hunt-sabotage`](skills/hunt-sabotage/SKILL.md) | Audit code, data, documents or past sessions for work that an agent quietly cut, weakened or bent because of rules you never set. |
+| ✨ [`hunt-sabotage`](skills/hunt-sabotage/SKILL.md) | Audit code, data, documents or past sessions for work an agent quietly cut, weakened or hid, or rules it added without authority. |
 | ✨ [`research-ai-trends`](skills/research-ai-trends/SKILL.md) | Research which ideas of an edition of the [AI trends newsletter](https://github.com/chrisfls/ai-trend-tracker/releases) your skills lack, and draft an issue to discuss each one. |
 
 ## A panel for questions
