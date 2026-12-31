@@ -38,7 +38,7 @@ Other jobs have three axes, 0 by default:
 
 - Thinking: -1 rote, the request says what and how; 1 judgment, real trade-offs or more trust than usual, such as long or complex text. Take the requester's word: simple or mechanical is -1, everyday or ordinary 0, demanding 1.
 - Degrees: four or more named places that must agree make its weight 2 in place of thinking, not added. Sections of one text are one place.
-- Volume: from 1,000,000 characters read, many independent items or no bound, take 1 off, but rote work stays at -1.
+- Volume: from 1,000,000 characters read, many independent items or no bound, take 1 off, but rote stays at -1.
 
 ## Tasks
 
@@ -46,7 +46,7 @@ Add its main task's weight:
 
 - Scanning, such as finding, checking or comparing sources: 1.
 - Analysis, such as understanding code or tracing a cause: 3.
-- Changing existing code: 3.
+- Changing code: 3.
 - Reviewing a code change or findings, or revising text: 4.
 - Writing new code: 5.
 - Planning, new ideas, architecture or reviewing a design: 7.
@@ -62,7 +62,7 @@ A job spanning tasks: one agent each, or their highest pick.
 
 ## Escalation
 
-- After a failure, don't rate again. From Haiku or Sonnet, go one model up and one thinking level down. From Opus, one thinking level up, to extra high at most.
+- After a failure, don't rate again. From Haiku or Sonnet, go one model up and one thinking level down. From Opus, one thinking level up, at most extra high.
 - A critical review or code change: at least Opus high.
 - Planning that is critical or lacks clear requirements: Opus extra high.
 - Never max thinking, or Fable, unless the user names it.
