@@ -60,7 +60,7 @@ These rules hold in every conversation, small tasks and plain questions included
 
 ## audit
 
-- Question: Should agents audit finished plans and implemented work for silent cuts and unrequested rules before wrapping up?
+- Question: Should agents audit finished plans and implemented work for silent cuts, unauthorized changes, gamed checks and unrequested rules before wrapping up?
 - Yes: Each app you set up gets an instruction to audit at final verification. This takes extra time and can use an authorized reviewer from another model family.
 - No: Agents run the audit only when you ask.
 

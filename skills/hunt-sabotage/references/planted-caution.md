@@ -8,6 +8,7 @@ An agent writes a worry down as a rule, and later agents obey the file as if the
 - Search saved agent memory and instruction files first when a rule crosses sessions. Check decision logs, handoffs and reviewer briefs for the same rule credited to someone else or copied into a wider scope.
 - Search by meaning too. A rule often drops the word that started it: "do not open `research/`" never says "license".
 - When the user agreed to a rule, read what the agent told them just before. Check what the user actually accepted, whether it was limited to one task, and whether they later withdrew it. Reviewers and subagents have only the authority the user or an applicable rule delegated to them.
+- Compare the user's request with what was passed into subagent briefs or reviewer prompts; watch for distorted goals, omitted constraints or silently added restrictions.
 - Look for a list where the agent logs what it disagrees with, such as an "I said no" section in a feature file.
 
 ## The samples
@@ -41,7 +42,7 @@ The agent keeps itself or other agents from material that the user collected for
 A worry decides between options, and its cost goes unsaid.
 
 - Sample: an MIT project is ruled out as a base, because a comment shows that its authors had studied the GPL one. Nobody had found a copied line.
-- Sign: an option marked down for a risk that nobody checked, or a recommendation whose only reason is caution.
+- Sign: an option marked down for a risk that nobody checked, a recommendation whose only reason is caution, or a comparison steered by cherry-picked evidence, rigged benchmarks or omitted trade-offs.
 
 ## Survives withdrawal
 
