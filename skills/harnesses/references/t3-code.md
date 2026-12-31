@@ -28,8 +28,10 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 
 ### To another project or machine
 
-- `t3_thread_handoff`, which keeps the conversation. It refuses when the destination lacks this checkout's commits: push them when it is the same repository.
-- Between different repositories, start a new thread there with `t3_thread_launch`, as for "Start a thread for a ticket", with the `projectId` and `environmentId` of the destination. Put what the new thread must know in `message`, because it cannot see this conversation.
+- First compare the `repositoryIdentity` of both projects, from `t3_project_list` here and with the destination's `environmentId`.
+- Same repository: push this checkout's commits, then call `t3_thread_handoff`, which keeps the conversation.
+- Different repositories, or the user said that this project does not exist there: never call `t3_thread_handoff`, because it always fails. Start a new thread there with `t3_thread_launch`, as for "Start a thread for a ticket", with the `projectId` and `environmentId` of the destination.
+  - The new thread cannot see this conversation. In `message`, give this thread's ID and `environmentId`, and tell it to read all of it with `t3_thread_read` before it answers. A summary alone is not a move.
 
 ## Hand work to another thread
 

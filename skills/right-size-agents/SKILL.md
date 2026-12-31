@@ -1,6 +1,6 @@
 ---
 name: right-size-agents
-description: Use when starting a subagent or a thread, moving a thread to another project or machine, or handing work to another agent.
+description: Use before you move a thread to another project or machine, start a subagent or a thread, or hand work to another agent.
 user-invocable: false
 disable-slash-command: true
 ---
@@ -9,7 +9,7 @@ disable-slash-command: true
 
 Pick model and thinking for a subagent or new thread, never for your own work. Start agents as [[skill:orchestrate]] says.
 
-Before the call that starts or moves one, read [[skill:harnesses]] and its file for your harness, even when you know the tool: it names arguments never to pass.
+Before the call that starts or moves one, read [[skill:harnesses]] and its file for your harness, even when you know the tool: it says which moves always fail and which arguments never to pass.
 
 For several agents on one task, read [[skill:best-of]].
 
