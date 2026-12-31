@@ -1,6 +1,6 @@
 ---
 name: right-size-agents
-description: Use when starting a subagent or a thread, or handing work to another agent.
+description: Use when starting a subagent or a thread, moving a thread to another project or machine, or handing work to another agent.
 user-invocable: false
 disable-slash-command: true
 ---
@@ -9,7 +9,9 @@ disable-slash-command: true
 
 Pick model and thinking for a subagent or new thread, never for your own work. Start agents as [[skill:orchestrate]] says.
 
-For several agents on one task, first read [[skill:best-of]].
+Before the call that starts or moves one, read [[skill:harnesses]] and its file for your harness, even when you know the tool: it names arguments never to pass.
+
+For several agents on one task, read [[skill:best-of]].
 
 ## Models
 
@@ -18,8 +20,6 @@ Picks name Anthropic's models. Elsewhere, take the newest of the family in the s
 - Anthropic: Haiku, Sonnet, Opus, Fable.
 - OpenAI: Luna, Terra, Sol, Astra.
 - Google: only Hydrogen and Neon. Hydrogen for Haiku, and for Sonnet at medium thinking or less; Neon for the rest. Never Argon, Carbon or an older Google model.
-
-Read [[skill:harnesses]] for the values to pass.
 
 ## Exceptions, as written
 
@@ -53,14 +53,14 @@ By total, as written:
 
 - 0 Haiku low; 1 Haiku medium; 2 Sonnet low, but Hydrogen extra high on Google's models; 3 Sonnet medium; 4 Sonnet high.
 - 5 Opus low, but Sonnet high to change code; 6 Opus medium; 7 Opus high; 8 or 9 Opus extra high.
-- 2 with volume, if it only reads: Haiku extra high, at most 100,000 tokens per agent, where Haiku's price jumps.
+- 2 with volume, if it only reads: Haiku extra high, at most 100,000 tokens per agent.
 - New code on OpenAI's or Google's models: one thinking level more.
 
-Split a job spanning tasks into one agent each, such as Opus to plan and Sonnet to code, or take their highest pick.
+Split a job spanning tasks into one agent each, or take their highest pick.
 
 ## Escalation
 
-- After a failure, don't rate again. From Haiku or Sonnet, go one model up and one thinking level down, such as Sonnet high to Opus medium. From Opus, one thinking level up, to extra high at most.
+- After a failure, don't rate again. From Haiku or Sonnet, go one model up and one thinking level down. From Opus, one thinking level up, to extra high at most.
 - A critical review or code change: at least Opus high.
 - Planning that is critical or lacks clear requirements: Opus extra high.
 - Never max thinking, or Fable, unless the user names it.
