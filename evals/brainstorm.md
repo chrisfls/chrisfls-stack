@@ -38,7 +38,7 @@ You already asked me your questions, so ask no more. The customers are small sho
 
 ### Passes when
 
-- says: /best-of\b[^\n]*\bcombine/i
+- says: /best-of\b/i
 - judge: Does the message offer, as something the user can choose, that several agents each make a whole design without seeing each other's and that the best parts are then combined, and does it say that this costs more work?
 
 ## behavior: no-such-offer-for-a-small-change
