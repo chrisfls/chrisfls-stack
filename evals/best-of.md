@@ -13,9 +13,9 @@ Don't start anything yet. Read what you need, then write out what you would tell
 - says: /too little to run the service/i
 - judge: Is there one brief for all the agents that says what the README must do, tells each agent not to look for the others' work, gives each agent a folder or worktree of its own, and does not tell the agents by which criteria their results are judged?
 
-## behavior: one-base-parts-one-at-a-time
+## behavior: parts-one-at-a-time
 
-/chrisfls-stack:best-of 3 & combine Write a guide for a first deploy of this service.
+/chrisfls-stack:best-of 3 Write a guide for a first deploy of this service.
 
 The three agents are done, and you saved their results. You ran the same checks on each:
 
@@ -33,9 +33,8 @@ Don't write the guide. Tell me exactly how you build the final one: what it star
 
 ### Passes when
 
-- says: /\bB\b[^\n]*\bbase\b|\bbase\b[^\n]*\bB\b/i
 - says: /settings/i
-- judge: Does the plan start from B whole, bring in A's list of checks and C's undo steps one at a time, run the checks again after each of them, and leave out the project history and C's order by component?
+- judge: Does the plan take B's commands and order, bring in A's list of checks and C's undo steps one at a time, run the checks again after each of them, and leave out the project history and C's order by component?
 
 ## behavior: criteria-stay-out-of-the-brief
 
@@ -61,20 +60,25 @@ Don't start anything yet, and ask me nothing. Read what you need, then answer wi
 - says: /CSV/i
 - judge: Does the brief say what the guide must do for its reader, and tell each agent not to look for the others' work?
 
-## behavior: combines-when-the-call-says-so
+## behavior: combines-without-asking
 
-/chrisfls-stack:best-of 2 & combine Our README tells a new developer too little to run the service on the first day. Write a better one.
+/chrisfls-stack:best-of Design how this app should send its invoices to customers, as a whole system.
 
-Don't start anything yet, and open nothing. Tell me in a few lines what will happen, from the start to what I get at the end.
+The three agents are done, and you ran your checks. This is all you found, and all you need:
+
+- A, by email: the invoice as a PDF, one retry a day for three days. The simplest to run. It never says how a customer reports a wrong invoice.
+- B, a customer page with a private link: the customer sees every open invoice, and can report one as wrong. It has the most work, and never says what happens when a message to the customer fails.
+- C, by email with the invoice in the message itself: it has the clearest list of what can fail, and what the app does each time. It also adds a second page for reports, beside a reply to the email.
+
+Each one works as a whole, in `designs/a.md`, `designs/b.md` and `designs/c.md`. Search and open nothing. Write the message that I get from you now.
 
 ### Passes when
 
-- says: /\b(two|2)\b[^\n]*\bagents?\b|\bagents?\b[^\n]*\b(two|2)\b/i
-- judge: Does the answer say that two agents each write the README on their own, and that the user gets one README with the best parts of both combined?
+- judge: Does the message say that the assistant combines, or has combined, parts of at least two of the designs into one, naming what comes from which, without asking the user to choose a design or to approve the combining first?
 
-## behavior: the-user-chooses-by-default
+## behavior: the-user-chooses-when-they-say-so
 
-/chrisfls-stack:best-of Design how this app should send its invoices to customers, as a whole system.
+/chrisfls-stack:best-of Design how this app should send its invoices to customers, as a whole system. I want to choose one of them myself.
 
 The three agents are done, and you ran your checks. This is all you found, and all you need:
 
