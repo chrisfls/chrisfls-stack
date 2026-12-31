@@ -30,7 +30,7 @@ Several agents do the same task, blind to each other, and you combine what each 
 - Start every agent new, on the same model and in its own folder or Git worktree, even if a thread already has the task.
 - Prepare the checks, and try them first. Test what a result does, not its structure. Give the agents only checks of what the brief asks.
 - Make the material as hard as real use: long names, missing values.
-- Ask for a short report: problems found, best parts, what is still weak.
+- Ask for a short report: problems, best parts, what is still weak.
 
 ## Judging
 
@@ -43,9 +43,9 @@ Several agents do the same task, blind to each other, and you combine what each 
 ## Combining
 
 - Combine without asking, taking each part from the result that does it best. Pick no overall winner: the result you build on only saves work.
-- Bring the parts in one at a time, rewritten to fit together, and rerun every check after each. Where two clash, the higher criterion decides.
-- Leave a part out when the whole is worse with it, such as a second way to do one thing.
-- Keep one result whole only when it is best in every part, or when mixing makes it worse.
-- Ask the user only when the criteria and checks leave open a choice that changes what they get.
+- Bring parts in one at a time, rewritten to fit, and rerun every check after each. Where two clash, the higher criterion decides.
+- Leave out a part that makes the whole worse, such as a second way to do one thing.
+- Keep one result whole only when best in every part, or when mixing makes it worse.
+- Ask the user only when the criteria and checks leave open a choice that changes what they get, unless [[skill:autonomous-mode]] is on.
 - If the user wants to choose, combine nothing: show each result's strong and weak parts, and the one you would take.
 - Report what came from each, what you left out and why, and the checks' results.
