@@ -55,5 +55,6 @@ These rules hold in every conversation, small tasks and plain questions included
 - Yes: They read the rules for that before they start, and begin from the case behind your request. You get fewer questions.
 - No: Agents read those rules only once they notice that they need them.
 
+> - [[skill:whose-call]]. Read it before you write a handoff, a spec, notes or an instruction file.
 > - [[skill:continue-if-safe]]. Read at the start, whatever the request is. It says which search the task needs before you read the code.
 > - [[skill:ask-before-notifying]]. Read it before you write or do anything that reaches people.
