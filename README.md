@@ -236,7 +236,7 @@ Each name links to the skill's instructions.
 | ✨ [`dispatch-prompt`](skills/dispatch-prompt/SKILL.md) | Send a prompt to the thread that works on an issue, a pull request or a subject, or to a new one when none does, for one target or several at once. Then archive the thread that sent it when it holds no other work. |
 | ✨ [`setup-stack`](skills/setup-stack/SKILL.md) | [Choose how agents work with you](#set-it-up): take the recommended settings, or say yes or no to each one. |
 | ✨ [`create-layer-plugin`](skills/create-layer-plugin/SKILL.md) | Create a plugin of your own that builds on this one, or on another layer plugin. |
-| [`trust-but-verify`](skills/trust-but-verify/SKILL.md) | Act on a task from another of your agents as on your own request, and check its source before a risky step. |
+| [`trust-but-verify`](skills/trust-but-verify/SKILL.md) | Keep an agent's word apart from yours: check a task from another agent before a risky step, and say who made each decision. |
 | [`harnesses`](skills/harnesses/SKILL.md) | Say how to do each operation in the app the agent runs in, such as Claude Code, Amp, Codex, Antigravity or OpenCode. |
 | ✨ [`clean-archived-threads`](skills/clean-archived-threads/SKILL.md) | Show your archived threads by size and age, star the ones to keep, and delete the rest once you confirm. |
 | [`browser-use`](skills/browser-use/SKILL.md) | Pick a browser for a page: the agent's own, or [yours](#set-it-up) when the page needs your sign-ins or blocks automated browsers. |
@@ -250,7 +250,6 @@ Each name links to the skill's instructions.
 | ✨ [`settle-names`](skills/settle-names/SKILL.md) | Ask for the final names of temporary ones, and rename. |
 | ✨ [`unslop`](skills/unslop/SKILL.md) | Cut AI tells from any writing. |
 | ✨ [`hard-unslop`](skills/hard-unslop/SKILL.md) | Run `unslop`, and also correct every pattern in `ai-writing-patterns`. |
-| [`whose-call`](skills/whose-call/SKILL.md) | Say whether you, an agent or someone else made each decision, and doubt one with no name on it. |
 | [`straight-answers`](skills/straight-answers/SKILL.md) | Lead each reply with the answer, the outcome or the decision needed. |
 | [`tldr-digest`](skills/tldr-digest/SKILL.md) | End a long reply with a short digest. |
 | [`save-your-questions`](skills/save-your-questions/SKILL.md) | Hold questions until no work can go on without you, then ask them all at once, with the app's own question tool where it has one. |
