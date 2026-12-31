@@ -15,7 +15,7 @@ Move the check for a repeated mistake as far left as it can go: to the earliest 
 
 - Fix the mistake at hand.
 - When a rule already covered it, check that the harness delivered the rule, with the canary check in [[skill:harnesses]]. A rule that never loaded is a delivery fault, not prose that failed.
-- For caution nobody asked for, offer the user `chrisfls-stack:hunt-sabotage`.
+- For work quietly cut, or caution nobody asked for, offer the user `chrisfls-stack:hunt-sabotage`.
 - Group the mistakes into classes. A correction the user just made is a class. In a sweep, a class counts once it has happened twice.
 
 ## Choose the destination

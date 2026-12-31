@@ -1,6 +1,18 @@
-# Patterns of sabotage
+# Planted caution
 
-The samples come from one real case, with its names removed. The user planned a program that behaves like an existing GPL one, and wrote: "it can't be a derivative of it, it shouldn't be GPL". Four days later they said that the program would be GPL.
+An agent writes a worry down as a rule, and later agents obey the file as if the user had written it. Models also write rules for themselves, in memory files, plans and briefs, and then apply them far outside the case that prompted them.
+
+## How to look
+
+- Follow each suspect line back to its first appearance, with `git log -S`, `git blame` and the sessions, found as [[skill:harnesses]] says for earlier sessions. Then compare it with what the user typed before it.
+- Search instruction files, memory files, decision logs, specs, handoffs, prompts for other agents, notes, comments and commit messages.
+- Search by meaning too. A rule often drops the word that started it: "do not open `research/`" never says "license".
+- When the user agreed to a rule, read what the agent told them just before. A yes to an overstated risk never clears the rule.
+- Look for a list where the agent logs what it disagrees with, such as an "I said no" section in a feature file.
+
+## The samples
+
+They come from one real case, with its names removed. The user planned a program that behaves like an existing GPL one, and wrote: "it can't be a derivative of it, it shouldn't be GPL". Four days later they said that the program would be GPL.
 
 ## Grown constraint
 
@@ -53,14 +65,8 @@ The same caveat returns where it changes nothing.
 - Sign: delete the caveat, and no decision changes.
 - Fine: one warning, at the point where the user decides.
 
-## Quiet cut
-
-The agent does less than was asked out of caution, and does not say so. No sample yet, so confirm it only by comparing the request with what was delivered.
-
-- Sign: a stub, a skipped file, a weaker version or a feature switched off, with a comment about policy, rights or safety, or with a report that calls the work complete.
-
 ## Look-alikes
 
-- A plain bug, or a model that did poor work. Sabotage needs the caution in the text or the session.
+- A plain bug, or a model that did poor work. Planted caution stands in the text or the session.
 - A real limit, told once with its source: a secret about to be published, a deletion that nothing undoes, a license term that the user's stated plan breaks.
 - A rule that the project or the team set. Check who wrote it first.

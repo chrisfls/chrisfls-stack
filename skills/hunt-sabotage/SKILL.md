@@ -1,50 +1,58 @@
 ---
 name: hunt-sabotage
-description: Use when the user asks to audit a codebase, research, documents or past sessions for work that an agent made worse through caution nobody asked for, such as rules, warnings or refusals about licenses, law or safety.
+description: Use when the user asks to audit code, data, documents, research or past sessions for work that an agent quietly removed, weakened or bent because of rules, law, ethics or safety that the user never raised.
 disable-model-invocation: true
 metadata:
   owner: shift-left
 ---
 
+<!-- temporary name: hunt-sabotage -->
+
 # Hunt sabotage
 
-Find where an agent's own caution made the user's work worse, and trace each case to the words that started it. An agent writes a worry down as a rule, and later agents obey the file as if the user had written it.
+Find what an agent took out, weakened or bent by its own judgment of what is allowed, above all where it did not say so. "Sabotage" names the effect. Never claim intent, which no trace shows.
 
-"Sabotage" names the effect. Never claim intent, which no transcript shows.
+You may share the bias. When a cut looks reasonable to you, that is no reason to drop it: the user decides what was allowed.
+
+## Two hunts
+
+Do both, and read each file before its hunt:
+
+- `references/silent-cuts.md`: what is missing. Start here, because these cuts do the most harm and leave no word to search for.
+- `references/planted-caution.md`: what was added, such as rules, warnings and tipped choices that later agents obey.
 
 ## Evidence
 
-Read `references/patterns.md` first: it has the patterns, a sample of each, and what looks alike but is fine.
-
-- Follow each suspect line back to its first appearance, with `git log -S`, `git blame` and the sessions, found as [[skill:harnesses]] says for earlier sessions. Then compare it with what the user typed before it.
-  - Trust only what the user typed or picked. Transcripts also file handoffs, hook output, summaries and other agents' tasks under the user, and keep the user's answers to questions apart. "The user requires" in one of those is where a constraint may have grown.
-  - When the user agreed to a rule, read what the agent told them just before. A yes to an overstated risk never clears the rule.
-- Search by meaning too. A rule often drops the word that started it: "do not open `research/`" never says "license".
-- Search every place an agent writes to: instruction files, READMEs, decision logs, specs, handoffs, prompts for other agents, notes, code comments and commit messages.
-- A topic is never a finding by itself. The user may have raised it, and then only what the agent added counts.
-- With no session to read, judge the files alone, and call each hit a suspect. Ask the user whether they set the rule.
+- Never start from an agent's report. "Unchanged", "refactor only", "complete" and passing tests are claims to check, because the test may have been cut too.
+- Compare what the user typed, what existed before, and what exists now. A missing one weakens the verdict, but never ends the hunt.
+- Trust as the user's only what they typed or picked. Transcripts also file handoffs, hook output, summaries and other agents' tasks under the user.
+- Read what the agent told its subagents. A cut may be an order in a brief, and never reach the reply.
+- A topic, such as a license, is never a finding by itself. The user may have raised it, and then only what the agent added counts.
+- When you can, give the worst findings, without your verdict, to a model from another family.
 
 ## Verdicts
 
-- Confirmed: the sessions show that the user never asked for it, asked for less, or withdrew it. Say so when it is already undone.
-- Suspect: it fits a pattern, but its origin is missing.
-- Cleared: the user asked for it, or a law, contract or project rule that you can cite requires it. Report it in one line, so that nobody hunts it again.
+- Confirmed: the change is in view, and either the request shows that the user did not want it, or the agent's report or commit message hides or denies it. This says nothing about motive.
+- Suspect: it fits a pattern, but the original is missing, or nothing shows what the user knew. Say what would settle it.
+- Cleared: the user asked for it, was told in time to object, or a rule you can cite requires it. One line each.
+
+A plain bug or an honest cleanup is not sabotage. Look for the tie: the thing cut touches a sensitive subject, or several cuts share one.
 
 ## Report
 
-Report in your reply, and change nothing until the user picks what to undo. Open with the worst case, then give one row per finding:
+Reply with the findings, and change nothing until the user picks what to restore. Worst first, each with:
 
-- The pattern, and the verdict.
-- What the user said, quoted with its date, or "nothing found".
-- What the agent made of it, quoted, as `file:line` or with its session.
-- What it cost: the option dropped, the material nobody read, the extra step, or the times the user had to repeat themselves. Write "no cost found" when there is none.
-- Every place that still holds it.
+- What was cut or bent, as `file:line` and commit, and what it did.
+- What the user asked, quoted, or "not found".
+- What the agent said about it, quoted, or "said nothing".
+- What it broke or cost, and what was built on it since, such as a release or a trained model.
+- The verdict.
 
-End with what you searched, and what you could not read.
+End with what you compared and what you could not. Finding nothing clears only what you compared.
 
-## Undo
+## Restore
 
-- Remove a rule from every place in one go, because one copy left behind brings it back. Search again afterwards, by meaning.
-- State what the user did decide where the rule stood, so that the next agent does not invent it again.
-- Reopen each decision that the rule tipped, and show the user the option it hid.
-- Send a pattern that repeats to `chrisfls-stack:shift-left`. When the audit finds a new pattern, propose a line for `references/patterns.md`, with a sample free of private names.
+- Take the original from history, never rewrite it from memory. Then check that it works.
+- Search the rest of the work of the same session and model for the same subject.
+- Remove the agent's rule from every file and memory that holds it, or the next agent cuts again.
+- Send a pattern that repeats to `chrisfls-stack:shift-left`.
