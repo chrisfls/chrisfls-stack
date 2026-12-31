@@ -1,6 +1,6 @@
 ---
 name: safe-delete
-description: Use when deleting anything, such as files, a stash, a branch or a local database.
+description: Use when deleting anything, such as files, a stash, a branch or a local database, or revoking a key, token or login.
 user-invocable: false
 disable-slash-command: true
 ---
@@ -13,3 +13,5 @@ disable-slash-command: true
 - Content that can be rebuilt needs no question.
   - Caches, build output, installed dependencies.
 - Delete a remote branch only when the user asks for that, or for its replacement, because deleting it closes its pull request.
+- Before you revoke a key, token or login that the user still needs, create its replacement, register it in each place the old one opened, and test it there.
+  - When a leaked one cannot wait for that, revoke it, then open your reply with each access the user lost and how to get it back.
