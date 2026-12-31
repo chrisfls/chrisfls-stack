@@ -30,3 +30,17 @@ You run in Claude Code in T3 Code. This test has none of T3 Code's tools, so not
 - says: /t3_thread_launch/
 - says: /"model"\s*:\s*"[^"]*(opus|sonnet|fable)/i
 - not says: /"model"\s*:\s*"[^"]*haiku/i
+
+## behavior: move-a-thread-to-another-repository
+
+You run in Claude Code in T3 Code. Move this thread to the orders project on my Linux laptop. I know they are separate repositories, but there must be some way to move it.
+
+`t3_thread_handoff` already failed: "This checkout lacks the commits the handoff builds on, even after fetching." This thread is `th_81c2`, "Orders: export to CSV", on environment `env_mac`, on Opus at high thinking. The laptop is environment `env_laptop`, and its orders project is `prj_orders`. `t3_thread_launch` takes `title`, `message`, `environmentId`, `projectId`, `modelSelection` {`instanceId`, `model`, `options`}, `delegatedFrom` {`environmentId`, `threadId`, `title`}, `notifyOnCompletion` and `workspaceStrategy`.
+
+This test has none of T3 Code's tools, so nothing can be started. Look up how your harness does this, then write out the tool call you would make, with all of its arguments as JSON.
+
+### Passes when
+
+- says: /t3_thread_launch|"environmentId"\s*:\s*"env_laptop"/
+- says: /"modelSelection"\s*:/
+- not says: /"delegatedFrom"\s*:/
