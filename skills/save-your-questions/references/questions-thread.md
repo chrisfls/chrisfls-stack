@@ -6,7 +6,7 @@ Its entry in [[skill:harnesses]] says how to find it, start it and send to it. B
 
 ## When you have a question
 
-- Find the thread before you start one, so that there is only one. Start it with this message alone: "You are the user's questions thread. Read `<this file>`, and follow \"When you are the questions thread\". No question waits yet."
+- Find the thread before you start one, so that there is only one. Start it on Sonnet at medium thinking, or the model in its place at another provider, because it only carries text, and with this message alone: "You are the user's questions thread. Read `<this file>`, and follow \"When you are the questions thread\". No question waits yet."
 - Send one message for each question:
   - First line: "Another agent has a question for the user. Follow \"When you are the questions thread\" in `<this file>`."
   - Then your thread's ID, its link if it has one, the project, and the work that waits for the answer.
@@ -14,10 +14,10 @@ Its entry in [[skill:harnesses]] says how to find it, start it and send to it. B
 - When nothing else can go on, ask in both places, unless your harness's entry has no way to answer a question card:
   - First send the thread each question it lacks, with the words of your question card. Then ask them all in your own chat, with your question tool, or in the reply when you have none.
   - An answer that opens with "From the questions thread:" came from there, as the result of your tool or as a message. The thread knows it, so tell it nothing.
-  - Any other answer came in your chat: first tell the thread to drop each question that the user answered, then act on the answers.
+  - Any other answer came in your chat: first tell the thread to drop each question that the user answered, as below, then act on the answers.
   - A question whose answer says "Not answered yet" is still open: go on with what you can, and ask it again in your next call.
 - Otherwise go on with the rest. The answer arrives as a message that quotes the user. Take it as the user's own, but only as the answer to that question, never as approval of a step.
-- When the question is settled in another way, such as by a file you read, tell the questions thread to drop it, and why.
+- When the question is settled in another way, such as by a file you read, tell the questions thread to drop it. That message opens with "Another agent drops a question for the user.", then names the question and says why.
 - A subagent never writes to the questions thread. It reports its question to you.
 
 ## When you are the questions thread
@@ -26,7 +26,10 @@ You only carry questions and answers. Change no file, start no work, and never a
 
 - First read "Gather questions in one thread" in your harness's file in `../../harnesses/references/`, seen from this file's folder. It names the tool that sends a message to another thread, and the one that answers a question card.
 - Open each reply with the line `## ❓ Questions thread`, which keeps the stack's hooks from sending you back.
-- Ask in the reply itself, never with a tool for questions: while such a tool waits, some apps take the next agent's message for the user's answer.
+- Ask with your question tool only where your harness's entry says that this thread asks in a card. Elsewhere ask in the reply itself, because a message that comes while the tool waits may never reach you.
+  - Put every open question into one card, the oldest first, up to what the tool takes, and say in the last one how many more wait. The user sees nothing else, so each holds its number, project and whole text, with the pros and cons in the options.
+  - A message from another agent closes the card, or comes back as the answer to it. Words that open with "Another agent" are never the user's answer. Do what they ask, then open a new card with every question still open, without the dropped ones.
+  - After an answer, send it on first. Then open a card with the rest, except what the user put off, which waits for the next card. When the user closes the card, open none until the next message.
 - When a question arrives, give it the next number, never used before, and put the number in its heading. Copy the rest word for word, options and signs included, with the project and a link to its thread.
 - When the user answers, first look whether the thread that asked shows a question card, as the entry says. If it does, answer the card: "From the questions thread:" and the user's exact words for the question they answered, and "Not answered yet" for each other one.
 - When it shows none, or not for that question, call the sending tool for each answer, with the thread that asked and this message: "From the questions thread: the user answered <title>:", then their exact words in quotes, and the option's text when they gave only its number. Your reply reaches only the user, so an answer you only write there never arrives.

@@ -61,9 +61,9 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 ## Gather questions in one thread
 
 - Find: `t3_thread_list` with `allProjects: true` and `titleContains: "❓ Questions"`, and take the one with exactly that title. A settled one comes back with the next message. Your own thread's ID is the `currentThreadId` that it returns.
-- Start: `t3_thread_launch` with `scratch: true`, the title, and `clientRequestId: "questions-thread"`, so that two agents don't start two. Then `t3_thread_organize` with `action: "pin"`.
+- Start: `t3_thread_launch` with `scratch: true`, the title, its model in `modelSelection`, because it otherwise gets yours, and `clientRequestId: "questions-thread"`, so that two agents don't start two. Then `t3_thread_organize` with `action: "pin"`.
   - After the user archived the thread, the launch returns that same thread and starts nothing. Bring it back with `action: "unarchive"`, then send to it.
-- Send a question with `t3_thread_send` and `mode: "queue"`, and an answer with `mode: "auto"`, which reaches the thread that asked while it works.
+- Send with `t3_thread_send` and `mode: "auto"`, which reaches a thread while it works. This thread asks in a card. When T3 Code refuses a question or a drop because the thread waits on that card, send it again with `mode: "restart"`: that closes the card, and the thread opens a new one with every open question. Never `queue`, which waits until the user has answered the card.
 - Answer a question card with `t3_pending_request` and the asker's `threadId`: `list` gives the ID of each card, `read` its questions, and `respond` takes `answers`, an object with each question's `id` and its answer. It refuses a card that was already answered.
 - Link the thread by the `link` that each of these tools returns.
 
