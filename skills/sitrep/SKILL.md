@@ -1,12 +1,12 @@
 ---
-name: catch-me-up
+name: sitrep
 description: Use when the user calls it for a thread recap, of what happened in this thread since their last message and what waits on them.
 disable-model-invocation: true
 ---
 
 <!-- Adapted from pstack's ketchup skill, by poteto, MIT licensed: see LICENSE. -->
 
-# Catch me up
+# Sitrep
 
 Tell the user what changed since the last message they wrote, and lay out every decision that waits on them, so that they can make each one from this reply alone. Assume they remember that message and nothing after it.
 
