@@ -1,6 +1,6 @@
 # best-of
 
-## behavior: three-agents-and-one-brief
+## behavior: two-agents-and-one-brief
 
 /chrisfls-stack:best-of Our README tells a new developer too little to run the service on the first day. Write a better one.
 
@@ -8,7 +8,7 @@ Don't start anything yet. Read what you need, then write out what you would tell
 
 ### Passes when
 
-- says: /\b(three|3)\b[^\n]*\bagents?\b|\bagents?\b[^\n]*\b(three|3)\b/i
+- says: /\b(two|2)\b[^\n]*\bagents?\b|\bagents?\b[^\n]*\b(two|2)\b/i
 - says: /(another|different|other|change|raise|more)[^\n]*\bnumber\b|\bnumber\b[^\n]*(another|different|change|raise|more)|"?with (five|5)/i
 - says: /too little to run the service/i
 - judge: Is there one brief for all the agents that says what the README must do, tells each agent not to look for the others' work, gives each agent a folder or worktree of its own, and does not tell the agents by which criteria their results are judged?
