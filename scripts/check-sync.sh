@@ -54,7 +54,8 @@ default_branch() { # dir -> origin/<default branch>, or nothing
 # change pushed before this check runs is still checked. On the default branch, only the unpushed ones.
 skill_tests() { # path dir branch upstream-or-empty
   local default range out
-  [[ -d "$2/skills" ]] || return 0
+  # Another project may keep a skills/ folder of its own.
+  [[ -d "$2/skills" && -f "$2/.claude-plugin/plugin.json" ]] || return 0
   default="$(default_branch "$2")"
   if [[ -n "$default" && "$3" != "${default#origin/}" ]]; then
     range="$default..HEAD"
