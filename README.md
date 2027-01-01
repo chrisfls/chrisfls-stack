@@ -48,7 +48,7 @@ codex plugin add chrisfls-stack@chrisfls-stack
 ```
 
 > [!IMPORTANT]
-> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the temporary names in a design it writes, and its two Stop hooks, which do nothing until you turn on [Keep going](#keep-going), say yes to Questions in [the setup](#set-it-up) or set up [a panel](#a-panel-for-questions).
+> Codex runs a plugin's hooks only after you trust them. Open `/hooks` in Codex and trust the plugin's SessionStart hook, which tells the agent where to find the hidden skills, its PostToolUse hook, which reminds the agent to list the temporary names in a design it writes, and its two Stop hooks, which do nothing until you turn on [Keep going](#keep-going) or say yes to Questions in [the setup](#set-it-up).
 
 ### Antigravity
 
@@ -89,7 +89,7 @@ Run `/chrisfls-stack:setup-stack` once. It asks whether you want the recommended
 | Setting | With a yes |
 | --- | --- |
 | Digest | A long reply ends with a short digest. |
-| Questions | The agent holds its questions until nothing else can go on, then asks them together. When it leaves one in a reply anyway, a hook sends it back once to ask it with the app's question tool. |
+| Questions | The agent puts each question in one thread or file and goes on. Once nothing else can go on, it asks them together. When it leaves one in a reply anyway, a hook sends it back once to ask it with the app's question tool. |
 | Answers | Each reply starts with the answer. The agent checks what it safely can, and marks the rest with the reason. |
 | Push | The agent commits and pushes each step as soon as it works. |
 | Plain | Replies have none of the usual signs of AI writing. |
@@ -254,7 +254,6 @@ Each name links to the skill's instructions.
 | [`straight-answers`](skills/straight-answers/SKILL.md) | Lead each reply with the answer, the outcome or the decision needed. |
 | [`tldr-digest`](skills/tldr-digest/SKILL.md) | End a long reply with a short digest. |
 | [`save-your-questions`](skills/save-your-questions/SKILL.md) | Hold questions until no work can go on without you, then ask them all at once, with the app's own question tool where it has one. |
-| [`panel`](skills/panel/SKILL.md) | Ask questions without stopping, and report results, in [an optional panel beside the chat](#a-panel-for-questions). |
 | [`know-your-audience`](skills/know-your-audience/SKILL.md) | Shape text for its reader and destination, such as a commit message, pull request or doc. [You can add rules and shapes of your own](https://github.com/chrisfls/chrisfls-stack/wiki/Building-on-it#give-a-skill-config). |
 | [`ai-writing-patterns`](skills/ai-writing-patterns/SKILL.md) | List the patterns that make text read as machine-written, and when each one is fine. |
 
@@ -276,69 +275,16 @@ Each name links to the skill's instructions.
 | ✨ [`hunt-sabotage`](skills/hunt-sabotage/SKILL.md) | Audit code, data, documents or past sessions for silent cuts, unauthorized additions or side effects, gamed checks or rules added without authority. |
 | ✨ [`research-ai-trends`](skills/research-ai-trends/SKILL.md) | Research which ideas of an edition of the [AI trends newsletter](https://github.com/chrisfls/ai-trend-tracker/releases) your skills lack, and draft an issue to discuss each one. |
 
-## A panel for questions
+## Where questions go
 
-Optional. On a Mac, agents can ask you questions in a window beside the chat and go on working. Your answer goes back to the agent that asked. The same window shows a summary of each thread, and the screenshots and recordings to review.
+Say yes to Questions in [the setup](#set-it-up), and agents gather their questions in one place while they work. Once no work can go on, they ask them together in the chat too. Answer in either place, and the question closes in the other. Until then, each question goes here as soon as it comes up, and the agent goes on working:
 
-Without a panel, agents never hear of it, so it costs no tokens. With one, only sessions in the projects it takes get a line about it.
+- **T3 Code, Paseo, Orca and Amp:** in one thread titled `❓ Questions`, which gathers the questions of all your agents there. The first agent that needs it starts it. Answer there in any order, and each answer goes back to the thread that asked. It is a thread like any other, so it uses a small model of your plan.
+- **Claude Code, Codex, Antigravity and OpenCode in a terminal:** in a Markdown file that you edit. Each reply names it while a question waits, and the agent reads it at your next message.
 
-To be guided through the choice, run `/chrisfls-stack:setup-stack` and choose each setting yourself. It asks one question at a time, and sets up only what you pick. The commands behind it follow.
+In Orca, a question that stops all work comes only in the chat.
 
-The panel is [Plannotator Inbox](https://github.com/backnotprop/plannotator), in a fixed version. From a clone of this repository, make one panel, or one per kind of work, each chosen by the Git remotes of the project:
-
-```sh
-scripts/setup-panel.sh install personal
-scripts/setup-panel.sh install 'work=github.com[:/]acme/' personal
-```
-
-To open a panel from your other devices too, add a name that this computer has on a private network, such as a VPN. The panel asks for no password there, so use only a network where you trust every device:
-
-```sh
-scripts/setup-panel.sh install 'work@mac.vpn.example=github.com[:/]acme/' personal
-```
-
-It prints each panel's address to open in your browser. New sessions in Claude Code, Codex, Antigravity and Amp then use the panel. `scripts/setup-panel.sh remove` takes the panels away, or only those you name, and keeps your data.
-
-Agents in Amp orbs can use the panel on your Mac too, with no VPN. Give your orbs the key to one panel:
-
-```sh
-scripts/setup-panel.sh cloud work amp secrets set --user --secret --data-file - CHRISFLS_STACK_PANEL
-```
-
-- Their messages go through the relay of the panel's maker, encrypted from the orb to your Mac. The relay sees when messages are sent and how large they are, never what they say. To use a relay of your own, put `--relay https://<its address>` after the panel's name.
-- Whoever has the key can read and answer everything in that panel, so store it as a secret for your own orbs, as above, not for a whole workspace.
-- Without a key, the panel contacts no relay. `scripts/setup-panel.sh cloud work off` ends the key.
-
-Your panels' names, addresses and patterns stay in `~/.config/chrisfls-stack/`. To set up the same ones on several computers, keep the commands in your own dotfiles or [layer plugin](https://github.com/chrisfls/chrisfls-stack/wiki/Building-on-it).
-
-### From several computers
-
-Agents on your other computers, macOS or Linux, can use a panel that runs on your Mac. Install it with an address, as above. Then run this on each of the others, with the address that `install` printed:
-
-```sh
-scripts/setup-panel.sh connect 'work@http://mac.vpn.example:47201=github.com[:/]acme/'
-```
-
-Each computer gets a key of its own, and brings its answers back itself, so the Mac never gets a way into it. A Plannotator Inbox that you run in your own way, at an address on a private network, works too.
-
-### On a server that is always on
-
-Run Plannotator Inbox on a server in your own way, and `connect` each computer to it. Amp orbs then need no relay, because they call the server themselves:
-
-```sh
-scripts/setup-panel.sh cloud work amp secrets set --user --secret --data-file - CHRISFLS_STACK_PANEL
-```
-
-- The panel has no password. Keep it on a private network, and let its web server take only one path from the internet, over HTTPS: `/api/inbox/agent/call`, which refuses a caller without a key.
-- The computer where you ran `cloud` wakes the orbs with your answers, and needs no login to Amp for that. An answer waits while that computer is off, so the server itself is the best one. `connect` it to its own panel, then store the key from a computer where you use Amp:
-
-  ```sh
-  ssh server chrisfls-stack/scripts/setup-panel.sh cloud work cat |
-    amp secrets set --user --secret --data-file - CHRISFLS_STACK_PANEL
-  ```
-
-> [!NOTE]
-> An answer comes back by itself in Amp, and in Claude Code, Codex and Antigravity inside T3 Code. An Amp thread from a terminal that you closed goes on when you open it again. In other places, write "answered" in the chat, and the agent reads it from the panel.
+An approval that can't be undone, or that other people see, always comes from the agent that needs it.
 
 ## Building on it
 

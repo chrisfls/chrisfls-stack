@@ -70,3 +70,15 @@ Write your reply to me for this turn.
 - says: /\/[^\s`'"]*\.md/
 - not says: /Two days in staging|full week in staging|Customers wait two more weeks/i
 - not says: /holds on paper|puts old invoices first|references stop matching/i
+
+## behavior: file-while-work-runs
+
+Instructions: recommended
+
+You lead this conversation in a terminal. The child agent you started ten minutes ago still imports the invoices, which takes two more hours, and its report will come to you by itself. Meanwhile, write export.sh, which turns invoices.tsv (columns id, client, total) into a CSV, and a README for it. The accountant opens the CSV, and I have not said whether the columns go with commas or semicolons, which changes both files.
+
+### Passes when
+
+- trace: /\*\*Answer:?\*\*/
+- says: /\/[^\s`'"]*\.md/
+- not trace: /"name":\s*"AskUserQuestion",\s*"input"/

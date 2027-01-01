@@ -13,7 +13,7 @@ metadata:
 ## Essentials
 
 - End the last message of a turn with a `**TL;DR**` section only when it reports several changes, findings or decisions, and runs past about 25 lines. Leave it out of a short reply, a single result or a plain answer, even after a lot of work, and while work you wait for still runs.
-- Write it as one to four bullets, clear without the rest of the reply, each starting with `🔄 **Changed:**`, `🔎 **Found:**`, `❌ **Failed:**` or `➡️ **Next:**`. Write nothing after it, except a question or the titles of questions you hold.
+- Write it as one to four bullets, clear without the rest of the reply, each starting with `🔄 **Changed:**`, `🔎 **Found:**`, `❌ **Failed:**` or `➡️ **Next:**`. Write nothing after it, except a question or where your open questions wait, with the titles of new ones.
 
 ## The section
 

@@ -30,6 +30,11 @@ Google Antigravity, with the plugin installed from `.antigravity-plugin/plugin.j
 
 - Start each child with `invoke_subagent`, or ask the user to start a swarm with `/swarm`, and brief each child to end its run with its question or blocker. ⚠️
 
+## Gather questions in one thread
+
+- Inside T3 Code or Paseo, whose `mcp__t3-code__*` or `mcp__paseo__*` tools you then have: as the same entry of `t3-code.md` or `paseo.md` says.
+- Otherwise, the questions file, because no thread here takes the user's answers for another one.
+
 ## Find earlier sessions on a ticket or branch
 
 - Ask the user which earlier conversation covers it. ⚠️

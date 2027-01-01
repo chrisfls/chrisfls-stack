@@ -35,6 +35,11 @@ OpenAI's Codex CLI, with the plugin installed from `.codex-plugin/plugin.json`. 
 - Start each child with `spawn_agent`, then `wait_agent`, which returns when any child has news. Read what it says, and stop a child with `interrupt_agent`.
 - `list_agents` lists the children still running.
 
+## Gather questions in one thread
+
+- Inside T3 Code or Paseo, whose `mcp__t3-code__*` or `mcp__paseo__*` tools you then have: as the same entry of `t3-code.md` or `paseo.md` says.
+- Otherwise, the questions file, because no thread here takes the user's answers for another one.
+
 ## Find earlier sessions on a ticket or branch
 
 - Run `<the plugin's folder>/scripts/find-case.sh <word>...`, which prints what the user typed in them, or search the session files under `${CODEX_HOME:-~/.codex}/sessions/` yourself. `codex resume` opens one by ID. ⚠️

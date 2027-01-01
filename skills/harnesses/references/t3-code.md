@@ -58,6 +58,15 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 - Stop a child with `task_cancel`.
 - A child on this thread's provider and model, with no other settings, can be the Agent tool in the foreground instead. Run every background child through `delegate_task`.
 
+## Gather questions in one thread
+
+- Find: `t3_thread_list` with `allProjects: true` and `titleContains: "❓ Questions"`, and take the one with exactly that title. A settled one comes back with the next message. Your own thread's ID is the `currentThreadId` that it returns.
+- Start: `t3_thread_launch` with `scratch: true`, the title, and `clientRequestId: "questions-thread"`, so that two agents don't start two. Then `t3_thread_organize` with `action: "pin"`.
+  - After the user archived the thread, the launch returns that same thread and starts nothing. Bring it back with `action: "unarchive"`, then send to it.
+- Send a question with `t3_thread_send` and `mode: "queue"`, and an answer with `mode: "auto"`, which reaches the thread that asked while it works.
+- Answer a question card with `t3_pending_request` and the asker's `threadId`: `list` gives the ID of each card, `read` its questions, and `respond` takes `answers`, an object with each question's `id` and its answer. It refuses a card that was already answered.
+- Link the thread by the `link` that each of these tools returns.
+
 ## Find earlier sessions on a ticket or branch
 
 - `t3_thread_search`, then `t3_thread_read`.

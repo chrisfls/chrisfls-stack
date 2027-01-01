@@ -1,9 +1,9 @@
 # Without a question tool
 
 - Ask a question in the reply only once, at its end after any TL;DR, when it is the only open question and no child agent or background work can report before the user answers.
-- Keep every other open question in the questions file that `questions-file.md`, beside this file, describes, never in a reply. Write it there as soon as it comes up, because the file interrupts nobody. End the reply with the file's absolute path, how many questions are open, and the titles of new or changed ones.
+- Put every other open question aside as soon as it comes up, because that interrupts nobody. Leave it there when nothing else can go on.
 
-Write each open question, in the reply or in the file, under its own `### ❓ Question: <short title>` heading:
+Write each open question, in the reply or aside, under its own `### ❓ Question: <short title>` heading:
 
 - A plain paragraph, with no bullet or label: what happens now, why nothing the user said or the project states decides it, and what the answer changes.
 - One `**1. <name>**` bullet per option, saying what it changes, with `➕` and `➖` child bullets for its pros and cons. Put your recommendation first, marked `(Recommended)`.

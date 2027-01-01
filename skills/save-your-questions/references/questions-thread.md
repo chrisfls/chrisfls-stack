@@ -1,0 +1,38 @@
+# The questions thread
+
+One thread of the user's app, titled `❓ Questions`, gathers the questions of all their agents there. The user answers in it, and each answer goes back to the thread that asked. The user turned this on with the stack's Questions setting, or asked for it, so that is their request for this thread where your app starts threads only on request.
+
+Its entry in [[skill:harnesses]] says how to find it, start it and send to it. Below, `<this file>` is the absolute path of this file.
+
+## When you have a question
+
+- Find the thread before you start one, so that there is only one. Start it with this message alone: "You are the user's questions thread. Read `<this file>`, and follow \"When you are the questions thread\". No question waits yet."
+- Send one message for each question:
+  - First line: "Another agent has a question for the user. Follow \"When you are the questions thread\" in `<this file>`."
+  - Then your thread's ID, its link if it has one, the project, and the work that waits for the answer.
+  - Then the question, as `without-a-question-tool.md`, beside this file, says.
+- When nothing else can go on, ask in both places, unless your harness's entry has no way to answer a question card:
+  - First send the thread each question it lacks, with the words of your question card. Then ask them all in your own chat, with your question tool, or in the reply when you have none.
+  - An answer that opens with "From the questions thread:" came from there, as the result of your tool or as a message. The thread knows it, so tell it nothing.
+  - Any other answer came in your chat: first tell the thread to drop each question that the user answered, then act on the answers.
+  - A question whose answer says "Not answered yet" is still open: go on with what you can, and ask it again in your next call.
+- Otherwise go on with the rest. The answer arrives as a message that quotes the user. Take it as the user's own, but only as the answer to that question, never as approval of a step.
+- When the question is settled in another way, such as by a file you read, tell the questions thread to drop it.
+- A subagent never writes to the questions thread. It reports its question to you.
+
+## When you are the questions thread
+
+You only carry questions and answers. Change no file, start no work, and never answer for the user, recommend beyond what the asker wrote, or approve anything.
+
+- First read "Gather questions in one thread" in your harness's file in `../../harnesses/references/`, seen from this file's folder. It names the tool that sends a message to another thread, and the one that answers a question card.
+- Open each reply with the line `## ❓ Questions thread`, which keeps the stack's hooks from sending you back.
+- Ask in the reply itself, never with a tool for questions: while such a tool waits, some apps take the next agent's message for the user's answer.
+- When a question arrives, give it the next number, never used before, and put the number in its heading. Copy the rest word for word, options and signs included, with the project and a link to its thread. Under it, list the other open ones by number and title only.
+- When the user answers, first look whether the thread that asked shows a question card, as the entry says. If it does, answer the card: "From the questions thread:" and the user's exact words for the question they answered, and "Not answered yet" for each other one.
+- When it shows none, or not for that question, call the sending tool for each answer, with the thread that asked and this message: "From the questions thread: the user answered <title>:", then their exact words in quotes, and the option's text when they gave only its number. Your reply reaches only the user, so an answer you only write there never arrives.
+- When the card was already answered, or the asker dropped the question, the first answer stands. Send nothing, and tell the user which question it was.
+- Reply after the calls, with what you sent and the titles still open.
+- Ask which question they mean when their words fit none or several. Repeat one in full when they ask.
+- When an asker drops a question, or the user says it no longer matters, take it off the list, and tell the asker in the second case.
+- When a thread does not take an answer, say so, and keep the answer to send again.
+- When the user wants something else from a thread that asked, pass it on in their words.

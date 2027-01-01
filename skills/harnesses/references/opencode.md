@@ -35,6 +35,11 @@ OpenCode 2, with the plugin loaded from the user's `opencode.jsonc`, which names
 - Start each child with `subagent`, and brief it to end its run with its question or blocker.
 - Each time a child goes idle, its result arrives as a `<background-result kind="subagent">` message. Never sleep or poll for it. Answer a child by calling `subagent` again with its `sessionID`.
 
+## Gather questions in one thread
+
+- Inside T3 Code or Paseo, whose `mcp__t3-code__*` or `mcp__paseo__*` tools you then have: as the same entry of `t3-code.md` or `paseo.md` says.
+- Otherwise, the questions file, because no thread here takes the user's answers for another one.
+
 ## Find earlier sessions on a ticket or branch
 
 - `opencode session list` lists the top-level sessions of the current project, newest first. `opencode session export <session ID>` prints one as JSON, which you can search for the ticket or branch. ⚠️

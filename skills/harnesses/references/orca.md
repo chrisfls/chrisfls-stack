@@ -40,6 +40,13 @@ Orca is a desktop app that runs terminal agents, such as Claude Code, in paralle
 - Or start one with the Agent tool in the background, as in Claude Code.
 - Message a child as "Hand work to another thread" says.
 
+## Gather questions in one thread
+
+- Find: `orca agent list --json`, and take the one whose workspace is named `❓ Questions`.
+- Start: as for "Start a thread for a ticket", with `questions` as the worktree's name and `❓ Questions` as its display name.
+- Send as for "Hand work to another thread", and give your `ORCA_TERMINAL_HANDLE` as your thread's ID. ⚠️ Unverified: that a message waits for a running turn.
+- Nothing answers a question card from another workspace, so ask a question that stops all work only in the chat.
+
 ## Find earlier sessions on a ticket or branch
 
 - `orca search "<ticket or branch>" --json`, after `orca search --index-status --json` shows that the user turned search on. Each hit names its session and a `resumeCommand`.
