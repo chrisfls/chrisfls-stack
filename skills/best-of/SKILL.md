@@ -13,8 +13,8 @@ Several agents do the same task, blind to each other, and you combine the best o
 ## The call
 
 - Start three agents, or the number the user gives, such as `best-of 5 <task>`, which approves the cost.
-- First say in one line how many agents run, on which model, and that the user can change the number or choose the result.
-- `best-of 4x4 <task>` is four agents in each of four rounds: read `references/rounds.md`. Never add agents or rounds yourself.
+- Before the start, say in one line how many agents run, on which model, and that the user can change the number or choose a result themselves.
+- `best-of 4x4 <task>` is four agents, four rounds: read `references/rounds.md`. Never add agents or rounds yourself.
 - Without a number, do a small change or a one-answer task yourself, and say why.
 
 ## Before the start
@@ -42,10 +42,10 @@ Several agents do the same task, blind to each other, and you combine the best o
 
 ## Combining
 
-- Combine without asking: build on the strongest result, and take each part from the one that does it best.
+- Combine without asking: build on the strongest result, and take each part from whichever does it best.
 - Add one part at a time, rewritten to fit, then rerun every check. Where two clash, the higher criterion decides.
 - Leave out what makes the whole worse, such as a second way to do one thing.
-- Once built, compare it with the untouched strongest result, and deliver that one if mixing made the whole no better. One streamlined design can beat a sum of best parts.
+- Once built, compare it with the untouched strongest result, and deliver that one if mixing made it no better: one streamlined design can beat summed parts.
 - Ask the user only when the criteria and checks leave open a choice that changes what they get, unless [[skill:autonomous-mode]] is on.
 - If the user wants to choose, combine nothing: show each result's strong and weak parts, and your pick.
 - Report what came from each, what stayed out and why, and the checks' results.
