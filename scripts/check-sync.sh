@@ -10,7 +10,8 @@
 # a plugin's docs/ follow the paths they cover (see check-docs.sh), that their unpushed commit subjects, and with
 # --fetch the title of the current branch's open pull request, are plain sentences (see
 # check-subjects.sh), that a plugin's GitHub wiki holds the docs/ of its default branch (see publish-wiki.sh,
-# run with --check, and only with --fetch because it needs the network), and that each skill test added on the current branch has its result recorded (see
+# run with --check, and only with --fetch because it needs the network), that no skill has the name of a harness's
+# built-in command (see check-command-names.sh, once a week and only with --fetch), and that each skill test added on the current branch has its result recorded (see
 # skill-test.sh check). That check covers the branch's commits since its merge base with origin's default
 # branch, pushed or not, or only the unpushed ones on the default branch itself.
 #
@@ -67,7 +68,7 @@ skill_tests() { # path dir branch upstream-or-empty
 }
 
 check() {
-  local path="$1" dir="$root/$1" branch upstream counts ahead behind changes index instructions placement overrides size frontmatter readme codex cost docs wiki rc subjects
+  local path="$1" dir="$root/$1" branch upstream counts ahead behind changes index instructions placement overrides size frontmatter readme codex cost docs wiki rc commands subjects
   [[ "$path" == . ]] && dir="$root"
 
   if ! index="$("$here/skill-index.sh" --check "$dir" 2>&1)"; then
@@ -118,6 +119,16 @@ check() {
       report "$path" "$wiki"
     elif ((rc)); then
       echo "$path: warning: $wiki; the wiki was not checked"
+    fi
+  fi
+
+  if ((fetch)) && [[ -f "$dir/.claude-plugin/plugin.json" ]]; then
+    commands="$("$here/check-command-names.sh" --weekly "$dir" 2>&1)"
+    rc=$?
+    if ((rc == 1)); then
+      report "$path" "$commands"
+    elif ((rc)); then
+      echo "$path: warning: $commands"
     fi
   fi
 
