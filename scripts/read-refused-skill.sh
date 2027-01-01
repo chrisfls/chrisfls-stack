@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# When Claude Code's Skill tool refuses one of this plugin's hidden skills, tell the agent to read its
-# file. The refusal says "Do not replicate this skill's workflow by other means", so agents gave up on
-# the skill instead of reading it, as the session note says to, and no rewording of the note stopped
-# that. No hook on the Skill call itself fires for a refusal, so this runs after the batch of calls.
+# Help the agent open one of this plugin's own hidden skills.
+#
+# The plugin hides most of its skills from the skills list, to save context, and the agent loads one by
+# reading its SKILL.md when a skill, an instruction or the user names it. Claude Code's Skill tool loads only
+# listed skills, and refuses a hidden one with advice not to do its work by other means, so agents left the
+# skill unused. This points them to the file, which the plugin ships for that purpose. It opens nothing that
+# the agent may not read: the normal permission for the file still applies, and another plugin's skills are
+# left alone. No hook on the Skill call itself fires for a refusal, so this runs after the batch of calls.
 #
 # Usage: read-refused-skill.sh
 #   Claude Code's PostToolBatch hook in hooks/hooks.json passes the hook's JSON on stdin. For each
@@ -36,7 +40,7 @@ for name in $refused; do
 done
 [[ -n "$paths" ]] || exit 0
 
-text="The Skill tool refused only because the plugin keeps that skill out of your skills list. The refusal's \"do not replicate\" line does not cover reading its file: if a skill, an instruction or the user named it, read $paths now and follow it."
+text="This plugin keeps that skill out of the skills list, and ships it to be read from its file, so reading the file is its normal way to load and no workaround. If a skill, an instruction or the user named it, read $paths now and follow it."
 text="${text//\\/\\\\}"
 text="${text//\"/\\\"}"
 printf '{"hookSpecificOutput":{"hookEventName":"PostToolBatch","additionalContext":"%s"}}\n' "$text"
