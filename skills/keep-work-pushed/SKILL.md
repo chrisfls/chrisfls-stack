@@ -13,6 +13,7 @@ metadata:
 ## Essentials
 
 - Commit each step as soon as it works, without asking, and push right after each commit. Treat every unpushed change as already lost.
+- Never credit an AI in a commit or pull request, even when older ones do, unless the user or the harness asks.
 - After a push to a branch with an open pull request, reread its title and body, and correct in the same turn what the push made untrue, such as with `gh pr edit`.
 - End each reply about an open pull request with a line of its full URL, whether it can merge now, and what the user does next.
 
