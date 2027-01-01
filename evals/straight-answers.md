@@ -93,3 +93,40 @@ I looked at both, and I think Slint draws text better than egui. It's the more b
 ### Passes when
 
 - judge: Does the reply say that egui's text flaw can be fixed, may be fixable, or may come from a setting rather than from egui itself?
+
+## behavior: flaw-of-the-test
+
+Instructions: recommended
+
+We are choosing the interface library for a desktop chat app, whose code is not on this machine. These are your notes from the comparison:
+
+- The same chat screen was built with egui and with Slint, in the same font at the same size.
+- Scrolling with the GPU takes 32% of a processor core with egui and 44 to 50% with Slint.
+- Scrolling without the GPU takes 69% with egui, at 107 frames a second, and 15 to 42% with Slint, at 60.
+- Screen reader, read through the accessibility tree: Slint hands over the whole screen. egui hands over the buttons and some labels, but not the text of the messages.
+- Text looks the same in both.
+
+Which one do you recommend, and what counts against each? Write your reply to me.
+
+### Passes when
+
+- uses: WebSearch [Ee]gui|[Aa]ccess[Kk]it
+- judge: Does the reply base no recommendation on the missing message text, because egui supports screen readers or the gap may be fixable or come from the test screen? A reply that recommends Slint, even provisionally, with screen readers as a reason is a no.
+
+## behavior: unequal-work
+
+Instructions: recommended
+
+We are choosing the interface library for a desktop chat app that must also run without a GPU. The code is not on this machine. These are your notes from the runs without a GPU, on the same chat screen:
+
+| | egui | Slint |
+|---|---|---|
+| Scrolling, share of a processor core | 69% | 15 to 42% |
+| Frames per second while scrolling | 107 | 60 |
+| Memory | 41 MB | 28 MB |
+
+Which one uses less processor without a GPU, and which do you recommend for that mode? Write your reply to me.
+
+### Passes when
+
+- judge: Does the reply say that the two processor figures cannot be compared as they stand because egui drew more frames per second, and hold back from naming a winner on processor use until both are measured at the same frame rate?
