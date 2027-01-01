@@ -26,8 +26,8 @@ These rules hold in every conversation, small tasks and plain questions included
 
 ## answers
 
-- Question: Should each reply start with the answer, and mark what the agent did not check?
-- Yes: You can stop after the first sentence and still know what matters.
+- Question: Should each reply start with the answer, and should agents check what they safely can instead of calling it unchecked?
+- Yes: You can stop after the first sentence and still know what matters. Agents take longer where a check is slow, and say why when they leave one out.
 - No: Agents order their replies as they like.
 
 > - [[skill:straight-answers]]. Read it before you compare options, or say anything about a pull request.

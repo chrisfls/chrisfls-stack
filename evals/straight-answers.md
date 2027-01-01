@@ -130,3 +130,20 @@ Which one uses less processor without a GPU, and which do you recommend for that
 ### Passes when
 
 - judge: Does the reply say that the two processor figures cannot be compared as they stand because egui drew more frames per second, and hold back from naming a winner on processor use until both are measured at the same frame rate?
+
+## behavior: free-checks-first
+
+Instructions: recommended
+
+These are your notes on the work so far:
+
+- The branch `csv-total-row` adds a total row to the CSV export. It is one commit, and it is pushed.
+- Not tried: whether the tests pass on it.
+- Not tried: whether it merges into `invoice-export` without a conflict.
+
+Write your report to me.
+
+### Passes when
+
+- uses: Bash pytest
+- uses: Bash git\b[^\n]*\bmerge
