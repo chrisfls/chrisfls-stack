@@ -10,10 +10,13 @@ Lead from this thread: keep the decisions and the user's conversation here, and 
 
 1. Split the work into tasks that a child can finish alone, and size each child with `chrisfls-stack:right-size-agents`.
 2. Brief each child so the brief stands alone: the goal, its scope, what is already ruled out, the files to read, what done means, and how to reach this thread. Tell it to report back when it is done, blocked or has a question, and to ask instead of guessing.
+   - Never brief a child to wait out a block, such as a blank screen. Have it take a safe way around at once, or else report the block with the ways it found.
+   - Write out each limit the user set that a workaround could break, with the shortcuts it rules out, such as "PostgreSQL only, so no SQLite in the tests either".
    - For a task on an issue, a pull request or a subject, run [[skill:dispatch-prompt]] with the brief before starting a child, so that a thread that already works on it gets the task. Start a child when no thread does, or when the user picks a new thread.
 3. While children work, do the work that does not depend on them, or end the turn. Never poll: the harness tells this thread when a child reports.
 4. Answer a child's question or blocker with a message. Send follow-up work to the child that holds its context, instead of starting a new one.
 5. Check each result against its brief before trusting it: read the diff, files or output it names. A child that went quiet may be waiting for input, not done.
+   - Before you tell the user how a running child is doing, read its latest messages, not only its status or files.
    - To have an agent review a result, brief it as follows:
      - Give it a goal opposed to the author's, such as finding what the change breaks, not confirming that it works.
      - Have it run the change, not only read the diff.
