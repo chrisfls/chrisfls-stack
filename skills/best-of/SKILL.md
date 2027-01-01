@@ -12,9 +12,9 @@ Several agents do the same task, blind to each other, and you combine the best o
 
 ## The call
 
-- Start three agents, or the number the user gives, such as `best-of 5 <task>`, which approves the cost.
+- Start two agents, or the number the user gives, such as `best-of 4 <task>`, which approves the cost.
 - Before the start, say in one line how many agents run, on which model, and that the user can change the number or choose a result themselves.
-- `best-of 4x4 <task>` is four agents, four rounds: read `references/rounds.md`. Never add agents or rounds yourself.
+- For rounds, such as `best-of 4x4` or `best-of x3`, read `references/rounds.md`. Never add agents or rounds yourself.
 - Without a number, do a small change or a one-answer task yourself, and say why.
 
 ## Before the start

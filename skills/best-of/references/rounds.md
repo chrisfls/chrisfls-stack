@@ -1,6 +1,12 @@
 # Rounds
 
-`best-of 3x5 <task>` is three agents in each of five rounds: agents first, then rounds. The call approves the cost of all 15 agents.
+The number before the x is the agents in each round, and the number after it is the rounds. The call approves the cost of all of them:
+
+- `best-of 3x5 <task>`: three agents in each of five rounds, 15 in all.
+- `best-of x3 <task>`: the default of two agents in each of three rounds, 6 in all.
+- `best-of 4 <task>`, without an x: four agents in one round, 4 in all.
+
+## Rules
 
 - Before the first round, say how many agents run in total, such as "three agents in each of five rounds, 15 in all".
 - Run each round as the skill says, with new agents, judging and combining included. The next round's brief gives its result as the earlier result to start from, and says that the agents may change any of it.
