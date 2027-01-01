@@ -90,7 +90,7 @@ Run `/chrisfls-stack:setup-stack` once. It asks whether you want the recommended
 | --- | --- |
 | Digest | A long reply ends with a short digest. |
 | Questions | The agent holds its questions until nothing else can go on, then asks them together. When it leaves one in a reply anyway, a hook sends it back once to ask it with the app's question tool. |
-| Answers | Each reply starts with the answer, and marks what the agent did not check. |
+| Answers | Each reply starts with the answer. The agent checks what it safely can, and marks the rest with the reason. |
 | Push | The agent commits and pushes each step as soon as it works. |
 | Plain | Replies have none of the usual signs of AI writing. |
 | Initiative | The agent looks things up and takes safe steps before it asks you. |

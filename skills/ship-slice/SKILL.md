@@ -26,7 +26,7 @@ Deliver each, in this order:
    - the labels the repository's pull request guide asks for, and the user as assignee;
    - in a stack, every title ending with ` (N/TOTAL)`, updated when the total changes.
 6. With the `pr` flag, wait for CI, as [[skill:harnesses]] says. Fix and push the failures this branch causes, and report the others. Then restack the branches above this one, as [[skill:restack]] says.
-7. End with a report: a "Not verified" list of the flows and cases not checked, reruns skipped in a hurry included, then one line another thread can read, `Branch <name>, head <SHA>` or `PR <full URL>, head <SHA>, checks <state>, reviews <state>`, then the demo video's path when there is one, then the next step.
+7. End with a report: a "Not verified" list of the flows and cases you could not check and why, reruns skipped in a hurry included, then one line another thread can read, `Branch <name>, head <SHA>` or `PR <full URL>, head <SHA>, checks <state>, reviews <state>`, then the demo video's path when there is one, then the next step.
 
 ## Rules
 
