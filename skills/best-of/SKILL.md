@@ -15,27 +15,26 @@ Several agents do the same task, blind to each other, and you combine the best o
 - Start two agents, or the number the user gives, such as `best-of 4 <task>`, which approves the cost.
 - Before the start, say in one line how many agents run, on which model, and that the user can change the number or choose a result themselves.
 - For rounds, such as `best-of 4x4` or `best-of x3`, read `references/rounds.md`. Never add agents or rounds yourself.
-- Without a number, do a small change or a one-answer task yourself, and say why.
 
 ## Before the start
 
 - Write three to six criteria that a check or a reader can settle. What the user wants followed, such as a style guide, is one too, in the user's order.
-- Keep every criterion, even a guide, out of the brief and the material, comments included, unless the user says otherwise. It makes the results alike.
+- Keep every criterion, even a guide to follow, out of the brief and the material, comments included, unless the user says otherwise. It makes the results alike.
 - Write one brief, the same for all but the folder:
   - the user's request, quoted without the criteria in it;
   - an earlier result to start from, if any;
   - what the result must do for its users, never how, and at most a few short rules;
   - that others compete on it, and never to look for their work or start agents;
   - to improve their own result: try it, fix the worst, repeat.
-- Start each agent new, on the same model and in its own folder or Git worktree, even if a thread has the task.
+- Start each agent new, on the same model and in its own folder or Git worktree, even if a thread already has the task.
 - Prepare and try the checks first. Test what a result does, not its structure. Give the agents only checks of what the brief asks.
 - Make the material as hard as real use: long names, missing values.
-- Ask for a short report: problems, best parts, weak points.
+- Ask for a short report: problems, best parts, what is still weak.
 
 ## Judging
 
 - Save each result where no agent writes. Run the checks yourself, and look at each result, not only its report.
-- Say which result is strongest as a whole, and which does each part best, and why.
+- Say which result is strongest as a whole, and which does each part, such as a screen, best, and why.
 - Judge an idea apart from its form. One that misses a criterion can still be best.
 - When the results solve different problems, stop and tell the user what the brief left open.
 - Write each decision to a file at once.
