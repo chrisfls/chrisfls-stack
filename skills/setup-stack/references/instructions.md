@@ -18,11 +18,11 @@ These rules hold in every conversation, small tasks and plain questions included
 
 ## questions
 
-- Question: Should agents hold their questions until nothing else can go on, then ask them together?
-- Yes: You are interrupted once, with every open question at the same time.
+- Question: Should agents gather their questions in one place while they work, and interrupt you only once nothing else can go on?
+- Yes: While agents work, their questions wait in a thread titled ❓ Questions in an app with many threads, which the agents start, or in a file you edit. Once nothing else can go on, they ask you all of them together in the chat too.
 - No: Agents ask each question when it comes up.
 
-> - [[skill:save-your-questions]]. Read it before you write down a question for the user, or when another agent's report leaves one open.
+> - [[skill:save-your-questions]]. Read it as soon as something is left for the user to decide, even if your work runs either way, and before you ask it anywhere, also with a question tool, or when another agent's report leaves one open.
 
 ## answers
 

@@ -35,6 +35,10 @@ Claude Code's terminal or desktop app, on its own.
 - A child cannot message this session before it ends, so brief it to end its run with its question or blocker.
 - Stop a child with `TaskStop`.
 
+## Gather questions in one thread
+
+- The questions file, because no thread here takes the user's answers for another one.
+
 ## Find earlier sessions on a ticket or branch
 
 - Run `<the plugin's folder>/scripts/find-case.sh <word>...`, which prints what the user typed in them, or search the session transcripts under `~/.claude/projects/` yourself.

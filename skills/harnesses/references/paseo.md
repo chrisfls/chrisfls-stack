@@ -39,6 +39,13 @@ Paseo is a daemon on the user's machine that runs coding agents, which the user 
 - Read a `create_agent` child's progress with `get_agent_activity`.
 - Stop an Agent tool child with `TaskStop`. ⚠️ Unverified: how to stop a `create_agent` child.
 
+## Gather questions in one thread
+
+- Find: `list_agents`, and take the one titled `❓ Questions`.
+- Start: as for "Start a thread for a ticket", with that title, in any workspace.
+- Send a question or an answer with `send_agent_prompt`. ⚠️ Unverified: whether it waits for a running turn.
+- Answer a question card with the `paseo` command, because the tool `respond_to_permission` takes only an agent's own children: `paseo permit ls`, then `paseo permit allow <agent> <request> --input '<JSON>'`, where the JSON is the card's own input with `answers` added, an object with each question and its answer. ⚠️ Unverified with a real card.
+
 ## Find earlier sessions on a ticket or branch
 
 - `list_agents`, with `cwd`, `sinceHours` or `includeArchived` to narrow it, then `get_agent_activity`.

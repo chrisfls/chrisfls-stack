@@ -21,9 +21,9 @@ Run `env | grep -E '^(AMP_ORB|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|T3CODE_|PASEO_|O
 - Claude Code in T3 Code: `CLAUDE_CODE_ENTRYPOINT` is `t3-code`, `T3CODE_THREAD_ID` is set, or you have `mcp__t3-code__*` tools. Read `references/t3-code.md`.
 - Claude Code in Paseo: `PASEO_AGENT_ID` is set, or you have `mcp__paseo__*` tools. Read `references/paseo.md`.
 - Claude Code in Orca: `ORCA_TERMINAL_HANDLE` or `ORCA_CLI_COMMAND` is set. Read `references/orca.md`.
-- Claude Code on its own: `CLAUDECODE` is `1`, and nothing above matched. Read `references/claude-code.md`.
+- Claude Code on its own: `CLAUDECODE` is `1`. Read `references/claude-code.md`.
 
-In any Claude Code harness, also read `references/claude-code-features.md` when one of its features is on, such as a browser tool, plan mode or a cloud session.
+In any Claude Code harness, also read `references/claude-code-features.md` when one of its features is on, such as a browser tool or plan mode.
 
 ## Operations
 
@@ -34,6 +34,7 @@ In any Claude Code harness, also read `references/claude-code-features.md` when 
 - Archive this thread, for [[skill:dispatch-prompt]]
 - Clean archived threads, for [[skill:clean-archived-threads]]
 - Lead child threads, for [[skill:orchestrate]]
+- Gather questions in one thread
 - Find earlier sessions on a ticket or branch
 - Start a thread for a ticket
 - Name this thread after the ticket

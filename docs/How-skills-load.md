@@ -28,9 +28,7 @@ flowchart LR
 
 The session hook also notes the plugin's folder in `~/.local/state/chrisfls-stack/plugins/`, so that a skill that takes [config](Building-on-it#give-a-skill-config) finds what each plugin sets. OpenCode runs no hook, so there [you note it once yourself](Building-on-it#config-in-opencode).
 
-In a project that has [a panel for questions](https://github.com/chrisfls/chrisfls-stack#a-panel-for-questions), the session hook of Claude Code, Codex and Antigravity, and the Amp adapter, add one line, which sends the agent to the hidden `panel` skill. Nothing else an agent gets mentions the panel. In Amp, the line comes with the first message that the plugin sees, which on a runner that just started can be the second. In an Amp orb that has the key to a panel on a server, the adapter also registers a webhook of the thread. A reply in the panel calls it, which wakes the orb.
-
-When a turn ends with a question in the reply, `scripts/question-in-chat.sh` sends the agent back once, to ask it in the panel. Without a panel, it sends the agent to the app's own question tool, if you said yes to Questions in [the setup](https://github.com/chrisfls/chrisfls-stack#set-it-up). It runs as a hook in Claude Code, Codex and Antigravity, and from the Amp adapter and the Keep going plugin of OpenCode. Amp has no question tool, so without a panel its replies keep their questions.
+When a turn ends with a question in the reply, `scripts/question-in-chat.sh` sends the agent back once, to ask it with the app's own question tool or [put it aside](https://github.com/chrisfls/chrisfls-stack#where-questions-go), if you said yes to Questions in [the setup](https://github.com/chrisfls/chrisfls-stack#set-it-up). It runs as a hook in Claude Code, Codex and Antigravity, and from the Keep going plugin of OpenCode. It does not run in Amp yet.
 
 > [!NOTE]
 > Reading a file outside the session's folder needs permission, and an installed plugin is outside it. Claude Code asks for the permission unless the permission mode or the settings allow the read. `claude -p` refuses the read without `--add-dir <plugin folder>`.

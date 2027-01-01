@@ -7,12 +7,9 @@
 // it, while Amp reads that file for every thread: a user can put the context there to reach that turn.
 // When a turn ends, scripts/remind-temporary-names.sh checks the files it changed, as Claude Code's
 // PostToolUse hook does after each write, and scripts/keep-going.sh reads the last message, as its Stop hook
-// does, when the user turned it on, with Amp's own small model in place of a CLI. In a project with a panel,
-// that scripts/panel.sh finds, the first message of each thread also gets the line about it, and
-// scripts/question-in-chat.sh checks the last message of each turn for a question left in the chat, as Claude
-// Code's other Stop hook does. Both print nothing without a panel. A layer plugin's copy of this adapter has
-// none of the three scripts, so it skips their checks, and each note comes once. In an orb with the key to a panel on
-// a server, a webhook wakes the thread when the user replies there, and scripts/panel.sh reads the reply.
+// does, when the user turned it on, with Amp's own small model in place of a CLI. A layer plugin's
+// copy of this adapter has neither script, so it skips their checks, and each note comes once. Claude Code's other
+// Stop hook, scripts/question-in-chat.sh, does not run here yet.
 import type { PluginAIModel, PluginAPI, ThreadMessage } from '@ampcode/plugin'
 import { constants } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
@@ -46,12 +43,9 @@ export default async function (amp: PluginAPI) {
 		)
 	}
 
-	const project = amp.system.workspaceRoot ? amp.helpers.filePathFromURI(amp.system.workspaceRoot) : '/'
-
 	// Claude Code's PostToolUse hook reminds the agent after each write to a design document that
-	// lacks a list of temporary names, and its Stop hooks send the agent back when it stopped on a
-	// step it could take, or left a question in the chat that belongs in the panel. Amp's adapter runs
-	// the three checks when a turn ends, and sends what they print once as a follow-up message.
+	// lacks a list of temporary names, and its Stop hook sends the agent back when it stopped on a
+	// step it could take. Amp's adapter runs both checks when a turn ends, and sends what they print once as a follow-up message.
 	const executable = (path: string) =>
 		access(path, constants.X_OK).then(
 			() => true,
@@ -61,8 +55,6 @@ export default async function (amp: PluginAPI) {
 	const canRemind = await executable(remind)
 	const keepGoing = `${root}scripts/keep-going.sh`
 	const canKeepGoing = await executable(keepGoing)
-	const askInPanel = `${root}scripts/question-in-chat.sh`
-	const canAskInPanel = await executable(askInPanel)
 	const textOf = (message: ThreadMessage | undefined) =>
 		(message?.content ?? []).flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n')
 	const sent = new Set<string>()
@@ -77,7 +69,7 @@ export default async function (amp: PluginAPI) {
 		const decided = (await amp.$`${keepGoing} decide ${answer}`).stdout.trim()
 		return decided ? (JSON.parse(decided).reason as string) : ''
 	}
-	if (canRemind || canKeepGoing || canAskInPanel) amp.on('agent.end', async (event, ctx) => {
+	if (canRemind || canKeepGoing) amp.on('agent.end', async (event, ctx) => {
 		if (event.status !== 'done') return
 		const notes: string[] = []
 		if (canRemind) {
@@ -113,42 +105,11 @@ export default async function (amp: PluginAPI) {
 			})
 			if (note) notes.push(note)
 		}
-		if (canAskInPanel && first) {
-			const turn = JSON.stringify({ cwd: project, last_assistant_message: last })
-			const left = (await amp.$`${askInPanel} ${turn}`).stdout.trim()
-			if (left) notes.push(JSON.parse(left).reason)
-		}
 		if (!notes.length) return
 		const userMessage = notes.join('\n')
 		sent.add(userMessage.trim())
 		return { action: 'continue', userMessage, maxContinuations: 1 }
 	})
-
-	// Each load must register the webhook again, before Amp hands over what woke the orb. Its body is never read, because
-	// anyone with the address can send one.
-	const thread = process.env.AMP_THREAD_ID
-	const panel = `${root}scripts/panel.sh`
-	if (thread && process.env.CHRISFLS_STACK_PANEL && (await executable(panel))) {
-		const run = (command: string, argument: string) =>
-			amp.$`env -C ${project} AMP_CURRENT_THREAD_ID=${thread} ${panel} ${command} ${argument}`
-		try {
-			const { url } = await amp.createWebhook({
-				key: `panel-${thread}`,
-				handler: async (_event, ctx) => {
-					const replies = await run('replies', '')
-					// Amp calls again after an error, for an hour.
-					if (replies.exitCode !== 0) throw new Error(replies.stderr)
-					const content = replies.stdout.trim()
-					if (!content) return
-					await ctx.thread.append([{ type: 'user-message', content }])
-					await run('replies', 'read')
-				},
-			})
-			await run('webhook', url)
-		} catch (error) {
-			amp.logger.log(`${plugin}: no webhook for the panel: ${error}`)
-		}
-	}
 
 	const context = (await amp.$`${root}scripts/session-context.sh amp`).stdout.trim()
 	const started = new Set<string>()
@@ -156,8 +117,6 @@ export default async function (amp: PluginAPI) {
 		if (started.has(event.thread.id)) return {}
 		started.add(event.thread.id)
 		const guidance = await readFile(userGuidance, 'utf8').catch(() => '')
-		const panel = (await amp.$`${root}scripts/session-context.sh amp-panel ${project}`).stdout.trim()
-		const content = [guidance.includes(context) ? '' : context, panel].filter(Boolean).join('\n')
-		return content ? { message: { content } } : {}
+		return context && !guidance.includes(context) ? { message: { content: context } } : {}
 	})
 }

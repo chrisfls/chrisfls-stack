@@ -76,7 +76,7 @@
 # run with a change test runs it 6 times on haiku at the effort its frontmatter sets, low when it sets none,
 #   on the working tree, and passes it at 4. For
 #   kind fix it also runs it against the skill as it is at the merge base with the default branch of origin,
-#   which the head must beat. It refuses a test that has landed: one the default branch of origin holds.
+#   and with the instructions of that commit, which the head must beat. It refuses a test that has landed: one the default branch of origin holds.
 # Both append one line per case to evals.jsonl at the layer root, then sort its lines by skill, then by date,
 #   keeping each line's bytes, so that branches that test different skills change different parts of it and
 #   merge without a conflict, on GitHub too. Local merges also take the union of both sides (see
@@ -956,10 +956,24 @@ else
   echo "skill-test: warning: no Python with the made-up app's packages, so an agent cannot run its tests: $(tail -n 1 "$work/python.log")" >&2
 fi
 
-# The script behind an "Instructions:" line and the skills whose text it reads, from this plugin as it is now, for base runs too.
+# The script behind an "Instructions:" line and the skills whose text it reads, from this plugin as it is now.
 mkdir -p "$work/instructions/scripts"
 cp "$(dirname "$fixture_src")/../scripts/setup-instructions.sh" "$work/instructions/scripts/"
 cp -R "$(dirname "$fixture_src")/../skills" "$work/instructions/"
+
+# The same from commit $1, for a base run, or back from now without one. Otherwise a fix in a skill's Essentials
+# would be compared with itself. A layer plugin does not write this text, so its base runs keep the one from now.
+instructions_from() {
+  if [[ -z "${1:-}" ]]; then
+    [[ ! -d "$work/instructions-now" ]] || { rm -rf "$work/instructions"; mv "$work/instructions-now" "$work/instructions"; }
+    return 0
+  fi
+  [[ "$(cd "$root" && pwd -P)" == "$(cd "$(dirname "$fixture_src")/.." && pwd -P)" ]] || return 0
+  git -C "$root" cat-file -e "$1:scripts/setup-instructions.sh" 2>/dev/null || return 0
+  mv "$work/instructions" "$work/instructions-now"
+  mkdir -p "$work/instructions"
+  git -C "$root" archive "$1" scripts/setup-instructions.sh skills | tar -x -C "$work/instructions"
+}
 
 write_scaffold() { # case-dir name [setup] [answers]: a case.yaml whose scaffold builds the fixture repository in the
   # run's folder, unless setup is none, writes the user's instructions for the answers, then runs the layer's
@@ -1158,7 +1172,9 @@ rerun_failed() {
   done <"$work/cases-$g"
   [[ -d "$work/base-$g" ]] || return 0
   build_copy "$work/base-$g" "$g" "$work/tree-base"
+  instructions_from "$mb"
   more="$(claude_eval "$work/base-$g" 12)" || exit 2
+  instructions_from
   jq --arg commit "$(git -C "$root" rev-parse --short "$mb")" '. + {commit: $commit}' "$more/result.json" >"$res/base.json"
 }
 
@@ -1253,6 +1269,7 @@ else
       git -C "$root" cat-file blob "$blob" >"$work/base/$(dest_of "$f")"
     done
     base_hash="$({ skill_blobs "$root" "$mb" "$bd"; skill_blobs "$root" - "$cd_now" "$test_rel" | grep -F "$test_rel "; } | hash_lines)"
+    instructions_from "$mb"
     res="$(claude_eval "$work/base")" || exit 2
     record "$res" base "$work/cases-$g"
     if ((last_passes >= head_passes)); then

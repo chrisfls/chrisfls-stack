@@ -51,6 +51,14 @@ Inside a Space, keep to the Space's own way of starting and tracking threads.
 - For a short task on this thread's model, `Task` with `mode: "async"`. Its result arrives on its own, but it cannot message this thread before it ends. Stop it with `subagent_stop`.
 - ⚠️ Unverified: a tool that stops a child thread. Send it a message to stop instead.
 
+## Gather questions in one thread
+
+- Find: `amp threads search '"❓ Questions" author:me' --json`, and take the one with exactly that title.
+- Start: `amp --visibility private --title "❓ Questions" --executor runner:<id> --runner-dir <folder> -x "<first message>"`, on a runner that `amp runner list` names. Pass the visibility, because a thread is otherwise open to the workspace.
+  - Never start it with `amp threads new`: such a thread belongs to no runner, so its messages wait until someone opens it.
+- Send a question or an answer with `send_thread_message`. A message also answers the question card of `ask_user_choice`, so never look for a card.
+- ⚠️ Unverified: that `amp` is signed in inside an orb. With no runner, or when the command fails in an orb, whose files the user does not edit, keep the questions in the reply.
+
 ## Find earlier sessions on a ticket or branch
 
 - `amp threads search <ticket or branch>`, then `amp threads markdown <thread>`.
