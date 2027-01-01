@@ -225,7 +225,7 @@ Each name links to the skill's instructions.
 | ✨ [`how`](skills/how/SKILL.md) | Explain how code works and where something belongs. |
 | ✨ [`why`](skills/why/SKILL.md) | Explain why code or a design is the way it is, with sources. |
 | ✨ [`teach`](skills/teach/SKILL.md) | Run `how` and `why`, and combine them into one explanation. |
-| ✨ [`sitrep`](skills/sitrep/SKILL.md) | Say what happened in this thread since your last message, and what waits on you. |
+| ✨ [`recap`](skills/recap/SKILL.md) | Say what happened in this thread since your last message, and what waits on you. |
 
 ### Agents and harnesses
 
