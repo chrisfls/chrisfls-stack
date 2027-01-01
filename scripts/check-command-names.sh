@@ -11,7 +11,8 @@
 #   --weekly  do nothing when a check of the same names passed in the last 7 days. check-sync.sh --fetch runs it so.
 # The plugin root defaults to the current directory.
 #
-# Prints one line per clash and exits 1 when there is any, 0 when every list was read and there is none. Exits 2,
+# Prints one line per clash. It exits 1 when one is a command, 0 when every list was read and there is none. A clash of
+# a skill with user-invocable: false is only a note, because nobody types that name. Exits 2,
 # with no clash, when it could not read a list, because there is no network or the page moved or changed.
 # Needs curl. Environment: HOME, where .local/state/chrisfls-stack/command-names/ notes each pass.
 set -uo pipefail
@@ -58,6 +59,10 @@ check() { # harness, reader, least number of commands a good list has, url...
   fi
   while IFS= read -r taken; do
     [[ -n "$taken" ]] || continue
+    if grep -Eq '^user-invocable:[[:space:]]*false[[:space:]]*$' "$root/skills/$taken/SKILL.md"; then
+      echo "note: skills/$taken: $harness has a built-in /$taken, but the skill is no command"
+      continue
+    fi
     echo "skills/$taken: $harness has a built-in /$taken, which runs in place of the skill; rename the skill"
     status=1
   done < <(comm -12 <(echo "$names") <(echo "$list"))
