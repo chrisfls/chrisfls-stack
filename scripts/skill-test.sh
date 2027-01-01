@@ -32,8 +32,6 @@
 #     uses: Tool [regex]   a call of Tool, with matching input
 #     judge: question      a model answers yes; at most one per case
 #     not says: or not trace: passes when the regex does not match
-#   A prompt or grader that needs a value that looks real, such as a name, an ID or a balance, holds a tag in its
-#     place, {{made-up SHAPE: LABEL}}, and the run fills it in, as made-up-values.sh says.
 #   Every case also gets a generated "loaded" grader, a regex over the trace that sees a Skill call for the
 #   skill, a Read or a Bash command, such as cat, of its SKILL.md, or the top of its frontmatter in a command's
 #   output. In a behavior case a Read of one of its references/ counts too, since another skill can send the
@@ -1008,7 +1006,6 @@ stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" 
     [[ -n "$c" ]] || continue
     if [[ -n "$kind" && "$k" != "$kind" ]]; then rm -rf "${dest:?}/$c"; continue; fi
     mkdir -p "$dest/$c/graders"
-    find "$dest/$c" -name '*.md' -exec "$fixture_src/../../scripts/made-up-values.sh" fill {} + || die "${f#"$root"/}: $c has a bad {{made-up}} tag"
     lk="$k" # what the loaded grader expects: a change test with expect: skip expects no load, like a skip case
     [[ "$k" != change || "$change_expect" != skip ]] || lk=skip
     answers="$(instructions_of "$dest/$c/prompt.md")"
