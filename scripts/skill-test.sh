@@ -1008,7 +1008,7 @@ stage() { # skill test-file mode plugin-dir -> prints "skill<TAB>case<TAB>kind" 
     [[ -n "$c" ]] || continue
     if [[ -n "$kind" && "$k" != "$kind" ]]; then rm -rf "${dest:?}/$c"; continue; fi
     mkdir -p "$dest/$c/graders"
-    find "$dest/$c" -name '*.md' -exec "$here/made-up-values.sh" fill {} + || die "${f#"$root"/}: $c has a bad {{made-up}} tag"
+    find "$dest/$c" -name '*.md' -exec "$fixture_src/../../scripts/made-up-values.sh" fill {} + || die "${f#"$root"/}: $c has a bad {{made-up}} tag"
     lk="$k" # what the loaded grader expects: a change test with expect: skip expects no load, like a skip case
     [[ "$k" != change || "$change_expect" != skip ]] || lk=skip
     answers="$(instructions_of "$dest/$c/prompt.md")"
