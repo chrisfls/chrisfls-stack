@@ -64,4 +64,4 @@ These rules hold in every conversation, small tasks and plain questions included
 - Yes: Each app you set up gets an instruction to audit at final verification. This takes extra time and can use an authorized reviewer from another model family.
 - No: Agents run the audit only when you ask.
 
-> - [[skill:hunt-sabotage]]. Read and run it before handing back or starting to implement a finished plan, and during final verification of a feature or other substantial change.
+> - [[skill:hunt-sabotage]]. Read it and its three guides and run the audit before handing back or starting to implement a finished plan, and during final verification of a feature or other substantial change.
