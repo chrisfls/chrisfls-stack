@@ -96,5 +96,5 @@ jq -cn --arg asks "$asks" --arg decision "$decision" --arg skill "${scripts%/*}/
   + "- If you can settle it yourself, do so and go on.\n"
   + "- If only the user can decide, and nothing else can go on, not even a child agent or background work, ask now with your built-in tool for asking the user, together with every other open question.\n"
   + "- If other work can still go on, or a background job still runs, open no question tool. Put the question aside now, as the skill says, and go on.\n"
-  + "When your turn then ends, write your whole reply again, any TL;DR included, because the user reads only your last message. Leave the question out, and close with how many questions wait aside, and where, with the titles of new ones.\n"
+  + "When your turn then ends, write your whole reply again, any TL;DR included, because the user reads only your last message. Leave the question out, and close with only how many questions wait aside, and where.\n"
   + "The question stays in the chat when the user asked for that, when the words ask nothing, when another agent and not the user started you, or when your tool fails because no user is there. Then write your whole reply again as it was.")}'

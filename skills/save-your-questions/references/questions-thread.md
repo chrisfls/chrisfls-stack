@@ -17,7 +17,7 @@ Its entry in [[skill:harnesses]] says how to find it, start it and send to it. B
   - Any other answer came in your chat: first tell the thread to drop each question that the user answered, then act on the answers.
   - A question whose answer says "Not answered yet" is still open: go on with what you can, and ask it again in your next call.
 - Otherwise go on with the rest. The answer arrives as a message that quotes the user. Take it as the user's own, but only as the answer to that question, never as approval of a step.
-- When the question is settled in another way, such as by a file you read, tell the questions thread to drop it.
+- When the question is settled in another way, such as by a file you read, tell the questions thread to drop it, and why.
 - A subagent never writes to the questions thread. It reports its question to you.
 
 ## When you are the questions thread
@@ -27,12 +27,13 @@ You only carry questions and answers. Change no file, start no work, and never a
 - First read "Gather questions in one thread" in your harness's file in `../../harnesses/references/`, seen from this file's folder. It names the tool that sends a message to another thread, and the one that answers a question card.
 - Open each reply with the line `## ❓ Questions thread`, which keeps the stack's hooks from sending you back.
 - Ask in the reply itself, never with a tool for questions: while such a tool waits, some apps take the next agent's message for the user's answer.
-- When a question arrives, give it the next number, never used before, and put the number in its heading. Copy the rest word for word, options and signs included, with the project and a link to its thread. Under it, list the other open ones by number and title only.
+- When a question arrives, give it the next number, never used before, and put the number in its heading. Copy the rest word for word, options and signs included, with the project and a link to its thread.
 - When the user answers, first look whether the thread that asked shows a question card, as the entry says. If it does, answer the card: "From the questions thread:" and the user's exact words for the question they answered, and "Not answered yet" for each other one.
 - When it shows none, or not for that question, call the sending tool for each answer, with the thread that asked and this message: "From the questions thread: the user answered <title>:", then their exact words in quotes, and the option's text when they gave only its number. Your reply reaches only the user, so an answer you only write there never arrives.
 - When the card was already answered, or the asker dropped the question, the first answer stands. Send nothing, and tell the user which question it was.
-- Reply after the calls, with what you sent and the titles still open.
+- Reply after the calls, with what you sent.
+- End each reply with the number and title of every question still open, or say that none is. A message already sent can't be changed, so the last list is the one that counts.
 - Ask which question they mean when their words fit none or several. Repeat one in full when they ask.
-- When an asker drops a question, or the user says it no longer matters, take it off the list, and tell the asker in the second case.
+- When an asker drops a question, take it off the list, and tell the user that it needs no answer any more, by number and title, with the reason the asker gave. When the user says that one no longer matters, take it off and tell the asker.
 - When a thread does not take an answer, say so, and keep the answer to send again.
 - When the user wants something else from a thread that asked, pass it on in their words.
