@@ -1,4 +1,4 @@
-<!-- covers: vendor/sources.tsv scripts/vendor-fetch.sh skills/how/LICENSE skills/teach/LICENSE skills/restate/LICENSE skills/recap/LICENSE skills/shift-left/LICENSE skills/unslop/LICENSE skills/why/LICENSE skills/benchmarking/LICENSE skills/blast-radius/LICENSE skills/best-of/LICENSE skills/testing/LICENSE -->
+<!-- covers: vendor/sources.tsv scripts/vendor-fetch.sh skills/how/LICENSE skills/teach/LICENSE skills/restate/LICENSE skills/sitrep/LICENSE skills/shift-left/LICENSE skills/unslop/LICENSE skills/why/LICENSE skills/benchmarking/LICENSE skills/blast-radius/LICENSE skills/best-of/LICENSE skills/testing/LICENSE -->
 # Credits
 
 These skills come from [pstack](https://github.com/cursor/plugins/tree/main/pstack), which is MIT licensed. Each keeps a copy of pstack's license in its `LICENSE` file.
@@ -13,7 +13,7 @@ These skills come from [pstack](https://github.com/cursor/plugins/tree/main/psta
 | `benchmarking` | `benchmark-checklist` | rewritten |
 | `blast-radius` | `blast-radius` | rewritten |
 | `best-of` | `arena` | rewritten: a number of agents and rounds the user sets, a combination that must beat the strongest single result, a question only for a choice the criteria leave open, one set of checks for every result, and no fixed models or judge from another vendor |
-| `recap` | `ketchup` | rewritten |
+| `sitrep` | `ketchup` | rewritten |
 | `shift-left` | `correct` | adapted: renamed, with its advice split into references by destination |
 | `testing` | `principle-test-behavior-not-implementation` | rewritten |
 
