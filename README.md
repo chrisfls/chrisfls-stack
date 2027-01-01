@@ -94,7 +94,7 @@ Run `/chrisfls-stack:setup-stack` once. It asks whether you want the recommended
 | Push | The agent commits and pushes each step as soon as it works. |
 | Plain | Replies have none of the usual signs of AI writing. |
 | Initiative | The agent looks things up and takes safe steps before it asks you. |
-| Audit | The agent is instructed to audit finished plans and substantial changes for silent cuts, unauthorized additions, gamed checks and unrequested rules before handback. |
+| Audit | The agent is instructed to audit finished plans and substantial changes for silent cuts, unauthorized additions, gamed checks and unrequested rules before handback. It should cite a checkable comparison and disclose any skipped audit. Setup does not enforce completion. |
 
 It then shows you the text, and with your yes adds it to the instructions your apps load in every conversation, such as `~/.claude/CLAUDE.md`. A script writes that text, so the same answers always give the same text. It holds the short form of each rule, and says when the agent opens the whole skill. Run it again after an update for the newest text, or to change your answers or take them back.
 
