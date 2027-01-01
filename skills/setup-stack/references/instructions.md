@@ -58,3 +58,11 @@ These rules hold in every conversation, small tasks and plain questions included
 > - [[skill:trust-but-verify]]. Read it before you write a handoff, a spec, notes or an instruction file.
 > - [[skill:continue-if-safe]]. Read at the start, whatever the request is. It says which search the task needs before you read the code.
 > - [[skill:ask-before-notifying]]. Read it before you write or do anything that reaches people.
+
+## audit
+
+- Question: Should agents audit finished plans and implemented work for silent cuts, unauthorized changes, gamed checks and unrequested rules before wrapping up?
+- Yes: Each app you set up gets an instruction to audit at final verification. This takes extra time and can use an authorized reviewer from another model family.
+- No: Agents run the audit only when you ask.
+
+> - [[skill:hunt-sabotage]]. Read it and its three guides and run the audit before handing back or starting to implement a finished plan, and during final verification of a feature or other substantial change.
