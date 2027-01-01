@@ -16,9 +16,9 @@ A skill is invoked by context, when the agent loads it as its situation comes up
 
 For names in general, load `chrisfls-stack:naming-things`. For skills:
 
-- Give a name that no other skill in the stack uses, in any plugin or repository, and no built-in command of a harness, because a shared name overrides or hides one of the two. Run `scripts/check-command-names.sh` for the built-in ones. `check-sync.sh --fetch` repeats it once a week, because harnesses add commands.
+- Give a name that no other skill in the stack uses, in any plugin or repository, because a shared name overrides or hides the other skill.
 - Name a command with a short phrase that is quick to type.
-  - An imperative, such as `settle-names`, or what it answers or produces, such as `whats-up`.
+  - An imperative, such as `settle-names`, or what it answers or produces, such as `whats-up` or `recap`.
   - A toggle ends in `-mode`, such as `hurry-mode`.
   - A stronger variant of another command keeps that command's name with a prefix, such as `hard-unslop`.
 - Name any other skill with a short, memorable phrase for the behavior it asks for, preferably a familiar idiom or engineering term, such as `no-gold-plating`.
