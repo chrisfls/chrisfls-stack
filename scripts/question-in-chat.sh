@@ -5,11 +5,11 @@
 #
 # Usage: question-in-chat.sh [<JSON>]
 #   The Stop hooks in hooks/hooks.json, which Claude Code and Codex run, and in hooks.json, which Antigravity runs, pass
-#   their JSON on stdin. The OpenCode plugin, which can write to no stdin, gives the fields cwd, last_assistant_message
-#   and "harness": "opencode" as an argument. It prints {"decision": "block", "reason": "<where the question goes>"},
-#   with "continue" for Antigravity, or nothing.
+#   their JSON on stdin. The OpenCode plugin, which can write to no stdin, gives the fields cwd, last_assistant_message,
+#   user_messages and "harness": "opencode" as an argument. It prints {"decision": "block", "reason": "<where the
+#   question goes>"}, with "continue" for Antigravity, or nothing.
 #
-# It skips a reply of the questions thread, which opens with "## ❓ Questions thread", because its questions belong there.
+# It skips the questions thread, which the messages that agents send it show, because its questions belong there.
 # It looks for a question mark at the end of a sentence, and for phrases that wait for the user's word, in
 # English or Portuguese. It skips code, quotes, tables and headings, except a "❓ Question" one of save-your-questions. In
 # another language, only a question mark counts. It always exits 0, so it never holds up a turn. Needs jq. The
@@ -21,7 +21,7 @@ command -v jq >/dev/null || exit 0
 input="$(jq -c 'select(.stop_hook_active != true and .continuationActive != true and .fullyIdle != false
     and (.terminationReason // "NO_TOOL_CALL") == "NO_TOOL_CALL")
   | {cwd: (.cwd // "."), text: (.last_assistant_message // ""), transcript: (.transcript_path // .transcriptPath // ""),
-     harness: (.harness // (if has("terminationReason") then "antigravity" elif has("turn_id") then "codex"
+     user_messages: (.user_messages // []), harness: (.harness // (if has("terminationReason") then "antigravity" elif has("turn_id") then "codex"
        else "claude" end))}' 2>/dev/null < <(if (($#)); then printf '%s' "$1"; else cat; fi))"
 [[ -n "$input" ]] || exit 0
 harness="$(jq -r .harness <<<"$input")"
@@ -36,7 +36,6 @@ cd "$(jq -r .cwd <<<"$input")" 2>/dev/null || exit 0
 
 asks="$(jq -r '
   .text
-  | select(test("^\\s*## ❓ Questions thread") | not)
   | gsub("```[\\s\\S]*?(```|$)"; "")
   # A reply that already points at the questions thread or file may say that work waits for the user.
   | test("\\b(questions (thread|file)|questions\\.md|(thread|arquivo) de perguntas)\\b"; "i") as $points
@@ -50,6 +49,18 @@ asks="$(jq -r '
   | map(gsub("^[\\s*_-]+|[\\s*_]+$"; "")) | map(select(length > 3)) | first // empty | .[:200]
 ' <<<"$input" 2>/dev/null)"
 [[ -n "$asks" ]] || exit 0
+
+# The messages that questions-thread.md, of the save-your-questions skill, has agents send the questions thread.
+# scripts/keep-going.sh looks for the same ones. Only messages count, not what the agent read, such as that file.
+{ jq -c '{user_messages}' <<<"$input"; [[ ! -r "$transcript" ]] || cat "$transcript"; } | jq -e -nR '
+  def text: if type == "string" then . else .[]? | select(.type == "text" or .type == "input_text") | .text end;
+  any(inputs | fromjson? | objects
+    | if .user_messages then .user_messages[]
+      elif .type == "user" and .isMeta != true and .isSidechain != true then .message.content | text
+      elif .type == "event_msg" and .payload.item.type? == "UserMessage" then .payload.item.content | text
+      elif .type == "USER_INPUT" then .content // "" | sub("^\\s*<USER_REQUEST>\\s*"; "")
+      else empty end;
+    test("(?m)^(You are the user.s questions thread|Another agent (has|drops) .{1,20} for the user)\\b"))' >/dev/null 2>&1 && exit 0
 
 decision=block
 [[ "$harness" != antigravity ]] || decision=continue

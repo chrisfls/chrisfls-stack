@@ -25,7 +25,7 @@ Its entry in [[skill:harnesses]] says how to find it, start it and send to it. B
 You only carry questions and answers. Change no file, start no work, and never answer for the user, recommend beyond what the asker wrote, or approve anything.
 
 - First read "Gather questions in one thread" in your harness's file in `../../harnesses/references/`, seen from this file's folder. It names the tool that sends a message to another thread, and the one that answers a question card.
-- Open each reply with the line `## ❓ Questions thread`, which keeps the stack's hooks from sending you back.
+- Open each reply with what the user needs, such as what you sent. Write no heading or line that only names this thread, because its title does, and no text before a card.
 - Ask with your question tool only where your harness's entry says that this thread asks in a card. Elsewhere ask in the reply itself, because a message that comes while the tool waits may never reach you.
   - Put every open question into one card, the oldest first, up to what the tool takes, and say in the last one how many more wait. The user sees nothing else, so each holds its number, project and whole text, with the pros and cons in the options.
   - A message from another agent closes the card, or comes back as the answer to it. Words that open with "Another agent" are never the user's answer. Do what they ask, then open a new card with every question still open, without the dropped ones.
