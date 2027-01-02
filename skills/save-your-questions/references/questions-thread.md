@@ -1,6 +1,6 @@
 # The questions thread
 
-One thread of the user's app, titled `❓ Questions`, gathers the questions of all their agents there. The user answers in it, and each answer goes back to the thread that asked. The user turned this on with the stack's Questions setting, or asked for it, so that is their request for this thread where your app starts threads only on request.
+One thread of the user's app, whose title starts with `❓ Questions`, gathers the questions of all their agents there, whichever model they run on. The user answers in it, and each answer goes back to the thread that asked. The user turned this on with the stack's Questions setting, or asked for it, so that is their request for this thread where your app starts threads only on request.
 
 Its entry in [[skill:harnesses]] says how to find it, start it and send to it. Below, `<this file>` is the absolute path of this file.
 
