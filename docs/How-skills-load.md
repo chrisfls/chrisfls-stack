@@ -21,11 +21,11 @@ A dot grows with the number of skills that name it. A bright arrow is on the sho
 
 | Report | What it means | What to do |
 | --- | --- | --- |
-| Lost | Nothing leads to the skill, so no agent ever finds it. The map shows it in red. | Name it as `[[skill:<name>]]` in the skill whose step needs it. The report lists the lines that say its name in another form, and each misspelled name. |
+| Lost | Nothing leads to the skill, so no agent ever finds it. The map shows it in red. | Name it as `[[skill:<name>]]` in the skill whose step needs it. The report lists the lines that say its name in another form, and each misspelled one. |
 | Hard to find | The agent opens two files or more, and only one skill that it can reach names this one. The map shows it in amber. | Nothing, when agents find it in time. Otherwise, name it nearer to the start. |
 | Needs you | No agent gets there until you start a command. | Nothing, when only you should start it. Otherwise, name it in a skill that agents reach. |
 
-To see why agents miss one skill, print each way to it, with the file and line of each name:
+To see why agents miss one skill, print the shortest way to it and every skill that names it, with files and lines:
 
 ```sh
 scripts/skill-map.py --ways babysit

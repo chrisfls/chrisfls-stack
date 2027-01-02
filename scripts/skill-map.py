@@ -6,8 +6,8 @@ Usage: skill-map.py [plugin root]
        skill-map.py --check [plugin root]
          Change nothing. Print what is wrong, or nothing. A plugin without a map passes.
        skill-map.py --ways SKILL [plugin root]
-         Print each way to one skill, with the file and line of each name on it, and the lines that say its
-         name in a form that sends no agent there.
+         Print the shortest way to one skill, each skill that names it, with the files and lines, and the lines
+         that say its name in a form that sends no agent there.
 The plugin root defaults to the current directory.
 
 A skill names another one where a Markdown file in its folder says [[skill:<name>]] or <plugin>:<name>. An agent
@@ -60,16 +60,22 @@ class Skills:
         self.files = {AGENT: [root / "session-context.md"] if (root / "session-context.md").exists() else []}
         for name in self.kind:
             self.files[name] = sorted((root / "skills" / name).rglob("*.md"))
-        form = re.compile(r"(?:\[\[skill|\b%s):([a-z0-9-]+)" % re.escape(self.plugin))
+        # A name that sends an agent to a skill, and anything in double brackets that looks like a try at one.
+        form = re.compile(r"\[\[(skill):([a-z0-9-]+)\]\]|\[\[\s*(\w+)\s*:([^\]<]+)\]\]|\b%s:()([a-z0-9-]+)" % re.escape(self.plugin))
         for source, files in self.files.items():
             for file in files:
                 for number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
-                    for target in form.findall(line):
+                    for _, marked, _, bad, _, plain in form.findall(line):
+                        target = marked or plain or bad
                         place = (file.relative_to(root).as_posix(), number, line.strip())
-                        if target not in self.kind:
+                        if bad or target not in self.kind:
                             self.unknown.append((target, place))
                         elif target != source:
                             self.names[source, target].append(place)
+        if self.unknown:  # a layer plugin also names the skills of the plugins under its vendor/
+            below = {file.parent.name for file in root.glob("vendor/**/skills/*/SKILL.md")}
+            self.unknown = [(target, place) for target, place in self.unknown
+                            if target not in below or "[[skill:%s]]" % target not in place[2]]
         self.measure()
 
     def cost(self, source, target):
@@ -122,17 +128,22 @@ class Skills:
         return min(self.names[source, target], key=lambda p: (not p[0].endswith("/SKILL.md"), p))
 
     def unmarked(self, name):
-        """Lines of other skills that say a skill's name as `name`, which sends no agent there."""
+        """Lines of other skills that say a skill's name in a form that sends no agent there.
+
+        A name of one word, such as "how", counts only in code, in bold, or after a slash.
+        """
         found = []
+        said = re.compile((r"(?<![\w-])%s(?![\w-])" if "-" in name else r"[`*/]%s(?![\w-])") % name)
+        sent = re.compile(r"\[\[skill:%s\]\]|\b%s:%s(?![\w-])" % (name, re.escape(self.plugin), name))
         for source, files in self.files.items():
             for file in files if source != name else []:
                 for number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
-                    if "`%s`" % name in line:
+                    if said.search(line) and not sent.search(line):
                         found.append((file.relative_to(self.root).as_posix(), number, line.strip()))
         return found
 
     def digest(self):
-        graph = [sorted(self.kind.items()), sorted((a, b, self.cost(a, b)) for a, b in self.names), self.lost]
+        graph = [sorted(self.kind.items()), sorted((a, b, self.cost(a, b)) for a, b in self.names), sorted(self.parent.items())]
         return hashlib.sha256(json.dumps(graph).encode() + Path(__file__).read_bytes()).hexdigest()[:16]
 
 
@@ -143,7 +154,7 @@ def count(number, word):
 def show(place, name, indent="    "):
     """One line: where a name stands, and the words around it."""
     text = place[2]
-    middle = max(text.find(":" + name), text.find("`" + name), 0)
+    middle = max(text.find(mark + name) for mark in (":", "`", "*", "/", ""))
     low = max(0, min(middle - 70, len(text) - 150))
     return "%s%s:%d: %s%s%s" % (indent, place[0], place[1], "..." * (low > 0), text[low:low + 150], "..." * (low + 150 < len(text)))
 
@@ -155,8 +166,8 @@ def problems(skills):
                         + ["  Named by %s, which is lost too." % s for s in skills.sources(name)]
                         + [show(p, name, "  Says its name, but sends no agent there: ") for p in skills.unmarked(name)])
     for target, place in skills.unknown:
-        near = difflib.get_close_matches(target, skills.kind, 1)
-        yield "No such skill: %s%s\n%s" % (target, ". Did you mean %s?" % near[0] if near else "", show(place, target, "  "))
+        near = difflib.get_close_matches(target.strip().lower(), skills.kind, 1)
+        yield "Broken name: %s%s\n%s" % (target, ". Did you mean [[skill:%s]]?" % near[0] if near else "", show(place, target, "  "))
 
 
 def report(skills):
@@ -174,7 +185,7 @@ def report(skills):
         print("\nNeeds you: no agent gets there until you start the first command")
         for name in skills.by_you:
             print("  " + " > ".join(skills.way(name)[1:]))
-    print("\nSee each way to a skill with: skill-map.py --ways SKILL")
+    print("\nSee what leads to a skill with: skill-map.py --ways SKILL")
 
 
 def ways(skills, name):
