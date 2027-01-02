@@ -12,8 +12,8 @@ Usage: skill-map.py [plugin root]
 The plugin root defaults to the current directory.
 
 A skill names another one where a Markdown file in its folder says [[skill:<name>]] or <plugin>:<name>. An agent
-starts with the listed skills, and the ones named in what every session starts with: session-context.md, and the
-text that setup-instructions.sh writes for the recommended settings. From there, the distance of a skill is the
+starts with the listed skills and the ones that session-context.md names, in every session. The text that
+setup-instructions.sh writes for the recommended settings adds more, for a user who took them. From there, the distance of a skill is the
 number of files that the agent opens before it reads the skill's name: a SKILL.md, and one more when the name
 stands only in another file of that skill. The report puts a skill that is not near in one of these:
   lost          nothing leads to it, neither from the start nor from a command that the user starts
@@ -39,8 +39,7 @@ from html import escape
 from pathlib import Path
 
 WIDTH, HEIGHT = 1200, 1160
-AGENT, YOU = "agent", "you"
-NOTE, SETUP = "session-context.md", "setup-instructions.sh show recommended"
+AGENT, SETUP, YOU = "agent", "setup", "you"
 COLORS = ["#7cc4ff", "#5eead4", "#c4b5fd", "#fda4af", "#fcd34d", "#86efac", "#f9a8d4", "#fdba74", "#a5b4fc", "#67e8f9"]
 LIGHT, PLAIN, WARN, LOST = "#ffe2a8", "#aab4cc", "#ffb020", "#ff5d5d"
 GROUND = "#1b1b22"
@@ -61,7 +60,7 @@ class Skills:
             self.kind[name] = "listed" if visibility == "listed" else "command" if command == "command" else "hidden"
         self.names = defaultdict(list)  # (the skill that names, the named one) -> (file, line number, line)
         self.unknown = []
-        self.texts = {AGENT: self.opening()}  # a source -> (file, its lines)
+        self.texts = self.opening()  # a source -> (file, its lines)
         for name in self.kind:
             self.texts[name] = [(file.relative_to(root).as_posix(), file.read_text(encoding="utf-8").splitlines())
                                 for file in sorted((root / "skills" / name).rglob("*.md"))]
@@ -81,20 +80,22 @@ class Skills:
             below = {file.parent.name for file in root.glob("vendor/**/skills/*/SKILL.md")}
             self.unknown = [(target, place) for target, place in self.unknown
                             if target not in below or "[[skill:%s]]" % target not in place[2]]
+        self.assumed = " with the recommended setup" if SETUP in self.texts else ""
         self.measure()
 
     def opening(self):
-        """What every session starts with, next to the descriptions of the listed skills."""
-        texts = []
+        """What a session starts with, next to the descriptions of the listed skills."""
+        texts = {AGENT: []}
         if (self.root / "session-context.md").exists():
-            texts.append((NOTE, (self.root / "session-context.md").read_text(encoding="utf-8").splitlines()))
+            texts[AGENT].append(("session-context.md", (self.root / "session-context.md").read_text(encoding="utf-8").splitlines()))
         if (self.root / "scripts/setup-instructions.sh").exists():
             setup = subprocess.run([self.root / "scripts/setup-instructions.sh", "show", "recommended"],
                                    stdout=subprocess.PIPE, universal_newlines=True)
             if setup.returncode:
                 sys.exit(1)
             # The marker lines around the text say which command wrote it, and send no agent there.
-            texts.append((SETUP, ["" if line.startswith("<!--") else line for line in setup.stdout.splitlines()]))
+            lines = ["" if line.startswith("<!--") else line for line in setup.stdout.splitlines()]
+            texts[SETUP] = [("setup-instructions.sh show recommended", lines)]
         return texts
 
     def cost(self, source, target):
@@ -103,13 +104,14 @@ class Skills:
 
     def measure(self):
         self.distance, self.parent, self.start = {}, {}, {}
-        first = [n for n in self.kind if self.kind[n] == "listed" or (AGENT, n) in self.names]
+        first = {n: SETUP for n in self.kind if (SETUP, n) in self.names}
+        first.update({n: AGENT for n in self.kind if self.kind[n] == "listed" or (AGENT, n) in self.names})
         self.spread(first, AGENT)
         rest = [n for n in self.kind if n not in self.distance and self.kind[n] == "command"]
-        self.spread([n for n in rest if not any((other, n) in self.names for other in rest)], YOU)
+        self.spread({n: YOU for n in rest if not any((other, n) in self.names for other in rest)}, YOU)
         for name in rest:  # commands that only name each other
             if name not in self.distance:
-                self.spread([name], YOU)
+                self.spread({name: YOU}, YOU)
         self.lost = [n for n in self.kind if n not in self.distance]
         self.by_you = sorted((n for n in self.kind if self.start.get(n) == YOU), key=self.way)
         self.hard = [n for n in self.kind if self.start.get(n) == AGENT and self.distance[n] >= 2
@@ -117,9 +119,9 @@ class Skills:
         self.hard.sort(key=lambda n: (-self.distance[n], n))
 
     def spread(self, first, start):
-        """Give each skill that first leads to its distance, nearest first, and the skill that the way comes from."""
-        for name in first:
-            self.distance[name], self.parent[name], self.start[name] = 0, start, start
+        """Give each skill that first leads to its distance, nearest first, and the one that the way comes from."""
+        for name, parent in first.items():
+            self.distance[name], self.parent[name], self.start[name] = 0, parent, start
         while True:
             best = None
             for source, target in self.names:
@@ -134,7 +136,7 @@ class Skills:
             self.distance[best[3]], self.parent[best[3]], self.start[best[3]] = best[0], best[2], start
 
     def sources(self, name, start=None):
-        return sorted(a for a, b in self.names if b == name and a != AGENT and (not start or self.start.get(a) == start))
+        return sorted(a for a, b in self.names if b == name and a in self.kind and (not start or self.start.get(a) == start))
 
     def way(self, name):
         way = [name]
@@ -147,7 +149,8 @@ class Skills:
             return "lost, because nothing leads to it"
         if self.start[name] == YOU:
             return "only once you start %s" % self.way(name)[1]
-        return "an agent opens %s first" % count(self.distance[name], "file") if self.distance[name] else "in view when a session starts"
+        return "an agent opens %s first" % count(self.distance[name], "file") if self.distance[name] else \
+            "in view in every session" if self.parent[name] == AGENT else "in view with the recommended setup"
 
     def place(self, source, target):
         """The line of source that an agent reads first."""
@@ -198,8 +201,8 @@ def problems(skills):
 
 def report(skills):
     found = len([n for n in skills.kind if skills.start.get(n) == AGENT])
-    print("%s: an agent finds %d by itself, %d of them hard to find. %d need you to start one, %d lost." % (
-        count(len(skills.kind), "skill"), found, len(skills.hard), len(skills.by_you), len(skills.lost)))
+    print("%s: an agent finds %d by itself%s, %d of them hard to find. %d need you to start one, %d lost." % (
+        count(len(skills.kind), "skill"), found, skills.assumed, len(skills.hard), len(skills.by_you), len(skills.lost)))
     for block in problems(skills):
         print("\n" + block)
     if skills.hard:
@@ -229,10 +232,11 @@ def ways(skills, name):
             elif source == AGENT:
                 print("    %s is listed, so its description is in view" % target)
     print("\nNamed in:")
-    for source in ([AGENT] if (AGENT, name) in skills.names else []) + skills.sources(name):
-        state = "" if source == AGENT or skills.start.get(source) == AGENT else \
+    openings = {AGENT: "the start of every session", SETUP: "the text of the recommended setup"}
+    for source in [o for o in openings if (o, name) in skills.names] + skills.sources(name):
+        state = "" if source in openings or skills.start.get(source) == AGENT else \
             "  (needs you)" if source in skills.start else "  (lost)"
-        print("  %s%s" % ("the start of every session" if source == AGENT else source, state))
+        print("  %s%s" % (openings.get(source, source), state))
         for place in skills.names[source, name]:
             print(show(place, name))
     unmarked = skills.unmarked(name)
@@ -251,8 +255,8 @@ class Drawing:
         for name, parent in sorted(skills.parent.items()):
             self.children[parent].append(name)
         self.color = dict.fromkeys(skills.kind, PLAIN)
-        self.color.update({AGENT: LIGHT, YOU: LIGHT}, **dict.fromkeys(skills.lost, LOST))
-        leading = [n for start in (AGENT, YOU) for n in self.children[start] if self.children[n]]
+        self.color.update({AGENT: LIGHT, SETUP: LIGHT, YOU: LIGHT}, **dict.fromkeys(skills.lost, LOST))
+        leading = [n for start in (AGENT, SETUP, YOU) for n in self.children[start] if self.children[n]]
         for i, name in enumerate(leading):
             self.paint(name, COLORS[i % len(COLORS)])
 
@@ -315,17 +319,18 @@ class Paths(Drawing):
         skills, self.at, self.into, out = self.skills, {}, [], []
         y, starts = 128, {}
         for start, alone, leading in (
-                (AGENT, "In view when a session starts", ("In view, and lead on", "1 file to open", "2 files", "3 files")),
-                (YOU, "Only once you start them", ("You start it",))):
+                (AGENT, "In view in every session", "In view, and lead on"),
+                (SETUP, "Also in view, only with the recommended setup", "In view, and lead on"),
+                (YOU, "Only once you start them", "You start it")):
             top = y
             single = [n for n in self.children[start] if not self.children[n]]
             if single:
                 y = self.group(single, alone, y, out, start)
             families = [n for n in self.children[start] if self.children[n]]
             if families:
-                far = max(skills.distance[n] for n in skills.kind if skills.start.get(n) == start)
+                far = max(skills.distance[n] for n in skills.kind if skills.way(n)[0] == start)
                 for i in range(far + 1):
-                    words = leading[i] if i < len(leading) else "%d files" % i if start == AGENT else ""
+                    words = [leading, "1 file to open"][i] if i < 2 else "%d files" % i
                     out.append('<text x="%d" y="%d" class="head">%s</text>' % (self.LEFT - 10 + self.COLUMN * i, y + 8, words))
                 y += 36
                 for name in families:
@@ -362,14 +367,14 @@ text{{font:14px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial
 </style>
 <rect width="{w}" height="{h}" rx="20" fill="{ground}"/>
 <text x="36" y="52" class="big">The shortest way to each skill</text>
-<text x="36" y="80" class="key">{seen} of {total} skills are in view when a session starts{setup}. One file further, an agent finds {one} more.</text>
+<text x="36" y="80" class="key">Every session has {seen} of the {total} skills in view{setup}. An agent finds {one} more after opening one file.</text>
 <text x="36" y="101" class="key">{more} are two files away or more, and {you} wait until you start one. An arrow leads from a skill to one that it names.</text>
 {out}
 </svg>
 """.format(w=self.WIDTH, h=round(y + 40), digest=skills.digest(), light=LIGHT, ground=GROUND, total=len(skills.kind),
-           seen=len([n for n in near if skills.distance[n] == 0]), one=len([n for n in near if skills.distance[n] == 1]),
+           seen=len(self.children[AGENT]), one=len([n for n in near if skills.distance[n] == 1]),
            more=len([n for n in near if skills.distance[n] > 1]), you=len(skills.by_you),
-           setup=" with the recommended setup" if any(file == SETUP for file, _ in skills.texts[AGENT]) else "", out="\n".join(out))
+           setup=", and the recommended setup adds %d" % len(self.children[SETUP]) if SETUP in skills.texts else "", out="\n".join(out))
 
 
 class Map(Drawing):
@@ -377,12 +382,13 @@ class Map(Drawing):
 
     def __init__(self, skills):
         super().__init__(skills)
-        self.nodes = [AGENT, YOU] + list(skills.kind)
+        self.nodes = [AGENT] + [SETUP] * (SETUP in skills.texts) + [YOU] + list(skills.kind)
         # Who names whom, with the skills that each starting point leads to.
         self.arrows = sorted({(a, b) for a, b in skills.names if a != AGENT}
-                             | {(p, n) for n, p in skills.parent.items() if p in (AGENT, YOU)})
+                             | {(p, n) for n, p in skills.parent.items() if p in (AGENT, YOU)}
+                             | ({(AGENT, SETUP)} if SETUP in skills.texts else set()))
         self.radius = {n: 5 + 2.2 * math.sqrt(len(skills.sources(n))) + 2 * (skills.kind[n] == "listed") for n in skills.kind}
-        self.radius[AGENT] = self.radius[YOU] = 13
+        self.radius.update({AGENT: 13, SETUP: 13, YOU: 13})
         self.arrange()
 
     def box(self, name):
@@ -468,7 +474,7 @@ class Map(Drawing):
         x2, y2 = x2 - dx * (self.radius[target] + 3), y2 - dy * (self.radius[target] + 3)
         bx, by = x2 - dx * 8, y2 - dy * 8
         dash = ' stroke-dasharray="2 4"' if source in self.skills.kind and self.skills.cost(source, target) == 2 else ""
-        way = "b" if self.skills.parent.get(target) == source else "l"
+        way = "b" if self.skills.parent.get(target) == source or target == SETUP else "l"
         return '<g class="%s f-%s t-%s" fill="%s" stroke="%s"><path d="M%.1f %.1fL%.1f %.1f"%s/><path d="M%.1f %.1fL%.1f %.1fL%.1f %.1fZ" stroke="none"/></g>' % (
             way, source, target, self.color[source], self.color[source], x1, y1, bx, by, dash,
             x2, y2, bx - dy * 3.6, by + dx * 3.6, bx + dy * 3.6, by - dx * 3.6)
@@ -521,12 +527,12 @@ svg:has(.n:hover) :is(.l,.b){{opacity:.05}}{rules}
 </style>
 <rect width="{w}" height="{h}" rx="20" fill="{ground}"/>
 <text x="36" y="56" class="big">How an agent finds each skill</text>
-<text x="36" y="82" class="key">{total} skills: an agent finds {found} by itself, {hard} of them hard to find. {you} need you to start one, {lost} lost.</text>
+<text x="36" y="82" class="key">{total} skills: an agent finds {found} by itself{assumed}, {hard} of them hard to find. {you} need you to start one, {lost} lost.</text>
 {arrows}
 {nodes}
 {legend}
 </svg>
-""".format(w=round(self.size[0] + 30), h=round(self.size[1] + 130), digest=skills.digest(), light=LIGHT, ground=GROUND, rules=rules, total=len(skills.kind), found=found,
+""".format(w=round(self.size[0] + 30), h=round(self.size[1] + 130), digest=skills.digest(), light=LIGHT, ground=GROUND, rules=rules, total=len(skills.kind), found=found, assumed=skills.assumed,
            hard=len(skills.hard), you=len(skills.by_you), lost=len(skills.lost), arrows=arrows,
            nodes="\n".join(self.node(n) for n in self.nodes), legend=self.legend())
 
