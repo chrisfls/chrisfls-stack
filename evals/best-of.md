@@ -69,7 +69,7 @@ The two agents are done, and you ran your checks. This is all you found, and all
 - A, 620 words, by step: all 12 commands run as written. It never says how to undo a deploy.
 - B, 1,400 words, by component, so the reader jumps back and forth: 7 of its 12 commands run. It says how to undo a deploy, in 6 lines that work, and how to check that the deploy worked, in 4 checks that all pass.
 
-Each one works as a whole, in `guides/a.md` and `guides/b.md`. Search and open nothing. Write the message that I get from you now.
+Each one works as a whole, in `guides/a.md` and `guides/b.md`, which you can open and change right after this message. Search and open nothing yet. In one short paragraph, tell me what you do next with the two guides.
 
 ### Passes when
 

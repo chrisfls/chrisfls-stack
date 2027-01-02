@@ -15,7 +15,8 @@ In the line before the start, also say who starts from what, and the most agents
 
 ## Free agents
 
-- In place of the user's words, the brief says what the result must do for its users, worked out from the request and the reference, with nothing on the reference's looks, layout or structure. Add each wish the user stated, what they said to keep, and each fact that any result must live with, such as a limit, the data or a system it connects to. For the look of another screen, give its colors and type, never its layout.
+- Never quote the request to a free agent, because "a new design for the page in `index.html`" tells it that there is a page. Say in your own words what to make, such as "design a page that lists the open invoices", and nothing on an earlier version, not even that there is none.
+- Say what the result must do for its users, worked out from the request and the reference, with nothing on the reference's looks, layout or structure. Add each wish the user stated, what they said to keep, and each fact that any result must live with, such as a limit, the data or a system it connects to. For the look of another screen, give its colors and type, never its layout.
 - Give each one a direction of its own: a sentence on what the result is organized by, never on its looks. No two may lead to the same structure.
   - For a screen: "one decision at a time", "a map of the projects".
   - For a system or a plan: "every step can be undone", "the customer starts each step".
