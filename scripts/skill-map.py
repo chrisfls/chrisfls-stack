@@ -261,8 +261,9 @@ class Map:
                     speed[name][1] += dy * pull * part
             for i, one in enumerate(self.nodes):
                 p = self.at[one]
-                speed[one][0] -= p[0] * 0.05 * heat
-                speed[one][1] -= p[1] * 0.056 * heat
+                hold = 0.05 if degree[one] else 0.13  # no arrow holds a lost skill, so keep it in the picture
+                speed[one][0] -= p[0] * hold * heat
+                speed[one][1] -= p[1] * hold * 1.1 * heat
                 for two in self.nodes[i + 1:]:
                     q = self.at[two]
                     dx, dy = q[0] - p[0], q[1] - p[1]
