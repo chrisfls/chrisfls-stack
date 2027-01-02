@@ -242,7 +242,7 @@ Each name links to the skill's instructions.
 | --- | --- |
 | 🌐 [`right-size-agents`](skills/right-size-agents/SKILL.md) | Pick each subagent's model and thinking from its job. |
 | ✨ [`orchestrate`](skills/orchestrate/SKILL.md) | Lead work from one thread that starts other threads, talks with them and gathers their results. |
-| ✨ [`best-of`](skills/best-of/SKILL.md) | Give several agents the same task, blind to each other, and combine what each result does best into one. `best-of 4 <task>` sets their number, two by default. `best-of 4x4 <task>` runs four agents in each of four rounds, each starting from the last result, and `best-of x3 <task>` runs two agents in each of three. |
+| ✨ [`best-of`](skills/best-of/SKILL.md) | Give several agents one task, blind to each other, and get the best of their work as one result. It reads from the request how to set them up. To do something, two agents do the same task. To improve something, two start from what exists and one from scratch. To find an idea, three start from scratch, each in a direction of its own, and you pick which to follow. `best-of 4 <task>` sets the number of agents, and `best-of 4x2 <task>` the rounds too. |
 | ✨ [`dispatch-prompt`](skills/dispatch-prompt/SKILL.md) | Send a prompt to the thread that works on an issue, a pull request or a subject, or to a new one when none does, for one target or several at once. Then archive the thread that sent it when it holds no other work. |
 | ✨ [`setup-stack`](skills/setup-stack/SKILL.md) | [Choose how agents work with you](#set-it-up): take the recommended settings, or say yes or no to each one. |
 | ✨ [`create-layer-plugin`](skills/create-layer-plugin/SKILL.md) | Create a plugin of your own that builds on this one, or on another layer plugin. |
