@@ -11,7 +11,7 @@ Assume that an agent has ADHD: everything in its sight competes for its attentio
 
 - Put each thing in the last of these places that still reaches the agent in time: the session context, a few lines for what must hold from the first turn; a listed skill; an index skill's line; a hidden skill; a reference file.
 - Move a thing nearer only after agents missed it where it was.
-- Name the moment to open each hidden thing where the agent already is, or no agent finds it. `scripts/skill-map.py` reports what is lost or hard to find.
+- Name the moment to open each hidden thing where the agent already is, or no agent finds it. `scripts/skill-map.py` reports what is hard to find.
 
 ## Pareto
 

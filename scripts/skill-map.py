@@ -36,9 +36,8 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 
-WIDTH, HEIGHT = 1200, 1240
+WIDTH, HEIGHT = 1200, 1160
 AGENT, YOU = "agent", "you"
-CENTER = {AGENT: (570, 590), YOU: (985, 1040)}
 COLORS = ["#7cc4ff", "#5eead4", "#c4b5fd", "#fda4af", "#fcd34d", "#86efac", "#f9a8d4", "#fdba74", "#a5b4fc", "#67e8f9"]
 LIGHT, WARN, LOST = "#ffe2a8", "#ffb020", "#ff5d5d"
 
@@ -208,7 +207,7 @@ def ways(skills, name):
 
 
 class Map:
-    """A drawing in which skills grow away from the agent, and each name is an arrow."""
+    """A graph in which each name is an arrow, and the arrows alone pull the skills into place."""
 
     def __init__(self, skills):
         self.skills = skills
@@ -216,8 +215,11 @@ class Map:
         self.children = defaultdict(list)
         for name, parent in skills.parent.items():
             self.children[parent].append(name)
-        self.radius = {n: 6 + 2 * math.sqrt(len(skills.sources(n))) + 3 * (skills.kind[n] == "listed") for n in skills.kind}
-        self.radius[AGENT] = self.radius[YOU] = 15
+        # Who names whom, with the skills that each starting point leads to.
+        self.arrows = sorted({(a, b) for a, b in skills.names if a != AGENT}
+                             | {(p, n) for n, p in skills.parent.items() if p in (AGENT, YOU)})
+        self.radius = {n: 5 + 2.2 * math.sqrt(len(skills.sources(n))) + 2 * (skills.kind[n] == "listed") for n in skills.kind}
+        self.radius[AGENT] = self.radius[YOU] = 13
         self.color = {AGENT: LIGHT, YOU: LIGHT}
         for start in (AGENT, YOU):
             for i, name in enumerate(self.children[start]):
@@ -231,128 +233,92 @@ class Map:
         for child in self.children[name]:
             self.paint(child, color)
 
-    def leaves(self, name):
-        return sum(self.leaves(c) for c in self.children[name]) or 1
-
     def box(self, name):
         """Half the width of a node with its label, and how far it reaches up and down."""
         return max(len(name) * 3.55 + 7, self.radius[name] + 5), self.radius[name] + 6, self.radius[name] + 24
 
-    def grow(self, name, start, low, high, depth):
-        """Place a branch: each skill in the middle of its share of the circle, further out at each step."""
-        x, y = CENTER[start]
-        ring = [0, 165, 315, 430, 520, 600][min(depth, 5)] * (1 if start == AGENT else 0.85)
-        middle = (low + high) / 2
-        self.at[name] = [x + ring * 1.08 * math.cos(middle), y + ring * math.sin(middle)]
-        self.ring[name] = ring
-        total = self.leaves(name)
-        for child in self.children[name]:
-            share = (high - low) * self.leaves(child) / total
-            self.grow(child, start, low, low + share, depth + 1)
-            low += share
-
     def arrange(self):
-        self.at, self.ring = {}, {}
-        self.grow(AGENT, AGENT, -2.0, -2.0 + 2 * math.pi, 0)
-        self.grow(YOU, YOU, -2.2, -2.2 + 2 * math.pi, 0)
-        for i, name in enumerate(self.skills.lost):
-            self.at[name], self.ring[name] = [WIDTH - 110 - 150 * (i % 3), 130 + 60 * (i // 3)], None
-        for step in range(500):
-            heat = 1 - step / 500
-            for name, parent in self.skills.parent.items():  # a branch pulls its two ends together
-                a, b = self.at[parent], self.at[name]
-                dx, dy = b[0] - a[0], b[1] - a[1]
+        """Let linked skills attract each other and all skills repel each other, until they rest."""
+        degree = defaultdict(int)
+        for a, b in self.arrows:
+            degree[a] += 1
+            degree[b] += 1
+        # Start on a spiral, so that the same skills always give the same graph.
+        self.at = {n: [30 * math.sqrt(i + 1) * math.cos(2.4 * i), 30 * math.sqrt(i + 1) * math.sin(2.4 * i)]
+                   for i, n in enumerate(self.nodes)}
+        speed = {n: [0.0, 0.0] for n in self.nodes}
+        steps = 700
+        for step in range(steps):
+            heat = (1 - step / steps) ** 1.5
+            for a, b in self.arrows:
+                p, q = self.at[a], self.at[b]
+                dx, dy = q[0] - p[0], q[1] - p[1]
                 far = math.hypot(dx, dy) or 1
-                pull = (far - (110 + 4 * self.leaves(name))) / far * 0.04 * heat
-                if parent not in CENTER:
-                    a[0] += dx * pull
-                    a[1] += dy * pull
-                b[0] -= dx * pull
-                b[1] -= dy * pull
-            for name, start in self.skills.start.items():  # and each skill keeps near its ring
-                x, y = CENTER[start]
-                p = self.at[name]
-                dx, dy = (p[0] - x) / 1.08, p[1] - y
-                far = math.hypot(dx, dy) or 1
-                push = (self.ring[name] - far) / far * 0.05
-                p[0] += dx * push
-                p[1] += dy * push
-            for i, one in enumerate(self.nodes):  # no two labels touch
+                pull = (far - 95) / far * heat / min(degree[a], degree[b])
+                share = degree[a] / (degree[a] + degree[b])
+                for name, part in ((b, -share), (a, 1 - share)):
+                    speed[name][0] += dx * pull * part
+                    speed[name][1] += dy * pull * part
+            for i, one in enumerate(self.nodes):
+                p = self.at[one]
+                speed[one][0] -= p[0] * 0.05 * heat
+                speed[one][1] -= p[1] * 0.056 * heat
                 for two in self.nodes[i + 1:]:
-                    a, b = self.at[one], self.at[two]
-                    (wide1, up1, down1), (wide2, up2, down2) = self.box(one), self.box(two)
-                    dx, dy = b[0] - a[0], b[1] - a[1]
-                    over_x = wide1 + wide2 + 8 - abs(dx)
-                    over_y = (down1 + up2 if dy > 0 else down2 + up1) + 8 - abs(dy)
-                    if over_x <= 0 or over_y <= 0:
-                        continue
-                    move = [0, math.copysign(over_y, dy)] if over_y < over_x else [math.copysign(over_x, dx), 0]
-                    fixed = (one in CENTER) + (two in CENTER)
-                    for p, held, sign in ((a, one in CENTER, -1), (b, two in CENTER, 1)):
-                        if not held:
-                            share = 0.5 if not fixed else 1
-                            p[0] += sign * move[0] * share * 0.6
-                            p[1] += sign * move[1] * share * 0.6
+                    q = self.at[two]
+                    dx, dy = q[0] - p[0], q[1] - p[1]
+                    push = 900 * heat / max(dx * dx + dy * dy, 400)
+                    for name, sign in ((one, -1), (two, 1)):
+                        speed[name][0] += dx * push * sign
+                        speed[name][1] += dy * push * sign
             for name in self.nodes:
-                if name not in CENTER:
-                    wide, up, down = self.box(name)
-                    p = self.at[name]
-                    p[0] = min(max(p[0], wide + 18), WIDTH - wide - 18)
-                    p[1] = min(max(p[1], 110 + up), HEIGHT - down - 18)
-                    if p[1] + down > HEIGHT - 232:  # the legend's corner
-                        p[0] = max(p[0], 330 + wide)
+                for j in (0, 1):
+                    speed[name][j] *= 0.6
+                    self.at[name][j] += speed[name][j]
+            if step > steps / 2:
+                self.part_labels()
+        for _ in range(60):
+            self.part_labels()
+        self.fit()
 
-    def curve(self, source, target, bend):
-        """A curve from the edge of one node to the edge of another, as four points."""
+    def part_labels(self):
+        """Move apart each two skills whose labels touch."""
+        for i, one in enumerate(self.nodes):
+            for two in self.nodes[i + 1:]:
+                p, q = self.at[one], self.at[two]
+                (wide1, up1, down1), (wide2, up2, down2) = self.box(one), self.box(two)
+                dx, dy = q[0] - p[0], q[1] - p[1]
+                over_x = wide1 + wide2 - abs(dx)
+                over_y = (down1 + up2 if dy > 0 else down2 + up1) - abs(dy)
+                if over_x > 0 and over_y > 0:
+                    j, move = (1, math.copysign(over_y, dy)) if over_y < over_x else (0, math.copysign(over_x, dx))
+                    p[j] -= move * 0.3
+                    q[j] += move * 0.3
+
+    def fit(self):
+        """Stretch the graph to fill the room under the title and above the legend."""
+        self.size = []  # how far the graph reaches to the right, and down
+        for j, low, high in ((0, 30, WIDTH - 30), (1, 110, HEIGHT - 130)):
+            reach = [(self.box(n)[0],) * 2 if j == 0 else self.box(n)[1:] for n in self.nodes]
+            least = min(self.at[n][j] - r[0] for n, r in zip(self.nodes, reach))
+            most = max(self.at[n][j] + r[1] for n, r in zip(self.nodes, reach))
+            scale = max(1, (high - low) / (most - least))
+            for n in self.nodes:
+                self.at[n][j] = low + (self.at[n][j] - least) * scale
+            self.size.append(max(high, low + (most - least) * scale))
+
+    def arrow(self, source, target):
+        """A straight line from the edge of one dot to an arrowhead at the edge of another."""
         (x1, y1), (x2, y2) = self.at[source], self.at[target]
-        dx, dy = x2 - x1, y2 - y1
-        far = math.hypot(dx, dy) or 1
-        nx, ny = -dy / far, dx / far
-        one = (x1 + dx * 0.35 + nx * bend * far, y1 + dy * 0.35 + ny * bend * far)
-        two = (x1 + dx * 0.7 + nx * bend * far, y1 + dy * 0.7 + ny * bend * far)
-        ends = []
-        for (x, y), (cx, cy), name, gap in (((x1, y1), one, source, 0), ((x2, y2), two, target, 4)):
-            reach = math.hypot(cx - x, cy - y) or 1
-            size = self.radius[name] + gap
-            ends.append((x + (cx - x) / reach * size, y + (cy - y) / reach * size))
-        return ends[0], one, two, ends[1]
-
-    @staticmethod
-    def head(points, size):
-        """An arrowhead at the end of a curve, and the point where the line stops under it."""
-        (cx, cy), (x, y) = points[2], points[3]
-        far = math.hypot(x - cx, y - cy) or 1
-        dx, dy = (x - cx) / far * size, (y - cy) / far * size
-        back = (x - dx, y - dy)
-        return "M%.1f %.1fL%.1f %.1fL%.1f %.1fZ" % (
-            x, y, back[0] - dy * 0.5, back[1] + dx * 0.5, back[0] + dy * 0.5, back[1] - dx * 0.5), back
-
-    def branch(self, source, target):
-        """The shortest way: a branch that gets thinner as it grows, with an arrowhead."""
-        bend = 0.13 if int(hashlib.md5(target.encode()).hexdigest(), 16) % 2 else -0.13
-        points = list(self.curve(source, target, bend))
-        head, points[3] = self.head(points, 11)
-        thick, thin = 2.2 + 1.5 * math.sqrt(self.leaves(target)), 1.6
-        left, right = [], []
-        for i in range(11):
-            t = i / 10
-            a, b, c, d = (1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3
-            x, y = (sum(k * p[j] for k, p in zip((a, b, c, d), points)) for j in (0, 1))
-            a, b, c = (1 - t) ** 2, 2 * t * (1 - t), t * t
-            sx, sy = (sum(k * (q[j] - p[j]) for k, p, q in zip((a, b, c), points, points[1:])) for j in (0, 1))
-            far = math.hypot(sx, sy) or 1
-            half = (thick + (thin - thick) * t) / 2
-            left.append("%.1f %.1f" % (x - sy / far * half, y + sx / far * half))
-            right.append("%.1f %.1f" % (x + sy / far * half, y - sx / far * half))
-        return '<path d="M%sZ%s"/>' % ("L".join(left + right[::-1]), head)
-
-    def link(self, source, target):
-        """Any other name: a thin line with an arrowhead, dashed when it stands only in a reference file."""
-        points = list(self.curve(source, target, 0.16))
-        head, points[3] = self.head(points, 7)
-        dash = ' stroke-dasharray="2 4"' if self.skills.cost(source, target) == 2 else ""
-        return '<path d="M%.1f %.1fC%.1f %.1f %.1f %.1f %.1f %.1f" fill="none" stroke="%s"%s/><path d="%s"/>' % (
-            *points[0], *points[1], *points[2], *points[3], self.color[source], dash, head)
+        far = math.hypot(x2 - x1, y2 - y1) or 1
+        dx, dy = (x2 - x1) / far, (y2 - y1) / far
+        x1, y1 = x1 + dx * self.radius[source], y1 + dy * self.radius[source]
+        x2, y2 = x2 - dx * (self.radius[target] + 3), y2 - dy * (self.radius[target] + 3)
+        bx, by = x2 - dx * 8, y2 - dy * 8
+        dash = ' stroke-dasharray="2 4"' if source in self.skills.kind and self.skills.cost(source, target) == 2 else ""
+        way = "b" if self.skills.parent.get(target) == source else "l"
+        return '<g class="%s f-%s t-%s" fill="%s" stroke="%s"><path d="M%.1f %.1fL%.1f %.1f"%s/><path d="M%.1f %.1fL%.1f %.1fL%.1f %.1fZ" stroke="none"/></g>' % (
+            way, source, target, self.color[source], self.color[source], x1, y1, bx, by, dash,
+            x2, y2, bx - dy * 3.6, by + dx * 3.6, bx + dy * 3.6, by - dx * 3.6)
 
     def node(self, name):
         skills = self.skills
@@ -367,66 +333,57 @@ class Map:
             out.append("<title>%s (%s), %s\nnamed by: %s\nnames: %s</title>" % (
                 name, kind, how, ", ".join(into) or "no skill", ", ".join(onto) or "no skill"))
         if kind in ("listed", "start"):
-            out.append('<circle r="%.1f" fill="%s" opacity=".18"/><circle r="%.1f" fill="%s"/>' % (r * 1.8, color, r, color))
+            out.append('<circle r="%.1f" fill="%s"/>' % (r, color))
         elif kind == "command":
-            out.append('<circle r="%.1f" fill="#0d1428" stroke="%s" stroke-width="2.4"/>' % (r, color))
+            out.append('<circle r="%.1f" fill="#1b1b22" stroke="%s" stroke-width="2.4"/>' % (r, color))
         else:
-            out.append('<circle r="%.1f" fill="%s" fill-opacity=".5"/>' % (r, color))
+            out.append('<circle r="%.1f" fill="%s" opacity=".55"/>' % (r, color))
         if tone:
             out.append('<circle r="%.1f" fill="none" stroke="%s" stroke-width="1.8" stroke-dasharray="3 3"/>' % (r + 5, tone))
         out.append('<text y="%.1f"%s%s>%s</text></g>' % (
-            r + 17, ' class="%s"' % kind if kind in ("listed", "start") else "", ' style="fill:%s"' % tone if tone else "", escape(name)))
+            r + 15, ' class="%s"' % kind if kind in ("listed", "start") else "", ' style="fill:%s"' % tone if tone else "", escape(name)))
         return "".join(out)
 
     def legend(self):
+        line = '<path d="M0 0H22" stroke="%s"%s/><path d="M29 0L21 -3.6V3.6Z" fill="%s"/>'
+        mark = '<circle cx="14" r="8" fill="none" stroke="%s" stroke-width="1.8" stroke-dasharray="3 3"/>'
         rows = [
             ('<circle cx="14" r="8" fill="%s"/>' % LIGHT, "listed: its description is in view"),
-            ('<circle cx="14" r="7" fill="#0d1428" stroke="%s" stroke-width="2.4"/>' % LIGHT, "command: you can start it too"),
-            ('<circle cx="14" r="8" fill="%s" fill-opacity=".5"/>' % LIGHT, "hidden: needs a skill that names it"),
-            ('<path d="M0 -3L20 -1V-5L29 0L20 5V1L0 3Z" fill="%s"/>' % LIGHT, "the shortest way"),
-            ('<path d="M0 0H22" stroke="%s"/><path d="M29 0L22 -3.5V3.5Z" fill="%s"/>' % (LIGHT, LIGHT), "another skill that names it"),
-            ('<path d="M0 0H22" stroke="%s" stroke-dasharray="2 4"/><path d="M29 0L22 -3.5V3.5Z" fill="%s"/>' % (LIGHT, LIGHT),
-             "the same, in a reference file"),
-            ('<circle cx="14" r="8" fill="none" stroke="%s" stroke-width="1.8" stroke-dasharray="3 3"/>' % WARN, "hard to find: one way, two files or more"),
-            ('<circle cx="14" r="8" fill="none" stroke="%s" stroke-width="1.8" stroke-dasharray="3 3"/>' % LOST, "lost: nothing leads to it"),
+            ('<circle cx="14" r="7" fill="none" stroke="%s" stroke-width="2.4"/>' % LIGHT, "command: you can start it too"),
+            ('<circle cx="14" r="8" fill="%s" opacity=".55"/>' % LIGHT, "hidden: needs a skill that names it"),
+            (line % (LIGHT, "", LIGHT), "names it, on the shortest way"),
+            ('<g opacity=".45">%s</g>' % (line % (LIGHT, "", LIGHT)), "names it too"),
+            (line % (LIGHT, ' stroke-dasharray="2 4"', LIGHT), "names it in a reference file"),
+            (mark % WARN, "hard to find: one way, two files or more"),
+            (mark % LOST, "lost: nothing leads to it"),
         ]
-        return "".join('<g transform="translate(36 %d)">%s<text x="42" y="4.5" class="key">%s</text></g>' % (
-            HEIGHT - 212 + 24 * i, mark, words) for i, (mark, words) in enumerate(rows))
+        return "".join('<g transform="translate(%d %d)">%s<text x="42" y="4.5" class="key">%s</text></g>' % (
+            40 + 390 * (i // 3), self.size[1] + 42 + 26 * (i % 3), mark, words) for i, (mark, words) in enumerate(rows))
 
     def draw(self):
         skills = self.skills
-        ties = set(skills.parent.items())
-        links = "".join('<g class="l f-%s t-%s" fill="%s">%s</g>\n' % (a, b, self.color[a], self.link(a, b))
-                        for a, b in sorted(skills.names) if a != AGENT and (b, a) not in ties)
-        branches = "".join('<g class="b f-%s t-%s" fill="%s">%s</g>\n' % (
-            p, n, LIGHT if p in CENTER else self.color[n], self.branch(p, n)) for n, p in sorted(skills.parent.items()))
         rules = "".join("svg:has(#n-%s:hover) :is(.f-%s,.t-%s){opacity:1}" % (n, n, n) for n in self.nodes)
         found = len(skills.kind) - len(skills.by_you) - len(skills.lost)
-        glow = "".join('<circle cx="%d" cy="%d" r="%d" fill="url(#light)"/>' % (*CENTER[s], r) for s, r in ((AGENT, 640), (YOU, 260)))
+        arrows = "\n".join(self.arrow(a, b) for a, b in sorted(self.arrows, key=lambda e: skills.parent.get(e[1]) == e[0]))
         return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="title">
 <!-- Generated by scripts/skill-map.py. Run it again instead of editing this file. digest: {digest} -->
 <title id="title">How an agent finds each skill: arrows lead from the agent, and from each skill to the ones it names</title>
-<defs>
-<radialGradient id="light"><stop stop-color="{light}" stop-opacity=".30"/><stop offset=".3" stop-color="#8fa6e8" stop-opacity=".14"/><stop offset="1" stop-color="#8fa6e8" stop-opacity="0"/></radialGradient>
-<clipPath id="card"><rect width="{w}" height="{h}" rx="24"/></clipPath>
-</defs>
 <style>
-text{{font:13px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#dfe6f7;text-anchor:middle;paint-order:stroke;stroke:#0b1122;stroke-width:4px;stroke-linejoin:round}}
+text{{font:12.5px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#c9c9d3;text-anchor:middle;paint-order:stroke;stroke:#1b1b22;stroke-width:4px;stroke-linejoin:round}}
 .listed{{font-weight:700;fill:#fff}}.start{{font-weight:700;font-size:15px;fill:{light}}}
-.big{{font-size:28px;font-weight:700;text-anchor:start;fill:#fff}}.key{{text-anchor:start;fill:#a9b4d0}}
-.l{{opacity:.3}}.b{{opacity:.85}}.l,.b{{transition:opacity .15s}}.n{{cursor:default}}
+.big{{font-size:28px;font-weight:700;text-anchor:start;fill:#fff}}.key{{text-anchor:start;fill:#a5a5b2}}
+.l{{opacity:.28}}.b{{opacity:.8}}.l,.b{{transition:opacity .15s}}.n{{cursor:default}}
 svg:has(.n:hover) :is(.l,.b){{opacity:.05}}{rules}
 </style>
-<g clip-path="url(#card)">
-<rect width="{w}" height="{h}" fill="#0b1122"/>{glow}
+<rect width="{w}" height="{h}" rx="20" fill="#1b1b22"/>
 <text x="36" y="56" class="big">How an agent finds each skill</text>
 <text x="36" y="82" class="key">{total} skills: an agent finds {found} by itself, {hard} of them hard to find. {you} need you to start one, {lost} lost.</text>
-{links}{branches}{nodes}
+{arrows}
+{nodes}
 {legend}
-</g>
 </svg>
-""".format(w=WIDTH, h=HEIGHT, digest=skills.digest(), light=LIGHT, rules=rules, glow=glow, total=len(skills.kind), found=found,
-           hard=len(skills.hard), you=len(skills.by_you), lost=len(skills.lost), links=links, branches=branches,
+""".format(w=round(self.size[0] + 30), h=round(self.size[1] + 130), digest=skills.digest(), light=LIGHT, rules=rules, total=len(skills.kind), found=found,
+           hard=len(skills.hard), you=len(skills.by_you), lost=len(skills.lost), arrows=arrows,
            nodes="\n".join(self.node(n) for n in self.nodes), legend=self.legend())
 
 

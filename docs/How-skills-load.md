@@ -5,15 +5,15 @@ chrisfls-stack assumes that an agent has ADHD. Everything in the agent's context
 
 ## The way to each skill
 
-[![A map of the skills. Thick arrows grow from the agent to the listed skills, and from each skill to the hidden ones that it leads to. Thin arrows show every other name. The commands that only you start grow from a second point.](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)
+[![A graph of the skills. Each skill is a dot, with arrows to the skills that it names. Arrows also lead from a dot for the agent to the skills that it knows from the start, and from a dot for you to the commands that only you start.](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)
 
-An arrow goes from a skill to one that it names. Click the map to open it on its own, and point at a skill to see only its arrows, with their skills in a tooltip.
+An arrow goes from a skill to one that it names. Skills that name each other lie close together. Click the map to open it on its own, and point at a skill to see only its arrows, with their skills in a tooltip.
 
 - **Listed**, a bright dot: the agent sees the skill's description in every session, and loads the skill when the description fits the task.
 - **Command**, a ring: you can start the skill by name, and so can a skill that names it.
 - **Hidden**, a dim dot: the agent opens the skill only when another skill or the session note names it.
 
-A dot grows with the number of skills that name it. A thick arrow is the shortest way to a skill, and a thin one is any other name. A dotted one stands only in a reference file, so the agent opens one more file to read it. The map leaves out the rules that [the setup](https://github.com/chrisfls/chrisfls-stack#set-it-up) adds to your instructions, which name a few hidden skills from the start of every session.
+A dot grows with the number of skills that name it. A bright arrow is on the shortest way to a skill, and a faint one is any other name. A dotted one stands only in a reference file, so the agent opens one more file to read it. The map leaves out the rules that [the setup](https://github.com/chrisfls/chrisfls-stack#set-it-up) adds to your instructions, which name a few hidden skills from the start of every session.
 
 ## Find a skill that agents miss
 
