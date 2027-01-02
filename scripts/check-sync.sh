@@ -5,7 +5,8 @@
 # put them (see check-placement.sh), that their overrides are declared (see check-overrides.sh), that
 # their skills are within the size limit (see check-skill-size.sh), that their skills' frontmatter
 # parses in Amp (see check-frontmatter.sh), that a README's skill catalog lists exactly their
-# skills (see check-readme.sh), that Codex hides their hidden skills (see codex-skill-policy.sh), that a
+# skills (see check-readme.sh), that a map of their skills shows how agents
+# find each one now (see skill-map.sh), that Codex hides their hidden skills (see codex-skill-policy.sh), that a
 # README's context cost was measured on what they load now (see check-context-cost.sh), that the pages of
 # a plugin's docs/ follow the paths they cover (see check-docs.sh), that their unpushed commit subjects, and with
 # --fetch the title of the current branch's open pull request, are plain sentences (see
@@ -69,7 +70,7 @@ skill_tests() { # path dir branch upstream-or-empty
 }
 
 check() {
-  local path="$1" dir="$root/$1" branch upstream counts ahead behind changes index instructions placement overrides size frontmatter readme codex cost docs wiki rc commands subjects
+  local path="$1" dir="$root/$1" branch upstream counts ahead behind changes index instructions placement overrides size frontmatter readme map codex cost docs wiki rc commands subjects
   [[ "$path" == . ]] && dir="$root"
 
   if ! index="$("$here/skill-index.sh" --check "$dir" 2>&1)"; then
@@ -98,6 +99,10 @@ check() {
 
   if [[ -f "$dir/.claude-plugin/plugin.json" ]] && ! readme="$("$here/check-readme.sh" "$dir" 2>&1)"; then
     report "$path" "$readme"
+  fi
+
+  if [[ -f "$dir/.claude-plugin/plugin.json" ]] && ! map="$("$here/skill-map.sh" --check "$dir" 2>&1)"; then
+    report "$path" "$map"
   fi
 
   if ! codex="$("$here/codex-skill-policy.sh" --check "$dir" 2>&1)"; then

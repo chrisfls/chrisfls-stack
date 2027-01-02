@@ -174,7 +174,7 @@ Each skill is one of three kinds. In [Skills](#skills), each group lists its lis
 
 `engineering` is an index skill: a listed skill that points the agent to the skills of everyday engineering when their situation comes up. Some of them are commands, such as `stop-digging` and `ship-task`. Commands that you only ever start by name, such as the modes, stay out of it.
 
-`scripts/skills.sh` prints each skill's kind. [How skills load](https://github.com/chrisfls/chrisfls-stack/wiki/How-skills-load) explains how each harness loads hidden skills, and where a skill's folder goes.
+`scripts/skills.sh` prints each skill's kind. [How skills load](https://github.com/chrisfls/chrisfls-stack/wiki/How-skills-load) maps the way to each skill, and explains how each harness loads hidden skills and where a skill's folder goes.
 
 ## Skills
 

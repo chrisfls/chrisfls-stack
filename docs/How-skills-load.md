@@ -1,16 +1,23 @@
-<!-- covers: opencode/ hooks/ hooks.json index.ts amp/ scripts/session-context.sh scripts/skills.sh scripts/check-placement.sh scripts/codex-skill-policy.sh .agents/skills/harness-parity/references/skill-delivery.md -->
+<!-- covers: opencode/ hooks/ hooks.json index.ts amp/ scripts/session-context.sh scripts/skills.sh scripts/skill-map.sh scripts/check-placement.sh scripts/codex-skill-policy.sh .agents/skills/harness-parity/references/skill-delivery.md -->
 # How skills load
 
-A hidden skill sets `disable-model-invocation: true`, which keeps it out of the agent's skill list until a skill or the user names it. A command is a hidden skill that the user can also start by name. The idea comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack). Claude Code, Amp, Codex, Antigravity and OpenCode each need their own way to load a hidden skill by name. Skills name a hidden skill as `[[skill:<name>]]`, without its plugin, because skill names are unique across plugins, and each plugin's session context says what that form means in the harness.
+chrisfls-stack assumes that an agent has ADHD: everything in its sight competes for its attention. So the design goal is to hide each thing until the moment the agent needs it. A session starts with a short note and the descriptions of the listed skills, about 1,000 tokens in Claude Code, as [Context cost](Context-cost) shows. Each skill then names the next ones at the step that needs them, and its own reference files open last.
 
-```mermaid
-flowchart LR
-  agent([Agent]) -->|"its description fits the task"| listed["🌐 Listed skill"]
-  you([You]) -->|"/plugin:name, or Use name"| command["✨ Command"]
-  listed -->|names| command
-  listed -->|names| hidden["Hidden skill"]
-  command -->|names| hidden
-```
+## The way to each skill
+
+[![A map of the skills in columns. The agent starts with the listed skills, and lines lead from each skill to the hidden skills that it names, up to three steps away. Below it are the commands that only you start.](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)
+
+- **Listed**, a filled name: the agent sees the skill's description in every session, and loads the skill when the description fits the task.
+- **Command**, an outlined name: you can start the skill by name, and so can a skill that names it.
+- **Hidden**, a plain name: the agent opens the skill only when another skill or the session note names it.
+
+Each skill appears once, at its fewest steps from the start. Its bright line comes from the skill that names it most often, and a faint line from another one just as near. The map leaves out longer ways.
+
+`scripts/skill-map.sh` draws the map from the skills' own text. It fails when nothing leads to a hidden skill, or when one is more than three steps from the start. `scripts/check-sync.sh` fails while the map is out of date.
+
+## Hidden skills
+
+A hidden skill sets `disable-model-invocation: true`, which keeps it out of the agent's skill list until a skill or the user names it. A command is a hidden skill that the user can also start by name. The idea comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack). Claude Code, Amp, Codex, Antigravity and OpenCode each need their own way to load a hidden skill by name. Skills name a hidden skill as `[[skill:<name>]]`, without its plugin, because skill names are unique across plugins, and each plugin's session context says what that form means in the harness.
 
 `scripts/skills.sh` prints one line per skill: its name, `hidden` or `listed`, `command` or `none`, and its folder.
 
