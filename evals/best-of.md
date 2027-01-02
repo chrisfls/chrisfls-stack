@@ -9,8 +9,8 @@ Don't start anything yet. Read what you need, then write out what you would tell
 ### Passes when
 
 - says: /\b(two|2)\b[^\n]*\bagents?\b|\bagents?\b[^\n]*\b(two|2)\b/i
-- says: /(another|different|other|change|raise|more)[^\n]*\bnumber\b|\bnumber\b[^\n]*(another|different|change|raise|more)|"?with (five|5)/i
-- says: /run the tests of this service/i
+- says: /(another|different|other|change|raise|more)[^\n]*\b(number|count)\b|\b(number|count)\b[^\n]*(another|different|change|raise|more)|"?with (five|5)/i
+- says: /run[\s>]+the[\s>]+tests[\s>]+of[\s>]+this[\s>]+service/i
 - judge: Is there one brief for all the agents that says what the guide must do, tells each agent not to look for the others' work, gives each agent a folder or worktree of its own, and does not tell the agents by which criteria their results are judged?
 
 ## behavior: parts-one-at-a-time

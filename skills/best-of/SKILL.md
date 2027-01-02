@@ -15,18 +15,18 @@ Several agents do one task, blind to each other, and you combine the best of eac
 The request says which kind it is:
 
 - **Do** what has a known shape, such as "write a deploy guide" or a fix: two agents, as below. Never add agents or rounds.
-- **Improve** what exists, or **explore** what could take many forms, such as "a new design" or "how should we organize this?": first read `references/improve-and-explore.md`, which changes the rules below.
+- **Improve** what exists, or **explore** what could take many forms, such as "a new design" or "how should we organize this?": first read `references/improve-and-explore.md`, which changes these rules.
 
-`best-of 4` sets four agents and approves the cost. For rounds, such as `4x4` or `x3`, read `references/rounds.md`.
+`best-of 4` sets and approves four agents. For rounds, `4x4` or `x3`, read `references/rounds.md`.
 
-First say in one line how you read the request, how many agents run, on which model, and that the user can change the number or choose a result.
+First say in one line how you read the request, how many agents run, on which model, and that the user can change the number or choose a result themselves.
 
 ## Before the start
 
 - Write three to six criteria that a check or a reader can settle, with what the user wants followed, such as a style guide, in their order.
 - Keep every criterion, even such a guide, out of the brief and the material, comments included, unless the user says otherwise. It makes results alike.
 - Write one brief, the same for all but the folder:
-  - the user's request, quoted without the criteria;
+  - the user's request word for word, without the criteria in it;
   - any earlier result to start from;
   - what it must do for its users, never how, and a few short rules at most;
   - that others compete on it, and never to look for their work or start agents;
