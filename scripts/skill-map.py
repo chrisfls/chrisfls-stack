@@ -21,7 +21,8 @@ stands only in another file of that skill. The report puts a skill that is not n
   hard to find  the agent opens two files or more, and only one skill that it can reach names it
 
 Exits 1 when a skill is lost, when a name fits no skill of the plugin, or when --check finds a drawing out of date.
-Each drawing holds a digest of the names and of this script, which --check compares, because the last digit of a
+The drawings also say what the skills in view cost, with the two token figures of README.md, if it has them.
+Each drawing holds a digest of the names, these figures and this script, which --check compares, because the last digit of a
 position may differ between computers.
 
 In Python, because Bash has no floating point for the layout. Needs only the standard library. Reads no
@@ -80,6 +81,8 @@ class Skills:
             below = {file.parent.name for file in root.glob("vendor/**/skills/*/SKILL.md")}
             self.unknown = [(target, place) for target, place in self.unknown
                             if target not in below or "[[skill:%s]]" % target not in place[2]]
+        readme = (root / "README.md").read_text(encoding="utf-8") if (root / "README.md").exists() else ""
+        self.tokens = [(re.findall(form, readme) or [""])[0] for form in (r"about ([\d,]+) input tokens", r"about ([\d,]+) tokens more")]
         self.assumed = " with the recommended setup" if SETUP in self.texts else ""
         self.measure()
 
@@ -172,7 +175,7 @@ class Skills:
         return found
 
     def digest(self):
-        graph = [sorted(self.kind.items()), sorted((a, b, self.cost(a, b)) for a, b in self.names), sorted(self.parent.items())]
+        graph = [sorted(self.kind.items()), sorted((a, b, self.cost(a, b)) for a, b in self.names), sorted(self.parent.items()), self.tokens]
         return hashlib.sha256(json.dumps(graph).encode() + Path(__file__).read_bytes()).hexdigest()[:16]
 
 
@@ -270,6 +273,15 @@ class Drawing:
             return '<circle r="%.1f" fill="%s" stroke="%s" stroke-width="2.4"/>' % (r, GROUND, color)
         return '<circle r="%.1f" fill="%s"%s/>' % (r, color, ' opacity=".55"' if kind == "hidden" else "")
 
+    def view(self):
+        """What is in view before an agent opens a file, and what that costs, in a sentence for each start."""
+        plugin, setup = self.skills.tokens
+        said = ["Every session has %d of the %d skills in view%s." % (
+            len(self.children[AGENT]), len(self.skills.kind), ", for about %s tokens" % plugin if plugin else "")]
+        if SETUP in self.skills.texts:
+            said.append("The recommended setup, which is optional, adds %d%s." % (len(self.children[SETUP]), ", for about %s tokens more" % setup if setup else ""))
+        return said
+
     def tip(self, name):
         skills = self.skills
         into, onto = skills.sources(name), sorted(b for a, b in skills.names if a == name)
@@ -317,10 +329,11 @@ class Paths(Drawing):
 
     def draw(self):
         skills, self.at, self.into, out = self.skills, {}, [], []
-        y, starts = 128, {}
+        y, starts = 148, {}
         for start, alone, leading in (
-                (AGENT, "In view in every session", "In view, and lead on"),
-                (SETUP, "Also in view, only with the recommended setup", "In view, and lead on"),
+                (AGENT, "In view in every session" + (": about %s tokens" % skills.tokens[0] if skills.tokens[0] else ""), "In view, and lead on"),
+                (SETUP, "Also in view, only with the recommended setup" + (": about %s tokens more" % skills.tokens[1] if skills.tokens[1] else ""),
+                 "In view, and lead on"),
                 (YOU, "Only once you start them", "You start it")):
             top = y
             single = [n for n in self.children[start] if not self.children[n]]
@@ -367,14 +380,14 @@ text{{font:14px ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial
 </style>
 <rect width="{w}" height="{h}" rx="20" fill="{ground}"/>
 <text x="36" y="52" class="big">The shortest way to each skill</text>
-<text x="36" y="80" class="key">Every session has {seen} of the {total} skills in view{setup}. An agent finds {one} more after opening one file.</text>
-<text x="36" y="101" class="key">{more} are two files away or more, and {you} wait until you start one. An arrow leads from a skill to one that it names.</text>
+<text x="36" y="80" class="key">{always} An arrow leads from a skill to one that it names.</text>
+<text x="36" y="101" class="key">{setup}</text>
+<text x="36" y="122" class="key">An agent finds {one} more after opening one file, and {more} after two or more. {you} wait until you start one.</text>
 {out}
 </svg>
-""".format(w=self.WIDTH, h=round(y + 40), digest=skills.digest(), light=LIGHT, ground=GROUND, total=len(skills.kind),
-           seen=len(self.children[AGENT]), one=len([n for n in near if skills.distance[n] == 1]),
-           more=len([n for n in near if skills.distance[n] > 1]), you=len(skills.by_you),
-           setup=", and the recommended setup adds %d" % len(self.children[SETUP]) if SETUP in skills.texts else "", out="\n".join(out))
+""".format(w=self.WIDTH, h=round(y + 40), digest=skills.digest(), light=LIGHT, ground=GROUND, always=self.view()[0], setup=" ".join(self.view()[1:]),
+           one=len([n for n in near if skills.distance[n] == 1]),
+           more=len([n for n in near if skills.distance[n] > 1]), you=len(skills.by_you), out="\n".join(out))
 
 
 class Map(Drawing):
@@ -456,7 +469,7 @@ class Map(Drawing):
     def fit(self):
         """Stretch the graph to fill the room under the title and above the legend."""
         self.size = []  # how far the graph reaches to the right, and down
-        for j, low, high in ((0, 30, WIDTH - 30), (1, 110, HEIGHT - 130)):
+        for j, low, high in ((0, 30, WIDTH - 30), (1, 130, HEIGHT - 130)):
             reach = [(self.box(n)[0],) * 2 if j == 0 else self.box(n)[1:] for n in self.nodes]
             least = min(self.at[n][j] - r[0] for n, r in zip(self.nodes, reach))
             most = max(self.at[n][j] + r[1] for n, r in zip(self.nodes, reach))
@@ -528,11 +541,12 @@ svg:has(.n:hover) :is(.l,.b){{opacity:.05}}{rules}
 <rect width="{w}" height="{h}" rx="20" fill="{ground}"/>
 <text x="36" y="56" class="big">How an agent finds each skill</text>
 <text x="36" y="82" class="key">{total} skills: an agent finds {found} by itself{assumed}, {hard} of them hard to find. {you} need you to start one, {lost} lost.</text>
+<text x="36" y="103" class="key">{view}</text>
 {arrows}
 {nodes}
 {legend}
 </svg>
-""".format(w=round(self.size[0] + 30), h=round(self.size[1] + 130), digest=skills.digest(), light=LIGHT, ground=GROUND, rules=rules, total=len(skills.kind), found=found, assumed=skills.assumed,
+""".format(w=round(self.size[0] + 30), h=round(self.size[1] + 130), digest=skills.digest(), light=LIGHT, ground=GROUND, rules=rules, total=len(skills.kind), found=found, view=" ".join(self.view()), assumed=skills.assumed,
            hard=len(skills.hard), you=len(skills.by_you), lost=len(skills.lost), arrows=arrows,
            nodes="\n".join(self.node(n) for n in self.nodes), legend=self.legend())
 

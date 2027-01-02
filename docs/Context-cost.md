@@ -46,6 +46,6 @@ The figures above come from Claude Code 2.1.358, the plugin's own on 2026-12-29 
 
 `scripts/check-context-cost.sh` counts the characters of the listed skills' frontmatter, the session note and the SessionStart entries of `hooks/hooks.json`, and `scripts/check-sync.sh` fails when that count moves by more than 100 from the one the README records next to its figure.
 
-After measuring, run `scripts/check-context-cost.sh --approve <tokens>` to record the new figure in the README, so the check passes, and update this page's table, Claude Code version and date. It refuses a figure above the budget.
+After measuring, run `scripts/check-context-cost.sh --approve <tokens>` to record the new figure in the README, so the check passes. Redraw the skill map with `scripts/skill-map.py`, which shows that figure, and update this page's table, Claude Code version and date. It refuses a figure above the budget.
 
-No script counts the setup's text. After a change to it, or to the `## Essentials` section of a skill that it holds, measure it again with step 4, and update this page and the two figures in the README.
+No script counts the setup's text. After a change to it, or to the `## Essentials` section of a skill that it holds, measure it again with step 4, update this page and the two figures in the README, and redraw the skill map with `scripts/skill-map.py`, which takes its figures from there.

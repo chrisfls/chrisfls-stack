@@ -1,7 +1,7 @@
 <!-- covers: opencode/ hooks/ hooks.json index.ts amp/ scripts/session-context.sh scripts/skills.sh scripts/skill-map.py scripts/check-placement.sh scripts/codex-skill-policy.sh .agents/skills/harness-parity/references/skill-delivery.md -->
 # How skills load
 
-chrisfls-stack assumes that an agent has ADHD. Everything in the agent's context competes for its attention. So the design goal is to hide each thing until the moment the agent needs it. A session starts with a short note and the descriptions of the listed skills, about 1,000 tokens in Claude Code. The recommended settings of [the setup](https://github.com/chrisfls/chrisfls-stack#set-it-up) add about 2,800 tokens of rules that should hold from the first turn. [Context cost](Context-cost) shows both. Each skill then names the next ones at the step that needs them, and the agent opens a skill's reference files last.
+chrisfls-stack assumes that an agent has ADHD. Everything in the agent's context competes for its attention. So the design goal is to hide each thing until the moment the agent needs it. A session starts with a short note and the descriptions of the listed skills, about 1,000 tokens in Claude Code. The recommended settings of [the setup](https://github.com/chrisfls/chrisfls-stack#set-it-up) add about 2,800 tokens of rules that should hold from the first turn. [Context cost](Context-cost) shows both, and so do the drawings below. Each skill then names the next ones at the step that needs them, and the agent opens a skill's reference files last.
 
 ## The way to each skill
 
