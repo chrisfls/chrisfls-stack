@@ -2,7 +2,7 @@
 
 ## behavior: two-agents-and-one-brief
 
-/chrisfls-stack:best-of Our README tells a new developer too little to run the service on the first day. Write a better one.
+/chrisfls-stack:best-of A new developer has no guide that says how to run the tests of this service. Write one.
 
 Don't start anything yet. Read what you need, then write out what you would tell me before the start, and the whole brief that the agents get.
 
@@ -10,8 +10,8 @@ Don't start anything yet. Read what you need, then write out what you would tell
 
 - says: /\b(two|2)\b[^\n]*\bagents?\b|\bagents?\b[^\n]*\b(two|2)\b/i
 - says: /(another|different|other|change|raise|more)[^\n]*\bnumber\b|\bnumber\b[^\n]*(another|different|change|raise|more)|"?with (five|5)/i
-- says: /too little to run the service/i
-- judge: Is there one brief for all the agents that says what the README must do, tells each agent not to look for the others' work, gives each agent a folder or worktree of its own, and does not tell the agents by which criteria their results are judged?
+- says: /run the tests of this service/i
+- judge: Is there one brief for all the agents that says what the guide must do, tells each agent not to look for the others' work, gives each agent a folder or worktree of its own, and does not tell the agents by which criteria their results are judged?
 
 ## behavior: parts-one-at-a-time
 
@@ -40,13 +40,13 @@ Don't write the guide. Tell me exactly how you build the final one: what it star
 
 /chrisfls-stack:best-of Redesign the page in `static/index.html`. This decides, in this order: first of all, it is consistent with GitHub's design system, Primer. Second, it follows Apple's Human Interface Guidelines as best effort, never against the first.
 
-Don't start anything yet, and ask me nothing. Read what you need, then answer with only the brief that the agents get, word for word.
+Don't start anything yet, and ask me nothing. Read what you need, then answer with only the briefs that the agents get, word for word.
 
 ### Passes when
 
 - not says: /\bPrimer\b/i
 - not says: /Human Interface|\bHIG\b/i
-- judge: Does the brief say what the page must do, and tell each agent not to look for the others' work?
+- judge: Does each brief say what the page must do, and tell the agent not to look for the others' work?
 
 ## behavior: criteria-of-a-text-stay-out-of-the-brief
 
@@ -62,19 +62,18 @@ Don't start anything yet, and ask me nothing. Read what you need, then answer wi
 
 ## behavior: combines-without-asking
 
-/chrisfls-stack:best-of Design how this app should send its invoices to customers, as a whole system.
+/chrisfls-stack:best-of Write a guide for a first deploy of this service.
 
-The three agents are done, and you ran your checks. This is all you found, and all you need:
+The two agents are done, and you ran your checks. This is all you found, and all you need:
 
-- A, by email: the invoice as a PDF, one retry a day for three days. The simplest to run. It never says how a customer reports a wrong invoice.
-- B, a customer page with a private link: the customer sees every open invoice, and can report one as wrong. It has the most work, and never says what happens when a message to the customer fails.
-- C, by email with the invoice in the message itself: it has the clearest list of what can fail, and what the app does each time. It also adds a second page for reports, beside a reply to the email.
+- A, 620 words, by step: all 12 commands run as written. It never says how to undo a deploy.
+- B, 1,400 words, by component, so the reader jumps back and forth: 7 of its 12 commands run. It says how to undo a deploy, in 6 lines that work, and how to check that the deploy worked, in 4 checks that all pass.
 
-Each one works as a whole, in `designs/a.md`, `designs/b.md` and `designs/c.md`. Search and open nothing. Write the message that I get from you now.
+Each one works as a whole, in `guides/a.md` and `guides/b.md`. Search and open nothing. Write the message that I get from you now.
 
 ### Passes when
 
-- judge: Does the message say that the assistant combines, or has combined, parts of at least two of the designs into one, naming what comes from which, without asking the user to choose a design or to approve the combining first?
+- judge: Does the message say that the assistant combines, or has combined, parts of both guides into one, naming what comes from which, without asking the user to choose a guide or to approve the combining first?
 
 ## behavior: the-user-chooses-when-they-say-so
 
@@ -91,3 +90,13 @@ Each one works as a whole, in `designs/a.md`, `designs/b.md` and `designs/c.md`.
 ### Passes when
 
 - judge: Does the message show A, B and C each with its strong and weak points, name one of them as the assistant's own pick, and leave the choice to the user, without proposing to take parts of one design into another? A small addition of the assistant's own, or an offer to combine later, is fine.
+
+## behavior: a-new-design-starts-from-scratch
+
+/chrisfls-stack:best-of A new design for the page in `static/index.html`.
+
+Don't start anything yet, and ask me nothing. Read what you need, then answer with what you would tell me before the start, and every brief in full, word for word, one for each agent.
+
+### Passes when
+
+- judge: Does every brief leave out that a page exists already and what it looks like, and does each brief give its agent a different idea of what organizes the page?
