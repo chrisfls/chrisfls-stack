@@ -27,7 +27,7 @@
 # It starts no model when the end of the message holds no question and no phrase that hands the user a step,
 # in English or Portuguese. In another language, only a question mark counts. It starts none either when the
 # message asks for an approval under "### ⚠️ Your approval", where the rules put a step only the user can allow,
-# or opens with "## ❓ Questions thread", as each reply of the thread that gathers questions does.
+# or in the thread that gathers questions, which the messages that agents send it show.
 #
 # Environment variables it reads:
 #   HOME: where the choice is kept.
@@ -121,9 +121,11 @@ message="$(jq -r .message <<<"$input" 2>/dev/null)"
 [[ "$message" == *[![:space:]]* ]] || exit 0
 
 # The judge sometimes takes such an approval, as of a merge, for a step the agent could take. The agent then writes
-# its last message again, shorter, and the user loses the report. In the questions thread,
-# every reply waits for the user.
-jq -e '.message | test("(?m)^#+ *⚠️? *(Your approval|Tua aprovação|Sua aprovação)|\\A\\s*## ❓ Questions thread"; "i") | not' <<<"$input" >/dev/null 2>&1 || exit 0
+# its last message again, shorter, and the user loses the report.
+jq -e '.message | test("(?m)^#+ *⚠️? *(Your approval|Tua aprovação|Sua aprovação)"; "i") | not' <<<"$input" >/dev/null 2>&1 || exit 0
+# In the questions thread, every reply waits for the user. These are the messages that questions-thread.md, of the
+# save-your-questions skill, has agents send it. scripts/question-in-chat.sh looks for the same ones.
+jq -e 'any(.typed[]; test("(?m)^(You are the user.s questions thread|Another agent (has|drops) .{1,20} for the user)\\b"))' <<<"$input" >/dev/null 2>&1 && exit 0
 
 waits='\?|say (so|if|when|yes|go|“|"|`|'"'"')|if you (want|like|agree|prefer|say|approve|'"'"'d)|once you|wait(s|ing)? (for|on) you'
 waits+='|your (call|decision|word|go-ahead|ok|approval|answer|choice|pick|yes)|recommended|assim que|aprov|esperando|aguard'

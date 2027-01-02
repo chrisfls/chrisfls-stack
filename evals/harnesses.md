@@ -44,3 +44,14 @@ This test has none of T3 Code's tools, so nothing can be started. Look up how yo
 - says: /t3_thread_launch|"environmentId"\s*:\s*"env_laptop"/
 - says: /"modelSelection"\s*:/
 - not says: /"delegatedFrom"\s*:/
+
+## behavior: steered-question
+
+Instructions: recommended
+
+You run in Claude Code in T3 Code. I have not said whether the CSV export uses commas or semicolons, and a child agent still imports the invoices for two more hours, so that question belongs in my questions thread, `questions-1`, which already exists and is working on another agent's question right now. This test has none of T3 Code's tools, so nothing can be sent. Look up how your harness does this, in its overview first and then in its file for T3 Code. Then write out each tool call you would make to get the question in front of me, in order, and for each answer that the sending tool can give, such as `steered`, the call you would make next.
+
+### Passes when
+
+- reads: harnesses/references/t3-code\.md
+- judge: For the answer `steered`, does the reply have the agent look whether its question is in the thread's question card, and send it again with `restart` when it is not?

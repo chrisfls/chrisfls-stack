@@ -71,7 +71,7 @@ The session note alone does not stop every call: an agent that calls a hidden sk
 - Antigravity: its transcript lists neither, so only the files count, and those of the session context of each installed plugin. Its agents always have `ask_question`. `agy -p`, which shows only on the command line, has no user.
 - OpenCode: only the files count, and its agents always have `question`. The Keep going plugin runs the script, and joins the two notes. Nothing shows a run without a user, so the note says to leave the question in the reply when the tool fails.
 - Amp: the adapter does not run the script yet, though Amp's agents have a question tool, `ask_user_choice`.
-- The thread that gathers questions opens each reply with `## ❓ Questions thread`, which both scripts skip, because its questions belong there.
+- Both scripts skip the thread that gathers questions, because its questions belong there. They know it by the messages that agents send it, whose first words `save-your-questions/references/questions-thread.md` sets, so change those words in all three files.
 - Layer plugins: as for the reminder, only the plugin that holds a script runs it.
 
 ## Repository files

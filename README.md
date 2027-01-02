@@ -56,6 +56,15 @@ codex plugin add chrisfls-stack@chrisfls-stack
 agy plugin install https://github.com/chrisfls/chrisfls-stack
 ```
 
+T3 Code starts Antigravity with a home of its own, where that plugin is missing. On macOS and Linux, link it there too. Once you ran [the setup](#set-it-up), link its text as well:
+
+```sh
+for home in ~/.t3/userdata/providers/antigravity/*/; do
+  ln -s ~/.gemini/config/plugins/chrisfls-stack "${home}config/plugins/chrisfls-stack"
+  ln -s ~/.gemini/GEMINI.md "${home}GEMINI.md"
+done
+```
+
 ### OpenCode
 
 > [!IMPORTANT]
@@ -279,7 +288,7 @@ Each name links to the skill's instructions.
 
 Say yes to Questions in [the setup](#set-it-up), and agents gather their questions in one place while they work. Once no work can go on, they ask them together in the chat too. Answer in either place, and the question closes in the other. Until then, each question goes here as soon as it comes up, and the agent goes on working:
 
-- **T3 Code, Paseo, Orca and Amp:** in one thread titled `❓ Questions`, which gathers the questions of all your agents there. The first agent that needs it starts it. Answer there in any order, and each answer goes back to the thread that asked. In T3 Code it asks in one card, which holds only what is still open. It is a thread like any other, so it uses a mid-sized model of your plan.
+- **T3 Code, Paseo, Orca and Amp:** in one thread whose title starts with `❓ Questions`, which gathers the questions of all your agents there, whichever model they run on. The first agent that needs it starts it. Each machine has its own, named after the machine and the agent that runs it, such as `❓ Questions · Claude · laptop`. They fold together: in a group of T3 Code's sidebar, in a project named `Questions` in Paseo and Orca, and under the label `questions` in Amp. Answer there in any order, and each answer goes back to the thread that asked. In T3 Code it asks in one card, which holds only what is still open. It is a thread like any other, so it uses a mid-sized model of your plan.
 - **Claude Code, Codex, Antigravity and OpenCode in a terminal:** in a Markdown file that you edit. Each reply names it while a question waits, and the agent reads it at your next message.
 
 In Orca, a question that stops all work comes only in the chat.

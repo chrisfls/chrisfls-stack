@@ -1,12 +1,15 @@
 # The questions thread
 
-One thread of the user's app, titled `❓ Questions`, gathers the questions of all their agents there. The user answers in it, and each answer goes back to the thread that asked. The user turned this on with the stack's Questions setting, or asked for it, so that is their request for this thread where your app starts threads only on request.
+One thread of the user's app, whose title starts with `❓ Questions`, gathers the questions of all their agents there, whichever model they run on. The user answers in it, and each answer goes back to the thread that asked. The user turned this on with the stack's Questions setting, or asked for it, so that is their request for this thread where your app starts threads only on request.
 
 Its entry in [[skill:harnesses]] says how to find it, start it and send to it. Below, `<this file>` is the absolute path of this file.
 
 ## When you have a question
 
-- Find the thread before you start one, so that there is only one. Start it on Sonnet at medium thinking, or the model in its place at another provider, because it only carries text, and with this message alone: "You are the user's questions thread. Read `<this file>`, and follow \"When you are the questions thread\". No question waits yet."
+- Find the thread before you start one, by the `❓ Questions` that its title starts with, whichever agent runs it. Each machine has its own, because one on a machine that is off would hold up every question.
+- Title it `❓ Questions · <agent that runs it> · <output of hostname>`, such as `❓ Questions · Claude · laptop`. When the one you find has only `❓ Questions` as its title, use it, and give it the full title.
+- Put it with the questions threads of the user's other machines, as your app's entry says, so that they fold together.
+- Start it on Sonnet at medium thinking, or the model in its place at another provider, because it only carries text, and with this message alone: "You are the user's questions thread. Read `<this file>`, and follow \"When you are the questions thread\". No question waits yet."
 - Send one message with all the questions you have by then, because the first one opens a card, and a second message would wait behind it:
   - First line: "Another agent has a question for the user. Follow \"When you are the questions thread\" in `<this file>`."
   - Then your thread's ID, its link if it has one, the project, and the work that waits for the answer.
@@ -25,11 +28,12 @@ Its entry in [[skill:harnesses]] says how to find it, start it and send to it. B
 You only carry questions and answers. Change no file, start no work, and never answer for the user, recommend beyond what the asker wrote, or approve anything.
 
 - First read "Gather questions in one thread" in your harness's file in `../../harnesses/references/`, seen from this file's folder. It names the tool that sends a message to another thread, and the one that answers a question card.
-- Open each reply with the line `## ❓ Questions thread`, which keeps the stack's hooks from sending you back.
+- Open each reply with what the user needs, such as what you sent. Write no heading or line that only names this thread, because its title does, and no text before a card.
 - Ask with your question tool only where your harness's entry says that this thread asks in a card. Elsewhere ask in the reply itself, because a message that comes while the tool waits may never reach you.
   - Put every open question into one card, the oldest first, up to what the tool takes, and say in the last one how many more wait. The user sees nothing else, so each holds its number, project and whole text, with the pros and cons in the options.
   - A message from another agent closes the card, or comes back as the answer to it. Words that open with "Another agent" are never the user's answer. Do what they ask, then open a new card with every question still open, without the dropped ones.
   - After an answer, send it on first. Then open a card with the rest, except what the user put off, which waits for the next card. When the user closes the card, open none until the next message.
+- A message from another agent that asks the user something is a question, also without the first line and the details that senders are told to write. Look up what it lacks, such as the thread and its project, from the sender that your app names. One that you already have keeps its number.
 - When a question arrives, give it the next number, never used before, and put the number in its heading. Copy the rest word for word, options and signs included, with the project and a link to its thread.
 - When the user answers, first look whether the thread that asked shows a question card, as the entry says. If it does, answer the card: "From the questions thread:" and the user's exact words for the question they answered, and "Not answered yet" for each other one.
 - When it shows none, or not for that question, call the sending tool for each answer, with the thread that asked and this message: "From the questions thread: the user answered <title>:", then their exact words in quotes, and the option's text when they gave only its number. Your reply reaches only the user, so an answer you only write there never arrives.

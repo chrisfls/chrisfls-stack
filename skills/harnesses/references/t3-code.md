@@ -60,11 +60,13 @@ Each thread is one chat in the user's sidebar, with its subagents inside it. A t
 
 ## Gather questions in one thread
 
-- Find: `t3_thread_list` with `allProjects: true` and `titleContains: "❓ Questions"`, and take the one with exactly that title. A settled one comes back with the next message. Your own thread's ID is the `currentThreadId` that it returns.
-- Start: `t3_thread_launch` with `scratch: true`, the title, its model in `modelSelection`, because it otherwise gets yours, and `clientRequestId: "questions-thread"`, so that two agents don't start two. Then `t3_thread_organize` with `action: "pin"`.
-  - T3 Code puts the new thread in a group with yours. This thread belongs to no group, so take it out with `t3_thread_group`, `action: "ungroup"` and its ID. Then take your own out too, without an ID, unless `t3_thread_list` shows another thread in that group.
+- Find: `t3_thread_list` with `allProjects: true` and `titleContains: "❓ Questions"`, and take the one whose title starts with that. A settled one comes back with the next message. Your own thread's ID is the `currentThreadId` that it returns when you pass no `environmentId`.
+- Start: `t3_thread_launch` with `scratch: true`, its title, its model in `modelSelection`, because it otherwise gets yours, and `clientRequestId: "questions-thread"`, so that two agents don't start two. Then `t3_thread_organize` with `action: "pin"`.
+  - T3 Code puts the new thread in a group with yours. Take it out with `t3_thread_group`, `action: "ungroup"` and its ID. Then take your own out too, without an ID, unless `t3_thread_list` shows another thread in that group.
+  - Then put the new thread in the group of the questions threads of all the user's machines, which fold together in the sidebar: `action: "group"`, its ID, and exactly this `group`, because its `id` makes them one: `{"id": "55b5f823-3503-47a9-83fb-1473c22cac5f", "name": "Questions", "icon": {"kind": "lucide", "name": "inbox", "color": "amber"}}`.
   - After the user archived the thread, the launch returns that same thread and starts nothing. Bring it back with `action: "unarchive"`, then send to it.
 - Send with `t3_thread_send` and `mode: "auto"`, which reaches a thread while it works. This thread asks in a card. When T3 Code refuses a question or a drop because the thread waits on that card, or answers that it is `queued`, send it again with `mode: "restart"`, after `t3_queue` with `action: "cancel"` took out the one that waits: that closes the card, and the thread opens a new one with every open question. Never `queue`, which waits until the user has answered the card.
+  - `steered` doesn't mean read: when the thread was just about to open a card, your message waits unseen behind it. So after `steered`, call `t3_pending_request` with `action: "list"` and the thread's ID until it shows a card, then `read` that one. When your question is not in it, send the whole message again with `mode: "restart"`.
 - Answer a question card with `t3_pending_request` and the asker's `threadId`: `list` gives the ID of each card, `read` its questions, and `respond` takes `answers`, an object with each question's `id` and its answer. It refuses a card that was already answered.
 - Link the thread by the `link` that each of these tools returns.
 
