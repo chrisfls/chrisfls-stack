@@ -104,8 +104,9 @@ esac
 jq -cn --arg asks "$asks" --arg decision "$decision" --arg skill "${scripts%/*}/skills/save-your-questions/SKILL.md" '{decision: $decision, reason: (
   "This note comes from a hook, not from the user. Your reply leaves a question in the chat, where the user loses it: \"\($asks)\"\n"
   + "The user turned on the save-your-questions skill, which says where questions go. Read it now, unless you already have: \($skill)\n"
-  + "- If your reply offered the user a choice, such as which of your findings to fix, only they pick, even when a memory, a rule or you recommend an option: a general wish to follow your recommendation does not cover what you just offered. Ask, and change nothing yet.\n"
-  + "- If the user\u0027s words, a rule or the design already settle any other question, take that option, say so, and go on.\n"
+  + "- Unless the user turned autonomous mode on, never decide for them: not what your reply offered them, such as which of your findings to fix, and nothing else that shapes the product or the whole task, such as its scope, what to build or how it behaves. That holds even when a memory or you recommend an option: a general wish to follow your recommendation does not cover this question. Ask, and do none of it yet.\n"
+  + "- If the user turned autonomous mode on, ask them nothing: decide as that skill says, and go on.\n"
+  + "- If the user\u0027s words, a rule or the design already answer this exact question, take that option, say so, and go on.\n"
   + "- If only the user can decide, and nothing else can go on, not even a child agent or background work, ask now with your built-in tool for asking the user, together with every other open question.\n"
   + "- If other work can still go on, or a background job still runs, open no question tool. Put the question aside now, as the skill says, and go on.\n"
   + "When your turn then ends, write your whole reply again, any TL;DR included, because the user reads only your last message. Leave the question out, and close with only how many questions wait aside, and where.\n"
