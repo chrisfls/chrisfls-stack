@@ -6,6 +6,7 @@ This repository is a plugin that installs a set of skills, and the few pieces th
 
 Treat the agent as a genius with ADHD: it already knows how to do most work, and it loses its way when too much competes for its attention. The stack helps it find the right knowledge at the right moment, and keeps everything else out of its sight.
 
+- Hide each thing until the moment an agent needs it. This is a design goal, and every change is held to it, as `stack-principles` says.
 - Follow Pareto: keep the 20% that gives 80% of the results. Look for something to cut or sharpen before you add anything.
 - Teach concepts in skills. Leave how to use them, and in what order, to the agent, except in the few skills that are procedures.
 - Prefer a skill to a script, and either one to a hook.

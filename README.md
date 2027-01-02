@@ -2,7 +2,7 @@
 
 chrisfls-stack is a set of skills for coding agents in Claude Code, Amp, Codex, Antigravity and OpenCode. It covers shipping a change from request to pull request, debugging, reviewing, planning, keeping work pushed and writing for other people.
 
-A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 1,000 input tokens to a Claude Code session, within its budget of 1,000. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
+A skill is added when it is worth trying, so the set is broad rather than minimal. Most skills stay out of the agent's skill list until a skill or the user names them, so the plugin adds only about 1,000 input tokens to a Claude Code session, within its budget of 1,000. The recommended settings of [the setup](#set-it-up), which you choose yourself, add about 2,800 tokens more. [Context cost](https://github.com/chrisfls/chrisfls-stack/wiki/Context-cost) shows how to measure it.
 <!-- context-cost: 3397 characters -->
 <!-- context-budget: 1,000 tokens -->
 
@@ -105,7 +105,7 @@ Run `/chrisfls-stack:setup-stack` once. It asks whether you want the recommended
 | Initiative | The agent looks things up and takes safe steps before it asks you. |
 | Audit | The agent is instructed to audit finished plans and substantial changes for silent cuts, unauthorized additions, gamed checks and unrequested rules before handback. It should cite a checkable comparison and disclose any skipped audit. Setup does not enforce completion. |
 
-It then shows you the text, and with your yes adds it to the instructions your apps load in every conversation, such as `~/.claude/CLAUDE.md`. A script writes that text, so the same answers always give the same text. It holds the short form of each rule, and says when the agent opens the whole skill. Run it again after an update for the newest text, or to change your answers or take them back.
+It then shows you the text, and with your yes adds it to the instructions your apps load in every conversation, such as `~/.claude/CLAUDE.md`. A script writes that text, so the same answers always give the same text. It holds the short form of each rule, and says when the agent opens the whole skill. With the recommended settings, it costs about 2,800 tokens in each session. Run it again after an update for the newest text, or to change your answers or take them back.
 
 When you choose each one, it also asks which browser is yours on that computer, with notes such as a site you open in another one. Without an answer, an agent looks at which browsers the computer has, and takes the one where you're signed in to the site, or else the default one. An agent uses it only when a page needs your sign-ins or blocks automated browsers.
 
@@ -183,7 +183,7 @@ Each skill is one of three kinds. In [Skills](#skills), each group lists its lis
 
 `engineering` is an index skill: a listed skill that points the agent to the skills of everyday engineering when their situation comes up. Some of them are commands, such as `stop-digging` and `ship-task`. Commands that you only ever start by name, such as the modes, stay out of it.
 
-`scripts/skills.sh` prints each skill's kind. [How skills load](https://github.com/chrisfls/chrisfls-stack/wiki/How-skills-load) explains how each harness loads hidden skills, and where a skill's folder goes.
+`scripts/skills.sh` prints each skill's kind. [How skills load](https://github.com/chrisfls/chrisfls-stack/wiki/How-skills-load) maps the way to each skill, and explains how each harness loads hidden skills and where a skill's folder goes.
 
 ## Skills
 

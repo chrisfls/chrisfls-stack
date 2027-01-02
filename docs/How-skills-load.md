@@ -1,16 +1,59 @@
-<!-- covers: opencode/ hooks/ hooks.json index.ts amp/ scripts/session-context.sh scripts/skills.sh scripts/check-placement.sh scripts/codex-skill-policy.sh .agents/skills/harness-parity/references/skill-delivery.md -->
+<!-- covers: opencode/ hooks/ hooks.json index.ts amp/ scripts/session-context.sh scripts/skills.sh scripts/skill-map.py scripts/check-placement.sh scripts/codex-skill-policy.sh .agents/skills/harness-parity/references/skill-delivery.md -->
 # How skills load
 
-A hidden skill sets `disable-model-invocation: true`, which keeps it out of the agent's skill list until a skill or the user names it. A command is a hidden skill that the user can also start by name. The idea comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack). Claude Code, Amp, Codex, Antigravity and OpenCode each need their own way to load a hidden skill by name. Skills name a hidden skill as `[[skill:<name>]]`, without its plugin, because skill names are unique across plugins, and each plugin's session context says what that form means in the harness.
+chrisfls-stack assumes that an agent has ADHD. Everything in the agent's context competes for its attention. So the design goal is to hide each thing until the moment the agent needs it. A session starts with a short note and the descriptions of the listed skills, about 1,000 tokens in Claude Code. The recommended settings of [the setup](https://github.com/chrisfls/chrisfls-stack#set-it-up) add about 2,800 tokens of rules that should hold from the first turn. [Context cost](Context-cost) shows both, and so do the drawings below. Each skill then names the next ones at the step that needs them, and the agent opens a skill's reference files last.
 
-```mermaid
-flowchart LR
-  agent([Agent]) -->|"its description fits the task"| listed["🌐 Listed skill"]
-  you([You]) -->|"/plugin:name, or Use name"| command["✨ Command"]
-  listed -->|names| command
-  listed -->|names| hidden["Hidden skill"]
-  command -->|names| hidden
+## The way to each skill
+
+[![The shortest way to each skill, from left to right. The skills in view in every session come first, then the ones that an agent finds after opening one, two and three files. Below them stand the skills that only the recommended setup puts in view, and the commands that only you start.](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-paths.svg)](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-paths.svg)
+
+The ways start at three dots:
+
+- **agent:** what every session has in view. These are the descriptions of the listed skills, and the few hidden skills that the session note names.
+- **setup:** what comes into view only if you ran the setup and took the recommended settings. Its text names more skills, and holds the main rules of most of them. Without it, an agent finds these skills later, or only once you start a command.
+- **you:** the commands that no agent finds until you start one.
+
+The color follows a skill that is in view to everything it leads to. The dot tells the kind of skill:
+
+- **Listed**, a bright dot: the agent loads the skill when its description fits the task.
+- **Command**, a ring: you can start the skill by name, and so can a skill that names it.
+- **Hidden**, a dim dot: the agent opens the skill only when something in its context names it.
+
+## Every link between skills
+
+The drawing above leaves out each name that is not on the shortest way. This graph shows them all, with the same dots and colors. Skills that name each other lie close together, and a dot grows with the number of skills that name it. Click the graph to open it on its own, and point at a skill to see only its arrows, with their skills in a tooltip.
+
+[![A graph of the skills. Each skill is a dot, with arrows to the skills that it names. Arrows also lead from a dot for the agent to the skills in view in every session, from a dot for the setup to the skills that its text names, and from a dot for you to the commands that only you start.](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)
+
+A bright arrow is on the shortest way to a skill, and a faint one is any other name. A dotted one stands only in a reference file, so the agent opens one more file to read it.
+
+## Find a skill that agents miss
+
+`scripts/skill-map.py` makes both drawings from the skills' own text, and reports three kinds of skill. It assumes the recommended setup:
+
+| Report | What it means | What to do |
+| --- | --- | --- |
+| Lost | Nothing leads to the skill, so no agent ever finds it. Both drawings show it in red. | Name it as `[[skill:<name>]]` in the skill whose step needs it. The report lists the lines that say its name in another form, and each misspelled one. |
+| Hard to find | The agent opens two files or more, and only one skill that it can reach names this one. The graph shows it in amber. | Nothing, when agents find it in time. Otherwise, name it nearer to the start. |
+| Needs you | No agent gets there until you start a command. | Nothing, when only you should start it. Otherwise, name it in a skill that agents reach. |
+
+To see why agents miss one skill, print the shortest way to it and every skill that names it, with files and lines:
+
+```sh
+scripts/skill-map.py --ways babysit
 ```
+
+```text
+babysit (command): an agent opens 3 files first.
+
+Shortest way: agent > stay-in-your-lane > harnesses > babysit
+```
+
+`scripts/check-sync.sh` fails when a skill is lost, when a name fits no skill, and while a drawing is out of date.
+
+## Hidden skills
+
+A hidden skill sets `disable-model-invocation: true`, which keeps it out of the agent's skill list until a skill or the user names it. A command is a hidden skill that the user can also start by name. The idea comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack). Claude Code, Amp, Codex, Antigravity and OpenCode each need their own way to load a hidden skill by name. Skills name a hidden skill as `[[skill:<name>]]`, without its plugin, because skill names are unique across plugins, and each plugin's session context says what that form means in the harness.
 
 `scripts/skills.sh` prints one line per skill: its name, `hidden` or `listed`, `command` or `none`, and its folder.
 
