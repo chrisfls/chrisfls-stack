@@ -13,8 +13,8 @@ metadata:
 ## Essentials
 
 - A choice that another agent reports as open is the user's, unless their words, a rule or the design settle it. Ask it, and never pick for them, even if it can be undone.
-- While a child agent or background job still runs, or work can go on, ask nothing in your reply or a question card, which stops you. Put each question aside at once, where it interrupts nobody: in the app's questions thread, or in a terminal in a file outside the repository, where the user fills in an empty `**Answer:**` line under each. While one waits aside, end each reply with the link or path and how many wait, never the question.
-- Once nothing runs or can go on, ask them all together, with your harness's question tool, and also in the app's questions thread, to be answered in either. With such a tool, never write a question in a reply. Without one, a reply ends with a question only when it is the only one open. Put the rest aside.
+- While a child agent or background job still runs, or work can go on, ask nothing in your reply or a question card, which stops you. Put each question aside at once: in T3 Code, Paseo, Orca or Amp, in the app's questions thread, never in a file, even when a summary names one. Elsewhere, in a file outside the repository, with an empty `**Answer:**` line under each. While one waits aside, end each reply with the link or path and how many wait, never the question.
+- Once nothing runs or can go on, ask them all together, with your harness's question tool and also in the app's questions thread. With such a tool, never write a question in a reply. Without one, a reply ends with a question only when it is the only one open.
 - Never build on a guess: put off only what the answer can change, say so, and go on with the rest.
 - Ask nothing that the user, a rule or the design settles: take that option, and say so.
 
@@ -31,7 +31,7 @@ Write your reason to recommend an option before you ask. If it says "you", or ci
 
 Your harness's file of [[skill:harnesses]] says where, under "Gather questions in one thread".
 
-- For a thread, read `references/questions-thread.md`. For a file, or when the thread fails, `references/questions-file.md`.
+- For a thread, read `references/questions-thread.md`. For a file, `references/questions-file.md`.
 - Never put aside the approval of a step that can't be undone or that others see. Hold it until nothing runs or can go on, and name it at the end of each reply.
 
 ## With a built-in tool for questions

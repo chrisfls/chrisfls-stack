@@ -7,10 +7,10 @@ Its entry in [[skill:harnesses]] says how to find it, start it and send to it. B
 ## When you have a question
 
 - Find the thread before you start one, so that there is only one. Start it on Sonnet at medium thinking, or the model in its place at another provider, because it only carries text, and with this message alone: "You are the user's questions thread. Read `<this file>`, and follow \"When you are the questions thread\". No question waits yet."
-- Send one message for each question:
+- Send one message with all the questions you have by then, because the first one opens a card, and a second message would wait behind it:
   - First line: "Another agent has a question for the user. Follow \"When you are the questions thread\" in `<this file>`."
   - Then your thread's ID, its link if it has one, the project, and the work that waits for the answer.
-  - Then the question, as `without-a-question-tool.md`, beside this file, says.
+  - Then each question, as `without-a-question-tool.md`, beside this file, says.
 - When nothing else can go on, ask in both places, unless your harness's entry has no way to answer a question card:
   - First send the thread each question it lacks, with the words of your question card. Then ask them all in your own chat, with your question tool, or in the reply when you have none.
   - An answer that opens with "From the questions thread:" came from there, as the result of your tool or as a message. The thread knows it, so tell it nothing.
