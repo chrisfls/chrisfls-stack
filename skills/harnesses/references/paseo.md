@@ -41,8 +41,9 @@ Paseo is a daemon on the user's machine that runs coding agents, which the user 
 
 ## Gather questions in one thread
 
-- Find: `list_agents`, and take the one titled `❓ Questions`.
-- Start: as for "Start a thread for a ticket", with that title, in any workspace.
+- Find: `list_agents` with `query: "❓ Questions"`, which lists this machine's agents, and take the one whose title starts with that. `update_agent` with `name` gives it a new title.
+- Start: as for "Start a thread for a ticket", with its title, in the workspace below.
+  - Paseo's sidebar groups by project, and a project is a folder. So the group is a folder named `Questions`, at `~/.local/share/Questions` on each machine: create it, then `paseo workspace create --isolation local --path ~/.local/share/Questions --title Questions`, unless `list_workspaces` shows that workspace. ⚠️ Unverified: that Paseo shows the folders of several machines as one project.
 - Send a question or an answer with `send_agent_prompt`. ⚠️ Unverified: whether it waits for a running turn.
 - Answer a question card with the `paseo` command, because the tool `respond_to_permission` takes only an agent's own children: `paseo permit ls`, then `paseo permit allow <agent> <request> --input '<JSON>'`, where the JSON is the card's own input with `answers` added, an object with each question and its answer. ⚠️ Unverified with a real card.
 
