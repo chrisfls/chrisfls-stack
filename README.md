@@ -56,6 +56,15 @@ codex plugin add chrisfls-stack@chrisfls-stack
 agy plugin install https://github.com/chrisfls/chrisfls-stack
 ```
 
+T3 Code starts Antigravity with a home of its own, where that plugin is missing. On macOS and Linux, link it there too. Once you ran [the setup](#set-it-up), link its text as well:
+
+```sh
+for home in ~/.t3/userdata/providers/antigravity/*/; do
+  ln -s ~/.gemini/config/plugins/chrisfls-stack "${home}config/plugins/chrisfls-stack"
+  ln -s ~/.gemini/GEMINI.md "${home}GEMINI.md"
+done
+```
+
 ### OpenCode
 
 > [!IMPORTANT]
