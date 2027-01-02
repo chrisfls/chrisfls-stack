@@ -42,7 +42,7 @@ Orca is a desktop app that runs terminal agents, such as Claude Code, in paralle
 
 ## Gather questions in one thread
 
-- Find: `orca agent list --json`, which lists this machine's agents, and take the one whose workspace has a name that starts with `❓ Questions`.
+- Find: `orca agent list --json`, which lists this machine's agents, and take the one whose workspace has a name that starts with `Questions ·`, or an older one that starts with `❓ Questions`.
 - Start: Orca's sidebar groups by project, and a project can be a plain folder. So the group is a folder named `Questions`, at `~/.local/share/Questions` on each machine: create it, then `orca repo add --path <its absolute path> --kind folder --json`.
   - Then `orca agent launch --agent claude --worktree path:<its absolute path> --model <id> --effort <level> --prompt "<first message>" --json`, and `orca worktree set --worktree path:<its absolute path> --display-name "<title>" --json`, which also gives an older one its new title.
   - ⚠️ Unverified: that a folder takes a display name, and that Orca shows the folders of several machines as one project.

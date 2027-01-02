@@ -1,13 +1,13 @@
 # The questions thread
 
-One thread of the user's app, whose title starts with `❓ Questions`, gathers the questions of all their agents there, whichever model they run on. The user answers in it, and each answer goes back to the thread that asked. The user turned this on with the stack's Questions setting, or asked for it, so that is their request for this thread where your app starts threads only on request.
+One thread of the user's app, whose title starts with `Questions ·`, gathers the questions of all their agents there, whichever model they run on. The user answers in it, and each answer goes back to the thread that asked. The user turned this on with the stack's Questions setting, or asked for it, so that is their request for this thread where your app starts threads only on request.
 
 Its entry in [[skill:harnesses]] says how to find it, start it and send to it. Below, `<this file>` is the absolute path of this file.
 
 ## When you have a question
 
-- Find the thread before you start one, by the `❓ Questions` that its title starts with, whichever agent runs it. Each machine has its own, because one on a machine that is off would hold up every question.
-- Title it `❓ Questions · <agent that runs it> · <output of hostname>`, such as `❓ Questions · Claude · laptop`. When the one you find has only `❓ Questions` as its title, use it, and give it the full title.
+- Find the thread before you start one, by the `Questions ·` that its title starts with, whichever agent runs it. Each machine has its own, because one on a machine that is off would hold up every question.
+- Title it `Questions · <output of hostname> · <agent that runs it>`, such as `Questions · laptop · Claude`. When none has such a title but one starts with `❓ Questions`, as older ones do, use that one, and give it the new title.
 - Put it with the questions threads of the user's other machines, as your app's entry says, so that they fold together.
 - Start it on Sonnet at medium thinking, or the model in its place at another provider, because it only carries text, and with this message alone: "You are the user's questions thread. Read `<this file>`, and follow \"When you are the questions thread\". No question waits yet."
 - Send one message with all the questions you have by then, because the first one opens a card, and a second message would wait behind it:
