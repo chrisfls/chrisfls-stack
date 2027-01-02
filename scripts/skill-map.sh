@@ -10,7 +10,9 @@
 # Each skill is drawn once, as few steps from the start as its names allow. The agent starts with the
 # listed skills and the ones that session-context.md names. What it cannot reach from there is drawn
 # under the commands that you start yourself.
-# Exits 1 when nothing names a hidden skill that is no command, because no agent would ever find it.
+# Exits 1 when nothing names a hidden skill that is no command, because no agent would ever find it,
+# when a skill is more than three steps from the start, because the map has no column for it, and when
+# skills.sh fails.
 # Reads no environment variables.
 set -euo pipefail
 
@@ -29,9 +31,11 @@ names() { # skill-or-dot path
   { grep -rhoE --include='*.md' "(\[\[skill|$plugin):[a-z0-9-]+" "$2" || true; } | sed "s/.*:/$1	/"
 }
 
+skills="$("$root/scripts/skills.sh")" || exit 1
+
 draw() {
   {
-    "$root/scripts/skills.sh" | sort | awk -F'\t' '{ print "skill\t" $1 "\t" $2 "\t" $3 }'
+    LC_ALL=C sort <<<"$skills" | awk -F'\t' '{ print "skill\t" $1 "\t" $2 "\t" $3 }'
     [[ ! -f "$root/session-context.md" ]] || names . "$root/session-context.md" | sed 's/^/name	/'
     for folder in "$root"/skills/*/; do
       names "$(basename "$folder")" "$folder" | sed 's/^/name	/'
@@ -107,9 +111,11 @@ draw() {
       }
       for (i = 1; i <= m; i++) start(mine[i], 2)
       walk(2, 1)
+      # Commands that only name each other: start the first one.
+      for (i = 1; i <= n; i++) if (!(skill[i] in at) && command[skill[i]]) { start(skill[i], 2); walk(2, 1) }
       for (i = 1; i <= n; i++) {
         if (!(skill[i] in at)) { print "skill-map: no agent finds " skill[i] ": name it in a skill or in session-context.md" > "/dev/stderr"; lost = 1 }
-        else if (at[skill[i]] > 4) { print "skill-map: " skill[i] " is more than four steps away: name it in a nearer skill" > "/dev/stderr"; lost = 1 }
+        else if (at[skill[i]] > 4) { print "skill-map: " skill[i] " is more than three steps from the start, and the map has no column for it: name it in a nearer skill, or add a column" > "/dev/stderr"; lost = 1 }
       }
       if (lost) exit 1
 
