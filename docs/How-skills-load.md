@@ -1,19 +1,43 @@
-<!-- covers: opencode/ hooks/ hooks.json index.ts amp/ scripts/session-context.sh scripts/skills.sh scripts/skill-map.sh scripts/check-placement.sh scripts/codex-skill-policy.sh .agents/skills/harness-parity/references/skill-delivery.md -->
+<!-- covers: opencode/ hooks/ hooks.json index.ts amp/ scripts/session-context.sh scripts/skills.sh scripts/skill-map.py scripts/check-placement.sh scripts/codex-skill-policy.sh .agents/skills/harness-parity/references/skill-delivery.md -->
 # How skills load
 
 chrisfls-stack assumes that an agent has ADHD. Everything in the agent's context competes for its attention. So the design goal is to hide each thing until the moment the agent needs it. A session starts with a short note and the descriptions of the listed skills, about 1,000 tokens in Claude Code, as [Context cost](Context-cost) shows. Each skill then names the next ones at the step that needs them, and the agent opens a skill's reference files last.
 
 ## The way to each skill
 
-[![A map of the skills in columns. The agent starts with the listed skills, and lines lead from each skill to the hidden skills that it names, up to three steps away. Below the columns are the commands that only you start.](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)
+[![A map of the skills. Thick arrows grow from the agent to the listed skills, and from each skill to the hidden ones that it leads to. Thin arrows show every other name. The commands that only you start grow from a second point.](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)](https://raw.githubusercontent.com/chrisfls/chrisfls-stack/master/docs/skill-map.svg)
 
-- **Listed**, a filled name: the agent sees the skill's description in every session, and loads the skill when the description fits the task.
-- **Command**, an outlined name: you can start the skill by name, and so can a skill that names it.
-- **Hidden**, a plain name: the agent opens the skill only when another skill or the session note names it.
+An arrow goes from a skill to one that it names. Click the map to open it on its own, and point at a skill to see only its arrows, with their skills in a tooltip.
 
-Each skill appears once, at its fewest steps from the start. Of the skills one step nearer that name it, the one that does so most often has the bright line, and the others have faint ones. The map leaves out longer ways. It also leaves out the rules that [the setup](https://github.com/chrisfls/chrisfls-stack#set-it-up) adds to your instructions, which name a few hidden skills from the start of every session.
+- **Listed**, a bright dot: the agent sees the skill's description in every session, and loads the skill when the description fits the task.
+- **Command**, a ring: you can start the skill by name, and so can a skill that names it.
+- **Hidden**, a dim dot: the agent opens the skill only when another skill or the session note names it.
 
-`scripts/skill-map.sh` draws the map from the skills' own text. It fails when nothing leads to a hidden skill, or when a skill is more than three steps from the start. `scripts/check-sync.sh` fails while the map is out of date.
+A dot grows with the number of skills that name it. A thick arrow is the shortest way to a skill, and a thin one is any other name. A dotted one stands only in a reference file, so the agent opens one more file to read it. The map leaves out the rules that [the setup](https://github.com/chrisfls/chrisfls-stack#set-it-up) adds to your instructions, which name a few hidden skills from the start of every session.
+
+## Find a skill that agents miss
+
+`scripts/skill-map.py` draws the map from the skills' own text, and reports three kinds of skill:
+
+| Report | What it means | What to do |
+| --- | --- | --- |
+| Lost | Nothing leads to the skill, so no agent ever finds it. The map shows it in red. | Name it as `[[skill:<name>]]` in the skill whose step needs it. The report lists the lines that say its name in another form, and each misspelled name. |
+| Hard to find | The agent opens two files or more, and only one skill that it can reach names this one. The map shows it in amber. | Nothing, when agents find it in time. Otherwise, name it nearer to the start. |
+| Needs you | No agent gets there until you start a command. | Nothing, when only you should start it. Otherwise, name it in a skill that agents reach. |
+
+To see why agents miss one skill, print each way to it, with the file and line of each name:
+
+```sh
+scripts/skill-map.py --ways babysit
+```
+
+```text
+babysit (command). An agent opens 3 files first.
+
+Shortest way: agent > stay-in-your-lane > harnesses > babysit
+```
+
+`scripts/check-sync.sh` fails when a skill is lost, when a name fits no skill, and while the map is out of date.
 
 ## Hidden skills
 
